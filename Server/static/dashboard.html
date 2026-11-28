@@ -3222,6 +3222,7 @@
                  live in this layer so they draw above the trucks without per-frame
                  re-ordering (which would break the movement transition). -->
             <g id="layer-vehicles-top" data-order="70.5" data-layer-of="vehicles"></g>
+            <g id="layer-vehicle-badges" data-order="70.7" data-layer-of="vehicles"></g>
           </svg>
         </div>
       </div>
@@ -7476,14 +7477,19 @@ function refreshHitches(vehicles, catById) {
   });
 }
 
+// Icons and Real size sub-layers; both on outside the layers panel.
+function vehicleBadgesAlways() {
+  return VehicleIcons.badgesAlways(true, true);
+}
+
 // Badge or footprint for every pin, from which footprints are currently shown.
 function refreshVehicleMarkers() {
   const pins = [...document.querySelectorAll('.vehicle-badge')].map(bg => {
-    const el = bg.parentNode;
-    const fp = el.querySelector('.vehicle-footprint');
-    return { id: el.id.slice(3), rootId: el.dataset.rootId, fpShown: !!fp && fp.style.display !== 'none', bg };
+    const id = bg.parentNode.id.slice(3);
+    const fp = document.getElementById('vm-' + id)?.querySelector('.vehicle-footprint');
+    return { id, rootId: bg.parentNode.dataset.rootId, fpShown: !!fp && fp.style.display !== 'none', bg };
   });
-  const vis = VehicleIcons.markerVisibility(pins);
+  const vis = VehicleIcons.markerVisibility(pins, vehicleBadgesAlways());
   for (const p of pins) {
     p.bg.querySelector('[data-role="own"]').style.display = vis.own[p.id] ? '' : 'none';
     const hitch = p.bg.querySelector('.vehicle-hitch');
@@ -7497,7 +7503,7 @@ function refreshVehicleMarkers() {
 // Stack the pins by footprint, larger underneath (painter's algorithm). Nodes
 // move only when the order changes, so the position transitions keep running.
 function applyPaintOrder(layer, sizeById) {
-  const pins = [...layer.children].filter(el => el.id.startsWith('vm-') && !el.querySelector('.player-label-g'));
+  const pins = [...layer.children].filter(el => /^v[mb]-/.test(el.id) && !el.querySelector('.player-label-g'));
   const order = Footprint.paintOrder(pins.map(el => ({ id: el.id, size: sizeById[el.id.slice(3)] })));
   if (order.every((id, i) => pins[i].id === id)) return;
   for (const id of order) layer.appendChild(document.getElementById(id));
@@ -7506,6 +7512,7 @@ function applyPaintOrder(layer, sizeById) {
 function updateVehicles(vehiclesData, terrainSize) {
   const layer = document.getElementById('layer-vehicles');
   const topLayer = document.getElementById('layer-vehicles-top');
+  const badgeLayer = document.getElementById('layer-vehicle-badges');
   const vehicles = vehiclesData?.vehicles || [];
   const seen = new Set();
   const typeColor  = { PLAYER:'#3b82f6' };
@@ -7528,7 +7535,7 @@ function updateVehicles(vehiclesData, terrainSize) {
 
     let el = document.getElementById('vm-' + v.id);
     // A size or category that arrives (or changes) after the pin was built rebuilds it.
-    if (el && el.dataset.sig !== sig) { el.remove(); el = null; }
+    if (el && el.dataset.sig !== sig) { el.remove(); document.getElementById('vb-' + v.id)?.remove(); el = null; }
     if (!el) {
       // The player keeps its dot and arrow at a fixed on-screen size; every other
       // vehicle gets a function badge (shape = family, colour = work domain).
@@ -7596,7 +7603,18 @@ function updateVehicles(vehiclesData, terrainSize) {
         hitch.classList.add('vehicle-hitch');
         bg.appendChild(hitch);
         bg.appendChild(badgeSvg(fn, VehicleIcons.BADGE_PX, 'own'));
-        el.appendChild(bg);
+        // Own pin in the badge layer, so badges draw over every footprint.
+        const bp = document.createElementNS('http://www.w3.org/2000/svg','g');
+        bp.id = 'vb-' + v.id;
+        bp.classList.add('vehicle-pos');
+        bp.dataset.rootId = el.dataset.rootId;
+        bp.style.cursor = 'pointer';
+        addTapListener(bp, () => openMapDetail('vehicle', v.id));
+        bp.appendChild(bg);
+        bp.style.transition = 'none';
+        bp.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+        badgeLayer.appendChild(bp);
+        requestAnimationFrame(() => { bp.style.transition = 'transform 2s linear'; });
       }
 
       if (v.type === 'PLAYER') {
@@ -7640,6 +7658,8 @@ function updateVehicles(vehiclesData, terrainSize) {
       requestAnimationFrame(() => { el.style.transition = 'transform 2s linear'; rot.style.transition = ''; });
     } else {
       el.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+      const bp = document.getElementById('vb-' + v.id);
+      if (bp) bp.style.transform = `translate3d(${tx}px,${ty}px,0)`;
       const rot = el.querySelector('.vehicle-rot');
       if (rot) {
         // Take the shortest rotational path so e.g. 350°→10° eases +20° instead of −340°
@@ -7665,10 +7685,11 @@ function updateVehicles(vehiclesData, terrainSize) {
     }
   }
 
-  document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"]').forEach(el => {
+  document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"], #layer-vehicle-badges [id^="vb-"]').forEach(el => {
     if (!seen.has(el.id.slice(3))) el.remove();
   });
   applyPaintOrder(layer, sizeById);
+  applyPaintOrder(badgeLayer, sizeById);
   refreshHitches(vehicles, catById);
   refreshVehicleMarkers();
 }

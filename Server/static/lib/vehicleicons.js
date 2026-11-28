@@ -166,27 +166,34 @@
     return out;
   }
 
-  // Which badge each pin shows, from whether each footprint is shown.
-  // pins: [{id, rootId, fpShown}]. A root carries its tools (hitch) until it
-  // shows its own footprint; a tool then stands alone (footprint or own badge).
-  function markerVisibility(pins) {
+  // Badges stay on every vehicle when the Icons sub-layer is on, and also when
+  // both sub-layers are off: a vehicle is never hidden completely.
+  function badgesAlways(iconsOn, realSizeOn) {
+    return iconsOn || !realSizeOn;
+  }
+
+  // Which badge each pin shows. pins: [{id, rootId, fpShown}]; `always` from
+  // badgesAlways(). A root carries its tools behind it (hitch) while its own
+  // footprint is not drawn. With `always`, every drawn footprint also gets its
+  // badge on top; without it, a drawn footprint replaces the badge.
+  function markerVisibility(pins, always) {
     const byId = {};
     for (const p of pins) byId[p.id] = p;
     const own = {}, hitch = {}, hitchTool = {};
     for (const p of pins) {
       const root = p.rootId !== p.id ? byId[p.rootId] : null;
       if (!root) {
-        own[p.id] = !p.fpShown;
+        own[p.id] = always || !p.fpShown;
         hitch[p.id] = !p.fpShown;
       } else {
         hitchTool[p.id] = !root.fpShown && !p.fpShown;
-        own[p.id] = root.fpShown && !p.fpShown;
+        own[p.id] = root.fpShown ? (always || !p.fpShown) : (always && p.fpShown);
       }
     }
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, legendShape, hitchOffsets, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);

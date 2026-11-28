@@ -95,7 +95,7 @@ test('markerVisibility: the root carries its tools until it shows its footprint'
     { id: 'm', rootId: 't', fpShown: false },   // its mower
     { id: 'x', rootId: 'x', fpShown: false },   // lone trailer
   ];
-  const v = V.markerVisibility(pins);
+  const v = V.markerVisibility(pins, false);
   assert.deepEqual(v.own, { t: true, m: false, x: true });
   assert.deepEqual(v.hitch, { t: true, x: true });
   assert.deepEqual(v.hitchTool, { m: true });
@@ -106,7 +106,7 @@ test('markerVisibility: zoomed in, footprints replace the badges', () => {
     { id: 't', rootId: 't', fpShown: true },
     { id: 'm', rootId: 't', fpShown: true },
     { id: 's', rootId: 't', fpShown: false },   // tool without a size
-  ]);
+  ], false);
   assert.equal(v.own.t, false);
   assert.equal(v.hitch.t, false);
   assert.equal(v.own.m, false);
@@ -114,7 +114,7 @@ test('markerVisibility: zoomed in, footprints replace the badges', () => {
 });
 
 test('markerVisibility: a tool whose root is missing stands alone', () => {
-  const v = V.markerVisibility([{ id: 'm', rootId: 'gone', fpShown: false }]);
+  const v = V.markerVisibility([{ id: 'm', rootId: 'gone', fpShown: false }], false);
   assert.equal(v.own.m, true);
 });
 
@@ -122,7 +122,7 @@ test('markerVisibility: a tool showing its footprint leaves the hitch', () => {
   const v = V.markerVisibility([
     { id: 't', rootId: 't', fpShown: false },
     { id: 'm', rootId: 't', fpShown: true },
-  ]);
+  ], false);
   assert.equal(v.hitchTool.m, false);
   assert.equal(v.own.m, false);
 });
@@ -165,9 +165,63 @@ test('with the real-size layer off, every vehicle keeps a function badge', () =>
     { id: 't', rootId: 't', fpShown: false }, { id: 'm', rootId: 't', fpShown: false },
     { id: 's', rootId: 't', fpShown: false }, { id: 'x', rootId: 'x', fpShown: false },
   ];
-  const v = V.markerVisibility(pins);
+  const v = V.markerVisibility(pins, V.badgesAlways(false, false));
   for (const p of pins) {
     const badge = p.id === p.rootId ? v.own[p.id] : (v.hitch[p.rootId] && v.hitchTool[p.id]);
     assert.ok(badge, `${p.id} has no badge`);
   }
+});
+
+test('badgesAlways: icons on, or real size off, keep a badge on every vehicle', () => {
+  assert.equal(V.badgesAlways(true, true), true);
+  assert.equal(V.badgesAlways(true, false), true);
+  assert.equal(V.badgesAlways(false, true), false);
+  assert.equal(V.badgesAlways(false, false), true, 'never hide a vehicle completely');
+});
+
+// The four combinations of the Icons and Real size sub-layers, near zoom
+// (rectangles big enough) and far zoom (too small to draw).
+const yard = fp => [
+  { id: 't', rootId: 't', fpShown: fp }, { id: 'm', rootId: 't', fpShown: fp }, { id: 'x', rootId: 'x', fpShown: fp },
+];
+const badges = v => ['t', 'm', 'x'].filter(id => v.own[id] || (id === 'm' && v.hitch.t && v.hitchTool.m));
+
+test('icons + real size: near, a badge sits on every rectangle; far, badges and hitch', () => {
+  const near = V.markerVisibility(yard(true), V.badgesAlways(true, true));
+  assert.deepEqual(badges(near), ['t', 'm', 'x']);
+  assert.equal(near.hitch.t, false, 'no hitch line once the rectangles are drawn');
+  assert.equal(near.own.m, true, 'the tool badge sits on its own rectangle');
+  const far = V.markerVisibility(yard(false), V.badgesAlways(true, true));
+  assert.deepEqual(badges(far), ['t', 'm', 'x']);
+  assert.equal(far.hitch.t, true);
+});
+
+test('icons only: badges and hitch at every zoom', () => {
+  const v = V.markerVisibility(yard(false), V.badgesAlways(true, false));   // real size off: no footprint
+  assert.deepEqual(badges(v), ['t', 'm', 'x']);
+  assert.equal(v.hitch.t, true);
+});
+
+test('real size only: rectangles when visible, badges as fallback below the threshold', () => {
+  assert.deepEqual(badges(V.markerVisibility(yard(true), V.badgesAlways(false, true))), []);
+  assert.deepEqual(badges(V.markerVisibility(yard(false), V.badgesAlways(false, true))), ['t', 'm', 'x']);
+});
+
+test('both off: badges anyway, a vehicle is never hidden', () => {
+  assert.deepEqual(badges(V.markerVisibility(yard(false), V.badgesAlways(false, false))), ['t', 'm', 'x']);
+});
+
+test('icons on, a big tool behind a small tractor: badge on the tool rectangle, not in the hitch', () => {
+  const v = V.markerVisibility([{ id: 't', rootId: 't', fpShown: false }, { id: 'm', rootId: 't', fpShown: true }], true);
+  assert.equal(v.own.m, true);
+  assert.equal(v.hitchTool.m, false);
+});
+
+test('badges live in their own layer, above every vehicle footprint, stacked like them', () => {
+  const vehicles = html.indexOf('<g id="layer-vehicles"');
+  const top = html.indexOf('<g id="layer-vehicles-top"');
+  const badges = html.indexOf('<g id="layer-vehicle-badges"');
+  assert.ok(vehicles > 0 && top > vehicles && badges > top);
+  assert.match(html, /applyPaintOrder\(badgeLayer, sizeById\)/);
+  assert.match(html, /filter\(el => \/\^v\[mb\]-\/\.test\(el\.id\)/);
 });
