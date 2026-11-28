@@ -221,6 +221,29 @@
     font-size: 14px;
   }
 
+  .assistant-toggle { cursor: pointer; color: var(--fg); }
+  .assistant-toggle[aria-expanded="true"] { color: var(--green, #4ade80); }
+  .assistant-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 900;
+    display: flex; flex-direction: column; gap: 10px; padding: 16px; box-sizing: border-box;
+    background: var(--surface, #111827); border-left: 1px solid var(--border, #374151); box-shadow: -8px 0 24px rgba(0,0,0,.4); }
+  .assistant-panel[hidden], .assistant-form[hidden], .assistant-off[hidden] { display: none; }
+  .assistant-head { display: flex; align-items: center; gap: 8px; }
+  .assistant-head h2 { margin: 0; font-size: 16px; flex: 1; }
+  .assistant-head select, .assistant-form textarea { background: var(--surface2, #1f2937); color: var(--fg, #e5e7eb);
+    border: 1px solid var(--border, #374151); border-radius: 6px; font: inherit; font-size: 13px; }
+  .assistant-head select { padding: 4px 6px; }
+  .assistant-close { background: none; border: none; color: var(--fg-muted); font-size: 20px; cursor: pointer; }
+  .assistant-off { padding: 12px; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 13px; }
+  .assistant-off p { margin: 0 0 10px; }
+  .assistant-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .assistant-msg { padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .assistant-msg.user { align-self: flex-end; max-width: 85%; background: rgba(74,222,128,.12); }
+  .assistant-msg.assistant { align-self: flex-start; max-width: 95%; background: rgba(255,255,255,.05); }
+  .assistant-msg.error { align-self: stretch; background: rgba(239,68,68,.12); color: #fca5a5; }
+  .assistant-msg.pending { opacity: .6; font-style: italic; }
+  .assistant-form { display: flex; gap: 8px; align-items: flex-end; }
+  .assistant-form textarea { flex: 1; resize: vertical; padding: 7px 9px; min-height: 40px; }
+  .assistant-note { margin: 0; font-size: 11px; color: var(--fg-muted); }
   .pill {
     display: inline-flex;
     align-items: center;
@@ -2771,6 +2794,7 @@
         <span class="pill" id="server-version-pill" style="display:none"><span data-i18n-text="header.server">Server</span> <strong id="server-version">—</strong></span>
         <span class="pill" id="mod-version-pill" style="display:none"><span data-i18n-text="header.mod">Mod</span> <strong id="mod-version">—</strong></span>
         <span class="pill"><span data-i18n-text="header.autoRefresh">Auto-Refresh:</span> <strong class="c-green" data-i18n-text="header.on">EIN</strong></span>
+        <button type="button" class="pill assistant-toggle" id="assistant-toggle" onclick="toggleAssistant()" aria-controls="assistant-panel" aria-expanded="false"><span aria-hidden="true">✦</span> <span data-i18n-text="assistant.open">Assistent</span></button>
       </div>
     </header>
 
@@ -3217,6 +3241,7 @@
 <script src="/lib/contracts.js"></script>
 <script src="/lib/industry.js"></script>
 <script src="/lib/buildings.js"></script>
+<script src="/lib/assistant.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -5815,6 +5840,8 @@ function renderSettings() {
     ${languageBlock}
     <div style="margin-top:16px"></div>
     ${serverBlock}
+    <div style="margin-top:16px"></div>
+    ${assistantSettingsBlock()}
   </div>`;
 
   const panelAlerts = `<div class="settings-tab-panel${activeTab === 'alerts' ? ' active' : ''}" data-tab="alerts">
@@ -9840,6 +9867,139 @@ document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
 });
 
 // ═══════════════════════════════════════════════════════════
+// Assistant panel (spec: docs/specs/2026-11-28-assistant-panel-design.md)
+// ═══════════════════════════════════════════════════════════
+let _asstHistory = [];
+let _asstBusy = false;
+
+function _asstGoalOptions(selected) {
+  return AssistantPanel.GOALS.map(g =>
+    `<option value="${g}"${g === selected ? ' selected' : ''}>${_esc(t('assistant.goals.' + g))}</option>`).join('');
+}
+
+function assistantSettingsBlock() {
+  const a = globalSettings.assistant || {};
+  const field = 'background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:14px;width:100%;box-sizing:border-box';
+  const row = (label, hint, control) => `
+      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
+        <div class="placeable-item-info" style="flex:1;min-width:150px">
+          <div class="placeable-item-name">${label}</div>${hint ? `<div class="placeable-item-uid">${hint}</div>` : ''}
+        </div>
+        <div style="flex:1;min-width:0">${control}</div>
+      </div>`;
+  const backendOpt = (v, key) => `<option value="${v}"${(a.backend || '') === v ? ' selected' : ''}>${_esc(t(key))}</option>`;
+  return `
+    <div class="settings-section-title">${t('assistant.settingsTitle')}</div>
+    <div class="placeable-list" style="gap:14px;padding:16px">
+      ${row(t('assistant.backend'), t('assistant.backendHint'), `<select id="asst-backend" style="${field}">
+          ${backendOpt('', 'assistant.backendOff')}${backendOpt('api', 'assistant.backendApi')}${backendOpt('claude-cli', 'assistant.backendCli')}</select>`)}
+      ${row(t('assistant.apiKey'), a.apiKeySet ? t('assistant.keyStored') : t('assistant.keyNone'),
+        `<input id="asst-key" type="password" autocomplete="off" value="" placeholder="${a.apiKeySet ? '••••••••' : 'sk-ant-…'}" style="${field}">
+         <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;opacity:.8"><input type="checkbox" id="asst-clear-key"> ${t('assistant.clearKey')}</label>`)}
+      ${row(t('assistant.model'), t('assistant.modelHint'), `<input id="asst-model" type="text" value="${_esc(a.model || '')}" placeholder="${AssistantPanel.DEFAULT_MODEL}" style="${field}">`)}
+      ${row(t('assistant.goalLabel'), '', `<select id="asst-goal" style="${field}">${_asstGoalOptions(a.goal || 'learn')}</select>`)}
+      ${row(t('assistant.goalNote'), '', `<input id="asst-goal-note" type="text" value="${_esc(a.goalNote || '')}" style="${field}">`)}
+      <div style="display:flex;gap:10px;align-items:center">
+        <button type="button" class="edit-mode-btn" onclick="saveAssistantSettings()">${t('assistant.save')}</button>
+        <span id="asst-saved" style="display:none;font-size:12px;color:var(--green,#4ade80)">${t('assistant.saved')}</span>
+      </div>
+      <p style="margin:0;font-size:12px;opacity:.7;line-height:1.5">${t('assistant.securityHint')}</p>
+    </div>`;
+}
+
+async function saveAssistantSettings() {
+  const v = id => document.getElementById(id)?.value ?? '';
+  globalSettings = { ...globalSettings, assistant: AssistantPanel.settingsPatch({
+    backend: v('asst-backend'), model: v('asst-model'), goal: v('asst-goal'), goalNote: v('asst-goal-note'),
+    apiKey: v('asst-key'), clearKey: document.getElementById('asst-clear-key')?.checked,
+  }) };
+  await saveGlobalSettings();
+  await loadGlobalSettings();
+  await refreshAssistantStatus();
+  const msg = document.getElementById('asst-saved');
+  if (msg) { msg.style.display = 'inline'; setTimeout(() => { msg.style.display = 'none'; }, 2000); }
+  const key = document.getElementById('asst-key');
+  if (key) key.value = '';
+}
+
+async function saveAssistantGoal(goal) {
+  globalSettings = { ...globalSettings, assistant: { ...(globalSettings.assistant || {}), goal } };
+  await saveGlobalSettings();
+}
+
+async function refreshAssistantStatus() {
+  let status = { enabled: false };
+  try {
+    const res = await fetch('/api/assistant/status');
+    if (res.ok) status = await res.json();
+  } catch (e) { /* server unreachable: the panel shows the not-configured state */ }
+  document.getElementById('assistant-off').hidden = status.enabled;
+  document.getElementById('assistant-form').hidden = !status.enabled;
+  const goal = document.getElementById('assistant-goal');
+  goal.innerHTML = _asstGoalOptions(status.goal || (globalSettings.assistant || {}).goal || 'learn');
+  return status;
+}
+
+function toggleAssistant(open) {
+  const panel = document.getElementById('assistant-panel');
+  const show = open ?? panel.hidden;
+  panel.hidden = !show;
+  document.getElementById('assistant-toggle').setAttribute('aria-expanded', String(show));
+  if (show) {
+    refreshAssistantStatus();
+    document.getElementById('assistant-input').focus();
+  }
+}
+
+function openAssistantSettings() {
+  localStorage.setItem('fm_settings_tab', 'general');
+  showView('settings');
+  toggleAssistant(false);
+}
+
+function _asstAppend(role, text) {
+  const div = document.createElement('div');
+  div.className = `assistant-msg ${role}`;
+  div.textContent = text; // the model's text is never parsed as HTML
+  const log = document.getElementById('assistant-log');
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function sendAssistant(event) {
+  event?.preventDefault?.();
+  if (_asstBusy) return;
+  const input = document.getElementById('assistant-input');
+  const body = AssistantPanel.requestBody(_asstHistory, input.value);
+  if (!body) return;
+  _asstBusy = true;
+  document.getElementById('assistant-send').disabled = true;
+  _asstAppend('user', body.messages[body.messages.length - 1].text);
+  input.value = '';
+  const pending = _asstAppend('assistant pending', t('assistant.thinking'));
+  let status = 0, reply = {};
+  try {
+    const res = await fetch('/api/assistant/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    status = res.status;
+    reply = await res.json().catch(() => ({}));
+  } catch (e) { status = 0; }
+  pending.remove();
+  if (status === 200 && reply.text) {
+    _asstHistory = [...body.messages, { role: 'assistant', text: reply.text }];
+    _asstAppend('assistant', reply.text);
+  } else {
+    _asstHistory = body.messages.slice(0, -1);
+    _asstAppend('error', t(AssistantPanel.errorKey(status)) + (reply.error ? ` (${reply.error})` : ''));
+    if (status === 409) refreshAssistantStatus();
+  }
+  _asstBusy = false;
+  document.getElementById('assistant-send').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════════
 // Boot
 // ═══════════════════════════════════════════════════════════
 
@@ -9877,6 +10037,25 @@ if (window._adIconVer) {
 <div id="output-mode-backdrop"></div>
 <div id="output-mode-popover"></div>
 <div id="eject-backdrop"></div>
+<!-- Assistant side panel (spec: docs/specs/2026-11-28-assistant-panel-design.md) -->
+<aside id="assistant-panel" class="assistant-panel" hidden aria-labelledby="assistant-title">
+  <div class="assistant-head">
+    <h2 id="assistant-title" data-i18n-text="assistant.title">Assistent</h2>
+    <select id="assistant-goal" onchange="saveAssistantGoal(this.value)" aria-label="Ziel" data-i18n-label="assistant.goalLabel"></select>
+    <button type="button" class="assistant-close" onclick="toggleAssistant(false)" title="Schließen" data-i18n-title="common.close">×</button>
+  </div>
+  <div id="assistant-off" class="assistant-off" hidden>
+    <p data-i18n-text="assistant.notConfigured">Der Assistent ist noch nicht eingerichtet.</p>
+    <button type="button" class="edit-mode-btn" onclick="openAssistantSettings()" data-i18n-text="assistant.openSettings">Einstellungen öffnen</button>
+  </div>
+  <div id="assistant-log" class="assistant-log" aria-live="polite"></div>
+  <form id="assistant-form" class="assistant-form" onsubmit="sendAssistant(event)">
+    <textarea id="assistant-input" rows="2" placeholder="Frage zu deinem Hof …" data-i18n-placeholder="assistant.placeholder" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAssistant(event)}"></textarea>
+    <button type="submit" id="assistant-send" class="edit-mode-btn" data-i18n-text="assistant.send">Senden</button>
+  </form>
+  <p class="assistant-note" data-i18n-text="assistant.noArithmetic">Der Assistent rechnet nicht selbst: Jede Zahl stammt aus deinen Hofdaten.</p>
+</aside>
+
 <div id="eject-popover">
   <div class="ep-header"><span id="eject-popover-title" data-i18n-text="productions.outputModeKeep">Auslagern</span><button class="ep-close" onclick="_ejectClose && _ejectClose()" data-i18n-title="common.close" title="Schließen">✕</button></div>
   <div class="ep-body">
