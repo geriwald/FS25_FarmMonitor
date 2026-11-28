@@ -70,6 +70,7 @@ type contractInputs struct {
 	LeaseOrigin *contractPoint           // where the game spawns leased machines
 	Positions   map[string]contractPoint // machine id -> current position
 	Fields      map[int]contractPoint    // farmland id -> field centre
+	Roads       *roadNetwork             // AI road network, nil without aiRoads.json
 }
 
 func loadContractInputs(dataDir string) (contractInputs, error) {
@@ -133,6 +134,12 @@ func loadContractInputs(dataDir string) (contractInputs, error) {
 				in.Fields[f.FarmlandID] = contractPoint{X: *f.CX, Z: *f.CZ}
 			}
 		}
+	}
+	// The road network gives road distances (version 3); without it the
+	// straight-line estimate applies.
+	var roads aiRoadsFile
+	if raw, err := os.ReadFile(filepath.Join(dataDir, "aiRoads.json")); err == nil && json.Unmarshal(raw, &roads) == nil {
+		in.Roads = newRoadNetwork(roads)
 	}
 	return in, nil
 }

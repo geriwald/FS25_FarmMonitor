@@ -54,8 +54,12 @@ type contractRow struct {
 	TravelKm    *float64         `json:"travelKm"`
 	TravelHours *float64         `json:"travelHours"`
 	TravelKnown bool             `json:"travelKnown"`
-	EurPerHour  *float64         `json:"eurPerHour"`
-	EndsInHours float64          `json:"endsInHours"`
+	// "road" on the AI network, "estimated" as a straight line × detour;
+	// TravelNote says why the road did not apply when the network exists.
+	TravelSource string   `json:"travelSource,omitempty"`
+	TravelNote   string   `json:"travelNote,omitempty"`
+	EurPerHour   *float64 `json:"eurPerHour"`
+	EndsInHours  float64  `json:"endsInHours"`
 }
 
 type contractReport struct {
@@ -63,6 +67,8 @@ type contractReport struct {
 	FieldEfficiency float64       `json:"fieldEfficiency"`
 	DetourFactor    float64       `json:"detourFactor"`
 	RoadSpeedKmh    float64       `json:"roadSpeedKmh"`
+	RoadNetwork     bool          `json:"roadNetwork"`
+	MaxOffRoadM     float64       `json:"maxOffRoadM"`
 	Contracts       []contractRow `json:"contracts"`
 }
 
@@ -167,6 +173,12 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 	}
 	if to, ok := in.Fields[m.FarmlandID]; ok && from != nil {
 		km := math.Hypot(to.X-from.X, to.Z-from.Z) * contractDetourFactor / 1000
+		row.TravelSource = "estimated"
+		if m, ok := in.Roads.distance(*from, to); ok {
+			km, row.TravelSource = m/1000, "road"
+		} else if in.Roads != nil {
+			row.TravelNote = "off network"
+		}
 		travel := km / contractRoadSpeedKmh
 		row.TravelKm, row.TravelHours, row.TravelKnown = &km, &travel, true
 		total += travel
@@ -180,7 +192,8 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 
 func buildContractReport(in contractInputs) contractReport {
 	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency,
-		DetourFactor: contractDetourFactor, RoadSpeedKmh: contractRoadSpeedKmh, Contracts: []contractRow{}}
+		DetourFactor: contractDetourFactor, RoadSpeedKmh: contractRoadSpeedKmh,
+		RoadNetwork: in.Roads != nil, MaxOffRoadM: contractMaxOffRoadM, Contracts: []contractRow{}}
 	for _, m := range in.Missions {
 		rep.Contracts = append(rep.Contracts, buildContractRow(in, m))
 	}

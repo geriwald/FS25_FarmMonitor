@@ -1,0 +1,185 @@
+{
+ "_synthetic": "None: field centres from the real fields.json of savegame2, 2026-11-28, reduced to farmlandId, cx and cz.",
+ "fields": [
+  {
+   "farmlandId": 1,
+   "cx": -590,
+   "cz": -938.4
+  },
+  {
+   "farmlandId": 2,
+   "cx": -436.5,
+   "cz": -957.6
+  },
+  {
+   "farmlandId": 3,
+   "cx": -643.4,
+   "cz": -826.1
+  },
+  {
+   "farmlandId": 4,
+   "cx": -350.9,
+   "cz": -856
+  },
+  {
+   "farmlandId": 5,
+   "cx": -403.6,
+   "cz": -708.5
+  },
+  {
+   "farmlandId": 6,
+   "cx": -251.5,
+   "cz": -650.5
+  },
+  {
+   "farmlandId": 7,
+   "cx": -731.4,
+   "cz": -664.7
+  },
+  {
+   "farmlandId": 8,
+   "cx": -702.3,
+   "cz": -479.4
+  },
+  {
+   "farmlandId": 9,
+   "cx": -768.8,
+   "cz": -367.6
+  },
+  {
+   "farmlandId": 10,
+   "cx": -534.2,
+   "cz": -344.7
+  },
+  {
+   "farmlandId": 11,
+   "cx": -375.5,
+   "cz": -358.2
+  },
+  {
+   "farmlandId": 12,
+   "cx": -893.2,
+   "cz": -247.7
+  },
+  {
+   "farmlandId": 13,
+   "cx": -483.5,
+   "cz": -233.1
+  },
+  {
+   "farmlandId": 14,
+   "cx": -197.8,
+   "cz": -230.8
+  },
+  {
+   "farmlandId": 15,
+   "cx": -82.2,
+   "cz": -178.7
+  },
+  {
+   "farmlandId": 16,
+   "cx": -209,
+   "cz": -94
+  },
+  {
+   "farmlandId": 17,
+   "cx": -208.2,
+   "cz": 49.7
+  },
+  {
+   "farmlandId": 18,
+   "cx": -86.5,
+   "cz": 65.4
+  },
+  {
+   "farmlandId": 19,
+   "cx": -512.8,
+   "cz": -102.4
+  },
+  {
+   "farmlandId": 20,
+   "cx": -552,
+   "cz": 30.9
+  },
+  {
+   "farmlandId": 21,
+   "cx": -787,
+   "cz": -41.7
+  },
+  {
+   "farmlandId": 22,
+   "cx": -933.4,
+   "cz": -58.7
+  },
+  {
+   "farmlandId": 23,
+   "cx": 484.5,
+   "cz": -417.2
+  },
+  {
+   "farmlandId": 24,
+   "cx": 651.2,
+   "cz": -327.5
+  },
+  {
+   "farmlandId": 25,
+   "cx": 613.2,
+   "cz": -223
+  },
+  {
+   "farmlandId": 26,
+   "cx": -295,
+   "cz": 161.5
+  },
+  {
+   "farmlandId": 27,
+   "cx": -512.7,
+   "cz": 231.1
+  },
+  {
+   "farmlandId": 28,
+   "cx": -743.8,
+   "cz": 354.9
+  },
+  {
+   "farmlandId": 51,
+   "cx": -23,
+   "cz": -818.3
+  },
+  {
+   "farmlandId": 52,
+   "cx": 140.7,
+   "cz": -866.7
+  },
+  {
+   "farmlandId": 53,
+   "cx": 185.4,
+   "cz": -784.4
+  },
+  {
+   "farmlandId": 56,
+   "cx": 52,
+   "cz": 968.6
+  },
+  {
+   "farmlandId": 58,
+   "cx": -117.2,
+   "cz": 761.3
+  },
+  {
+   "farmlandId": 59,
+   "cx": 138.2,
+   "cz": 838.3
+  },
+  {
+   "farmlandId": 61,
+   "cx": -169,
+   "cz": 838.8
+  },
+  {
+   "farmlandId": 62,
+   "cx": -259.9,
+   "cz": 669
+  }
+ ]
+}

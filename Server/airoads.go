@@ -258,64 +258,23 @@ func buildAIRoads(f aiRoadsFile) aiRoadsResponse {
 
 	// Graph: one node per spline end, ends within aiLinkTolM merged; an end
 	// that meets another spline away from its ends adds a junction there.
-	var nodePos []aiPoint
-	nodeUF := unionFind{}
-	nodeAt := func(p aiPoint) int {
-		for i, q := range nodePos {
-			if aiDist(p, q) <= aiLinkTolM {
-				return nodeUF.find(i)
-			}
-		}
-		nodePos = append(nodePos, p)
-		nodeUF = append(nodeUF, len(nodeUF))
-		return len(nodePos) - 1
-	}
-	type cut struct {
-		along float64
-		node  int
-	}
-	cuts := make([][]cut, len(roads))
+	lines := make([][]aiPoint, len(roads))
 	for i, r := range roads {
-		l := polylineLength(r.pts)
-		cuts[i] = []cut{{0, nodeAt(r.pts[0])}, {l, nodeAt(r.pts[len(r.pts)-1])}}
+		lines[i] = r.pts
 	}
-	for i, r := range roads {
-		for k, end := range []aiPoint{r.pts[0], r.pts[len(r.pts)-1]} {
-			endNode := cuts[i][k].node
-			for j, o := range roads {
-				if i == j {
-					continue
-				}
-				d, along := project(o.pts, end)
-				if d > aiLinkTolM {
-					continue
-				}
-				l := cuts[j][1].along
-				switch {
-				case along <= aiLinkTolM:
-					nodeUF.union(endNode, cuts[j][0].node)
-				case along >= l-aiLinkTolM:
-					nodeUF.union(endNode, cuts[j][1].node)
-				default:
-					cuts[j] = append(cuts[j], cut{along, endNode})
-				}
-			}
-		}
-	}
+	cuts, nodePos := graphCuts(lines)
 	ids := map[int]int{}
 	idOf := func(n int) int {
-		root := nodeUF.find(n)
-		if id, ok := ids[root]; ok {
+		if id, ok := ids[n]; ok {
 			return id
 		}
 		id := len(ids) + 1
-		ids[root] = id
-		resp.Graph.Nodes = append(resp.Graph.Nodes, aiRoadNode{ID: id, X: round1(nodePos[root][0]), Z: round1(nodePos[root][1])})
+		ids[n] = id
+		resp.Graph.Nodes = append(resp.Graph.Nodes, aiRoadNode{ID: id, X: round1(nodePos[n][0]), Z: round1(nodePos[n][1])})
 		return id
 	}
 	for i, r := range roads {
 		cs := cuts[i]
-		sort.SliceStable(cs, func(a, b int) bool { return cs[a].along < cs[b].along })
 		for k := 1; k < len(cs); k++ {
 			from, to := idOf(cs[k-1].node), idOf(cs[k].node)
 			if from == to {
