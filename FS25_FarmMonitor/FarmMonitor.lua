@@ -2874,6 +2874,27 @@ end
 -- Goods (aggregated fill levels + prices across all storage sources)
 -- ---------------------------------------------------------------------------
 
+-- Selling stations shown in the goods view: not hidden from the prices menu
+-- and not the player's own (a production point or other placeable of the
+-- farm can carry a sell trigger, which is no market for its owner).
+function FarmMonitor:collectSellingStations()
+    local stations = {}
+    if g_currentMission.storageSystem == nil then return stations end
+    local farmId = g_currentMission:getFarmId()
+    for _, station in pairs(g_currentMission.storageSystem:getUnloadingStations() or {}) do
+        if station:isa(SellingStation) and not station.hideFromPricesMenu then
+            local owner = station.ownerFarmId
+            if owner == nil and station.owningPlaceable ~= nil then
+                owner = station.owningPlaceable.ownerFarmId
+            end
+            if owner ~= farmId then
+                table.insert(stations, station)
+            end
+        end
+    end
+    return stations
+end
+
 function FarmMonitor:collectGoods()
     local farmId = g_currentMission:getFarmId()
     local totals    = {}   -- fillTypeIndex -> total liters
@@ -3054,15 +3075,7 @@ function FarmMonitor:collectGoods()
         end
     end
 
-    -- Collect selling stations (non-hidden, non-own)
-    local stations = {}
-    if g_currentMission.storageSystem ~= nil then
-        for _, station in pairs(g_currentMission.storageSystem:getUnloadingStations() or {}) do
-            if station:isa(SellingStation) and not station.hideFromPricesMenu then
-                table.insert(stations, station)
-            end
-        end
-    end
+    local stations = FarmMonitor:collectSellingStations()
 
     -- Economic difficulty multiplier — same factor used by getEffectiveFillTypePrice internally
     -- EconomyManager.getPriceMultiplier() is a static call (matches TSStockCheck usage)
