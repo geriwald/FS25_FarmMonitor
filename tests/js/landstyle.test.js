@@ -1,0 +1,22 @@
+// Run from the repository root: node --test tests/js/landstyle.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const L = require('../../Server/static/lib/landstyle.js');
+
+test('fields: light green stroke and faint fill, as on the field mini-maps', () => {
+  assert.equal(L.LAND_STYLE.field.stroke, 'rgba(134,239,172,0.95)');
+  assert.equal(L.LAND_STYLE.field.fill, 'rgba(134,239,172,0.10)');
+  assert.equal(L.LAND_STYLE.field.widthPx, 1.2);
+});
+
+test('farmlands: dashed outline only, never filled', () => {
+  assert.equal(L.LAND_STYLE.farmland.fill, 'none');
+  assert.equal(L.LAND_STYLE.farmland.widthPx, 1);
+  assert.deepEqual(L.LAND_STYLE.farmland.dash, [3, 2]);
+});
+
+test('screen-pixel sizes for the zoomable map stay constant at every zoom', () => {
+  assert.equal(L.mapWidth(1.2), 'calc(1.2px / var(--map-zoom, 1))');
+  assert.equal(L.mapDash([3, 2]), 'calc(3px / var(--map-zoom, 1)) calc(2px / var(--map-zoom, 1))');
+  assert.equal(L.svgDash([3, 2]), '3,2');
+});

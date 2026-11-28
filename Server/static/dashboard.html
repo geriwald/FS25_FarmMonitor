@@ -3299,6 +3299,7 @@
 <script src="/lib/assistant.js"></script>
 <script src="/lib/historycharts.js"></script>
 <script src="/lib/vehicleicons.js"></script>
+<script src="/lib/landstyle.js"></script>
 <script src="/lib/fieldminimap.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
@@ -4670,10 +4671,11 @@ function _fieldMiniMapHtml(f) {
   const fr = FieldMiniMap.frame(rings, { size: FIELD_MINIMAP_PX, margin: 0.12, minMarginM: 15 });
   if (!fr) return '';
   const key = String(f.farmlandId);
+  const { field: fs, farmland: ls } = LandStyle.LAND_STYLE;
   const parcel = FieldMiniMap.paths(pfState.farmlands?.outlines?.[key], fr)
-    .map(d => `<path d="${d}" fill="none" stroke="${PFMap.ownerColor(pfState.farmlands?.owners?.[key])}" stroke-width="1" stroke-dasharray="3,2" fill-rule="evenodd"/>`).join('');
+    .map(d => `<path d="${d}" fill="${ls.fill}" stroke="${PFMap.ownerColor(pfState.farmlands?.owners?.[key])}" stroke-width="${ls.widthPx}" stroke-dasharray="${LandStyle.svgDash(ls.dash)}" fill-rule="evenodd"/>`).join('');
   const field = FieldMiniMap.paths(rings, fr)
-    .map(d => `<path d="${d}" fill="rgba(134,239,172,0.10)" stroke="rgba(134,239,172,0.95)" stroke-width="1.2" fill-rule="evenodd"/>`).join('');
+    .map(d => `<path d="${d}" fill="${fs.fill}" stroke="${fs.stroke}" stroke-width="${fs.widthPx}" fill-rule="evenodd"/>`).join('');
   const label = _esc(t('fields.miniMapOpen', { id: f.id }));
   return `<svg class="field-minimap" width="${FIELD_MINIMAP_PX}" height="${FIELD_MINIMAP_PX}" viewBox="0 0 ${FIELD_MINIMAP_PX} ${FIELD_MINIMAP_PX}"
     role="button" tabindex="0" aria-label="${label}" onclick="openFieldOnMap('${_esc(key)}')"
@@ -7056,12 +7058,14 @@ function renderGroundFields() {
     if (!loops.length) continue;
     const d = _loopsToPath(loops);
     const owner = layer.owners?.[key];
-    const color = owner === 'own' ? 'rgba(134,239,172,0.95)' : 'rgba(180,180,180,0.45)';
+    const fs = LandStyle.LAND_STYLE.field;
+    const color = owner === 'own' ? fs.stroke : 'rgba(180,180,180,0.45)';
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
-    path.setAttribute('fill', owner === 'own' ? 'rgba(134,239,172,0.10)' : 'none');
+    path.setAttribute('fill', owner === 'own' ? fs.fill : 'none');
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
+    path.style.strokeWidth = LandStyle.mapWidth(owner === 'own' ? fs.widthPx : 0.6);
     path.classList.toggle('own', owner === 'own');
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${t('fields.fieldNum', { id })}${pfState.workedArea[id] != null ? ' – ' + fmtArea(pfState.workedArea[id]) : ''}${owner === 'own' ? _pfTooltipLine(id) : ''}`;
@@ -7112,10 +7116,12 @@ function renderFarmlandOutlines() {
     const color = PFMap.ownerColor(owner);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', _loopsToPath(loops));
-    // A farmland only marks out land: outline only, no fill.
-    path.setAttribute('fill', 'none');
+    // A farmland only marks out land: dashed outline, no fill (LandStyle).
+    const ls = LandStyle.LAND_STYLE.farmland;
+    path.setAttribute('fill', ls.fill);
     path.setAttribute('stroke', color);
-    if (PFMap.ownerDashed(owner)) path.setAttribute('stroke-dasharray', '3,2');
+    path.style.strokeWidth = LandStyle.mapWidth(ls.widthPx);
+    path.style.strokeDasharray = LandStyle.mapDash(ls.dash);
     path.classList.toggle('own', owner === 'own');
     const field = fieldByFarmland[id];
     const lbl = PFMap.plotLabel('farmlands', id, field);
