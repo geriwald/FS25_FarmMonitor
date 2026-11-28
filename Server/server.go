@@ -119,7 +119,7 @@ func settingsPath() string {
 func handleSettings() http.HandlerFunc {
 	path := settingsPath()
 
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 
 		switch r.Method {
@@ -150,7 +150,7 @@ func handleSettings() http.HandlerFunc {
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
-	}
+	})
 }
 
 func savegamePath(savegameID string) string {
@@ -423,7 +423,7 @@ func readModVersion(dataDir string) string {
 }
 
 func handlePerfExport(dataDir string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method != http.MethodPost {
 			http.Error(w, "POST only", http.StatusMethodNotAllowed)
@@ -465,11 +465,11 @@ func handlePerfExport(dataDir string) http.HandlerFunc {
 			return
 		}
 		json.NewEncoder(w).Encode(map[string]string{"path": exportPath})
-	}
+	})
 }
 
 func handleModConfig(dataDir string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 
 		switch r.Method {
@@ -492,7 +492,7 @@ func handleModConfig(dataDir string) http.HandlerFunc {
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
-	}
+	})
 }
 
 // --- commands.xml shared types + atomic appender ---------------------------
@@ -581,7 +581,7 @@ func handleCommand(dataDir string) http.HandlerFunc {
 		Layers          string `json:"layers,omitempty"`  // for soilScan.setLayers (comma-separated)
 	}
 
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
@@ -623,7 +623,7 @@ func handleCommand(dataDir string) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"id": cmd.ID})
-	}
+	})
 }
 
 // ---------------------------------------------------------------------------
