@@ -1,0 +1,46 @@
+# Map view: AI worker roads — design
+
+Date: 2026-11-28. Status: decided by the session, pending Géraud's review. Source: `fs25-ai-network` (Python tools `read_splines.py`, `world_splines.py`, `build_svg.py`), which Géraud asked to integrate into FarmMonitor.
+
+## Problem
+
+AI workers and AutoDrive-less helpers drive along the map's AI splines. Where the network is broken into separate parts, a worker sent from one part cannot reach a field in another. The Python tool draws the network over the overview image, one colour per connected part. FarmMonitor's Map view should offer the same as a layer, and keep the road graph for later route distances (Contracts v3).
+
+## What the Python tool does (read on 2026-11-28)
+
+- `read_splines.py` decrypts the map's `.i3d.shapes` file with the cipher of Donkie/I3DShapesTool and a 16-word key table per seed (`i3d_key.json`), and extracts every spline's control points.
+- `world_splines.py` walks `map.i3d` and places each spline in world space with the GIANTS transform order (T · Rz · Ry · Rx · S).
+- `build_svg.py` keeps the splines whose path contains `/splines/ai/`, links two splines when an endpoint of one lies within 4 m of any point of the other (points densified every 2 m), and colours each connected part.
+- On the Alps map: 635 splines in the scene, of which 192 are AI splines (3,350 control points) in **33 connected parts** (sizes 56, 40, 22, 12, 12, 12, 4, 2, 2, 2…). 399 are traffic splines, which NPC cars use and workers do not.
+
+## Decisions
+
+1. **The mod extracts the roads at runtime; the server does not decrypt game files.** The map is already loaded in the game, so the mod can find the AI spline group in the scene and sample each spline with the engine (`getSplineLength`, `getSplinePosition`). This avoids shipping a decryption key table in a public, MIT-licensed repository that may go upstream; it works the same for base maps, zipped mod maps and folder maps, with no `-game` flag; and it reads exactly the curves the AI uses. The Python tool stays the reference that defines the expected result.
+2. **How the group is found is checked at runtime first.** A one-off diagnostic, built like the earlier ones, lists the candidate nodes (a transform group named `ai` under `splines`, and whatever `g_currentMission.aiSystem` holds), so the export does not rely on a guessed name. If no runtime path exists, the fallback is the Python port in Go, decided again with Géraud because of the key table.
+3. **Export format.** `aiRoads.json`, written once per session (the network does not change while playing): `{ "savegameId", "mapId", "splines": [ { "id", "name", "path", "length", "points": [[x, z], …] } ] }`, each spline sampled every 2 m along its length, world coordinates rounded to 0.1 m.
+4. **The server builds the graph and the parts.** Go reads `aiRoads.json` and computes, per request and without state: the parts with the Python rule (endpoint within 4 m of any point of another spline); a graph with one node per spline endpoint, merged when endpoints are within 4 m, and junction nodes where an endpoint meets another spline mid-way, which splits that spline into two edges; edge lengths along the polyline. Points are simplified for drawing with Douglas–Peucker at 1 m.
+5. **Endpoint.** `GET /api/map/ai-roads` returns `{ "savegameId", "parts": [ { "id", "splines", "lengthM" } ], "splines": [ { "id", "name", "part", "points" } ], "graph": { "nodes": [ { "id", "x", "z" } ], "edges": [ { "from", "to", "spline", "lengthM" } ] } }`. Parts are numbered by size, largest first, as in the Python legend. A 404 means the mod has not exported the roads yet.
+6. **Rendering.** A "AI worker roads" layer in the Map view, off by default, drawn as SVG polylines in the existing map coordinate system, one colour per part with the Python palette (golden-ratio hue steps, part 1 first). The legend lists the parts with their spline count, and hovering a road shows its spline name and part. Traffic splines are not drawn.
+7. **The graph is served but not used yet.** Contracts v3 (road distances) will compute shortest paths on `graph`; that work is out of scope here.
+
+## Test oracles
+
+- Go, on a fixture of the 192 Alps AI splines taken from the Python tool's output (`world.json`, x and z only): 192 splines, 33 parts with sizes 56, 40, 22, 12, 12, 12, 4, 2, 2, 2 and the smaller ones, the same as `build_svg.components`.
+- Go, synthetic: two splines meeting end to end form one part and one shared node; a spline ending on the middle of another splits it into two edges at a junction node; a gap of 5 m keeps two parts; Douglas–Peucker removes collinear points and keeps corners.
+- Lua: the export samples a mock spline every 2 m and rounds to 0.1 m, and writes once per session.
+- In game, on the Alps map: `aiRoads.json` holds 192 splines, and `/api/map/ai-roads` gives 33 parts with the same sizes as the Python tool.
+
+## Acceptance criteria
+
+- `tests/run-all.sh` passes, with every oracle above as a test.
+- The layer draws the Alps network with 33 colours, and toggling it does not disturb the other layers.
+- No decryption code or key table enters the repository.
+
+## Out of scope
+
+Route distances and shortest paths (Contracts v3), traffic and pedestrian splines, AutoDrive and Courseplay networks, editing the network, and the Python tool's place labels.
+
+## Open questions
+
+1. Does the scene keep the AI splines under a findable node at runtime (decision 2)? The diagnostic answers it.
+2. Should the 4 m link tolerance follow the engine's own rule for AI spline connections, if the runtime exposes one?
