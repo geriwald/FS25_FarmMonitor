@@ -11,8 +11,8 @@ The Animals view already shows, per husbandry, a bar for each food group, water,
 - `husbandries.json` gives stock and capacity per food group, straw, water and outputs, plus `numAnimals`, `maxAnimals` and `health`. It gives no consumption rate, no age, and no reproduction state.
 - `animalFood.json` gives the food groups per animal type, with `consumptionType` (SERIAL or PARALLEL), `eatWeight` and `productionWeight`.
 - `goods.json` gives the selling stations and prices per fill type. Egg pallets are attributed to their coop through `storageLocations[].uniqueId = "pallets_<husbandry uniqueId>"`.
-- The history (`fs25-farm-history/history/<savegameId>/husbandries.jsonl`) gives measured rates. Over one game day, 20 cows used 2,217 L of straw and produced 3,500 L of milk. 101 chickens ate 505 L of grain over one game day. The chicken count went from 101 to 201 at the month change, which looks like reproduction.
-- Three traps exist in this data. First, the cow trough level rises by 146 L per hour because the GEA feeding robot refills it from a store that is not exported, so trough deltas do not measure food consumption there. Second, consumption is booked every game hour, but the hour that opens day 8 shows a step four to five times larger than the others, for a cause not yet known, so rates must be measured over whole days and not extrapolated from one hour. Third, neither building on this map exports water, so water autonomy is not always computable. The history also holds out-of-order rows after a reload, so rows must be sorted by game time and deduplicated.
+- The history (`fs25-farm-history/history/<savegameId>/husbandries.jsonl`) gives measured rates. Per hourly tick, 20 cows used about 79 L of straw and produced 125 L of milk, and 101 chickens ate 21 L of grain. The chicken count went from 101 to 201 at the month change, which looks like reproduction.
+- Three traps exist in this data. First, the cow trough level rises by 146 L per hour because the GEA feeding robot refills it from a store that is not exported, so trough deltas do not measure food consumption there. Second, consumption is booked once per game hour, but the hour from day 7 at 23:01 to day 8 at 00:00 booked five ticks at once (395 L of straw, 625 L of milk), at the month change, for a cause not yet known. A rate taken from the endpoints of a one-day window counts those extra ticks: it gave 2,217 L of straw and 3,500 L of milk per day, 14 % more than the game's own rates (79.17 and 125 L/h, exported later). The measure is therefore the median amount per hourly tick over the window, times 24. Third, neither building on this map exports water, so water autonomy is not always computable. The history also holds out-of-order rows after a reload, so rows must be sorted by game time and deduplicated.
 - The in-game calendar (`daysPerPeriod`, `monotonicDay`) is exported in `farm.json` only by the local branch `geraud`, which is not upstream.
 
 ## Decisions
@@ -58,9 +58,10 @@ The existing card gains, without layout changes, a "days left" label at the end 
 
 Frozen real files go to `Server/testdata/animals/`. They are `husbandries.json`, `animalFood.json` and `goods.json` from the Alps savegame of 2026-11-26, plus a trimmed `husbandries.jsonl` covering game days 7 and 8. The tests check the following figures.
 
-- 101 chickens use 505 L of grain from day 6 at 23:00 to day 7 at 23:01, and the measured rate matches the nominal rate within 15 %.
-- 20 cows use 2,217 L of straw from day 7 at 07:02 to day 8 at 07:01. With 17,530 L in stock, the barn has 7.9 days of straw.
-- 20 cows produce 3,500 L of milk per day. At 2.7719 €/L at the Fromagerie Erlengrat, that is 9,702 € per day.
+- 101 chickens use 21 L of grain per hourly tick from day 6 at 23:00 to day 7 at 23:01, i.e. 504 L per day.
+- 20 cows use about 79 L of straw per hourly tick from day 7 at 07:02 to day 8 at 07:01, i.e. about 1,900 L per day, although the window's endpoints say 2,217 L. With 17,530 L in stock, the barn has about 9.2 days of straw.
+- A synthetic history of 10 L per tick with one hour booking five ticks gives 240 L per day, not the 280 L the endpoints would give.
+- 20 cows produce 125 L of milk per hourly tick, i.e. 3,000 L per day. At 2.7719 €/L at the Fromagerie Erlengrat, that is about 8,316 € per day.
 - The cow trough rises under the feeding robot, so the measured food rate is rejected and the barn's `foodDays` comes from the nominal rate only.
 - A synthetic pig building with one empty PARALLEL group reports that group as limiting with 0 days.
 - Out-of-order and duplicate history rows give the same rates as the cleaned rows.
