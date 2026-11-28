@@ -1511,7 +1511,9 @@ end
 function FarmMonitor:collectBuildings()
     local result = FarmMonitor.arr()
     for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
-        if placeable.spec_fence == nil then
+        -- Fences are no buildings: FS25 has both PlaceableFence and
+        -- PlaceableNewFence (spec_newFence), the latter used by placed fences.
+        if placeable.spec_fence == nil and placeable.spec_newFence == nil then
             local ok, areas, source = pcall(FarmMonitor.placeableAreas, FarmMonitor, placeable)
             if not ok then areas, source = FarmMonitor.arr(), "none" end
 

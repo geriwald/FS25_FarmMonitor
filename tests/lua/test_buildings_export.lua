@@ -95,8 +95,11 @@ local station = placeable("c_station", {
     spec_hotspots = { mapHotspots = { { worldX = 640.04, worldZ = -12.36 } } },
 })
 local fence = placeable("d_fence", { spec_fence = {} })
+-- FS25 also has PlaceableNewFence (spec_newFence): the Alps savegame's fences
+-- use it and slipped through a spec_fence-only filter.
+local newFence = placeable("e_newfence", { spec_newFence = {} })
 g_currentMission = {
-    placeableSystem = { placeables = { yard, station, fence, shed } },
+    placeableSystem = { placeables = { yard, station, fence, newFence, shed } },
     getFarmId = function() return 1 end,
 }
 
