@@ -137,3 +137,15 @@ test('a legend entry needs an id that no layer uses', () => {
   const r = withLegends();
   assert.throws(() => r.registerLegend({ id: 'fields', order: 1, labelKey: 'x', legend: () => '', when: [] }), /fields/);
 });
+
+// ── Panel and legend sheet UI state (fm_mapUi) ────────────────────────────
+
+test('UI state: defaults, round trip, and broken or foreign values ignored', () => {
+  const d = M.loadUiState(null);
+  assert.deepEqual(d, { legendOpen: [], sheetOpen: false, sheetAll: false, soilScanMode: 'owned' });
+  const s = { legendOpen: ['fields', 'vehicles'], sheetOpen: true, sheetAll: true, soilScanMode: 'all' };
+  assert.deepEqual(M.loadUiState(M.saveUiState(s)), s);
+  assert.deepEqual(M.loadUiState('{not json'), d);
+  assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: 'x', sheetOpen: 'yes', soilScanMode: 'everything' })), d);
+  assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: ['a', 3] })).legendOpen, ['a']);
+});
