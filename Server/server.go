@@ -129,7 +129,7 @@ func handleSettings() http.HandlerFunc {
 				w.Write([]byte("{}"))
 				return
 			}
-			w.Write(data)
+			w.Write(redactSettings(data))
 
 		case http.MethodPut:
 			var raw json.RawMessage
@@ -141,11 +141,18 @@ func handleSettings() http.HandlerFunc {
 				http.Error(w, "cannot create config dir", http.StatusInternalServerError)
 				return
 			}
-			if err := os.WriteFile(path, raw, 0644); err != nil {
+			// The browser never holds the assistant API key: keep the stored one.
+			stored, _ := os.ReadFile(path)
+			merged, err := mergeSettings(stored, raw)
+			if err != nil {
+				http.Error(w, "invalid JSON", http.StatusBadRequest)
+				return
+			}
+			if err := os.WriteFile(path, merged, 0600); err != nil {
 				http.Error(w, "cannot write settings", http.StatusInternalServerError)
 				return
 			}
-			w.Write(raw)
+			w.Write(redactSettings(merged))
 
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -1657,6 +1664,14 @@ func main() {
 	historyRec := startHistory(historyConfig{Enabled: *history, Dir: *historyDir, SourceDir: dataDir})
 	mux.HandleFunc("/api/history/{source}", handleHistory(*historyDir, historyRec))
 	mux.HandleFunc("/api/contracts", handleContracts(dataDir))
+	asst := newAssistant(assistantConfig{
+		SettingsPath: settingsPath(),
+		DataDir:      dataDir,
+		Mux:          mux,
+		Endpoints:    assistantEndpoints,
+	})
+	mux.HandleFunc("/api/assistant/status", asst.statusHandler())
+	mux.HandleFunc("/api/assistant/chat", asst.chatHandler())
 	mux.HandleFunc("/api/savegame/{savegameId}", handleSavegame())
 	mux.HandleFunc("/api/command", handleCommand(dataDir))
 	soilPres := newSoilPresence(dataDir)
