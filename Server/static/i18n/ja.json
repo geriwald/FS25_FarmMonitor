@@ -344,6 +344,11 @@
     "pfNitrogenTip": "120 未満 → 80 未満 → 40 未満 kg/ha",
     "pfSoil": "土壌タイプ",
     "pfUnsampled": "斜線: 未サンプリング",
+    "pfLegend": {
+      "phBelow": "pH {{v}} 未満",
+      "limeFrom": "{{l}} l/ha 以上",
+      "nitrogenBelow": "{{kg}} kg N/ha 未満"
+    },
     "farmlandNum": "農地 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "拡大",

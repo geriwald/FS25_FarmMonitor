@@ -344,6 +344,11 @@
     "pfNitrogenTip": "below 120 → below 80 → below 40 kg/ha",
     "pfSoil": "Soil type",
     "pfUnsampled": "hatched: not sampled",
+    "pfLegend": {
+      "phBelow": "pH below {{v}}",
+      "limeFrom": "from {{l}} l/ha",
+      "nitrogenBelow": "below {{kg}} kg N/ha"
+    },
     "farmlandNum": "Farmland {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Zoom in",

@@ -65,6 +65,24 @@
     return best ? best.color : null;
   }
 
+  // Legend of a PF layer in real units, one entry per band, in drawing
+  // order (mildest first). pH and nitrogen states follow the server's
+  // pfPH and pfNitrogenKg; a band below state t holds values under t's.
+  const phOfState = st => 4.5 + Math.max(0, st - 1) * 0.125;
+  const nitrogenOfState = st => Math.max(0, st - 1) * 5;
+  function legendSpec(name, legend, limeLPerStep) {
+    if (name === 'pf_soil') return { kind: 'categories', items: (legend || []).map(e => ({ value: e.value, color: e.color })) };
+    const bound = {
+      pf_ph: b => phOfState(b.t),
+      pf_nitrogen: b => nitrogenOfState(b.t),
+      pf_lime: b => (b.t + 1) * (limeLPerStep || 730),
+    }[name];
+    return {
+      kind: 'bands',
+      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' ? null : legendColor(legend, b.t - 1) })),
+    };
+  }
+
   function ownerColor(owner) {
     return OWNER_COLORS[owner] || OWNER_COLORS.forSale;
   }
@@ -117,7 +135,7 @@
     }).sort((a, b) => area(b) - area(a));
   }
 
-  const api = { PF_BANDS, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  const api = { PF_BANDS, legendSpec, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

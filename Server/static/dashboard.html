@@ -6960,7 +6960,34 @@ function renderPFLayer(name, layer) {
     _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)', 1);
   }
   pfState.steps[name] = stepHtml;
+  pfState.layers[name] = { legend: layer.legend, limeLPerHaPerStep: layer.limeLPerHaPerStep };
   if (steps) steps.innerHTML = stepHtml;
+  // The Legend card shows this layer's bands once their colours are known.
+  buildLegendSheet();
+}
+
+// Legend of a PF layer for the map's Legend card: each band with its bound
+// in real units (pH, l/ha, kg N/ha) or each soil type by name, then the
+// hatching of unsampled soil.
+const _PF_HATCH = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')`;
+function _pfLegendHtml(name) {
+  const cached = pfState.layers[name];
+  if (!cached) return '';
+  const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep);
+  const fmt = v => v.toLocaleString(i18next.language || undefined, { maximumFractionDigits: 2 });
+  const item = (color, text, opacity = 1) => `<div class="legend-item"><span class="legend-bar" style="background:${color};opacity:${opacity}"></span><span>${text}</span></div>`;
+  let html = '';
+  if (spec.kind === 'categories') {
+    html = spec.items.map(e => item(e.color, _soilTypeName(e.value), 0.8)).join('');
+  } else {
+    const label = {
+      pf_ph: b => t('map.pfLegend.phBelow', { v: fmt(b.bound) }),
+      pf_lime: b => t('map.pfLegend.limeFrom', { l: fmt(b.bound) }),
+      pf_nitrogen: b => t('map.pfLegend.nitrogenBelow', { kg: fmt(b.bound) }),
+    }[name];
+    html = spec.bands.map(b => item(b.color || PF_LIME_COLOR, label(b), 0.6)).join('');
+  }
+  return html + item(_PF_HATCH, t('map.pfUnsampled'));
 }
 
 // PF layers are clipped to the fields when the Fields layer is on, and to
@@ -9934,6 +9961,7 @@ Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
   id: name, group: 'pf', order: 20 + i / 10, defaultOn: false, opacity: true,
   labelKey: PF_LAYER_META[name].labelKey,
   available: () => pfState.available,
+  legend: () => _pfLegendHtml(name),
   swatch: () => `<span class="legend-steps" id="pf-steps-${name}"${PF_LAYER_META[name].tooltipKey ? ` title="${t(PF_LAYER_META[name].tooltipKey)}"` : ''}>${pfState.steps[name] || ''}</span>`,
   onToggle: on => setPFLayerActive(name, on && pfState.available),
 }));

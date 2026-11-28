@@ -109,3 +109,22 @@ test('outlineLoops turns the server rings into map points, largest first', () =>
   assert.equal(loops[1].length, 3);
   assert.deepEqual(P.outlineLoops(undefined, toMap), []);
 });
+
+test('legendSpec gives each PF band its bound in real units, mildest first', () => {
+  const legend = [{ value: 8, color: '#a' }, { value: 12, color: '#b' }, { value: 16, color: '#c' }];
+  const ph = P.legendSpec('pf_ph', legend);
+  assert.equal(ph.kind, 'bands');
+  // Bands below states 17, 13 and 9: pH under 6.5, 6.0 and 5.5.
+  assert.deepEqual(ph.bands.map(b => b.bound), [6.5, 6, 5.5]);
+  assert.deepEqual(ph.bands.map(b => b.color), ['#c', '#b', '#a']);
+  // Lime: more than 0, 3 and 7 steps of 730 l/ha.
+  assert.deepEqual(P.legendSpec('pf_lime', null, 730).bands.map(b => b.bound), [730, 2920, 5840]);
+  // Nitrogen: under 120, 80 and 40 kg/ha.
+  assert.deepEqual(P.legendSpec('pf_nitrogen', legend).bands.map(b => b.bound), [120, 80, 40]);
+});
+
+test('legendSpec lists the soil types the server sends', () => {
+  const spec = P.legendSpec('pf_soil', [{ value: 1, color: '#1' }, { value: 3, color: '#3' }]);
+  assert.equal(spec.kind, 'categories');
+  assert.deepEqual(spec.items, [{ value: 1, color: '#1' }, { value: 3, color: '#3' }]);
+});

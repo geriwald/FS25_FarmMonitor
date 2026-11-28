@@ -344,6 +344,11 @@
     "pfNitrogenTip": "120 alatt → 80 alatt → 40 alatt kg/ha",
     "pfSoil": "Talajtípus",
     "pfUnsampled": "sraffozott: nincs mintavétel",
+    "pfLegend": {
+      "phBelow": "pH {{v}} alatt",
+      "limeFrom": "{{l}} l/ha-tól",
+      "nitrogenBelow": "{{kg}} kg N/ha alatt"
+    },
     "farmlandNum": "{{id}}. földterület",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Nagyítás",

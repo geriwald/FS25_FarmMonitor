@@ -344,6 +344,11 @@
     "pfNitrogenTip": "sub 120 → sub 80 → sub 40 kg/ha",
     "pfSoil": "Tip de sol",
     "pfUnsampled": "hașurat: neeșantionat",
+    "pfLegend": {
+      "phBelow": "pH sub {{v}}",
+      "limeFrom": "de la {{l}} l/ha",
+      "nitrogenBelow": "sub {{kg}} kg N/ha"
+    },
     "farmlandNum": "Teren {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Mărire",

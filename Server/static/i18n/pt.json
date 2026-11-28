@@ -344,6 +344,11 @@
     "pfNitrogenTip": "abaixo de 120 → abaixo de 80 → abaixo de 40 kg/ha",
     "pfSoil": "Tipo de solo",
     "pfUnsampled": "tracejado: não amostrado",
+    "pfLegend": {
+      "phBelow": "pH abaixo de {{v}}",
+      "limeFrom": "a partir de {{l}} l/ha",
+      "nitrogenBelow": "abaixo de {{kg}} kg N/ha"
+    },
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Aproximar",

@@ -344,6 +344,11 @@
     "pfNitrogenTip": "120 altı → 80 altı → 40 altı kg/ha",
     "pfSoil": "Toprak türü",
     "pfUnsampled": "taralı: numune yok",
+    "pfLegend": {
+      "phBelow": "pH {{v}} altında",
+      "limeFrom": "{{l}} l/ha ve üzeri",
+      "nitrogenBelow": "{{kg}} kg N/ha altında"
+    },
     "farmlandNum": "Arazi {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Yakınlaştır",

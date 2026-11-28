@@ -344,6 +344,11 @@
     "pfNitrogenTip": "pod 120 → pod 80 → pod 40 kg/ha",
     "pfSoil": "Typ půdy",
     "pfUnsampled": "šrafováno: neodebráno",
+    "pfLegend": {
+      "phBelow": "pH pod {{v}}",
+      "limeFrom": "od {{l}} l/ha",
+      "nitrogenBelow": "pod {{kg}} kg N/ha"
+    },
     "farmlandNum": "Pozemek {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Přiblížit",
