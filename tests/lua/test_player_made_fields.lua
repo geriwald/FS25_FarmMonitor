@@ -79,6 +79,36 @@ eq(f.area, 4.66, "farmland area")
 eq(f.cx < 0, true, "centre inside the farmland")
 eq(f.polygon, nil, "no polygon")
 
+-- Map fields take the same majority as player-made ones, rather than the
+-- crop at their centre (field 53 read WHEAT at its centre while the game
+-- saved OAT ready, 2026-11-28). Farmland 51 has a Field: wheat at stage 4
+-- everywhere on its cells.
+local idx, gs = FarmMonitor:farmlandMajorityFruit(51)
+eq(idx, WHEAT, "majority crop of a map field's farmland")
+eq(gs, 4, "its majority stage")
+eq(FarmMonitor:farmlandMajorityFruit(60), nil, "farmlands of other farms are not sampled")
+
+-- collectFields: field 51's centre reads barley, its cells are wheat; the
+-- majority wins.
+g_farmlandManager.farmlands[51].field = {
+    getCenterOfFieldWorldPosition = function() return 16, -16 end,
+    areaHa = 0.1,
+}
+local centreRead = FSDensityMapUtil.getFruitTypeIndexAtWorldPos
+FSDensityMapUtil.getFruitTypeIndexAtWorldPos = function(x, z)
+    if x == 16 and z == -16 then return BARLEY, 2 end
+    return centreRead(x, z)
+end
+local ok, fields = pcall(FarmMonitor.collectFields, FarmMonitor)
+eq(ok, true, "collectFields runs: " .. tostring(fields))
+if ok then
+    local f51
+    for _, f in ipairs(fields) do if f.farmlandId == 51 then f51 = f end end
+    eq(f51 and f51.fruitType, "WHEAT", "map field: majority crop, not the centre")
+    eq(f51 and f51.growthStage, 4, "map field: majority stage")
+end
+FSDensityMapUtil.getFruitTypeIndexAtWorldPos = centreRead
+
 -- A player-made farmland with only empty cells has no crop.
 FSDensityMapUtil.getFruitTypeIndexAtWorldPos = function(x, z) if x < 0 then return 0, 0 end return WHEAT, 4 end
 FarmMonitor.playerMadeCells = nil

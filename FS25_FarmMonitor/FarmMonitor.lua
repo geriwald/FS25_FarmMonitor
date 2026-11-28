@@ -4295,11 +4295,11 @@ end
 FarmMonitor.PLAYER_FIELD_CELL = 8
 FarmMonitor.playerMadeCells = nil -- { key = "55,57", cells = { [id] = { {x, z}, … } } }
 
-local function playerMadeFarmlands(farmId)
+local function ownedFarmlands(farmId, withoutField)
     local list = {}
     for _, farmland in pairs(g_farmlandManager.farmlands or {}) do
-        if farmland ~= nil and farmland.showOnFarmlandsScreen and farmland.field == nil
-            and farmland.farmId == farmId then
+        if farmland ~= nil and farmland.showOnFarmlandsScreen and farmland.farmId == farmId
+            and (not withoutField or farmland.field == nil) then
             table.insert(list, farmland)
         end
     end
@@ -4307,7 +4307,9 @@ local function playerMadeFarmlands(farmId)
     return list
 end
 
-local function playerMadeCells(farmlands)
+-- Grid cells of every owned farmland, found once from the farmland map and
+-- cached until the set of owned farmlands changes.
+local function ownedFarmlandCells(farmlands)
     local ids, wanted = {}, {}
     for _, f in ipairs(farmlands) do
         table.insert(ids, tostring(f.id))
@@ -4333,6 +4335,44 @@ local function playerMadeCells(farmlands)
     return cells
 end
 
+-- Majority crop of a farmland's cells, empty cells ignored, then that crop's
+-- majority stage, and the centre of the cropped cells.
+local function majorityFruit(cells)
+    local counts, total, sx, sz, n = {}, {}, 0, 0, 0
+    for _, c in ipairs(cells or {}) do
+        local ftIdx, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(c[1], c[2])
+        if ftIdx ~= nil and ftIdx > 0 then
+            counts[ftIdx] = counts[ftIdx] or {}
+            counts[ftIdx][gs or 0] = (counts[ftIdx][gs or 0] or 0) + 1
+            total[ftIdx] = (total[ftIdx] or 0) + 1
+            sx, sz, n = sx + c[1], sz + c[2], n + 1
+        end
+    end
+    local bestFt, bestN = nil, 0
+    for idx, k in pairs(total) do
+        if k > bestN or (k == bestN and idx < bestFt) then bestFt, bestN = idx, k end
+    end
+    if bestFt == nil then return nil, nil, nil, nil end
+    local bestGs, gsN = 0, -1
+    for gs, k in pairs(counts[bestFt]) do
+        if k > gsN or (k == gsN and gs < bestGs) then bestGs, gsN = gs, k end
+    end
+    return bestFt, bestGs, sx / n, sz / n
+end
+
+-- Majority crop and stage of one of the farm's farmlands (nil for another
+-- farm's, or without a farmland map). Map fields use it too: their centre can
+-- miss the crop the game saved (field 53 read WHEAT at its centre, OAT ready
+-- in the savegame, 2026-11-28).
+function FarmMonitor:farmlandMajorityFruit(farmlandId)
+    if g_farmlandManager == nil or g_farmlandManager.getFarmlandIdAtWorldPosition == nil then return nil end
+    local farmlands = ownedFarmlands(g_currentMission:getFarmId(), false)
+    local cells = ownedFarmlandCells(farmlands)
+    if cells[farmlandId] == nil then return nil end
+    local ftIdx, gs = majorityFruit(cells[farmlandId])
+    return ftIdx, gs
+end
+
 -- Crop state of a fruit type at a growth stage, as in fields.json.
 local function fruitState(ft, gs)
     return {
@@ -4351,30 +4391,14 @@ end
 function FarmMonitor:collectPlayerMadeFields()
     local result = FarmMonitor.arr()
     if g_farmlandManager == nil or g_farmlandManager.getFarmlandIdAtWorldPosition == nil then return result end
-    local farmlands = playerMadeFarmlands(g_currentMission:getFarmId())
+    local farmId = g_currentMission:getFarmId()
+    local farmlands = ownedFarmlands(farmId, true)
     if #farmlands == 0 then return result end
-    local cells = playerMadeCells(farmlands)
+    local cells = ownedFarmlandCells(ownedFarmlands(farmId, false))
     for _, farmland in ipairs(farmlands) do
-        local counts, total, sx, sz, n = {}, {}, 0, 0, 0
-        for _, c in ipairs(cells[farmland.id] or {}) do
-            local ftIdx, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(c[1], c[2])
-            if ftIdx ~= nil and ftIdx > 0 then
-                counts[ftIdx] = counts[ftIdx] or {}
-                counts[ftIdx][gs or 0] = (counts[ftIdx][gs or 0] or 0) + 1
-                total[ftIdx] = (total[ftIdx] or 0) + 1
-                sx, sz, n = sx + c[1], sz + c[2], n + 1
-            end
-        end
-        local bestFt, bestN = nil, 0
-        for idx, k in pairs(total) do
-            if k > bestN or (k == bestN and idx < bestFt) then bestFt, bestN = idx, k end
-        end
+        local bestFt, bestGs, cx, cz = majorityFruit(cells[farmland.id])
         local state = nil
         if bestFt ~= nil then
-            local bestGs, gsN = 0, -1
-            for gs, k in pairs(counts[bestFt]) do
-                if k > gsN or (k == gsN and gs < bestGs) then bestGs, gsN = gs, k end
-            end
             local ft = g_fruitTypeManager:getFruitTypeByIndex(bestFt)
             if ft ~= nil then state = fruitState(ft, bestGs) end
         end
@@ -4385,8 +4409,8 @@ function FarmMonitor:collectPlayerMadeFields()
             "farmlandId",       farmland.id or 0,
             "owned",            true,
             "playerMade",       true,
-            "cx",               n > 0 and (MathUtil.round(sx / n * 10) / 10) or nil,
-            "cz",               n > 0 and (MathUtil.round(sz / n * 10) / 10) or nil,
+            "cx",               cx and (MathUtil.round(cx * 10) / 10) or nil,
+            "cz",               cz and (MathUtil.round(cz * 10) / 10) or nil,
             "area",             MathUtil.round((farmland.areaInHa or 0) * 100) / 100,
             "fruitType",        state.name,
             "fruitTitle",       state.title,
@@ -4482,8 +4506,14 @@ function FarmMonitor:collectFields()
             local seedLph              = nil
             local seedTotal            = nil
 
-            if cx ~= nil then
-                local ftIdx, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(cx, cz)
+            -- Owned fields: the majority crop and stage of the farmland's cells,
+            -- the centre read only as a fallback (it can miss the crop).
+            local ftIdx, gs = nil, nil
+            if owned then ftIdx, gs = self:farmlandMajorityFruit(farmland.id) end
+            if ftIdx == nil and cx ~= nil then
+                ftIdx, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(cx, cz)
+            end
+            do
                 if ftIdx ~= nil and ftIdx > 0 then
                     fruitTypeIndex = ftIdx
                     local ft = g_fruitTypeManager:getFruitTypeByIndex(ftIdx)
