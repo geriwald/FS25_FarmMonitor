@@ -29,13 +29,15 @@ engine, which already knows the real geometry through its colliders.
   `VehicleDebug.lua`, Dukefarming/FS25-lua-scripting).
   `RaycastUtil.raycastClosest(x, y, z, dx, dy, dz, dist, mask)` returns
   `objectId, x, y, z, …` (`VehicleSystem.lua:842`).
+- The raycast callback runs synchronously, inside the call:
+  `VehicleCamera.lua` reads its result right after `raycastClosest`. With
+  `raycastAll`, returning true from the callback goes on down the ray.
 - `CollisionFlag.BUILDING`, `STATIC_OBJECT`, `TERRAIN` exist
   (`HumanSounds.lua:49`, `PlaceableHusbandryAnimals.lua:1096`).
 - The GEA barn's collision mesh covers the whole building, walls and roof,
   up to 7.8 m (decoded offline, for this check only).
 
 Not confirmed, to be checked in game first (step 1 of the plan):
-- whether the callback runs synchronously, inside the raycast call;
 - whether every building has a roof collider (a building without one would
   give no hit and keep its current footprint);
 - which collision flags roofs carry across base-game and mod buildings.
