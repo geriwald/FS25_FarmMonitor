@@ -9980,6 +9980,8 @@ function initMapLayers() {
 
 const _legendBar = (color, key) => `<div class="legend-item"><span class="legend-bar" style="background:${color}"></span><span>${t(key)}</span></div>`;
 const _legendDot = (color, key) => `<div class="legend-item"><span class="legend-dot" style="background:${color}"></span><span>${t(key)}</span></div>`;
+// A legend line drawn as a short stroke: `stroke` is a CSS border-top value.
+const _legendStroke = (stroke, key) => `<div class="legend-item"><span style="display:inline-block;width:18px;height:0;border-top:${stroke};flex:none"></span><span>${t(key)}</span></div>`;
 
 mapLayers.register({ id: 'background', group: 'base', order: 0, defaultOn: true, labelKey: 'map.layer.background', opacity: true });
 Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
@@ -9999,6 +10001,7 @@ Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
 }));
 mapLayers.register({
   id: 'farmlands', group: 'land', order: 30, defaultOn: false, labelKey: 'map.layer.farmlands',
+  legend: () => _legendStroke(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'map.legendItem.farmland'),
   available: () => !!pfState.farmlands,
   onToggle: on => { if (on) { _farmlandSig = null; renderFarmlandOutlines(); } },
 });
@@ -10015,18 +10018,27 @@ mapLayers.register({
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
-  legend: () => _legendDot('#4ade80', 'map.buildingOwner.own') + _legendDot('#f59e0b', 'map.buildingOwner.other')
-    + _legendDot('#94a3b8', 'map.buildingOwner.map'),
+  // Fill = building, outline = owner (see the Ownership section).
+  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:${Buildings.BUILDING_FILL};border:1.5px solid ${Ownership.OWNERSHIP_COLORS.own};border-radius:2px"></span><span>${t('map.legendItem.building')}</span></div>`,
   // Redraw only when the drawn content changed, not on every SSE update.
   render: (g, data, ctx) => { if (Buildings.signature(data.buildings) !== _buildingsSig) renderBuildings(data.buildings, ctx.terrainSize); },
 });
 mapLayers.register({
   id: 'pens', group: 'buildings', order: 51, defaultOn: true, labelKey: 'map.layer.pens', parent: 'buildings',
+  legend: () => _legendStroke(`1.5px solid ${Ownership.OWNERSHIP_COLORS.own}`, 'map.legendItem.pen'),
   apply: vis => document.getElementById('layer-buildings').classList.toggle('hide-pens', !vis),
 });
 mapLayers.register({
   id: 'fences', group: 'buildings', order: 52, defaultOn: true, labelKey: 'map.layer.fences', parent: 'buildings',
+  legend: () => _legendStroke('1px solid rgba(203,213,225,0.6)', 'map.legendItem.fence'),
   apply: vis => document.getElementById('layer-buildings').classList.toggle('hide-fences', !vis),
+});
+// Yards: the clear and level areas around a building that has indoor areas
+// (material stores, levelled ground); off by default.
+mapLayers.register({
+  id: 'yards', group: 'buildings', order: 53, defaultOn: false, labelKey: 'map.layer.yards', parent: 'buildings',
+  legend: () => _legendStroke(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'map.legendItem.yard'),
+  apply: vis => document.getElementById('layer-buildings').classList.toggle('show-yards', vis),
 });
 mapLayers.register({
   id: 'vehicles', group: 'vehicles', order: 70, defaultOn: true, labelKey: 'fleet.legendSection',
@@ -10078,6 +10090,13 @@ function buildLegendSheet() {
       <button class="ls-close" onclick="openLegendSheet()" title="${t('common.close')}">×</button></div>
     <div class="ls-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
 }
+
+// Ownership: the shared palette of farmlands, buildings and pens.
+mapLayers.registerLegend({
+  id: 'ownership', order: 29, labelKey: 'map.group.ownership', when: ['farmlands', 'buildings', 'pens'],
+  legend: () => [['own', 'map.owner.own'], ['other', 'map.owner.other'], ['map', 'map.owner.map'], ['forSale', 'map.owner.forSale']]
+    .map(([k, key]) => _legendStroke(`2px solid ${Ownership.OWNERSHIP_COLORS[k]}`, key)).join(''),
+});
 
 function renderMap(data) {
   if (!data?.mapMeta) return;
