@@ -796,13 +796,16 @@ function FarmMonitor:collectMissions()
 end
 
 -- What a tool can sow (spec_sowingMachine.seeds) and harvest
--- (spec_cutter.fruitTypes), as crop names, for the strategy module. The
--- game stores these as lists of fruit type indices or as sets keyed by
--- index. nil for a vehicle that does neither.
+-- (spec_cutter.fruitTypes; for a mower, the crops of
+-- spec_mower.fruitTypeConverters), as crop names, for the strategy module.
+-- The game stores these as lists of fruit type indices, sets keyed by
+-- index, or lists of fruit type objects. nil for a vehicle that does
+-- neither.
 local function fruitNamesOf(set)
     local names = {}
     for k, v in pairs(set or {}) do
         local index = (v == true) and k or v
+        if type(index) == "table" then index = index.index end
         if type(index) == "number" and g_fruitTypeManager ~= nil then
             local ok, ft = pcall(g_fruitTypeManager.getFruitTypeByIndex, g_fruitTypeManager, index)
             if ok and ft ~= nil and ft.name ~= nil then names[ft.name] = true end
@@ -817,8 +820,13 @@ end
 function FarmMonitor:getToolFruits(vehicle)
     local seeds = vehicle.spec_sowingMachine ~= nil and vehicle.spec_sowingMachine.seeds or nil
     local cut = vehicle.spec_cutter ~= nil and vehicle.spec_cutter.fruitTypes or nil
-    if seeds == nil and cut == nil then return nil end
-    return { sowFruits = fruitNamesOf(seeds), harvestFruits = fruitNamesOf(cut) }
+    local mown = vehicle.spec_mower ~= nil and vehicle.spec_mower.fruitTypeConverters or nil
+    if seeds == nil and cut == nil and mown == nil then return nil end
+    local harvest = {}
+    for _, i in pairs(cut or {}) do table.insert(harvest, i) end
+    for k, v in pairs(cut or {}) do if v == true then table.insert(harvest, k) end end
+    for k in pairs(mown or {}) do table.insert(harvest, k) end
+    return { sowFruits = fruitNamesOf(seeds), harvestFruits = fruitNamesOf(harvest) }
 end
 
 function FarmMonitor:collectAndSave()

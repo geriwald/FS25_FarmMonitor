@@ -19,7 +19,7 @@ local function eq(actual, expected, label)
     end
 end
 
-local fruitNames = { [1] = "WHEAT", [2] = "BARLEY", [5] = "SUGARBEET" }
+local fruitNames = { [1] = "WHEAT", [2] = "BARLEY", [5] = "SUGARBEET", [7] = "GRASS" }
 g_fruitTypeManager = { getFruitTypeByIndex = function(_, i) return fruitNames[i] and { name = fruitNames[i] } or nil end }
 
 -- A seeder lists the fruit type indices it can sow (spec_sowingMachine.seeds).
@@ -38,6 +38,20 @@ f = FarmMonitor:getToolFruits(header)
 eq(#f.harvestFruits, 2, "header harvests 2 crops")
 local beet = { spec_cutter = { fruitTypes = { 5 } } }
 eq(FarmMonitor:getToolFruits(beet).harvestFruits[1], "SUGARBEET", "a list of indices works too")
+
+-- Géraud's header exported nothing on 2026-11-28: the list may hold fruit
+-- type objects rather than indices.
+local header25 = { spec_cutter = { fruitTypes = { { index = 1, name = "WHEAT" }, { index = 2, name = "BARLEY" } } } }
+f = FarmMonitor:getToolFruits(header25)
+eq(#f.harvestFruits, 2, "fruit type objects are read")
+eq(f.harvestFruits[1], "BARLEY", "by their index")
+
+-- A mower harvests the crops it converts (spec_mower.fruitTypeConverters,
+-- keyed by fruit type index).
+local mower = { spec_mower = { fruitTypeConverters = { [7] = { fillTypeIndex = 28 } } } }
+f = FarmMonitor:getToolFruits(mower)
+eq(f ~= nil and f.harvestFruits[1], "GRASS", "mower harvests grass")
+eq(f ~= nil and #f.sowFruits, 0, "mower sows nothing")
 
 eq(FarmMonitor:getToolFruits({}), nil, "a trailer gets no lists")
 
