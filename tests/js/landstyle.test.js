@@ -32,3 +32,9 @@ test('fieldFill falls back to the light green when the crop is unknown', () => {
   assert.equal(L.fieldFill(null), 'rgba(134,239,172,0.10)');
   assert.equal(L.fieldFill(undefined), 'rgba(134,239,172,0.10)');
 });
+
+test('pens: 1 px dashed, with shorter dashes than farmlands so the two never look alike', () => {
+  assert.equal(L.LAND_STYLE.pen.widthPx, 1);
+  assert.deepEqual(L.LAND_STYLE.pen.dash, [1.5, 1.5]);
+  assert.ok(L.LAND_STYLE.pen.dash[0] < L.LAND_STYLE.farmland.dash[0]);
+});

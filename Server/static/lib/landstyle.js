@@ -6,6 +6,8 @@
   const LAND_STYLE = {
     field: { stroke: 'rgba(134,239,172,0.95)', fill: 'rgba(134,239,172,0.10)', widthPx: 1.2 },
     farmland: { fill: 'none', widthPx: 1, dash: [3, 2] },
+    // Animal pens: shorter dashes than farmlands, so the two never look alike.
+    pen: { widthPx: 1, dash: [1.5, 1.5] },
   };
 
   // stroke-width and stroke-dasharray for the Map view. They must be set as
