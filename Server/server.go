@@ -1653,7 +1653,6 @@ func main() {
 	mux.HandleFunc("/", handleDashboard)
 	mux.Handle("/lib/", http.FileServer(http.FS(staticFS)))
 	mux.Handle("/i18n/", http.FileServer(http.FS(staticFS)))
-	mux.Handle("/icons/", http.FileServer(http.FS(staticFS)))
 	mux.HandleFunc("/api/data", handleData(dataDir))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
 	mux.HandleFunc("/api/industry", handleIndustry(dataDir))

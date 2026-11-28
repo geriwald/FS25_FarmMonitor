@@ -1,118 +1,74 @@
-# Fahrzeug-Icons (Karten-View) — Funktionsweise & Workflow
+# Vehicle icons on the Map view
 
-Top-Down-Icons für die Fahrzeug-Pins im Karten-View. Betrifft die Typen
-`TRACTOR`, `TRUCK`, `TRAILER`. Alle anderen Typen (`HARVESTER`, `TOOL`,
-`VEHICLE`, `PLAYER`) rendern den einfachen Punkt-Marker.
+Specs: `docs/specs/2026-11-28-vehicle-function-icons-design.md` (badges) and
+`docs/specs/2026-11-28-vehicle-footprints-design.md` (real-size rectangles).
 
-Quell-Refactor: Commit `eb4549c` (`refactor(map): load vehicle icons from
-static/icons/*.svg`).
+This system replaces the per-type top-down icons (`Server/static/icons/*.svg`,
+`loadVehicleIcons()`, `trailerIconFor()`), which only covered tractors, trucks and
+trailers and left every other vehicle as a dot.
 
-## Wo die Icons liegen
+## Two representations, chosen per vehicle and per zoom
 
-```
-Server/static/icons/
-  tractor.svg            ← TRACTOR
-  truck_tractor.svg      ← TRUCK (Zugmaschine / Fallback)
-  truck_rigid.svg        ← TRUCK truckKind="rigid"
-  truck_hooklift.svg     ← TRUCK truckKind="hooklift" + "swapBody"
-  trailer.svg            ← TRAILER (Deichselanhänger)
-  semitrailer.svg        ← TRAILER trailerCoupling="auflieger"
-  trailer_swapbody.svg   ← TRAILER trailerKind="wechselbruecke"
-  trailer_container.svg  ← TRAILER trailerKind="container"
-```
+| Zoom | What is drawn | Where |
+|---|---|---|
+| Far | **Function badge**, fixed 20 px on screen; attached tools as 15 px badges behind their root vehicle | `.vehicle-badge` (upright, outside the rotation group) |
+| Near | **Footprint**: rectangle at real scale from `vehicleMeta.size`, rotated, with a heading chevron | `.vehicle-footprint` (inside `.vehicle-rot`) |
 
-## Wie sie geladen werden
+A vehicle switches to its footprint when the narrow side of its rectangle
+reaches `Footprint.FOOTPRINT_MIN_PX` (5 px) and the "Real size" sub-layer is on.
+`VehicleIcons.markerVisibility()` decides the badges from which footprints show:
+a root vehicle carries its tools until it shows its own footprint, then each tool
+stands alone (its footprint, or its own badge at its position).
 
-- `loadVehicleIcons()` in `dashboard.html` **fetcht** die Dateien **beim Boot**
-  (`fetch('icons/x.svg')`), liest `viewBox` + Seitenverhältnis und nutzt das
-  `svg.innerHTML` **verbatim** für die Registries `TRACTOR_ICON`,
-  `TRUCK_ICON_TRACTOR`, `TRUCK_ICONS`, `TRAILER_ICONS`.
-- Die Dateien sind via **`//go:embed static`** ins Go-Binary eingebettet.
-  → **Eine SVG zu tauschen heißt: Datei ersetzen UND Binary neu bauen.**
-  Ohne Rebuild bleibt die alte Version im Binary. (Das ist mit „nicht zur
-  Laufzeit austauschbar" gemeint — der Browser fetcht zur Laufzeit, aber aus
-  dem eingebetteten FS, nicht von der Festplatte.)
+The player marker (dot + arrow + name label) is unchanged.
 
-## ⚠️ Kritisch: Icons müssen Inline-`fill` nutzen — KEINE `<style>`/`class`
+## Badge = family × domain × function
 
-SVG-`<style>`-Regeln sind **dokumentweit global**, nicht aufs einzelne `<svg>`
-begrenzt. Rohe Illustrator-Exporte nutzen `<defs><style>.cls-1{fill:#…}</style>`
-+ `class="cls-1"`. Werden mehrere solcher Icons in die Seite injiziert, **kollidieren
-die `.cls-1/.cls-2/…`-Klassennamen** über alle Icons hinweg (letzte Definition
-gewinnt) → Farben brechen.
+All in `Server/static/lib/vehicleicons.js` (pure, tested in `tests/js/vehicleicons.test.js`).
 
-**Deshalb sind alle Projekt-Icons flachgelegt:** jedes Element trägt sein
-`fill="#…"` direkt, es gibt keine `<style>`-Blöcke.
+- **Shape = family**: circle self-propelled (`auto`), rounded square trailer,
+  hexagon tool.
+- **Colour = work domain**, shared by the three families (`DOMAINS`):
 
-### Illustrator-Export flachlegen
+  | Domain | Colour | Pictogram |
+  |---|---|---|
+  | soil | `#7c4a1e` | white |
+  | seeding | `#15803d` | white |
+  | care | `#1d4ed8` | white |
+  | forage | `#b88a00` | dark `#1c1917` |
+  | harvest | `#ea580c` | dark |
+  | transport | `#334155` | white |
+  | forest | `#9f1d2c` | white |
+  | misc | `#a8a29e` | dark |
 
-Beim Übernehmen neuer SVGs (Illustrator-Default = klassenbasiert):
+  Pictogram contrast stays at or above 4.9. The colours are deep and saturated so
+  they never read as the pale AD/CP badge colours or the building outlines.
+- **Pictogram = function** (`GLYPHS`): 24×24 primitives (`rect`, `circle`,
+  `path` filled; `ring`, `line` stroked), rendered by `badgeMarkup()`.
+- **Mapping**: `classify(category, motorized)` maps the shop category
+  (`vehicleMeta.category`) to `{family, domain, glyph}`. Every category of the game
+  is covered (fixture `tests/js/fixtures/vehicle-categories.json`, taken from
+  `vehicleCategories.json`); unknown ones fall back to a misc tool with the gear
+  glyph. Specialised harvesters are self-propelled only when `motorized`.
 
-1. `<style>`-Block parsen → Map `.cls-N → #hex`
-2. Jedes `class="cls-N"` durch `fill="#hex"` ersetzen
-3. `<defs><style>…</style></defs>` entfernen
+To add a category: one `put(...)` line in `vehicleicons.js`, then refresh the
+fixture from a live `vehicleCategories.json` and run the tests.
 
-Ergebnis muss erfüllen: `0× <style>`, `0× class="cls`, `0× fill=""`,
-`viewBox` unverändert. Die Anzahl der Inline-`fill` sollte der Anzahl der
-vorher klassen-gestylten Elemente entsprechen.
+## Critical: inline fills only, no `<style>` and no `class` in icon markup
 
-(Ad-hoc-Skript: `/tmp/flatten_svg.py` im Bearbeitungs-Workflow vom 2026-06-27 —
-parst Style-Block, substituiert Klassen, strippt defs.)
+SVG `<style>` rules are document-global, not scoped to one `<svg>`. Injected
+icons with class-based styles (`.cls-1{fill:…}`, the Illustrator default) collide
+across icons and the last definition wins. Every badge element therefore carries
+its own `fill` / `stroke`; a test enforces it for every glyph × family × domain.
 
-## Code-Anbindung (`dashboard.html`)
+## Code hooks in `dashboard.html`
 
-Drei Stellen, falls ein **neuer** Icon-Typ dazukommt:
-
-1. **`VEHICLE_ICON_MANIFEST`** — `{ file: 'icons/x.svg', anchor?: {x,y} }`
-2. **Registry-Variable** + Zuweisung in `loadVehicleIcons()`
-   (`TRACTOR_ICON = loaded.tractor || null;`)
-3. **Render-Auswahl** in `updateVehicles()`:
-   ```js
-   const ic = v.type === 'TRACTOR' ? TRACTOR_ICON
-            : v.type === 'TRUCK'   ? (TRUCK_ICONS[v.truckKind] || TRUCK_ICON_TRACTOR)
-            : v.type === 'TRAILER' ? trailerIconFor(v)
-            : null;
-   ```
-   `ic == null` → Punkt-Fallback (Kreis + Pfeil).
-
-### `anchor` (Kupplungspunkt)
-
-Optionale Metadaten in viewBox-Koordinaten (nicht in der Datei). Trucks ankern
-am Sattelpunkt (`truckTractor: {x:45.5, y:143}`), Sattelauflieger am Königszapfen
-(`trailerSemi: {x:45.57, y:62.6}`), damit ein gekoppeltes Gespann fluchtet.
-**Ohne `anchor` zentriert das Icon auf dem Pin** — korrekt für Traktoren
-(keine durchgehende Kupplungslinie zum Pin).
-
-## Größe
-
-**Alle Icon-Fahrzeuge (TRACTOR/TRUCK/TRAILER) teilen sich EINE gemeinsame
-Breite** `ICON_WIDTH_M` (Default 8). Da alle SVGs dieselbe viewBox-Breite
-(91.13) haben, kommt das Größenverhältnis untereinander **allein aus dem
-Seitenverhältnis der Zeichnung** — längere Fahrzeuge haben eine höhere viewBox.
-Ein Traktor ist also nur dann schmaler als ein LKW, wenn er so gezeichnet ist;
-**kein Per-Typ-Breitenfaktor.**
-
-```js
-W = ICON_WIDTH_M * (512 / terrainSize)   // gleiche Breite für jedes Icon
-H = W * ratio                            // ratio = viewBoxH / viewBoxW
-```
-
-`MIN_VEHICLE_PX = 8` ist der Mindest-Bildschirmdurchmesser (Floor beim
-Rauszoomen). Beim Reinzoomen wachsen die Icons maßstäblich mit der Karte.
-
-`REAL_SIZE_M` gilt nur noch für **Punkt-Marker** (HARVESTER/TOOL/VEHICLE) und
-als Fallback-Footprint, falls ein Icon nicht lädt. Der `PLAYER` ist von beidem
-ausgenommen (fester 13px-Radius, bildschirm-konstant via `realPx=0`).
-
-## Konvention der SVG-Dateien
-
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 91.13 189.56">
-  <rect fill="#585857" .../>
-  <path fill="#f7f6f6" d="…"/>
-</svg>
-```
-
-- Breite immer `91.13`, Höhe variiert (längere Fahrzeuge = höhere viewBox)
-- Icon zeigt nach **Norden** (oben) — rotiert zur Laufzeit mit dem Heading
-- Nur Inline-`fill`, keine `id`/`data-name` nötig
+- `updateVehicles()` builds each pin: translate group `.vehicle-pos` >
+  `.vehicle-rot` (footprint, player marker) + `.vehicle-badge` (hitch group, own
+  badge). A pin is rebuilt when its size, category or `motorized` changes.
+- `refreshHitches()` chains the attached tools (`rootId`) behind their root with
+  `VehicleIcons.hitchOffsets()`; stacking order: hitch line < tool badges <
+  vehicle badge.
+- `refreshVehicleMarkers()` applies `markerVisibility()`; it runs after every
+  update, every zoom (`applyMapTransform()`) and every toggle of the
+  "Real size" sub-layer.

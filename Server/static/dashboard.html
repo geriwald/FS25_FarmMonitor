@@ -7302,79 +7302,6 @@ function renderHotspotPins(hotspotsData, terrainSize) {
   });
 }
 
-// Top-down LKW/truck icon — points north/up (front = small y), matching the pin
-// rotation convention. Style block stripped → inline fills (st0=#575756, st1=#dadada,
-// unstyled = black wheels/mirrors).
-// ── Top-down vehicle icons, loaded from static/icons/*.svg at boot ──
-// Each icon is an authored .svg file; loadVehicleIcons() derives its viewBox
-// and aspect ratio from the file and uses the file's inner markup verbatim.
-// To swap an icon: replace the .svg and rebuild — no markup literals to edit.
-// `anchor` (in viewBox coords) is semantic metadata that isn't in the file:
-// trucks anchor on their fifth wheel, semitrailers on their kingpin, so a
-// coupled pair lines up. Omit anchor → the icon centres on its pin.
-const VEHICLE_ICON_MANIFEST = {
-  tractor:          { file: 'icons/tractor.svg' },          // farm tractor (no coupling → centres on pin)
-  truckTractor:     { file: 'icons/truck_tractor.svg',     anchor: { x: 45.5,  y: 143  } },
-  truckRigid:       { file: 'icons/truck_rigid.svg' },
-  truckHooklift:    { file: 'icons/truck_hooklift.svg' },
-  trailerDrawbar:   { file: 'icons/trailer.svg' },
-  trailerSemi:      { file: 'icons/semitrailer.svg',       anchor: { x: 45.57, y: 62.6 } },
-  trailerSwapbody:  { file: 'icons/trailer_swapbody.svg' },
-  trailerContainer: { file: 'icons/trailer_container.svg' },
-};
-
-// Registries consumed by updateVehicles() and trailerIconFor(). Empty until
-// loadVehicleIcons() resolves; the render path falls back to the dot marker
-// for any kind whose icon hasn't loaded yet.
-let TRUCK_ICON_TRACTOR = null;
-let TRUCK_ICONS  = {};
-let TRAILER_ICONS = {};
-let TRACTOR_ICON = null;
-
-async function loadVehicleIcons() {
-  const loaded = {};
-  await Promise.all(Object.entries(VEHICLE_ICON_MANIFEST).map(async ([key, cfg]) => {
-    try {
-      const res = await fetch(cfg.file);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const doc = new DOMParser().parseFromString(await res.text(), 'image/svg+xml');
-      const svg = doc.querySelector('svg');
-      if (!svg) throw new Error('no <svg> root');
-      const vb = svg.getAttribute('viewBox');
-      const p  = vb.split(/\s+/).map(Number);          // [minX, minY, w, h]
-      loaded[key] = { vb, ratio: p[3] / p[2], markup: svg.innerHTML, anchor: cfg.anchor };
-    } catch (e) {
-      console.warn('vehicle icon load failed:', cfg.file, e);
-    }
-  }));
-
-  TRACTOR_ICON = loaded.tractor || null;
-  TRUCK_ICON_TRACTOR = loaded.truckTractor || null;
-  TRUCK_ICONS = {
-    rigid:    loaded.truckRigid,
-    hooklift: loaded.truckHooklift,
-    swapBody: loaded.truckHooklift,   // swap-body trucks share the hooklift icon
-  };
-  TRAILER_ICONS = {
-    trailer:        loaded.trailerDrawbar,
-    semitrailer:    loaded.trailerSemi,
-    wechselbruecke: loaded.trailerSwapbody,
-    container:      loaded.trailerContainer,
-  };
-
-  // Drop any non-player pins built during the pre-load window (they used the
-  // dot fallback) so the next SSE tick rebuilds them with their real icons.
-  document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"]')
-    .forEach(el => { if (!el.querySelector('.player-label-g')) el.remove(); });
-}
-
-function trailerIconFor(v) {
-  if (v.trailerKind === 'wechselbruecke') return TRAILER_ICONS.wechselbruecke;
-  if (v.trailerKind === 'container')      return TRAILER_ICONS.container;
-  if (v.trailerCoupling === 'auflieger')  return TRAILER_ICONS.semitrailer;
-  return TRAILER_ICONS.trailer;
-}
-
 // Returns the next angle expressed as prev ± the shortest delta, so a CSS rotate
 // transition eases the short way around (e.g. 350°→10° becomes 350°→370°, +20°).
 function shortestAngle(prev, next) {
@@ -10493,7 +10420,6 @@ async function sendAssistant(event) {
   applyI18nLabels();
   showView('home');
   loadGlobalSettings();
-  loadVehicleIcons();   // async; map pins fall back to dots until icons resolve
   loadData();
   connect();
 })();
