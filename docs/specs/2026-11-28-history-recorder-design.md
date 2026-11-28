@@ -1,6 +1,6 @@
 # History recorder in the Go server — design
 
-Date: 2026-11-28. Status: draft, awaiting validation. Roadmap: first half of v0.8.0 ("time series for silo fill levels, prices, production output" and "data persistence on the server"). Charts and the alert notification banner are separate pieces of work and are out of scope here.
+Date: 2026-11-28. Status: validated by Géraud on 2026-11-28. Roadmap: first half of v0.8.0 ("time series for silo fill levels, prices, production output" and "data persistence on the server"). Charts and the alert notification banner are separate pieces of work and are out of scope here.
 
 ## Problem
 
@@ -23,9 +23,9 @@ A history recorder already exists, but outside FarmMonitor. It is a Python scrip
 1. **The recorder moves into the Go server.** It becomes `Server/history.go`. One goroutine polls the same export folder as the existing file watcher. It parses a file only when its modification time has changed, and it skips a file that fails to parse because the game was writing it, exactly like the Python version. The Python script is not changed.
 2. **The on-disk format stays the same.** The path stays `<historyDir>/<savegameId>/<source>.jsonl`, the record shape stays `{"recordedAt", "exportedAt", "gameTime", "data"}`, and the extracted payloads stay the same for the six existing sources. The existing 20 MB of history can then be moved in as is, and the animals module keeps reading the same files.
 3. **A seventh source records prices.** `goods` records, per fill type, only the best current price, the best station, the price trend and the great-demand flag, taken from `goods.json`. Stock quantities are left out because `silos` already holds them. The expected record size is about 2 kB, instead of 35 kB for the full file.
-4. **Recording is throttled by game time.** A source is recorded when its payload has changed and at least one game hour has passed since its last record. The `farm` source is the exception and keeps recording every change, because money moves are events. On the main savegame, `productions` wrote 1,635 records over 37 distinct game hours, so this cuts its volume by about 40 times, while hourly samples still give the animals module whole game days to measure. The interval is a setting in game minutes, with 60 as the default.
+4. **Recording is throttled by game time.** Each source, `farm` included, writes at most one record per game hour. A source is recorded when its payload has changed and its last record belongs to an earlier game hour. The game hour is read from `gameTime` (`monotonicDay` and `hour` when present, otherwise `period`, `dayInPeriod` and `hour`). When no `gameTime` is available at all, the real hour of `recordedAt` stands in for it. On the main savegame, `productions` wrote 1,635 records over 37 distinct game hours, so this cuts its volume by about 40 times, while hourly samples still give the animals module whole game days to measure.
 5. **History is opt-in.** It is off by default. It is turned on with the `-history` flag, with a `history.enabled` key in `settings.json`, or with a toggle in the dashboard Settings. A user who never turns it on gets no new folder and no disk writes.
-6. **The history folder sits next to the other server data.** The default is `os.UserConfigDir()/FS25_FarmMonitor/history`, next to `settings.json` and `savegames/`. The `-history-dir` flag and the `history.dir` setting override it. Géraud's machine points it at the migrated folder (see "Retiring the Python service").
+6. **The history folder sits next to the other server data.** The default is `os.UserConfigDir()/FS25_FarmMonitor/history`, next to `settings.json` and `savegames/`. Only the `-history-dir` flag overrides it. Neither `settings.json` nor the dashboard can change it. Géraud's machine points it at the migrated folder (see "Retiring the Python service").
 7. **Retention works per savegame, in game days.** The default keeps 365 game days per savegame. Once a day, the server rewrites each file without the records older than the limit. Savegame folders whose name ends in `_unsaved` are deleted after 7 real days without a new record, because the game creates such an ID for every unsaved session and they accumulate (four of the ten current folders are of that kind). The settings page shows the total size of the history folder.
 8. **The read API sorts and deduplicates.** `GET /api/history/{source}?savegameId=…&fromDay=…&toDay=…` returns the records of one source in game-time order. The sort key is `(monotonicDay, hour, minute)` when `gameTime` has a `monotonicDay`, and `recordedAt` otherwise. Two records with the same game time and the same payload count as one. `savegameId` defaults to the current savegame. The animals module reads history through this code, as a Go function, and not through its own file parsing.
 
@@ -52,7 +52,7 @@ The tests live in `Server/history_test.go` and use frozen exports in `Server/tes
 - A restart does not duplicate the last record.
 - `weather` records under the savegame ID borrowed from another source.
 - A half-written file is skipped and does not stop the other sources.
-- A `productions` payload that changes every poll is recorded once per game hour, while a `farm` change is recorded at once.
+- A payload that changes every poll is recorded once per game hour, for every source.
 - `goods` keeps only the four price fields per fill type.
 - The read API returns a shuffled file with a duplicate row in game-time order, without the duplicate.
 - Retention removes the records older than the limit and deletes an idle `_unsaved` folder.
@@ -71,9 +71,11 @@ The tests live in `Server/history_test.go` and use frozen exports in `Server/tes
 
 Charts, the alert notification banner, SQLite or CSV storage, history of vehicles and of the map soil layers, export or import tools, and any change to the Python recorder or to its systemd unit.
 
-## Open questions
+## Resolved questions
 
-1. Should Fabian receive this before or after PR #31 (`farm.json`)? Without it, history has no monotonic day and orders records by real time only.
-2. Is 60 game minutes the right default for the throttle, or should `productions` alone be throttled while the other sources keep every change?
-3. Is 365 game days a sensible default retention for Fabian's users, or does he prefer a size cap in MB?
-4. Should the history folder be shown and changeable in the dashboard Settings, or only through flags and `settings.json`?
+Géraud validated these answers on 2026-11-28.
+
+1. The change goes upstream after PR #31 (`farm.json`), so that history can rely on the monotonic day.
+2. Every source writes at most one record per game hour.
+3. Retention keeps 365 game days per savegame.
+4. The history folder can be changed only through the `-history-dir` flag.
