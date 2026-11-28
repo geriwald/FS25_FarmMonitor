@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(boş = veri yolundan otomatik türetilir)",
     "history": "Geçmişi kaydet",
     "historyHint": "Oyun saati başına bir anlık görüntü, 365 oyun günü saklanır. Sunucu yeniden başlatıldıktan sonra etkin olur.",
-    "colorBlind": "Renk körü renkleri",
+    "colorBlind": "Renk körleri için renkler",
     "colorBlindHint": "Ekinler ve Precision Farming için oyunun renk körü paletlerini kullanır. Hemen uygulanır.",
     "alertSilosTitle": "Uyarı eşikleri – Silolar",
     "alertSilosLabel": "Quicknav noktası – Silolar",

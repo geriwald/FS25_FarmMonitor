@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(empty = auto-derive from data path)",
     "history": "Record history",
     "historyHint": "One snapshot per game hour, kept 365 game days. Takes effect after a server restart.",
-    "colorBlind": "Colour-blind colours",
+    "colorBlind": "Colour-blind friendly colours",
     "colorBlindHint": "Uses the game's colour-blind palettes for crops and Precision Farming. Applies at once.",
     "alertSilosTitle": "Alert Thresholds – Silos",
     "alertSilosLabel": "Quicknav dot – Silos",

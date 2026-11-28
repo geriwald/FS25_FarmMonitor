@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(üres = automatikusan levezetett az adatútvonalból)",
     "history": "Előzmények rögzítése",
     "historyHint": "Játékóránként egy pillanatkép, 365 játéknapig megőrizve. A szerver újraindítása után lép életbe.",
-    "colorBlind": "Színtévesztő színek",
+    "colorBlind": "Színtévesztőbarát színek",
     "colorBlindHint": "A játék színtévesztő palettáit használja a növényekhez és a Precision Farminghoz. Azonnal érvényes.",
     "alertSilosTitle": "Riasztási küszöbök – Silók",
     "alertSilosLabel": "Quicknav pont – Silók",

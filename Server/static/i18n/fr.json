@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(vide = déduire automatiquement du chemin des données)",
     "history": "Enregistrer l'historique",
     "historyHint": "Un instantané par heure de jeu, conservé 365 jours de jeu. Prend effet après un redémarrage du serveur.",
-    "colorBlind": "Couleurs daltonien",
+    "colorBlind": "Couleurs pour daltoniens",
     "colorBlindHint": "Utilise les palettes daltoniennes du jeu pour les cultures et Precision Farming. S'applique tout de suite.",
     "alertSilosTitle": "Seuils d'alerte – Silos",
     "alertSilosLabel": "Point Quicknav – Silos",

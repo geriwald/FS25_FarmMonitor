@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(leer = automatisch aus Datenpfad ableiten)",
     "history": "Verlauf aufzeichnen",
     "historyHint": "Ein Schnappschuss pro Spielstunde, 365 Spieltage aufbewahrt. Wirkt nach einem Server-Neustart.",
-    "colorBlind": "Farbenblind-Farben",
+    "colorBlind": "Farben für Farbenblinde",
     "colorBlindHint": "Nutzt die Farbenblind-Paletten des Spiels für Kulturen und Precision Farming. Gilt sofort.",
     "alertSilosTitle": "Warnstufen Silos",
     "alertSilosLabel": "Quicknav-Dot Silos",

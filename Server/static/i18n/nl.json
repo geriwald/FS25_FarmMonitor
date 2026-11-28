@@ -56,7 +56,7 @@
     "autoDeriveFromData": "(leeg = automatisch afgeleid van gegevenspad)",
     "history": "Geschiedenis opnemen",
     "historyHint": "Eén momentopname per speluur, 365 speldagen bewaard. Werkt na een herstart van de server.",
-    "colorBlind": "Kleurenblinde kleuren",
+    "colorBlind": "Kleuren voor kleurenblinden",
     "colorBlindHint": "Gebruikt de kleurenblinde paletten van het spel voor gewassen en Precision Farming. Geldt meteen.",
     "alertSilosTitle": "Waarschuwingsdrempels – Silo's",
     "alertSilosLabel": "Quicknav-punt – Silo's",
