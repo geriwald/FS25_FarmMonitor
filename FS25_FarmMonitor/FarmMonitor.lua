@@ -26,6 +26,7 @@ FarmMonitor.modInfoExported       = false
 FarmMonitor.fillTypesExported   = false
 FarmMonitor.animalFoodExported  = false
 FarmMonitor.feedingRobotDebugExported = false
+FarmMonitor.productionDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -279,6 +280,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.fillTypes    = outputDir .. "fillTypes.json"
     FarmMonitor.paths.animalFood   = outputDir .. "animalFood.json"
     FarmMonitor.paths.feedingRobotDebug = outputDir .. "feedingRobotDebug.json"
+    FarmMonitor.paths.productionDebug = outputDir .. "productionDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -427,6 +429,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.fillTypesExported  = false
         FarmMonitor.animalFoodExported = false
         FarmMonitor.feedingRobotDebugExported = false
+        FarmMonitor.productionDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -502,6 +505,10 @@ function FarmMonitor:update(dt)
 
     if not FarmMonitor.feedingRobotDebugExported then
         FarmMonitor:exportFeedingRobotDebug()
+    end
+
+    if not FarmMonitor.productionDebugExported then
+        FarmMonitor:exportProductionDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -4127,6 +4134,72 @@ function FarmMonitor:exportFeedingRobotDebug()
         })
     end)
     if not ok then print("[FarmMonitor] feeding robot debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic of production points (productionDebug.json), to confirm
+-- on FS25 the field names known from FS22 (cyclesPerMinute, costsPerActiveMinute,
+-- sharedThroughputCapacity), the direct-sell factor and its link to the economic
+-- difficulty, and whether buying stations exist for production inputs.
+function FarmMonitor:collectProductionDebug()
+    local mission = g_currentMission
+    local out = {
+        savegameId         = FarmMonitor.savegameId,
+        economicDifficulty = mission.missionInfo ~= nil and mission.missionInfo.economicDifficulty or nil,
+        timeAdjustment     = mission.environment ~= nil and mission.environment.timeAdjustment or nil,
+        daysPerPeriod      = mission.environment ~= nil and mission.environment.daysPerPeriod or nil,
+        productionPointClass = FarmMonitor:dumpValue(ProductionPoint, 2),
+        economyManagerClass  = EconomyManager ~= nil and FarmMonitor:dumpValue(EconomyManager, 2) or nil,
+        economyManager       = FarmMonitor:dumpValue(mission.economyManager, 1),
+        productionPoints     = FarmMonitor.arr(),
+        buyingStations       = FarmMonitor.arr(),
+    }
+    local farmId = mission:getFarmId()
+    for _, placeable in ipairs(mission.placeableSystem ~= nil and mission.placeableSystem.placeables or {}) do
+        local spec = placeable.spec_productionPoint
+        if spec ~= nil and spec.productionPoint ~= nil and placeable.ownerFarmId == farmId then
+            local pp = spec.productionPoint
+            local row = {
+                uniqueId    = placeable:getUniqueId() or "",
+                name        = FarmMonitor:placeableName(placeable),
+                point       = FarmMonitor:dumpValue(pp, 1),
+                productions = FarmMonitor.arr(),
+            }
+            for _, prod in ipairs(pp.productions or {}) do
+                table.insert(row.productions, FarmMonitor:dumpValue(prod, 3))
+            end
+            table.insert(out.productionPoints, row)
+        end
+    end
+    -- Buying stations: any loading or unloading station that is a BuyingStation.
+    local seen = {}
+    local storage = mission.storageSystem
+    for _, getter in ipairs({ "getLoadingStations", "getUnloadingStations" }) do
+        local ok, stations = pcall(function() return storage[getter](storage) end)
+        if ok and type(stations) == "table" then
+            for _, station in pairs(stations) do
+                local isBuying = BuyingStation ~= nil and type(station.isa) == "function" and station:isa(BuyingStation)
+                if isBuying and not seen[station] then
+                    seen[station] = true
+                    local okName, name = pcall(function() return station:getName() end)
+                    table.insert(out.buyingStations, {
+                        name    = okName and tostring(name) or "?",
+                        station = FarmMonitor:dumpValue(station, 2),
+                    })
+                end
+            end
+        end
+    end
+    return out
+end
+
+function FarmMonitor:exportProductionDebug()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.productionDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.productionDebug, FarmMonitor:collectProductionDebug())
+    end)
+    if not ok then print("[FarmMonitor] production debug failed: " .. tostring(err)) end
 end
 
 -- Fill type names from a robot table, which holds either a list of indices
