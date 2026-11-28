@@ -1,0 +1,50 @@
+// Run from the repository root: node --test tests/js/map-crop-state.test.js
+// Fields draws only the worked-ground outline; the crop state is its own
+// data layer, on by default, filling the fields under the outlines
+// (spec: docs/specs/2026-11-28-map-layers-panel-design.md, decision 11).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const M = require('../../Server/static/lib/maplayers.js');
+
+const html = fs.readFileSync('Server/static/dashboard.html', 'utf8');
+const block = (re) => { const m = html.match(re); return m && m[0]; };
+const registerBlock = id => block(new RegExp(`mapLayers\\.register\\(\\{\\s*id: '${id}',[\\s\\S]*?\\n\\}\\);`));
+const fnBlock = name => block(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}\\n`));
+
+test('Fields has no fill: its outlines and map polygons are drawn empty', () => {
+  const ground = fnBlock('renderGroundFields');
+  assert.ok(ground, 'renderGroundFields not found');
+  assert.match(ground, /setAttribute\('fill', 'none'\)/);
+  assert.doesNotMatch(ground, /fieldFill/);
+  const polys = fnBlock('renderFieldPolygons');
+  assert.doesNotMatch(polys, /_fieldGrowthColor/);
+});
+
+test('Crop state is its own soil layer, on by default, with opacity and the growth legend', () => {
+  const b = registerBlock('crop-state');
+  assert.ok(b, 'crop-state layer not registered');
+  assert.match(b, /group: 'soil'/);
+  assert.match(b, /defaultOn: true/);
+  assert.match(b, /opacity: true/);
+  assert.doesNotMatch(b, /parent:/);
+  assert.match(b, /map\.legendHarvestReady/);
+  assert.match(fnBlock('renderCropStateFill'), /LandStyle\.fieldFill\(/);
+});
+
+test('the original field boundaries say what they are', () => {
+  assert.match(registerBlock('field-polygons'), /tipKey: 'map\.layer\.fieldPolygonsTip'/);
+});
+
+test('crop state shows with Fields off, and Fields shows without crop state', () => {
+  const r = M.createRegistry();
+  r.register({ id: 'crop-state', group: 'soil', order: 15, defaultOn: true, labelKey: 'c', opacity: true });
+  r.register({ id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'f' });
+  const s = r.defaults();
+  s.fields.on = false;
+  assert.equal(r.isVisible(s, 'crop-state'), true);
+  s.fields.on = true;
+  s['crop-state'].on = false;
+  assert.equal(r.isVisible(s, 'fields'), true);
+  assert.deepEqual(r.layers().map(l => l.id), ['crop-state', 'fields'], 'the fill draws under the outlines');
+});

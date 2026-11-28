@@ -6551,9 +6551,8 @@ function renderFieldPolygons(fieldsData, terrainSize) {
       el.setAttribute('stroke-width', '1');
       el.setAttribute('stroke-dasharray', '3,3');
     } else {
-      const { fill, stroke } = _fieldGrowthColor(f);
-      el.setAttribute('fill', fill);
-      el.setAttribute('stroke', stroke);
+      el.setAttribute('fill', 'none');
+      el.setAttribute('stroke', LandStyle.LAND_STYLE.field.stroke);
       el.setAttribute('stroke-width', '1.5');
       el.style.cursor = 'pointer';
       addTapListener(el, () => openMapDetail('field', f.id));
@@ -6915,7 +6914,7 @@ async function refreshPF() {
     pfState.playerFields = pr && pr.ok ? await pr.json() : null;
     pfState.workedArea = PFMap.fieldAreaById(pfState.playerFields);
     pfState.fieldLayer = gl && gl.ok ? await gl.json() : null;
-    if (currentView === 'map') renderGroundFields();
+    if (currentView === 'map') { renderGroundFields(); if (appData && mapLayerVisible('crop-state')) renderCropStateFill(mapLayerG('crop-state'), _mapLayerCtx(appData)); }
     if (prevPlayers !== JSON.stringify(pfState.playerFields) && currentView === 'fields') rerenderCurrentView();
     const wasAvailable = pfState.available;
     const prevSaved = pfState.savedAt;
@@ -7166,8 +7165,8 @@ function renderGroundFields() {
     path.setAttribute('d', d);
     // The fill carries the crop state, as in the field mini-maps; plain green when unknown.
     const field = fieldByFarmland[id];
-    path.setAttribute('fill', owner !== 'own' ? 'none'
-      : LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null));
+    // Fields draws the outline only; the crop state is its own layer.
+    path.setAttribute('fill', 'none');
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
     path.style.strokeWidth = LandStyle.mapWidth(owner === 'own' ? fs.widthPx : 0.6);
@@ -7333,7 +7332,11 @@ function _measureSoilOffset(res) {
 }
 window._measureSoilOffset = _measureSoilOffset;
 
-let _soilScanMode = 'owned';  // lokaler State, gespiegelt vom Mod
+// Panel and legend sheet UI state, kept in fm_mapUi (lib/maplayers.js).
+const _mapUi = MapLayers.loadUiState(_lsGet('fm_mapUi'));
+function _saveMapUi() { _lsSet('fm_mapUi', MapLayers.saveUiState(_mapUi)); }
+
+let _soilScanMode = _mapUi.soilScanMode;  // sent to the mod, kept in the browser
 
 function _toggleSoilScanMode() {
   _soilScanMode = _soilScanMode === 'owned' ? 'all' : 'owned';
@@ -7344,6 +7347,8 @@ function _toggleSoilScanMode() {
     btn.style.borderColor = _soilScanMode === 'owned' ? '#374151' : '#34d399';
   }
   sendCommand({ cmd: 'soilScan.setMode', mode: _soilScanMode });
+  _mapUi.soilScanMode = _soilScanMode;
+  _saveMapUi();
 }
 
 function sendCommand(body) {
@@ -9957,7 +9962,7 @@ function renderVehicleFleet(appData) {
 const mapLayers = MapLayers.createRegistry();
 const MAP_LAYERS_KEY = 'fm_mapLayers';
 let mapLayerState = null;
-const _mapLayerLegendOpen = new Set();
+const _mapLayerLegendOpen = new Set(_mapUi.legendOpen);
 
 function _mapLayerStateNow() {
   if (!mapLayerState) mapLayerState = mapLayers.loadState(localStorage.getItem(MAP_LAYERS_KEY));
@@ -10033,6 +10038,8 @@ function setMapLayerOpacity(id, opacity) {
 function toggleMapLayerLegend(id) {
   if (!_mapLayerLegendOpen.delete(id)) _mapLayerLegendOpen.add(id);
   buildMapLayersPanel();
+  _mapUi.legendOpen = [..._mapLayerLegendOpen];
+  _saveMapUi();
 }
 
 function _soilScanControlsHtml() {
@@ -10055,7 +10062,7 @@ function _mapLayerRowHtml(l) {
   const slider = l.opacity && s.on
     ? `<input type="range" class="layer-opacity" min="0" max="100" value="${Math.round(s.opacity * 100)}" oninput="setMapLayerOpacity('${l.id}', this.value / 100)" title="${t('map.layerOpacity')}">` : '';
   return `<div class="layer-row${l.parent ? ' sub' : ''}">`
-    + `<label class="layer-toggle"><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
+    + `<label class="layer-toggle"${l.tipKey ? ` title="${t(l.tipKey)}"` : ''}><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
     + `${l.swatch ? l.swatch() : ''}<span>${t(l.labelKey)}</span></label>${fold}${slider}</div>`
     + (legend && open ? `<div class="layer-legend">${legend}</div>` : '');
 }
@@ -10083,6 +10090,9 @@ function buildMapLayersPanel() {
 function initMapLayers() {
   buildMapLayersPanel();
   applyMapLayers();
+  // The mod starts in owned-fields mode: send the mode the player kept.
+  if (_soilScanMode !== 'owned') sendCommand({ cmd: 'soilScan.setMode', mode: _soilScanMode });
+  if (_mapUi.sheetOpen) openLegendSheet();
   for (const l of mapLayers.layers()) if (l.onToggle && mapLayerVisible(l.id)) l.onToggle(true);
 }
 
@@ -10113,11 +10123,52 @@ mapLayers.register({
   available: () => !!pfState.farmlands,
   onToggle: on => { if (on) { _farmlandSig = null; renderFarmlandOutlines(); } },
 });
+// ── Crop state: the fill of the owned fields, in the colour of their crop
+// state (LandStyle.fieldFill, as in the field mini-maps), under the outlines.
+let _cropFillSig = null;
+function renderCropStateFill(g, ctx) {
+  const layer = pfState.fieldLayer;
+  const sig = `${layer ? `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}` : 'polys'}|${_fieldsSignature(appData?.fields)}|${ctx.terrainSize}`;
+  if (sig === _cropFillSig) return;
+  _cropFillSig = sig;
+  g.innerHTML = '';
+  const fieldByFarmland = {};
+  for (const f of (appData?.fields?.fields || [])) fieldByFarmland[f.farmlandId] = f;
+  const add = (d, field) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null));
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('stroke', 'none');
+    path.style.pointerEvents = 'none';
+    g.appendChild(path);
+  };
+  if (layer) {
+    for (const [key, rings] of Object.entries(layer.outlines || {})) {
+      if (layer.owners?.[key] !== 'own') continue;
+      const loops = PFMap.outlineLoops(rings, ctx.toMap);
+      if (loops.length) add(_loopsToPath(loops), fieldByFarmland[Number(key)]);
+    }
+    return;
+  }
+  // Without worked-ground data, the map's field polygons.
+  for (const f of (appData?.fields?.fields || [])) {
+    if (f.owned === false || !f.polygon?.x?.length) continue;
+    const pts = f.polygon.x.map((x, i) => ctx.toMap(x, f.polygon.z[i]));
+    add('M' + pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L') + 'Z', f);
+  }
+}
+
 mapLayers.register({
-  id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
+  id: 'crop-state', group: 'soil', order: 15, defaultOn: true, opacity: true, labelKey: 'map.layer.cropState',
+  render: (g, data, ctx) => renderCropStateFill(g, ctx),
   legend: () => _legendBar('linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))', 'map.legendGrowing')
     + _legendBar('#f59e0b', 'map.legendHarvestReady') + _legendBar('#f97316', 'map.legendPreparation')
     + _legendBar('#ef4444', 'map.legendWithered') + _legendBar('#6b7280', 'map.legendEmpty'),
+});
+mapLayers.register({
+  id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
+  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:none;border:1.5px solid ${LandStyle.LAND_STYLE.field.stroke};border-radius:2px"></span><span>${t('map.layer.groundfields')}</span></div>`,
 });
 mapLayers.register({
   id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
@@ -10131,6 +10182,7 @@ mapLayers.register({
 });
 mapLayers.register({
   id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields',
+  tipKey: 'map.layer.fieldPolygonsTip',
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
   apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
@@ -10331,17 +10383,21 @@ mapLayers.register({
 const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 // ── Legend sheet: every legend of the visible layers, read at a glance ──
-let _legendSheetAll = false;
+let _legendSheetAll = _mapUi.sheetAll;
 
 function openLegendSheet() {
   const sheet = document.getElementById('map-legend-sheet');
   sheet.hidden = !sheet.hidden;
   if (!sheet.hidden) buildLegendSheet();
+  _mapUi.sheetOpen = !sheet.hidden;
+  _saveMapUi();
 }
 
 function setLegendSheetAll(on) {
   _legendSheetAll = on;
   buildLegendSheet();
+  _mapUi.sheetAll = on;
+  _saveMapUi();
 }
 
 function buildLegendSheet() {
