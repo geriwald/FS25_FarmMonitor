@@ -78,6 +78,7 @@ type pfLayer struct {
 	// Smooth outlines per value, in world coordinates: [x0, z0, x1, z1, …]
 	// per ring (outlines.go). Only the fields and farmlands layers have them.
 	Outlines map[string][][]float64
+	AreaHa   map[string]float64 // farmlands: raster area per farmland
 }
 
 // buildPFLayers reduces the maps to res x res grids. PF values are averaged
@@ -696,6 +697,7 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	fl.Outlines = outlinesJSON(buildFarmlandOutlines(farmland, w, meta.TerrainSize, func(id int) bool {
 		return myFarm.FarmID != 0 && owners[id] == myFarm.FarmID
 	}))
+	fl.AreaHa = farmlandAreas(farmland, meta.TerrainSize/float64(w))
 	snap.layers["farmlands"] = fl
 
 	// Player fields: the worked ground of each farmland (densityMap_ground.gdm).
@@ -787,8 +789,16 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 		}
 		l := snap.layers[name]
 		resp := map[string]any{
-			"savegameId": snap.savegameID, "layer": name, "res": l.Res, "data": l.Data,
+			"savegameId": snap.savegameID, "layer": name,
 			"noDataVal": pfNoData, "unsampledVal": pfUnsampled,
+		}
+		// Outlined layers are drawn from their outlines; their grid is sent
+		// only on request (?grid=1).
+		if l.Outlines == nil || r.URL.Query().Get("grid") == "1" {
+			resp["res"], resp["data"] = l.Res, l.Data
+		}
+		if l.AreaHa != nil {
+			resp["areaHa"] = l.AreaHa
 		}
 		if !snap.savedAt.IsZero() {
 			resp["savedAt"] = snap.savedAt.Format(time.RFC3339)
@@ -901,4 +911,19 @@ func handlePlayerFields(store *pfStore) http.HandlerFunc {
 		}
 		writeJSON(w, map[string]any{"savegameId": snap.savegameID, "fields": snap.players})
 	}
+}
+
+// farmlandAreas gives each farmland's area in hectares, from its pixels.
+func farmlandAreas(farmland []byte, metresPerPixel float64) map[string]float64 {
+	counts := map[byte]int{}
+	for _, id := range farmland {
+		if pfHasFarmland(id) {
+			counts[id]++
+		}
+	}
+	out := make(map[string]float64, len(counts))
+	for id, n := range counts {
+		out[strconv.Itoa(int(id))] = math.Round(float64(n)*metresPerPixel*metresPerPixel/100) / 100
+	}
+	return out
 }

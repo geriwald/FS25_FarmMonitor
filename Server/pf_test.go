@@ -487,13 +487,36 @@ func TestPFLayerResponseFormat(t *testing.T) {
 		BBox         map[string][4]int      `json:"bbox"`
 		Owners       map[string]string      `json:"owners"`
 		Outlines     map[string][][]float64 `json:"outlines"`
+		AreaHa       map[string]float64     `json:"areaHa"`
 	}
 	if err := json.Unmarshal(body, &r); err != nil {
 		t.Fatal(err)
 	}
 	checkOutlines(t, "farmlands", r.Outlines, "1", "2")
-	if r.SavegameID != "S" || r.Layer != "farmlands" || r.Res != 32 || len(r.Data) != 32*32 || r.NoDataVal != pfNoData || r.SavedAt == "" {
+	if r.SavegameID != "S" || r.Layer != "farmlands" || r.Data != nil || r.SavedAt == "" {
 		t.Errorf("response = %+v", r)
+	}
+	// The outlines replace the grid for drawing; the farmland areas come
+	// from the raster, counted by the server.
+	_, _, fl, _ := decodeGRLE([]byte(synthFarmlandGRLE()))
+	n := 0
+	for _, v := range fl {
+		if v == 1 {
+			n++
+		}
+	}
+	if want := float64(n) * (256.0 / sw) * (256.0 / sw) / 10000; math.Abs(r.AreaHa["1"]-want) > 0.005 || want == 0 {
+		t.Errorf("areaHa = %v, want farmland 1 = %.2f", r.AreaHa, want)
+	}
+	// The grid stays available on request.
+	_, body = pfGet(t, pfWorld(t, 30, 60, true), "/api/map/layer/farmlands?grid=1")
+	var g struct {
+		Res  int   `json:"res"`
+		Data []int `json:"data"`
+	}
+	json.Unmarshal(body, &g)
+	if g.Res != 32 || len(g.Data) != 32*32 {
+		t.Errorf("?grid=1: res %d, %d cells", g.Res, len(g.Data))
 	}
 	if r.Owners["1"] != "own" || r.Owners["2"] != "forSale" {
 		t.Errorf("owners = %v", r.Owners)
@@ -631,13 +654,13 @@ func TestPFDoesNotShowOtherFarmsFarmlands(t *testing.T) {
 	}
 	// The outlines still show every farmland, with its owner.
 	var fl struct {
-		Data   []int             `json:"data"`
-		Owners map[string]string `json:"owners"`
+		Outlines map[string][][]float64 `json:"outlines"`
+		Owners   map[string]string      `json:"owners"`
 	}
 	_, body = pfGet(t, a, "/api/map/layer/farmlands")
 	json.Unmarshal(body, &fl)
-	if fl.Data[20] != 2 || fl.Owners["2"] != "other" {
-		t.Errorf("farmland outline of another farm: cell %d, owner %q", fl.Data[20], fl.Owners["2"])
+	if len(fl.Outlines["2"]) == 0 || fl.Owners["2"] != "other" {
+		t.Errorf("farmland outline of another farm: %d rings, owner %q", len(fl.Outlines["2"]), fl.Owners["2"])
 	}
 }
 

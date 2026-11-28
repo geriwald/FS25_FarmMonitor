@@ -6852,10 +6852,8 @@ function renderFarmlandOutlines() {
   if (sig === _farmlandSig) return;
   _farmlandSig = sig;
   g.innerHTML = '';
-  const res = layer.res;
   const terrainSize = appData?.mapMeta?.terrainSize || 2048;
   const toMap = (x, z) => worldToMap(x, z, terrainSize);
-  const cellHa = (terrainSize / res) ** 2 / 10000;
   const fieldByFarmland = {};
   for (const f of (appData?.fields?.fields || [])) fieldByFarmland[f.farmlandId] = f;
 
@@ -6872,14 +6870,11 @@ function renderFarmlandOutlines() {
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
     path.classList.toggle('own', owner === 'own');
-    // The area stays the raster's, not the drawn outline's.
-    const bb = layer.bbox?.[key];
-    const cells = bb ? PFMap.categoryCrop(layer.data, res, id, bb).grid.reduce((n, v) => n + (v ? 1 : 0), 0) : 0;
     const field = fieldByFarmland[id];
     const lbl = PFMap.plotLabel('farmlands', id, field);
     const text = t('map.farmlandNum', { id }) + (lbl.name ? ` · ${lbl.name}` : '');
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = `${text} – ${t('map.areaApprox', { ha: (cells * cellHa).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${field ? _pfTooltipLine(id) : ''}`;
+    title.textContent = `${text} – ${t('map.areaApprox', { ha: (layer.areaHa?.[key] || 0).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${field ? _pfTooltipLine(id) : ''}`;
     path.appendChild(title);
     if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
     g.appendChild(path);
