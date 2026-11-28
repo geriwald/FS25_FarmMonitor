@@ -39,3 +39,13 @@ test('efficiencyPct shows the assumed field efficiency as a percentage', () => {
   assert.equal(C.efficiencyPct({ fieldEfficiency: 0.75 }), 75);
   assert.equal(C.efficiencyPct({}), null);
 });
+
+test('travel gives the one-way distance, or null when a position is unknown', () => {
+  assert.deepEqual(C.travel({ travelKnown: true, travelKm: 1.074487, travelHours: 0.035816 }), { km: '1.1', min: 2 });
+  assert.equal(C.travel({ travelKnown: false, travelKm: null }), null);
+  assert.equal(C.travel({}), null);
+});
+
+test('assumptions lists every assumed factor of the report', () => {
+  assert.deepEqual(C.assumptions({ fieldEfficiency: 0.75, detourFactor: 1.3, roadSpeedKmh: 30 }), { pct: 75, detour: 1.3, speed: 30 });
+});

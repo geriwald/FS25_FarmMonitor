@@ -34,7 +34,18 @@
     return Math.round(report.fieldEfficiency * 100);
   }
 
-  const api = { splitHours, splitDays, rows, typeKey, efficiencyPct };
+  // One-way trip to the field, or null when a position is unknown.
+  function travel(c) {
+    if (!c || !c.travelKnown || c.travelKm == null) return null;
+    return { km: c.travelKm.toFixed(1), min: Math.round((c.travelHours || 0) * 60) };
+  }
+
+  // The assumed factors behind every work and travel time.
+  function assumptions(report) {
+    return { pct: efficiencyPct(report), detour: report.detourFactor, speed: report.roadSpeedKmh };
+  }
+
+  const api = { splitHours, splitDays, rows, typeKey, efficiencyPct, travel, assumptions };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmContracts = api;
 })(this);

@@ -9473,14 +9473,15 @@ async function renderContracts() {
       <td class="num">${c.leaseCost ? '−' + money(c.leaseCost) + ' €' : ''}</td>
       <td>${machine}</td>
       <td class="num">${c.timed ? dur(c.workHours) : ''}</td>
+      <td class="num">${c.timed ? (() => { const tr = FarmContracts.travel(c); return tr ? t('contracts.travelValue', tr) : '—'; })() : ''}</td>
       <td class="num"><b>${c.timed ? money(c.eurPerHour) + ' €/h' : ''}</b></td>
       <td class="num">${ends(c.endsInHours)}</td>
     </tr>`;
   }).join('');
-  el.innerHTML = `<p class="contracts-note">${t('contracts.assumption', { pct: FarmContracts.efficiencyPct(_contractsReport) })}</p>
+  el.innerHTML = `<p class="contracts-note">${t('contracts.assumption', FarmContracts.assumptions(_contractsReport))}</p>
     <div class="contracts-table-wrap"><table class="contracts-table">
       <thead><tr><th>#</th><th>${t('contracts.colType')}</th><th>${t('contracts.colField')}</th><th>${t('contracts.colReward')}</th>
-        <th>${t('contracts.colLease')}</th><th>${t('contracts.colMachine')}</th><th>${t('contracts.colTime')}</th>
+        <th>${t('contracts.colLease')}</th><th>${t('contracts.colMachine')}</th><th>${t('contracts.colTime')}</th><th>${t('contracts.colTravel')}</th>
         <th>${t('contracts.colEurPerHour')}</th><th>${t('contracts.colEndsIn')}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;

@@ -156,7 +156,7 @@
   "contracts": {
     "title": "Aufträge",
     "subtitle": "Offene Aufträge nach Euro pro Arbeitsstunde",
-    "assumption": "Die Arbeitszeiten setzen eine Flächenleistung von {{pct}} % voraus (Wenden, Überlappung, Nachfüllen). Das ist eine Annahme, kein Spielwert.",
+    "assumption": "Die Arbeitszeiten setzen eine Flächenleistung von {{pct}} % voraus (Wenden, Überlappung, Nachfüllen). Die Anfahrt nimmt Straßen an, die {{detour}}-mal länger als die Luftlinie sind, mit {{speed}} km/h, nur Hinweg. Das sind Annahmen, keine Spielwerte.",
     "notExported": "Diese Mod-Version exportiert noch keine Aufträge.",
     "leased": "gemietet",
     "untimed": "ohne Zeit",
@@ -169,6 +169,8 @@
     "colLease": "Miete",
     "colMachine": "Maschine",
     "colTime": "Arbeitszeit",
+    "colTravel": "Anfahrt",
+    "travelValue": "{{km}} km · {{min}} Min.",
     "colEurPerHour": "Netto pro Stunde",
     "colEndsIn": "Endet in",
     "types": {

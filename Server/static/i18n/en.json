@@ -156,7 +156,7 @@
   "contracts": {
     "title": "Contracts",
     "subtitle": "Open contracts ranked by euros per hour of work",
-    "assumption": "Work times assume a field efficiency of {{pct}} % (turns, overlaps, refills). This is an assumption, not a game value.",
+    "assumption": "Work times assume a field efficiency of {{pct}} % (turns, overlaps, refills). Travel assumes roads {{detour}} × longer than the straight line, driven at {{speed}} km/h, one way. These are assumptions, not game values.",
     "notExported": "This mod version does not export contracts yet.",
     "leased": "leased",
     "untimed": "not timed",
@@ -169,6 +169,8 @@
     "colLease": "Lease",
     "colMachine": "Machine",
     "colTime": "Work time",
+    "colTravel": "Travel",
+    "travelValue": "{{km}} km · {{min}} min",
     "colEurPerHour": "Net per hour",
     "colEndsIn": "Ends in",
     "types": {
