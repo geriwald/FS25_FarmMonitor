@@ -4699,8 +4699,11 @@ function _fieldMiniMapHtml(f) {
   const { field: fs, farmland: ls } = LandStyle.LAND_STYLE;
   const parcel = FieldMiniMap.paths(pfState.farmlands?.outlines?.[key], fr)
     .map(d => `<path d="${d}" fill="${ls.fill}" stroke="${PFMap.ownerColor(pfState.farmlands?.owners?.[key])}" stroke-width="${ls.widthPx}" stroke-dasharray="${LandStyle.svgDash(ls.dash)}" fill-rule="evenodd"/>`).join('');
+  // Crop-state fill, as on the map; unknown crop (player-made field) = light green.
+  const hasCrop = 'fruitType' in f || 'cut' in f;
+  const fill = LandStyle.fieldFill(hasCrop ? _fieldGrowthColor(f).fill : null);
   const field = FieldMiniMap.paths(rings, fr)
-    .map(d => `<path d="${d}" fill="${fs.fill}" stroke="${fs.stroke}" stroke-width="${fs.widthPx}" fill-rule="evenodd"/>`).join('');
+    .map(d => `<path d="${d}" fill="${fill}" stroke="${fs.stroke}" stroke-width="${fs.widthPx}" fill-rule="evenodd"/>`).join('');
   const label = _esc(t('fields.miniMapOpen', { id: f.id }));
   return `<svg class="field-minimap" width="${FIELD_MINIMAP_PX}" height="${FIELD_MINIMAP_PX}" viewBox="0 0 ${FIELD_MINIMAP_PX} ${FIELD_MINIMAP_PX}"
     role="button" tabindex="0" aria-label="${label}" onclick="openFieldOnMap('${_esc(key)}')"

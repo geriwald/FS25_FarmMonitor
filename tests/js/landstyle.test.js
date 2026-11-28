@@ -20,3 +20,15 @@ test('screen-pixel sizes for the zoomable map stay constant at every zoom', () =
   assert.equal(L.mapDash([3, 2]), 'calc(3px / var(--map-zoom, 1)) calc(2px / var(--map-zoom, 1))');
   assert.equal(L.svgDash([3, 2]), '3,2');
 });
+
+test('fieldFill gives every field the crop-state colour at the common opacity', () => {
+  assert.equal(L.FIELD_FILL_ALPHA, 0.4);
+  assert.equal(L.fieldFill('rgba(239,68,68,0.45)'), 'rgba(239,68,68,0.4)');
+  assert.equal(L.fieldFill('hsla(81,75%,36%,0.45)'), 'hsla(81,75%,36%,0.4)');
+  assert.equal(L.fieldFill('rgba(100,100,100,0.18)'), 'rgba(100,100,100,0.4)');
+});
+
+test('fieldFill falls back to the light green when the crop is unknown', () => {
+  assert.equal(L.fieldFill(null), 'rgba(134,239,172,0.10)');
+  assert.equal(L.fieldFill(undefined), 'rgba(134,239,172,0.10)');
+});

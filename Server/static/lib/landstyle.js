@@ -15,7 +15,16 @@
   // stroke-dasharray attribute for a fixed-scale SVG such as a mini-map.
   const svgDash = dash => dash.join(',');
 
-  const api = { LAND_STYLE, mapWidth, mapDash, svgDash };
+  // Field fill: the crop-state colour (rgba/hsla, from _fieldGrowthColor)
+  // at one common opacity, on the map and in the mini-maps alike; the light
+  // green when the crop is unknown (e.g. a player-made field).
+  const FIELD_FILL_ALPHA = 0.4;
+  function fieldFill(growthColor) {
+    if (!growthColor) return LAND_STYLE.field.fill;
+    return growthColor.replace(/^(rgba|hsla)\((.*),\s*[\d.]+\)$/, (m, fn, body) => `${fn}(${body},${FIELD_FILL_ALPHA})`);
+  }
+
+  const api = { LAND_STYLE, FIELD_FILL_ALPHA, fieldFill, mapWidth, mapDash, svgDash };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LandStyle = api;
 })(this);
