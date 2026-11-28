@@ -310,7 +310,8 @@
     "start": "Pornește",
     "stop": "Oprește",
     "maxPieces": "Max.: {{count}} buc.",
-    "cardinals": ["N","NE","E","SE","S","SV","V","NV"]
+    "cardinals": ["N","NE","E","SE","S","SV","V","NV"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Robot de furajare",

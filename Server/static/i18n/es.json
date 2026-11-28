@@ -310,7 +310,8 @@
     "start": "Iniciar",
     "stop": "Detener",
     "maxPieces": "Máx.: {{count}} uds.",
-    "cardinals": ["N","NE","E","SE","S","SO","O","NO"]
+    "cardinals": ["N","NE","E","SE","S","SO","O","NO"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Robot de alimentación",

@@ -310,7 +310,8 @@
     "start": "Start",
     "stop": "Stopp",
     "maxPieces": "Max: {{count}} Stk.",
-    "cardinals": ["N","NO","O","SO","S","SW","W","NW"]
+    "cardinals": ["N","NO","O","SO","S","SW","W","NW"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Fütterungsroboter",

@@ -310,7 +310,8 @@
     "start": "Indítás",
     "stop": "Leállítás",
     "maxPieces": "Max.: {{count}} db",
-    "cardinals": ["É","ÉK","K","DK","D","DNy","Ny","ÉNy"]
+    "cardinals": ["É","ÉK","K","DK","D","DNy","Ny","ÉNy"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Etetőrobot",

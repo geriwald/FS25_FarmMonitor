@@ -310,7 +310,8 @@
     "start": "开始",
     "stop": "停止",
     "maxPieces": "最多：{{count}} 个",
-    "cardinals": ["北","东北","东","东南","南","西南","西","西北"]
+    "cardinals": ["北","东北","东","东南","南","西南","西","西北"],
+    "labelSep": "："
   },
   "husbandries": {
     "feedingRobot": "喂料机器人",

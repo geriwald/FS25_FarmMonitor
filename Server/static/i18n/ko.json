@@ -310,7 +310,8 @@
     "start": "시작",
     "stop": "정지",
     "maxPieces": "최대: {{count}}개",
-    "cardinals": ["북","북동","동","남동","남","남서","서","북서"]
+    "cardinals": ["북","북동","동","남동","남","남서","서","북서"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "급이 로봇",

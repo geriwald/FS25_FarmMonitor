@@ -310,7 +310,8 @@
     "start": "Başlat",
     "stop": "Durdur",
     "maxPieces": "Maks.: {{count}} adet",
-    "cardinals": ["K","KD","D","GD","G","GB","B","KB"]
+    "cardinals": ["K","KD","D","GD","G","GB","B","KB"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Yemleme robotu",

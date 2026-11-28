@@ -310,7 +310,8 @@
     "start": "Spustit",
     "stop": "Zastavit",
     "maxPieces": "Max.: {{count}} ks",
-    "cardinals": ["S","SV","V","JV","J","JZ","Z","SZ"]
+    "cardinals": ["S","SV","V","JV","J","JZ","Z","SZ"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Krmný robot",

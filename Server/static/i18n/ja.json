@@ -310,7 +310,8 @@
     "start": "開始",
     "stop": "停止",
     "maxPieces": "最大: {{count}} 個",
-    "cardinals": ["北","北東","東","南東","南","南西","西","北西"]
+    "cardinals": ["北","北東","東","南東","南","南西","西","北西"],
+    "labelSep": "："
   },
   "husbandries": {
     "feedingRobot": "給餌ロボット",

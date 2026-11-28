@@ -310,7 +310,8 @@
     "start": "Start",
     "stop": "Stop",
     "maxPieces": "Max: {{count}} pcs.",
-    "cardinals": ["N","NE","E","SE","S","SW","W","NW"]
+    "cardinals": ["N","NE","E","SE","S","SW","W","NW"],
+    "labelSep": ": "
   },
   "husbandries": {
     "feedingRobot": "Feeding robot",

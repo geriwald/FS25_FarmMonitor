@@ -15,14 +15,26 @@
     return n.toLocaleString(numberLocale(lang));
   }
 
+  // A value and its unit, joined by a no-break space so the unit never
+  // starts a line on its own.
+  function withUnit(text, unit) {
+    return text + '\u00a0' + unit;
+  }
+
+  // n percent, the way the language writes it (fr "42 %", en "42%").
+  function formatPercent(n, lang, digits = 0) {
+    if (n == null || Number.isNaN(n)) return '—';
+    return (n / 100).toLocaleString(numberLocale(lang), { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: digits });
+  }
+
   function formatCurrency(n, lang, symbol) {
     if (n == null || n === 0) return '—';
-    return n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ' + symbol;
+    return withUnit(n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 0, maximumFractionDigits: 0 }), symbol);
   }
 
   function formatPricePerLiter(n, lang, symbol) {
     if (n == null || n === 0) return '—';
-    return n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + symbol + '/l';
+    return withUnit(n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 4 }), symbol + '/l');
   }
 
   // A name from the game, shown without the full stop the game puts after
@@ -43,7 +55,7 @@
     return o;
   }
 
-  const api = { numberLocale, formatNumber, formatCurrency, formatPricePerLiter, gameName, cleanGameNames };
+  const api = { numberLocale, formatNumber, withUnit, formatPercent, formatCurrency, formatPricePerLiter, gameName, cleanGameNames };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmFormat = api;
 })(this);

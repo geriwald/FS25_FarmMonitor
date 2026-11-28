@@ -22,15 +22,15 @@ test('formatNumber shows a dash for missing values', () => {
 });
 
 test('formatCurrency rounds to whole units with the same separator', () => {
-  assert.equal(F.formatCurrency(9608.6, 'fr', '€'), `9${NNBSP}609 €`);
-  assert.equal(F.formatCurrency(9608.6, 'de', '€'), '9.609 €');
-  assert.equal(F.formatCurrency(9608.6, 'en', '$'), '9,609 $');
+  assert.equal(F.formatCurrency(9608.6, 'fr', '€'), `9${NNBSP}609\u00a0€`);
+  assert.equal(F.formatCurrency(9608.6, 'de', '€'), '9.609\u00a0€');
+  assert.equal(F.formatCurrency(9608.6, 'en', '$'), '9,609\u00a0$');
   assert.equal(F.formatCurrency(0, 'de', '€'), '—');
 });
 
 test('formatPricePerLiter keeps two to four decimals in the language format', () => {
-  assert.equal(F.formatPricePerLiter(2.7719, 'fr', '€'), '2,7719 €/l');
-  assert.equal(F.formatPricePerLiter(2.5, 'en', '€'), '2.50 €/l');
+  assert.equal(F.formatPricePerLiter(2.7719, 'fr', '€'), '2,7719\u00a0€/l');
+  assert.equal(F.formatPricePerLiter(2.5, 'en', '€'), '2.50\u00a0€/l');
 });
 
 // Names from the game end with a full stop ("Silo de ferme alpine."): shown without it.
@@ -55,4 +55,37 @@ test('cleanGameNames cleans every name in the data, in place', () => {
 test('the dashboard cleans the game names once, as the data arrives', () => {
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
   assert.match(html, /const d = FarmFormat\.cleanGameNames\(await res\.json\(\)\);/);
+});
+
+// A unit never ends up alone at the start of a line: no-break space before it.
+test('withUnit joins a value and its unit with a no-break space', () => {
+  for (const u of ['€', 'l', 'ha', 'km/h', 'k l', 'L/ha']) assert.equal(F.withUnit('12', u), '12\u00a0' + u);
+});
+
+test('formatPercent follows each language: a no-break space in French and German, none in English', () => {
+  assert.match(F.formatPercent(42, 'fr'), /^42[\u00a0\u202f]%$/);
+  assert.match(F.formatPercent(42, 'de'), /^42[\u00a0\u202f]%$/);
+  assert.equal(F.formatPercent(42, 'en'), '42%');
+  assert.match(F.formatPercent(12.5, 'fr', 1), /^12,5[\u00a0\u202f]%$/);
+  assert.equal(F.formatPercent(null, 'fr'), '—');
+});
+
+test('the dashboard formatters put a no-break space before their unit', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const body = name => html.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0];
+  for (const name of ['fmtSpeed', 'fmtArea', 'fmtLph', 'fmtLiters']) {
+    assert.match(body(name), /FarmFormat\.withUnit\(/, name);
+    assert.ok(!/\+ ' ' \+|\+ ' L\//.test(body(name)), `${name}: no plain space before the unit`);
+  }
+  assert.ok(!/\$\{[^}]+\}%`/.test(html), 'no percent glued by hand: FarmFormat.formatPercent');
+  assert.ok(!/\$\{[^}]+\} %`/.test(html), 'no percent spaced by hand: FarmFormat.formatPercent');
+});
+
+test('an alert row joins its source and text with the language’s own colon', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(html, /<strong>\$\{a\.src\}<\/strong>\$\{t\('common\.labelSep'\)\}/);
+  const sep = l => JSON.parse(require('node:fs').readFileSync(`Server/static/i18n/${l}.json`, 'utf8')).common.labelSep;
+  assert.equal(sep('fr'), ' : ');
+  assert.equal(sep('en'), ': ');
+  assert.equal(sep('zh'), '：');
 });
