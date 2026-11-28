@@ -272,3 +272,20 @@ func TestPlayerFieldEndpoints(t *testing.T) {
 		t.Errorf("/api/fields/player = %d %+v", code, pl.Fields)
 	}
 }
+
+// Exact soil shares, for the strategy module (rounded percentages would
+// shift its yield by up to half a point per soil type).
+func TestPFSummaryExactSoilShares(t *testing.T) {
+	types, farmland := groundWorld()
+	in := pfInput{W: 256, Farmland: farmland, Soil: make([]byte, 256*256), PH: make([]byte, 256*256), N: make([]byte, 256*256)}
+	for i := range in.Soil {
+		in.Soil[i] = 4
+		if x := i % 256; x >= 10 && x < 20 {
+			in.Soil[i] = 4 | 2 // soil type 3 on a quarter of the field ground (columns 10-19 of 10-49)
+		}
+	}
+	s := summarizeFarmlandFields(in, types, 1024, 256, []int{1})[0]
+	if len(s.SoilShares) != 4 || math.Abs(s.SoilShares[0]-0.75) > 1e-9 || math.Abs(s.SoilShares[2]-0.25) > 1e-9 {
+		t.Errorf("soil shares = %v, want [0.75 0 0.25 0]", s.SoilShares)
+	}
+}

@@ -183,7 +183,9 @@ func summarizeFarmlandFields(in pfInput, types []byte, gSize int, terrainSize fl
 		s := pfFieldSummary{FarmlandID: id, AreaHa: math.Round(groundAreaHa(area[id], gSize, terrainSize)*100) / 100, SoilPct: map[string]int{}}
 		if n > 0 {
 			s.SampledPct = int(math.Round(float64(sampled) / float64(n) * 100))
+			s.SoilShares = make([]float64, 4)
 			for t, c := range soil {
+				s.SoilShares[t] = float64(c) / float64(n)
 				if c > 0 {
 					s.SoilPct[strconv.Itoa(t+1)] = int(math.Round(float64(c) / float64(n) * 100))
 				}

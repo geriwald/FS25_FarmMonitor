@@ -211,6 +211,9 @@ type pfFieldSummary struct {
 	LimeL      *int           `json:"limeL"`
 	NMean      *int           `json:"nMean"`
 	SoilPct    map[string]int `json:"soilPct"`
+	// SoilShares are the exact shares of soil types 1-4, for computations
+	// that rounded percentages would shift.
+	SoilShares []float64 `json:"soilShares"`
 }
 
 // summarizePFFields rasterises each field polygon onto the PF maps. pH, lime
