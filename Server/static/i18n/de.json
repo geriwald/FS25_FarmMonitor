@@ -14,6 +14,10 @@
     "settings": "Einstellungen"
   },
   "settings": {
+    "autonomy": "Verbleibende Vorratstage",
+    "autonomyHint": "Futter, Wasser und Stroh laut Tierbericht",
+    "daysWarnBelow": "Gelb unter (Tage)",
+    "daysCritBelow": "Rot unter (Tage)",
     "language": "Sprache",
     "tabGeneral": "Allgemein",
     "tabAlerts": "Alerts",
@@ -186,6 +190,11 @@
     "show": "Einblenden"
   },
   "husbandries": {
+    "daysLeft": "noch {{days}} T",
+    "waterAutomatic": "Automatische Wasserversorgung",
+    "revenuePerMonth": "≈ {{amount}} / Monat, {{product}} bei {{station}}",
+    "autonomyLow": "Vorräte bald aufgebraucht",
+    "autonomyCrit": "Vorräte innerhalb eines Tages aufgebraucht",
     "subtitle": "Versorgung, Belegung und Outputs deiner Ställe",
     "filterAll": "Alle",
     "filterCrit": "Kritisch",

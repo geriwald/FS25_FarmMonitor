@@ -336,6 +336,10 @@
     margin: 10px 0;
   }
   .metric.has-badge { grid-template-columns: 90px 1fr auto auto; }
+  .days-badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; color: var(--muted); border: 1px solid var(--line); }
+  .days-badge.warn { color: var(--orange, #ffa000); border-color: rgba(255,160,0,.35); }
+  .days-badge.crit { color: var(--red, #e53935); border-color: rgba(229,57,53,.35); }
+  .revenue-line { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
   .bar.empty-needed > i { width: 100% !important; background: rgba(255,92,77,.18); }
   .output-mode-badge { padding: 0; border: none; background: none; font-size: 18px; cursor: default; -webkit-text-stroke: 0.5px currentColor; }
   button.output-mode-badge { cursor: pointer; width:30px; height:30px; border-radius:8px; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; opacity:.85; transition:background .15s, border-color .15s, opacity .15s, transform .12s; background: rgba(255,255,255,0.05); }
@@ -3122,6 +3126,7 @@
 </nav>
 
 <script src="/lib/i18next.min.js"></script>
+<script src="/lib/animals.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -3309,6 +3314,8 @@ function alertThresholds() {
     outCrit:       a.outCrit       ?? 90,
     occWatch:      a.occWatch      ?? 95,
     occWarn:       a.occWarn       ?? 100,
+    daysWarn:      a.daysWarn      ?? 3,
+    daysCrit:      a.daysCrit      ?? 1,
     fieldPlowWarn:  a.fieldPlowWarn  ?? 90,  fieldPlowCrit:  a.fieldPlowCrit  ?? 50,
     fieldFertWarn:  a.fieldFertWarn  ?? 100, fieldFertCrit:  a.fieldFertCrit  ?? 50,
     fieldLimeWarn:  a.fieldLimeWarn  ?? 100, fieldLimeCrit:  a.fieldLimeCrit  ?? 50,
@@ -3842,6 +3849,10 @@ function husStatus(h) {
       if (p < crit) { escalate('crit'); hints.push(t('husbandries.strawCrit')); }
       else if (p < warn) { escalate('warn'); hints.push(t('husbandries.strawLow')); }
     }
+
+    const autonomy = FarmAnimals.worstAutonomy(appData.animals?.[h.uniqueId], alertThresholds());
+    if (autonomy === 'crit') { escalate('crit'); hints.push(t('husbandries.autonomyCrit')); }
+    else if (autonomy === 'warn') { escalate('warn'); hints.push(t('husbandries.autonomyLow')); }
   }
 
   // Outputs
@@ -3887,15 +3898,21 @@ function renderHusbandryCard(h, idx) {
   const { warn, crit, outWarn, outCrit, occWatch, occWarn } = alertThresholds();
   const occColor = occPct != null ? (occPct >= occWarn ? 'orange' : occPct >= occWatch ? 'yellow' : 'green') : 'green';
 
+  const rep = appData.animals?.[h.uniqueId];
+  const dayBadge = d => {
+    const l = FarmAnimals.daysLevel(d, alertThresholds());
+    return l ? `<span class="days-badge ${l}">${t('husbandries.daysLeft', { days: FarmAnimals.roundDays(d) })}</span>` : '';
+  };
   let food = '';
   if (Array.isArray(h.food) && h.food.length > 0) {
     const animalFoodDef = appData.animalFood?.animalFood?.[h.animalType];
     const isParallel = animalFoodDef?.consumptionType === 'PARALLEL';
+    const foodRow = FarmAnimals.foodRowIndex(rep, h.food);
     food = `<div class="sub-label">${t('husbandries.food')}</div>` +
       h.food.map((f, i) => {
         const p = pct(f.value, f.capacity);
         const w = (isParallel && animalFoodDef?.groups?.[i]?.eatWeight) || 1;
-        return metricRow(f.title || t('husbandries.food'), f.value, f.capacity, barClass(p, false, w));
+        return metricRow(f.title || t('husbandries.food'), f.value, f.capacity, barClass(p, false, w), undefined, i === foodRow ? dayBadge(rep.foodDays) : '');
       }).join('');
   } else {
     food = `<div class="sub-label">${t('husbandries.food')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noFoodData')}</p>`;
@@ -3905,7 +3922,9 @@ function renderHusbandryCard(h, idx) {
   if (h.water) {
     const wp = pct(h.water.value, h.water.capacity);
     water = `<div class="sub-label">${t('husbandries.water')}</div>` +
-      metricRow(t('husbandries.water'), h.water.value, h.water.capacity, wp < crit ? 'red' : wp < warn ? 'orange' : 'blue');
+      metricRow(t('husbandries.water'), h.water.value, h.water.capacity, wp < crit ? 'red' : wp < warn ? 'orange' : 'blue', undefined, dayBadge(rep?.waterDays));
+  } else if (rep?.waterAutomatic) {
+    water = `<div class="sub-label">${t('husbandries.water')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.waterAutomatic')}</p>`;
   } else {
     water = `<div class="sub-label">${t('husbandries.water')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noWaterData')}</p>`;
   }
@@ -3914,8 +3933,12 @@ function renderHusbandryCard(h, idx) {
   if (h.straw) {
     const sp = pct(h.straw.value, h.straw.capacity);
     straw = `<div class="sub-label">${t('husbandries.straw')}</div>` +
-      metricRow(t('husbandries.straw'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green');
+      metricRow(t('husbandries.straw'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
   }
+  const rev = FarmAnimals.mainRevenue(rep);
+  const revenue = rev
+    ? `<p class="revenue-line">${t('husbandries.revenuePerMonth', { amount: fmtCurrency(rev.total), product: appData.fillTypesByName?.[rev.fillType]?.title || rev.fillType, station: rev.station || '—' })}</p>`
+    : '';
 
   let outputs = '';
   if (Array.isArray(h.outputs) && h.outputs.length > 0) {
@@ -3969,6 +3992,7 @@ function renderHusbandryCard(h, idx) {
         ${water}
         ${straw}
         ${outputs}
+        ${revenue}
       </div>
       <div class="card-footer">
         ${statusBadge(level)}
@@ -5409,6 +5433,10 @@ function renderSettings() {
         { dot: 'var(--muted)',  lbl: t('settings.watchFrom'), id: 'cfg-occ-watch', val: al2.occWatch ?? 95 },
         { dot: 'var(--yellow)', lbl: t('settings.warnFrom'),  id: 'cfg-occ-warn',  val: al2.occWarn ?? 100 },
       ])
+    + thresholdRow(t('settings.autonomy'), t('settings.autonomyHint'), [
+        { dot: 'var(--yellow)', lbl: t('settings.daysWarnBelow'), id: 'cfg-days-warn', val: al2.daysWarn ?? 3 },
+        { dot: 'var(--red)',    lbl: t('settings.daysCritBelow'), id: 'cfg-days-crit', val: al2.daysCrit ?? 1 },
+      ], 0.5)
     + '<div style="display:flex;align-items:center;justify-content:flex-end">'
     + '<button onclick="saveAlertSettings()" class="edit-mode-btn active" style="padding:7px 18px">' + t('settings.save') + '</button></div>'
     + '<div id="cfg-alert-saved" style="font-size:12px;color:var(--green,#4ade80);display:none;text-align:right">' + t('settings.saved') + '</div>'
@@ -5681,10 +5709,13 @@ async function saveAlertSettings() {
   const outCrit  = parseInt(document.getElementById('cfg-out-crit').value, 10);
   const occWatch = parseInt(document.getElementById('cfg-occ-watch').value, 10);
   const occWarn  = parseInt(document.getElementById('cfg-occ-warn').value, 10);
+  const daysWarn = parseFloat(document.getElementById('cfg-days-warn').value);
+  const daysCrit = parseFloat(document.getElementById('cfg-days-crit').value);
   if (!warn || !crit || crit >= warn) return;
   if (!outWarn || !outCrit || outWarn >= outCrit) return;
   if (!occWatch || !occWarn || occWatch >= occWarn) return;
-  globalSettings = { ...globalSettings, alerts: { ...globalSettings.alerts, warn, crit, outWarn, outCrit, occWatch, occWarn } };
+  if (!(daysCrit >= 0) || !(daysWarn > daysCrit)) return;
+  globalSettings = { ...globalSettings, alerts: { ...globalSettings.alerts, warn, crit, outWarn, outCrit, occWatch, occWarn, daysWarn, daysCrit } };
   await saveGlobalSettings();
   rerenderCurrentView();
   const msg = document.getElementById('cfg-alert-saved');
@@ -9047,6 +9078,10 @@ async function loadData() {
     const res = await fetch('/api/data');
     if (!res.ok) throw new Error(res.status);
     const d = await res.json();
+    try {
+      const ar = await fetch('/api/animals');
+      d.animals = ar.ok ? FarmAnimals.reportsById(await ar.json()) : {};
+    } catch (e) { d.animals = {}; }
     appData = d;
     _applyUnits(d.modInfo);
     // Build name→title lookup for fill types (fillTypes is an array)

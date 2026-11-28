@@ -2656,6 +2656,8 @@ function FarmMonitor:collectHusbandries()
                 straw       = FarmMonitor:getStrawInfo(placeable),
                 health      = FarmMonitor:getHealthInfo(placeable),
                 outputs     = FarmMonitor.arr(),
+                rates       = FarmMonitor:getHusbandryRates(placeable),
+                clusters    = FarmMonitor:getHusbandryClusters(placeable),
             }
 
             -- Husbandry output storage (milk, eggs, wool, manure, …)
@@ -3966,6 +3968,72 @@ function FarmMonitor:getHealthInfo(placeable)
         health = health + (cluster.health or 0)
     end
     return MathUtil.round(health / numClusters)
+end
+
+-- Hourly rates the game itself computes per building (sum of each cluster's
+-- per-age curve / 24). The game moves `litersPerHour * timeAdjustment` on every
+-- hour change, so timeAdjustment is exported with them. Outputs are further
+-- scaled by the two production factors.
+local function addOutputRates(outputs, litersPerHour)
+    for fillTypeIndex, rate in pairs(litersPerHour or {}) do
+        local name = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex)
+        if name ~= nil then
+            table.insert(outputs, { fillType = name, litersPerHour = rate })
+        end
+    end
+end
+
+function FarmMonitor:getHusbandryRates(placeable)
+    local husbandry = placeable.spec_husbandry
+    if husbandry == nil then return nil end
+    local rates = {
+        timeAdjustment         = g_currentMission.environment.timeAdjustment,
+        productionFactor       = husbandry.productionFactor,
+        globalProductionFactor = husbandry.globalProductionFactor,
+        outputs                = FarmMonitor.arr(),
+    }
+    if placeable.spec_husbandryFood ~= nil then
+        rates.food = placeable.spec_husbandryFood.litersPerHour
+    end
+    local water = placeable.spec_husbandryWater
+    if water ~= nil then
+        rates.water = water.litersPerHour
+        if water.automaticWaterSupply then rates.waterAutomatic = true end
+    end
+    local straw = placeable.spec_husbandryStraw
+    if straw ~= nil then
+        rates.straw  = straw.inputLitersPerHour
+        rates.manure = straw.outputLitersPerHour
+    end
+    if placeable.spec_husbandryLiquidManure ~= nil then
+        rates.liquidManure = placeable.spec_husbandryLiquidManure.litersPerHour
+    end
+    if placeable.spec_husbandryMilk ~= nil then
+        addOutputRates(rates.outputs, placeable.spec_husbandryMilk.litersPerHour)
+    end
+    if placeable.spec_husbandryPallets ~= nil then
+        addOutputRates(rates.outputs, placeable.spec_husbandryPallets.litersPerHour)
+    end
+    if placeable.spec_husbandryFeedingRobot ~= nil and placeable.spec_husbandryFeedingRobot.feedingRobot ~= nil then
+        rates.feedingRobot = true
+    end
+    return rates
+end
+
+function FarmMonitor:getHusbandryClusters(placeable)
+    local result = FarmMonitor.arr()
+    local spec = placeable.spec_husbandryAnimals
+    if spec == nil or spec.clusterSystem == nil then return result end
+    for _, cluster in ipairs(spec.clusterSystem:getClusters()) do
+        local subType = g_currentMission.animalSystem:getSubTypeByIndex(cluster.subTypeIndex)
+        table.insert(result, {
+            subType    = subType ~= nil and subType.name or nil,
+            numAnimals = cluster:getNumAnimals(),
+            age        = cluster:getAge(),
+            health     = cluster.health,
+        })
+    end
+    return result
 end
 
 -- ---------------------------------------------------------------------------

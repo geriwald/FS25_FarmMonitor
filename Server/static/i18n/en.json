@@ -14,6 +14,10 @@
     "settings": "Settings"
   },
   "settings": {
+    "autonomy": "Days of supply left",
+    "autonomyHint": "Food, water and straw, from the animals report",
+    "daysWarnBelow": "Yellow below (days)",
+    "daysCritBelow": "Red below (days)",
     "language": "Language",
     "tabGeneral": "General",
     "tabAlerts": "Alerts",
@@ -186,6 +190,11 @@
     "show": "Show"
   },
   "husbandries": {
+    "daysLeft": "{{days}} d left",
+    "waterAutomatic": "Automatic water supply",
+    "revenuePerMonth": "≈ {{amount}} / month, {{product}} at {{station}}",
+    "autonomyLow": "Supplies run out soon",
+    "autonomyCrit": "Supplies run out within a day",
     "subtitle": "Supply, occupancy and outputs of your stalls",
     "filterAll": "All",
     "filterCrit": "Critical",
