@@ -34,7 +34,12 @@ test('field outlines are thin: own fields at most 1 px, others thinner', () => {
   assert.ok(other < own, `other fields ${other}px must be thinner than own ${own}px`);
 });
 
-test('worked-ground fields and farmland outlines are thin too', () => {
-  assert.match(css, /#layer-groundfields path, #layer-farmlands path \{ stroke-width: calc\(0\.6px \/ var\(--map-zoom, 1\)\); \}/);
-  assert.match(css, /#layer-farmlands path\.own \{ stroke-width: calc\(1px \/ var\(--map-zoom, 1\)\); \}/);
+test('worked-ground fields and farmland outlines take the shared land style', () => {
+  // Same symbology as the field mini-maps: widths and dashes come from
+  // lib/landstyle.js and are set per path in screen pixels.
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(html, /path\.style\.strokeWidth = LandStyle\.mapWidth\(owner === 'own' \? fs\.widthPx/);
+  assert.match(html, /path\.style\.strokeWidth = LandStyle\.mapWidth\(ls\.widthPx\)/);
+  assert.match(html, /path\.style\.strokeDasharray = LandStyle\.mapDash\(ls\.dash\)/);
+  assert.doesNotMatch(css, /#layer-farmlands path[^{]*\{ stroke-width/, 'no CSS width left to fight the shared style');
 });

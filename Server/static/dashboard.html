@@ -1798,11 +1798,8 @@
   #layer-fields polygon { pointer-events: all; }
   #layer-fields polygon[stroke-width="1.5"] { stroke-width: calc(1px / var(--map-zoom, 1)); }
   #layer-fields polygon[stroke-width="1"] { stroke-width: calc(0.6px / var(--map-zoom, 1)); }
-  /* Worked-ground fields and farmland outlines: same thin widths. The own
-     outline is marked by the stroke-width attribute today, or the class own. */
-  #layer-groundfields path, #layer-farmlands path { stroke-width: calc(0.6px / var(--map-zoom, 1)); }
-  #layer-groundfields path[stroke-width="1.5"], #layer-groundfields path.own,
-  #layer-farmlands path[stroke-width="1.5"], #layer-farmlands path.own { stroke-width: calc(1px / var(--map-zoom, 1)); }
+  /* Worked-ground fields and farmland outlines take their widths and
+     dashes from lib/landstyle.js, set on each path (see LandStyle). */
   #layer-hotspots .hotspot-pin { pointer-events: all; }
 
   /* ── Fleet (Fahrzeuge) view ── */
