@@ -396,7 +396,9 @@
       "groundfields": "İşlenmiş toprak",
       "pens": "Ağıllar",
       "fences": "Çitler",
-      "vehiclesFootprint": "Gerçek boyut"
+      "vehiclesFootprint": "Gerçek boyut",
+      "yards": "Alanlar",
+      "vehiclesIcons": "Simgeler"
     },
     "group": {
       "base": "Arka plan",
@@ -421,7 +423,9 @@
         "transport": "Taşıma ve elleçleme",
         "forest": "Ormancılık",
         "misc": "Diğer"
-      }
+      },
+      "hitch": "Aracının arkasındaki bağlı ekipman",
+      "footprint": "Gerçek ölçekte araç"
     },
     "legendSheet": "Lejant",
     "legendShowAll": "Tüm katmanları göster",
@@ -437,6 +441,19 @@
       "goose": "Kazlar",
       "rabbit": "Tavşanlar",
       "bee": "Kovanlar"
+    },
+    "owner": {
+      "own": "Sizin",
+      "other": "Diğer çiftlik",
+      "map": "Haritanın",
+      "forSale": "Satılık"
+    },
+    "legendItem": {
+      "building": "Bina (kontur: sahip)",
+      "pen": "Hayvan ağılı (sahip rengi)",
+      "fence": "Süs çiti",
+      "yard": "Alan: depolama veya düzlenmiş zemin",
+      "farmland": "Arazi sınırı (sahip rengi)"
     }
   },
   "goods": {

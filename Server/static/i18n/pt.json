@@ -396,7 +396,9 @@
       "groundfields": "Solo trabalhado",
       "pens": "Cercados",
       "fences": "Vedações",
-      "vehiclesFootprint": "Tamanho real"
+      "vehiclesFootprint": "Tamanho real",
+      "yards": "Áreas",
+      "vehiclesIcons": "Ícones"
     },
     "group": {
       "base": "Fundo",
@@ -421,7 +423,9 @@
         "transport": "Transporte e movimentação",
         "forest": "Floresta",
         "misc": "Outros"
-      }
+      },
+      "hitch": "Alfaia engatada, atrás do seu veículo",
+      "footprint": "Veículo à escala real"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Mostrar todas as camadas",
@@ -437,6 +441,19 @@
       "goose": "Gansos",
       "rabbit": "Coelhos",
       "bee": "Colmeias"
+    },
+    "owner": {
+      "own": "Seu",
+      "other": "Outra quinta",
+      "map": "Do mapa",
+      "forSale": "À venda"
+    },
+    "legendItem": {
+      "building": "Edifício (contorno: proprietário)",
+      "pen": "Cercado (cor do proprietário)",
+      "fence": "Vedação decorativa",
+      "yard": "Área: depósito ou terreno nivelado",
+      "farmland": "Limite da parcela (cor do proprietário)"
     }
   },
   "goods": {

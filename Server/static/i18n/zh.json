@@ -396,7 +396,9 @@
       "groundfields": "已耕作土地",
       "pens": "围栏区",
       "fences": "栅栏",
-      "vehiclesFootprint": "真实尺寸"
+      "vehiclesFootprint": "真实尺寸",
+      "yards": "场地",
+      "vehiclesIcons": "图标"
     },
     "group": {
       "base": "背景",
@@ -421,7 +423,9 @@
         "transport": "运输与装卸",
         "forest": "林业",
         "misc": "其他"
-      }
+      },
+      "hitch": "挂接农具，位于车辆后方",
+      "footprint": "真实比例的车辆"
     },
     "legendSheet": "图例",
     "legendShowAll": "显示所有图层",
@@ -437,6 +441,19 @@
       "goose": "鹅",
       "rabbit": "兔",
       "bee": "蜂箱"
+    },
+    "owner": {
+      "own": "你的",
+      "other": "其他农场",
+      "map": "地图所有",
+      "forSale": "出售中"
+    },
+    "legendItem": {
+      "building": "建筑（轮廓：所有者）",
+      "pen": "动物围栏（所有者颜色）",
+      "fence": "装饰栅栏",
+      "yard": "场地：堆放区或平整地面",
+      "farmland": "地块边界（所有者颜色）"
     }
   },
   "goods": {

@@ -396,7 +396,9 @@
       "groundfields": "Uprawiona ziemia",
       "pens": "Wybiegi",
       "fences": "Ogrodzenia",
-      "vehiclesFootprint": "Rzeczywisty rozmiar"
+      "vehiclesFootprint": "Rzeczywisty rozmiar",
+      "yards": "Place",
+      "vehiclesIcons": "Ikony"
     },
     "group": {
       "base": "Tło",
@@ -421,7 +423,9 @@
         "transport": "Transport i przeładunek",
         "forest": "Leśnictwo",
         "misc": "Inne"
-      }
+      },
+      "hitch": "Doczepione narzędzie za pojazdem",
+      "footprint": "Pojazd w rzeczywistej skali"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Pokaż wszystkie warstwy",
@@ -437,6 +441,19 @@
       "goose": "Gęsi",
       "rabbit": "Króliki",
       "bee": "Ule"
+    },
+    "owner": {
+      "own": "Twoje",
+      "other": "Inne gospodarstwo",
+      "map": "Mapy",
+      "forSale": "Na sprzedaż"
+    },
+    "legendItem": {
+      "building": "Budynek (obrys: właściciel)",
+      "pen": "Wybieg (kolor właściciela)",
+      "fence": "Ogrodzenie ozdobne",
+      "yard": "Plac: skład lub zniwelowany teren",
+      "farmland": "Granica działki (kolor właściciela)"
     }
   },
   "goods": {

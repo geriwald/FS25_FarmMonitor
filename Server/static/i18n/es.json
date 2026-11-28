@@ -396,7 +396,9 @@
       "groundfields": "Suelo trabajado",
       "pens": "Cercados",
       "fences": "Vallas",
-      "vehiclesFootprint": "Tamaño real"
+      "vehiclesFootprint": "Tamaño real",
+      "yards": "Zonas",
+      "vehiclesIcons": "Iconos"
     },
     "group": {
       "base": "Fondo",
@@ -421,7 +423,9 @@
         "transport": "Transporte y manipulación",
         "forest": "Forestal",
         "misc": "Otros"
-      }
+      },
+      "hitch": "Apero enganchado, detrás de su vehículo",
+      "footprint": "Vehículo a escala real"
     },
     "legendSheet": "Leyenda",
     "legendShowAll": "Mostrar todas las capas",
@@ -437,6 +441,19 @@
       "goose": "Gansos",
       "rabbit": "Conejos",
       "bee": "Colmenas"
+    },
+    "owner": {
+      "own": "Tuyo",
+      "other": "Otra granja",
+      "map": "Del mapa",
+      "forSale": "En venta"
+    },
+    "legendItem": {
+      "building": "Edificio (contorno: propietario)",
+      "pen": "Cercado (color del propietario)",
+      "fence": "Valla decorativa",
+      "yard": "Zona: almacén o terreno nivelado",
+      "farmland": "Límite de parcela (color del propietario)"
     }
   },
   "goods": {

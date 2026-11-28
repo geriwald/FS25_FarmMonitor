@@ -396,7 +396,9 @@
       "groundfields": "Sol travaillé",
       "pens": "Enclos",
       "fences": "Clôtures",
-      "vehiclesFootprint": "Taille réelle"
+      "vehiclesFootprint": "Taille réelle",
+      "yards": "Aires",
+      "vehiclesIcons": "Icônes"
     },
     "group": {
       "base": "Fond",
@@ -421,7 +423,9 @@
         "transport": "Transport et manutention",
         "forest": "Forêt",
         "misc": "Divers"
-      }
+      },
+      "hitch": "Outil attelé, derrière son véhicule",
+      "footprint": "Véhicule à l'échelle"
     },
     "legendSheet": "Légende",
     "legendShowAll": "Afficher toutes les couches",
@@ -437,6 +441,19 @@
       "goose": "Oies",
       "rabbit": "Lapins",
       "bee": "Ruches"
+    },
+    "owner": {
+      "own": "À vous",
+      "other": "Autre ferme",
+      "map": "De la carte",
+      "forSale": "À vendre"
+    },
+    "legendItem": {
+      "building": "Bâtiment (contour : propriétaire)",
+      "pen": "Enclos (couleur du propriétaire)",
+      "fence": "Clôture décorative",
+      "yard": "Aire : dépôt ou terrain nivelé",
+      "farmland": "Limite de parcelle (couleur du propriétaire)"
     }
   },
   "goods": {

@@ -396,7 +396,9 @@
       "groundfields": "Sol lucrat",
       "pens": "Țarcuri",
       "fences": "Garduri",
-      "vehiclesFootprint": "Mărime reală"
+      "vehiclesFootprint": "Mărime reală",
+      "yards": "Zone",
+      "vehiclesIcons": "Pictograme"
     },
     "group": {
       "base": "Fundal",
@@ -421,7 +423,9 @@
         "transport": "Transport și manipulare",
         "forest": "Silvicultură",
         "misc": "Altele"
-      }
+      },
+      "hitch": "Utilaj atașat, în spatele vehiculului",
+      "footprint": "Vehicul la scară reală"
     },
     "legendSheet": "Legendă",
     "legendShowAll": "Afișează toate straturile",
@@ -437,6 +441,19 @@
       "goose": "Gâște",
       "rabbit": "Iepuri",
       "bee": "Stupi"
+    },
+    "owner": {
+      "own": "Al tău",
+      "other": "Altă fermă",
+      "map": "Al hărții",
+      "forSale": "De vânzare"
+    },
+    "legendItem": {
+      "building": "Clădire (contur: proprietar)",
+      "pen": "Țarc (culoarea proprietarului)",
+      "fence": "Gard decorativ",
+      "yard": "Zonă: depozit sau teren nivelat",
+      "farmland": "Limita parcelei (culoarea proprietarului)"
     }
   },
   "goods": {

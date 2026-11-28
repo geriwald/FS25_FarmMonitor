@@ -396,7 +396,9 @@
       "groundfields": "Bewerkte grond",
       "pens": "Verblijven",
       "fences": "Hekken",
-      "vehiclesFootprint": "Ware grootte"
+      "vehiclesFootprint": "Ware grootte",
+      "yards": "Terreinen",
+      "vehiclesIcons": "Pictogrammen"
     },
     "group": {
       "base": "Achtergrond",
@@ -421,7 +423,9 @@
         "transport": "Transport & overslag",
         "forest": "Bosbouw",
         "misc": "Overig"
-      }
+      },
+      "hitch": "Aangekoppeld werktuig, achter zijn voertuig",
+      "footprint": "Voertuig op ware grootte"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Alle lagen tonen",
@@ -437,6 +441,19 @@
       "goose": "Ganzen",
       "rabbit": "Konijnen",
       "bee": "Bijenkasten"
+    },
+    "owner": {
+      "own": "Van jou",
+      "other": "Andere boerderij",
+      "map": "Van de kaart",
+      "forSale": "Te koop"
+    },
+    "legendItem": {
+      "building": "Gebouw (omtrek: eigenaar)",
+      "pen": "Dierenverblijf (kleur eigenaar)",
+      "fence": "Siersomheining",
+      "yard": "Terrein: opslag of geëgaliseerde grond",
+      "farmland": "Perceelgrens (kleur eigenaar)"
     }
   },
   "goods": {

@@ -396,7 +396,9 @@
       "groundfields": "Obdělaná půda",
       "pens": "Výběhy",
       "fences": "Ploty",
-      "vehiclesFootprint": "Skutečná velikost"
+      "vehiclesFootprint": "Skutečná velikost",
+      "yards": "Plochy",
+      "vehiclesIcons": "Ikony"
     },
     "group": {
       "base": "Podklad",
@@ -421,7 +423,9 @@
         "transport": "Doprava a manipulace",
         "forest": "Lesnictví",
         "misc": "Ostatní"
-      }
+      },
+      "hitch": "Připojené nářadí za vozidlem",
+      "footprint": "Vozidlo ve skutečném měřítku"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Zobrazit všechny vrstvy",
@@ -437,6 +441,19 @@
       "goose": "Husy",
       "rabbit": "Králíci",
       "bee": "Úly"
+    },
+    "owner": {
+      "own": "Vaše",
+      "other": "Jiná farma",
+      "map": "Mapy",
+      "forSale": "Na prodej"
+    },
+    "legendItem": {
+      "building": "Budova (obrys: vlastník)",
+      "pen": "Výběh (barva vlastníka)",
+      "fence": "Ozdobný plot",
+      "yard": "Plocha: sklad nebo urovnaný terén",
+      "farmland": "Hranice pozemku (barva vlastníka)"
     }
   },
   "goods": {

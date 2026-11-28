@@ -396,7 +396,9 @@
       "groundfields": "작업한 땅",
       "pens": "우리",
       "fences": "울타리",
-      "vehiclesFootprint": "실제 크기"
+      "vehiclesFootprint": "실제 크기",
+      "yards": "구역",
+      "vehiclesIcons": "아이콘"
     },
     "group": {
       "base": "배경",
@@ -421,7 +423,9 @@
         "transport": "운송 및 하역",
         "forest": "임업",
         "misc": "기타"
-      }
+      },
+      "hitch": "차량 뒤에 연결된 작업기",
+      "footprint": "실제 크기의 차량"
     },
     "legendSheet": "범례",
     "legendShowAll": "모든 레이어 표시",
@@ -437,6 +441,19 @@
       "goose": "거위",
       "rabbit": "토끼",
       "bee": "벌통"
+    },
+    "owner": {
+      "own": "내 것",
+      "other": "다른 농장",
+      "map": "맵 소유",
+      "forSale": "판매 중"
+    },
+    "legendItem": {
+      "building": "건물(윤곽: 소유자)",
+      "pen": "동물 우리(소유자 색)",
+      "fence": "장식용 울타리",
+      "yard": "구역: 적재장 또는 평탄지",
+      "farmland": "농지 경계(소유자 색)"
     }
   },
   "goods": {

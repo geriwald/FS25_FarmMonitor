@@ -396,7 +396,9 @@
       "groundfields": "Worked ground",
       "pens": "Pens",
       "fences": "Fences",
-      "vehiclesFootprint": "Real size"
+      "vehiclesFootprint": "Real size",
+      "yards": "Yards",
+      "vehiclesIcons": "Icons"
     },
     "group": {
       "base": "Background",
@@ -421,7 +423,9 @@
         "transport": "Transport & handling",
         "forest": "Forestry",
         "misc": "Other"
-      }
+      },
+      "hitch": "Attached tool, behind its vehicle",
+      "footprint": "Vehicle at real scale"
     },
     "legendSheet": "Legend",
     "legendShowAll": "Show all layers",
@@ -437,6 +441,19 @@
       "goose": "Geese",
       "rabbit": "Rabbits",
       "bee": "Beehives"
+    },
+    "owner": {
+      "own": "Yours",
+      "other": "Another farm",
+      "map": "The map's",
+      "forSale": "For sale"
+    },
+    "legendItem": {
+      "building": "Building (outline: owner)",
+      "pen": "Animal pen (owner colour)",
+      "fence": "Decorative fence",
+      "yard": "Yard: storage or levelled ground",
+      "farmland": "Farmland boundary (owner colour)"
     }
   },
   "goods": {

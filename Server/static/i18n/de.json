@@ -396,7 +396,9 @@
       "groundfields": "Bearbeiteter Boden",
       "pens": "Gehege",
       "fences": "Zäune",
-      "vehiclesFootprint": "Echte Größe"
+      "vehiclesFootprint": "Echte Größe",
+      "yards": "Flächen",
+      "vehiclesIcons": "Symbole"
     },
     "group": {
       "base": "Hintergrund",
@@ -421,7 +423,9 @@
         "transport": "Transport & Umschlag",
         "forest": "Forst",
         "misc": "Sonstiges"
-      }
+      },
+      "hitch": "Angehängtes Gerät, hinter seinem Fahrzeug",
+      "footprint": "Fahrzeug in echter Größe"
     },
     "legendSheet": "Legende",
     "legendShowAll": "Alle Ebenen zeigen",
@@ -437,6 +441,19 @@
       "goose": "Gänse",
       "rabbit": "Kaninchen",
       "bee": "Bienenstöcke"
+    },
+    "owner": {
+      "own": "Eigene",
+      "other": "Andere Farm",
+      "map": "Karte",
+      "forSale": "Zu verkaufen"
+    },
+    "legendItem": {
+      "building": "Gebäude (Umriss: Besitzer)",
+      "pen": "Tiergehege (Besitzerfarbe)",
+      "fence": "Zierzaun",
+      "yard": "Fläche: Lager oder planierter Boden",
+      "farmland": "Grundstücksgrenze (Besitzerfarbe)"
     }
   },
   "goods": {
