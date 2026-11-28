@@ -770,7 +770,8 @@ function FarmMonitor:collectMissions()
                     local item = safeCall(g_storeManager, "getItemByXMLFilename", v.filename)
                     local name = item ~= nil and item.name or v.filename:match("([^/\\]+)%.xml$") or v.filename
                     local width, speed = FarmMonitor:storeWorkSpecs(item)
-                    table.insert(lease, FarmMonitor.obj("name", name, "workWidth", width, "workSpeed", speed))
+                    table.insert(lease, FarmMonitor.obj("name", name, "category", item ~= nil and item.categoryName or nil,
+                        "workWidth", width, "workSpeed", speed))
                 end
             end
             local endDate = m.endDate or {}

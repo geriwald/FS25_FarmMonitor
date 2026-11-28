@@ -94,7 +94,7 @@ eq(r.reward, 2200, "rock contract reward")
 
 -- Leased machines: working width and speed from the store specs ---------------
 g_storeManager = { getItemByXMLFilename = function(_, f)
-    if f:find("juwel") then return { name = "Juwel 8", specs = { workingWidth = 2.5, speedLimit = 12 } } end
+    if f:find("juwel") then return { name = "Juwel 8", categoryName = "PLOWS", specs = { workingWidth = 2.5, speedLimit = 12 } } end
     if f:find("lazy") then return { name = "Lazy plough" } end
     if f:find("tractor") then return { name = "Tractor", specs = { power = 300, maxSpeed = 50 } } end
     return nil
@@ -111,6 +111,8 @@ eq(lv[1].workWidth, nil, "a tractor has no working width")
 eq(lv[2].name, "Juwel 8", "leased plough name")
 eq(lv[2].workWidth, 2.5, "leased plough width from the store specs")
 eq(lv[2].workSpeed, 12, "leased plough speed from the store specs")
+eq(lv[2].category, "PLOWS", "leased plough shop category, for its function badge")
+eq(lv[3].category, nil, "no category when the store item has none")
 eq(lv[3].workWidth, 4, "specs loaded on demand, width given as a table")
 eq(lv[3].workSpeed, 10, "specs loaded on demand, speed")
 g_missionManager = savedManager
