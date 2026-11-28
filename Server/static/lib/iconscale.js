@@ -24,7 +24,7 @@
   // Icons outside the map, one size per context (not scaled by S / M / L):
   // the side nav, a legend and an icon inside a sentence 16, an icon heading a
   // card row 24, a card title 32, a panel header 48.
-  const CARD = Object.freeze({ nav: 16, row: 24, title: 32, header: 48 });
+  const CARD = Object.freeze({ nav: 16, row: 24, title: 32, header: 48, detail: 64 });
 
   const api = { LEVELS, BASE, CARD, level, size, snap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

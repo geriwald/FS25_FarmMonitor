@@ -152,6 +152,32 @@
     return (segments || []).map(([x1, z1, x2, z2]) => `M${pt(toMap(x1, z1))}L${pt(toMap(x2, z2))}`).join('');
   }
 
+  // The sheet to open for a clicked building, by uniqueId, richest first:
+  // its production, its husbandry, its silo or storage, its prices if it is
+  // a selling station (matched by name: the stations carry no uniqueId),
+  // else the building itself.
+  function detailKind(building, data) {
+    const id = building.uniqueId;
+    const find = list => (Array.isArray(list) ? list : []).find(x => x.uniqueId === id);
+    const production = find(data?.productions?.productions);
+    if (production) return { kind: 'production', production };
+    const husbandry = find(data?.husbandries?.husbandries);
+    if (husbandry) return { kind: 'husbandry', husbandry };
+    const silo = find(data?.silos?.silos);
+    if (silo) return { kind: 'silo', silo };
+    if (building.type === 'SELLING_STATION') {
+      const prices = [];
+      for (const g of data?.goods?.goods || []) {
+        const st = (g.sellingStations || []).find(x => x.name === building.name);
+        if (st && st.price) prices.push({ fillType: g.fillType, title: g.title || g.fillType, price: st.price,
+          pct: g.maxPrice ? Math.round(st.price / g.maxPrice * 100) : null });
+      }
+      prices.sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
+      return { kind: 'station', prices };
+    }
+    return { kind: 'building' };
+  }
+
   function tooltip(building, owner, t) {
     const parts = [building.name, t(`map.buildingOwner.${owner}`)];
     if (!(building.areas || []).length) parts.push(t('map.buildingNoFootprint'));
@@ -167,7 +193,7 @@
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, outlinePath, yardsPath, fencePath, tooltip, signature };
+  const api = { detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, outlinePath, yardsPath, fencePath, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

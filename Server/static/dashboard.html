@@ -4403,67 +4403,69 @@ function renderSilos(data) {
     }).join('');
   }
 
+  el.innerHTML = silosToShow.map((s, idx) => _siloCardHtml(s, idx)).join('');
+}
+
+// One silo or storage card: the Silos view and a building's map sheet.
+function _siloCardHtml(s, idx) {
   const stateLabels = i18next.t('silos.stateLabels', { returnObjects: true }) || {};
   const typeBadgeLabels = i18next.t('silos.typeBadges', { returnObjects: true }) || {};
+  const hidden = !isVisible(s.uniqueId);
+  const badgeLabel = typeBadgeLabels[s.type] || typeBadgeLabels.objectStorage || t('silos.filterLager');
+  const typeBadge = `<span class="badge gray">${badgeLabel}</span>`;
 
-  el.innerHTML = silosToShow.map((s, idx) => {
-    const hidden = !isVisible(s.uniqueId);
-    const badgeLabel = typeBadgeLabels[s.type] || typeBadgeLabels.objectStorage || t('silos.filterLager');
-    const typeBadge = `<span class="badge gray">${badgeLabel}</span>`;
+  let contents;
+  if (s.type === 'bunkerSilo') {
+  const stateLabel = stateLabels[s.state] || s.state || '—';
+  const ferPct  = Math.round((s.fermentingPercent || 0) * 100);
+  const compPct = Math.round((s.compactedPercent  || 0) * 100);
+  contents = `
+    <div class="metric">
+      <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${s.fillTypeTitle || s.fillType || '—'}</span>
+      <div class="bar gray"><i style="width:0%"></i></div>
+      <span class="metric-val">${fmt(s.fillLevel)} L</span>
+    </div>
+    <div class="metric">
+      <span>${t('silos.bunkerState')}</span>
+      <span class="metric-val" style="font-size:11px">${stateLabel}</span>
+    </div>` +
+    `<div class="metric"><span>${t('silos.compaction')}</span><div class="bar gray"><i style="width:${compPct}%"></i></div><span class="metric-val">${compPct}%</span></div>` +
+    (ferPct  > 0 ? `<div class="metric"><span>${t('silos.fermentation')}</span><div class="bar gray"><i style="width:${ferPct}%"></i></div><span class="metric-val">${ferPct}%</span></div>` : '');
+  } else if (s.type === 'loosePallets') {
+  contents = (Array.isArray(s.contents) ? s.contents : []).map(c =>
+    `<div class="metric">
+      <span>${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
+      <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
+    </div>`
+  ).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
+  } else if (s.type === 'objectStorage') {
+  contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
+    const ejectBtn = (c.objectInfoIndex != null && c.count > 0)
+      ? `<button class="output-mode-badge red" title="${t('productions.outputModeKeep')}" onclick="openEjectPopover(event,'${s.uniqueId}',${c.objectInfoIndex},${c.count},'${(c.title || c.fillType).replace(/'/g,"\\'")}')"><i class="ti ti-arrow-bar-up"></i></button>`
+      : '';
+    return `<div class="metric" style="display:flex;align-items:center;gap:8px">
+      <span style="flex:1">${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
+      <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
+      ${ejectBtn}
+    </div>`;
+  }).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
+  } else {
+  contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
+    const countSuffix = c.count ? ` <small>${t('silos.pieces', {count: c.count})}</small>` : '';
+    const p = pct(c.level, s.capacity || 0);
+    const row = metricRow(fillTypeIcon(c.fillType, ICON_PX.row) + (c.title || c.fillType), c.level, s.capacity || 0, barClass(p, false));
+    return c.count ? row.replace(
+      `${fmt(c.level)} <small>${p}%</small>`,
+      `${fmt(c.level)}${countSuffix}`
+    ) : row;
+  }).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
+  }
 
-    let contents;
-    if (s.type === 'bunkerSilo') {
-      const stateLabel = stateLabels[s.state] || s.state || '—';
-      const ferPct  = Math.round((s.fermentingPercent || 0) * 100);
-      const compPct = Math.round((s.compactedPercent  || 0) * 100);
-      contents = `
-        <div class="metric">
-          <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${s.fillTypeTitle || s.fillType || '—'}</span>
-          <div class="bar gray"><i style="width:0%"></i></div>
-          <span class="metric-val">${fmt(s.fillLevel)} L</span>
-        </div>
-        <div class="metric">
-          <span>${t('silos.bunkerState')}</span>
-          <span class="metric-val" style="font-size:11px">${stateLabel}</span>
-        </div>` +
-        `<div class="metric"><span>${t('silos.compaction')}</span><div class="bar gray"><i style="width:${compPct}%"></i></div><span class="metric-val">${compPct}%</span></div>` +
-        (ferPct  > 0 ? `<div class="metric"><span>${t('silos.fermentation')}</span><div class="bar gray"><i style="width:${ferPct}%"></i></div><span class="metric-val">${ferPct}%</span></div>` : '');
-    } else if (s.type === 'loosePallets') {
-      contents = (Array.isArray(s.contents) ? s.contents : []).map(c =>
-        `<div class="metric">
-          <span>${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
-          <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
-        </div>`
-      ).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
-    } else if (s.type === 'objectStorage') {
-      contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
-        const ejectBtn = (c.objectInfoIndex != null && c.count > 0)
-          ? `<button class="output-mode-badge red" title="${t('productions.outputModeKeep')}" onclick="openEjectPopover(event,'${s.uniqueId}',${c.objectInfoIndex},${c.count},'${(c.title || c.fillType).replace(/'/g,"\\'")}')"><i class="ti ti-arrow-bar-up"></i></button>`
-          : '';
-        return `<div class="metric" style="display:flex;align-items:center;gap:8px">
-          <span style="flex:1">${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
-          <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
-          ${ejectBtn}
-        </div>`;
-      }).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
-    } else {
-      contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
-        const countSuffix = c.count ? ` <small>${t('silos.pieces', {count: c.count})}</small>` : '';
-        const p = pct(c.level, s.capacity || 0);
-        const row = metricRow(fillTypeIcon(c.fillType, ICON_PX.row) + (c.title || c.fillType), c.level, s.capacity || 0, barClass(p, false));
-        return c.count ? row.replace(
-          `${fmt(c.level)} <small>${p}%</small>`,
-          `${fmt(c.level)}${countSuffix}`
-        ) : row;
-      }).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
-    }
-
-    return `
-      <article id="silo-card-${idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}">
-        <h3>${s.type === 'loosePallets' ? t('silos.palletsPrefix', {name: s.name}) : s.name} ${typeBadge}${visBtn(s.uniqueId)}${s.type === 'loosePallets' ? teleportBtn(null, s.posX, s.posY, s.posZ) : teleportBtn(s.uniqueId)}</h3>
-        ${contents}
-      </article>`;
-  }).join('');
+  return `
+  <article id="silo-card-${idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}">
+    <h3>${s.type === 'loosePallets' ? t('silos.palletsPrefix', {name: s.name}) : s.name} ${typeBadge}${visBtn(s.uniqueId)}${s.type === 'loosePallets' ? teleportBtn(null, s.posX, s.posY, s.posZ) : teleportBtn(s.uniqueId)}</h3>
+    ${contents}
+  </article>`;
 }
 
 function renderProductions(data) {
@@ -7582,6 +7584,9 @@ function renderBuildings(data, terrainSize) {
       el.setAttribute('fill-rule', 'evenodd');
       el.setAttribute('stroke', color);
       el.classList.add('building-body');
+      el.style.pointerEvents = 'all';
+      el.style.cursor = 'pointer';
+      addTapListener(el, () => openMapDetail('building', b.uniqueId));
       g.appendChild(el);
       const hole = document.createElementNS(SVG, 'path');
       hole.setAttribute('d', body);
@@ -10664,6 +10669,25 @@ function openMapDetail(type, id) {
     } else {
       html = `<article class="card content-card"><h3>${hs.name}</h3>
         <p style="font-size:12px;color:var(--muted);margin-top:8px">${hs.type}</p></article>`;
+    }
+  } else if (type === 'building') {
+    const b = (appData?.buildings?.buildings || []).find(x => x.uniqueId === id);
+    if (!b) return;
+    titleStr = b.name;
+    titleHtml = placeIconHtml(b.type, ICON_PX.detail);
+    const d = Buildings.detailKind(b, appData);
+    if (d.kind === 'production') html = _productionCardHtml(d.production, null)
+      + `<button class="edit-mode-btn" style="margin-top:10px" onclick="closeMapDetail();goToProduction('${_esc(d.production.name).replace(/'/g, "\\'")}')">${t('productions.showInProductions')}</button>`;
+    else if (d.kind === 'husbandry') html = renderHusbandryCard(d.husbandry, null);
+    else if (d.kind === 'silo') html = _siloCardHtml(d.silo, 'map');
+    else if (d.kind === 'station') {
+      html = `<article class="card content-card"><h3>${t('map.sellingStation')}</h3>${d.prices.length
+        ? d.prices.slice(0, 12).map(p => `<div class="metric"><span>${fillTypeIcon(p.fillType, ICON_PX.row)}${_esc(p.title)}</span>
+            <span class="metric-val">${fmtPricePerLiter(p.price)}${p.pct != null ? ` <small>${FarmFormat.formatPercent(p.pct, getCurrentLang())}</small>` : ''}</span></div>`).join('')
+        : `<p style="font-size:12px;color:var(--muted)">${t('goods.noStations')}</p>`}</article>`;
+    } else {
+      const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
+      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t))}</p></article>`;
     }
   }
 

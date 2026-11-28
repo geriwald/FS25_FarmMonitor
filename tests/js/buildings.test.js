@@ -123,3 +123,34 @@ test('signature also changes with pens and decorative fences', () => {
   assert.notEqual(B.signature(base), B.signature(withPen));
   assert.notEqual(B.signature(base), B.signature(withDeco));
 });
+
+// A click on a building opens the richest sheet we have for it, by uniqueId:
+// production > husbandry > silo or storage > selling station > the building.
+test('detailKind picks the sheet of a clicked building, in that order of priority', () => {
+  const data = {
+    productions: { productions: [{ uniqueId: 'p1', name: 'Hay Silage Production' }] },
+    husbandries: { husbandries: [{ uniqueId: 'h1', name: 'Étable', animalType: 'COW' }] },
+    silos: { silos: [{ uniqueId: 's1', name: 'Silo de ferme alpine' }, { uniqueId: 'h1', name: 'Étable (lisier)' }] },
+    goods: { goods: [{ fillType: 'MILK', title: 'Lait', maxPrice: 1, sellingStations: [{ name: 'Fromagerie', price: 0.9 }] }] },
+  };
+  const k = (uniqueId, extra = {}) => B.detailKind({ uniqueId, name: 'x', type: 'MISC', ...extra }, data).kind;
+  assert.equal(k('p1'), 'production');
+  assert.equal(k('h1'), 'husbandry', 'a husbandry wins over its own manure silo');
+  assert.equal(k('s1'), 'silo');
+  assert.equal(k('z', { type: 'SELLING_STATION', name: 'Fromagerie' }), 'station');
+  assert.equal(k('z'), 'building');
+  assert.equal(B.detailKind({ uniqueId: 'p1' }, data).production.name, 'Hay Silage Production');
+  assert.deepEqual(B.detailKind({ uniqueId: 'z', type: 'SELLING_STATION', name: 'Fromagerie' }, data).prices,
+    [{ fillType: 'MILK', title: 'Lait', price: 0.9, pct: 90 }]);
+});
+
+test('a click on a building opens its sheet in the map detail panel, through the tap listener', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const render = html.slice(html.indexOf('function renderBuildings'), html.indexOf('\n}\n', html.indexOf('function renderBuildings')));
+  assert.match(render, /addTapListener\(el, \(\) => openMapDetail\('building', b\.uniqueId\)\)/);
+  const open = html.slice(html.indexOf('function openMapDetail'), html.indexOf('function closeMapDetail'));
+  assert.match(open, /Buildings\.detailKind\(/);
+  for (const reuse of ['_productionCardHtml(', 'renderHusbandryCard(', '_siloCardHtml(']) assert.ok(open.includes(reuse), reuse);
+  assert.match(open, /placeIconHtml\(b\.type, ICON_PX\.detail\)/, 'our pin, 64 px, in the header');
+  assert.match(open, /goToProduction\(/, 'a production sheet links to its view');
+});

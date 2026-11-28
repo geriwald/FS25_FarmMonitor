@@ -34,7 +34,7 @@ test('snap moves a map coordinate so the marker lands on a whole screen pixel', 
 });
 
 // Icons outside the map (Géraud via the Lead, 2026-11-29): one size per context.
-test('card icons: 16 in the side nav and running text, 24 in a card row, 32 in a card title, 48 in a panel header', () => {
-  assert.deepEqual(S.CARD, { nav: 16, row: 24, title: 32, header: 48 });
+test('card icons: 16 in the side nav and running text, 24 in a card row, 32 in a card title, 48 in a panel header, 64 in a map detail sheet', () => {
+  assert.deepEqual(S.CARD, { nav: 16, row: 24, title: 32, header: 48, detail: 64 });   // detail: the map detail sheet's header
   assert.ok(Object.isFrozen(S.CARD));
 });
