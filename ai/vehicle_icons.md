@@ -10,6 +10,8 @@ tiles (`HOTSPOT_COLORS`).
 
 ## On the map: badge and footprint
 
+No mesh silhouettes: decrypting `.i3d.shapes` breaks the GIANTS terms, so the footprint stays the `<size>` box; a silhouette would only ever come from data the game exposes at runtime.
+
 Two sub-layers of the Vehicles layer, both on by default:
 
 - **Icons** (`vehicles-icons`): the function badge, fixed 20 px on screen;
