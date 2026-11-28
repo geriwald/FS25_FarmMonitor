@@ -824,6 +824,35 @@ local function fruitNamesOf(set)
     return out
 end
 
+-- What a tool sows and harvests according to its shop item's specs, as the
+-- game's fruit type categories (seedFillTypes.categories,
+-- fillTypes.fruitTypeCategoryNames) or crop names (fillTypes.fruitTypeNames),
+-- upper case like data/maps/maps_fruitTypes.xml; the server expands the
+-- categories into crops. Fields read in storeCatalogDebug.json on
+-- 2026-11-28, where Géraud's header exported no crop through its
+-- specialisation.
+local function upperWords(s)
+    local out = FarmMonitor.arr()
+    if type(s) ~= "string" then return out end
+    for w in s:gmatch("%S+") do table.insert(out, w:upper()) end
+    return out
+end
+
+function FarmMonitor:getStoreItemCrops(storeItem)
+    if storeItem == nil then return nil end
+    if storeItem.specs == nil and StoreItemUtil ~= nil and type(StoreItemUtil.loadSpecsFromXML) == "function" then
+        pcall(StoreItemUtil.loadSpecsFromXML, storeItem)
+    end
+    local specs = storeItem.specs or {}
+    local fill = type(specs.fillTypes) == "table" and specs.fillTypes or {}
+    local seed = type(specs.seedFillTypes) == "table" and specs.seedFillTypes or {}
+    return {
+        sowCategories     = upperWords(seed.categories),
+        harvestCategories = upperWords(fill.fruitTypeCategoryNames),
+        harvestFruitNames = upperWords(fill.fruitTypeNames),
+    }
+end
+
 function FarmMonitor:getToolFruits(vehicle)
     local seeds = vehicle.spec_sowingMachine ~= nil and vehicle.spec_sowingMachine.seeds or nil
     local cut = vehicle.spec_cutter ~= nil and vehicle.spec_cutter.fruitTypes or nil
@@ -3847,6 +3876,11 @@ function FarmMonitor:collectVehicleMeta()
                     workWidth = workWidth > 0 and (MathUtil.round(workWidth * 10) / 10) or nil
                     local workInfo = FarmMonitor:getToolWorkInfo(vehicle)
                     local toolFruits = FarmMonitor:getToolFruits(vehicle)
+                    local storeCrops = nil
+                    if g_storeManager ~= nil and vehicle.configFileName ~= nil then
+                        local okItem, item = pcall(g_storeManager.getItemByXMLFilename, g_storeManager, vehicle.configFileName)
+                        if okItem then storeCrops = FarmMonitor:getStoreItemCrops(item) end
+                    end
 
                     -- Vehicle colors (designColor + baseColor, fallback to any available color config)
                     local color1 = nil
@@ -3912,6 +3946,9 @@ function FarmMonitor:collectVehicleMeta()
                         "sprayFillTypes", workInfo and workInfo.sprayFillTypes or nil,
                         "sowFruits", toolFruits and toolFruits.sowFruits or nil,
                         "harvestFruits", toolFruits and toolFruits.harvestFruits or nil,
+                        "sowCategories", storeCrops and storeCrops.sowCategories or nil,
+                        "harvestCategories", storeCrops and storeCrops.harvestCategories or nil,
+                        "harvestFruitNames", storeCrops and storeCrops.harvestFruitNames or nil,
                         "color1",    color1,
                         "color2",    color2,
                         "size",      FarmMonitor.vehicleSize(vehicle)

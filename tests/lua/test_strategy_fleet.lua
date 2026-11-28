@@ -55,5 +55,24 @@ eq(f ~= nil and #f.sowFruits, 0, "mower sows nothing")
 
 eq(FarmMonitor:getToolFruits({}), nil, "a trailer gets no lists")
 
+-- The shop item's specs say what a tool sows and harvests, as the game's
+-- fruit type categories or crop names (storeCatalogDebug.json, 2026-11-28):
+-- Géraud's header exported no crop through its specialisation.
+local loaded = 0
+StoreItemUtil = { loadSpecsFromXML = function(item) loaded = loaded + 1; item.specs = item.lazySpecs end }
+local headerItem = { lazySpecs = { fillTypes = { fruitTypeCategoryNames = "grainHeader" }, seedFillTypes = {} } }
+local beetItem = { specs = { fillTypes = { fruitTypeNames = "sugarBeet beetroot" }, seedFillTypes = {} } }
+local seederItem = { specs = { fillTypes = { fillTypeNames = "seeds" }, seedFillTypes = { categories = "sowingMachine" } } }
+local h = FarmMonitor:getStoreItemCrops(headerItem)
+eq(loaded, 1, "specs loaded when missing")
+eq(h.harvestCategories[1], "GRAINHEADER", "harvest category, upper case like maps_fruitTypes")
+eq(#h.sowCategories, 0, "a header sows nothing")
+eq(h.harvestCategories.__isArray, true, "lists encode as arrays")
+local b = FarmMonitor:getStoreItemCrops(beetItem)
+eq(b.harvestFruitNames[1], "SUGARBEET", "crop names upper case")
+eq(b.harvestFruitNames[2], "BEETROOT", "every crop name")
+eq(FarmMonitor:getStoreItemCrops(seederItem).sowCategories[1], "SOWINGMACHINE", "sowing category")
+eq(FarmMonitor:getStoreItemCrops(nil), nil, "no store item, no lists")
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
