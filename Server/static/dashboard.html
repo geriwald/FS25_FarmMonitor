@@ -10169,10 +10169,10 @@ mapLayers.register({
     + `</svg><span>${t('map.vehicles.hitch')}</span></div>`,
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
-// One marker per field with a crop: the game's map colour of the crop, a
-// rounded diamond (round badges are the self-propelled vehicles') and our
-// pictogram in a contrasting ink. The fields' fill keeps the growth state.
-const CROP_MARKER_PX = 22;
+// One marker per field with a crop: the game's map colour of the crop, the
+// rounded diamond Géraud chose (round badges are the self-propelled
+// vehicles') and our pictogram in a contrasting ink. The fields' fill keeps the growth state.
+const CROP_MARKER_PX = 24;
 const CROP_STATE_KEYS = { growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
 const cropState = { colors: null, loading: false, sig: null };
 
@@ -10204,9 +10204,8 @@ function renderCrops(g, ctx) {
     el.dataset.y = p.y.toFixed(2);
     el.dataset.area = String(m.areaHa || 0);
     const h = CROP_MARKER_PX / 2;
-    el.innerHTML = `<svg x="${-h}" y="${-h}" width="${CROP_MARKER_PX}" height="${CROP_MARKER_PX}" viewBox="0 0 24 24" overflow="visible">`
-      + `<rect x="5" y="5" width="14" height="14" rx="2.5" transform="rotate(45 12 12)" fill="${bg}" stroke="#000" stroke-opacity="0.45" stroke-width="1"/>`
-      + `<svg x="4.8" y="4.8" width="14.4" height="14.4" viewBox="0 0 24 24" style="color:${ink}" fill="currentColor">${CropIcons.glyph(CropIcons.keyFor(m.crop))}</svg></svg>`;
+    el.innerHTML = `<svg x="${-h}" y="${-h}" width="${CROP_MARKER_PX}" height="${CROP_MARKER_PX}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
+      + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop))) + '</svg>';
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
     el.appendChild(title);
