@@ -122,6 +122,16 @@
       .sort((a, b) => a.farmlandId - b.farmlandId);
   }
 
+  // What a click on a farmland's field opens: the map field (fields.json)
+  // when the game declares one, otherwise the field the player made
+  // (/api/fields/player). Fields of other farms open nothing.
+  function resolveFieldClick(farmlandId, fieldsData, playerReport) {
+    const mapField = ((fieldsData && fieldsData.fields) || []).find(f => f.farmlandId === farmlandId);
+    if (mapField) return mapField.owned !== false ? { kind: 'map', id: String(mapField.id) } : null;
+    const row = ((playerReport && playerReport.fields) || []).find(f => f.farmlandId === farmlandId);
+    return row && row.owned ? { kind: 'player', id: farmlandId } : null;
+  }
+
   function fieldAreaById(report) {
     const byId = {};
     for (const f of (report && report.fields) || []) byId[f.farmlandId] = f.areaHa;
@@ -140,7 +150,7 @@
     }).sort((a, b) => area(b) - area(a));
   }
 
-  const api = { PF_BANDS, legendSpec, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  const api = { PF_BANDS, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

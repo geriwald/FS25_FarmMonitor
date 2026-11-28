@@ -7050,6 +7050,15 @@ function _updatePFFieldClip(fieldsData, terrainSize) {
   }
 }
 
+// A click on a field outline opens its detail: the map field when the game
+// declares one, otherwise the field the player made (worked ground only).
+function _wireFieldClick(path, farmlandId) {
+  const target = PFMap.resolveFieldClick(farmlandId, appData?.fields, pfState.playerFields);
+  if (!target) return;
+  path.style.cursor = 'pointer';
+  addTapListener(path, () => openMapDetail(target.kind === 'map' ? 'field' : 'playerField', target.id));
+}
+
 // Fields mode: the outline of each farmland's worked ground (player fields
 // spec), labelled "Field N". The PF layers are clipped to these outlines.
 let _groundFieldSig = null;
@@ -7060,7 +7069,9 @@ function renderGroundFields() {
   if (!g) return;
   polys.classList.toggle('ground-mode', !!layer && mapLayerVisible('groundfields'));
   if (!layer) { g.innerHTML = ''; _groundFieldSig = null; _updatePFFieldClip(appData?.fields, appData?.mapMeta?.terrainSize || 2048); return; }
-  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}`;
+  // Player-made fields are part of the signature: their click opens a
+  // detail only once /api/fields/player has answered.
+  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}|${PFMap.playerOnlyFields(pfState.playerFields).map(f => f.farmlandId)}`;
   if (sig === _groundFieldSig) return;
   _groundFieldSig = sig;
   g.innerHTML = '';
@@ -7068,8 +7079,6 @@ function renderGroundFields() {
   if (clip) clip.innerHTML = '';
   const terrainSize = appData?.mapMeta?.terrainSize || 2048;
   const toMap = (x, z) => worldToMap(x, z, terrainSize);
-  const fieldById = {};
-  for (const f of (appData?.fields?.fields || [])) fieldById[f.farmlandId] = f;
   for (const [key, rings] of Object.entries(layer.outlines || {})) {
     const id = Number(key);
     const loops = PFMap.outlineLoops(rings, toMap);
@@ -7088,8 +7097,7 @@ function renderGroundFields() {
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${t('fields.fieldNum', { id })}${pfState.workedArea[id] != null ? ' – ' + fmtArea(pfState.workedArea[id]) : ''}${owner === 'own' ? _pfTooltipLine(id) : ''}`;
     path.appendChild(title);
-    const field = fieldById[id];
-    if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
+    _wireFieldClick(path, id);
     g.appendChild(path);
     if (clip) {
       const cp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -7117,7 +7125,7 @@ function renderFarmlandOutlines() {
   const layer = pfState.farmlands;
   const g = document.getElementById('layer-farmlands');
   if (!g || !layer || !mapLayerVisible('farmlands')) return;
-  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.owners)}|${(appData?.fields?.fields || []).length}`;
+  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.owners)}|${(appData?.fields?.fields || []).length}|${PFMap.playerOnlyFields(pfState.playerFields).map(f => f.farmlandId)}`;
   if (sig === _farmlandSig) return;
   _farmlandSig = sig;
   g.innerHTML = '';
@@ -7147,7 +7155,7 @@ function renderFarmlandOutlines() {
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${text} – ${t('map.areaApprox', { ha: (layer.areaHa?.[key] || 0).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${field ? _pfTooltipLine(id) : ''}`;
     path.appendChild(title);
-    if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
+    _wireFieldClick(path, id);
     g.appendChild(path);
 
     const largest = loops[0];
@@ -10280,6 +10288,12 @@ function openMapDetail(type, id) {
     if (!f) return;
     titleStr = t('fields.fieldNum', { id: f.id });
     html = _fieldCardHtml(f, null, null);
+
+  } else if (type === 'playerField') {
+    const f = PFMap.playerOnlyFields(pfState.playerFields).find(f => f.farmlandId === Number(id));
+    if (!f) return;
+    titleStr = t('fields.fieldNum', { id: f.farmlandId });
+    html = _playerFieldCardHtml(f);
 
   } else if (type === 'hotspot') {
     const hs = (appData?.hotspots?.hotspots || [])[id];

@@ -134,3 +134,20 @@ test('an owned farmland is drawn off-white: green is kept for fields', () => {
   assert.equal(P.ownerColor('other'), '#f59e0b');
   assert.equal(P.ownerColor('forSale'), '#9ca3af');
 });
+
+test('resolveFieldClick finds a map field, or a field the player made', () => {
+  const fieldsData = { fields: [{ id: '51', farmlandId: 51, owned: true }, { id: '60', farmlandId: 60, owned: false }] };
+  const player = { fields: [
+    { farmlandId: 51, owned: true, hasMapField: true, areaHa: 0.58 },
+    { farmlandId: 55, owned: true, hasMapField: false, areaHa: 2.92 },
+    { farmlandId: 47, owned: false, hasMapField: false, areaHa: 0.1 },
+  ] };
+  assert.deepEqual(P.resolveFieldClick(51, fieldsData, player), { kind: 'map', id: '51' });
+  assert.deepEqual(P.resolveFieldClick(55, fieldsData, player), { kind: 'player', id: 55 });
+  // Fields of other farms open nothing, whatever their source.
+  assert.equal(P.resolveFieldClick(60, fieldsData, player), null);
+  assert.equal(P.resolveFieldClick(47, fieldsData, player), null);
+  assert.equal(P.resolveFieldClick(99, fieldsData, player), null);
+  // Without the player report, map fields still open.
+  assert.deepEqual(P.resolveFieldClick(51, fieldsData, null), { kind: 'map', id: '51' });
+});
