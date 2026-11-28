@@ -37,66 +37,99 @@ engine, which already knows the real geometry through its colliders.
 - The GEA barn's collision mesh covers the whole building, walls and roof,
   up to 7.8 m (decoded offline, for this check only).
 
-Not confirmed, to be checked in game first (step 1 of the plan):
-- whether every building has a roof collider (a building without one would
-  give no hit and keep its current footprint);
-- which collision flags roofs carry across base-game and mod buildings.
+Checked in game on 2026-11-28 with the roof probe v1 (49 placeables, 17 060
+rays, 115 frames, at most 4.05 ms per frame, 458 ms in all; 14 buildings
+readable, the dump being truncated, see decision 9):
+- every building with a roof has roof colliders: placeables' own ones, and
+  for buildings preplaced by the map, the map's own geometry (their walls
+  and roofs are not children of the placeable);
+- the collision groups met under the rays, with their nodes and median
+  height above the terrain:
+
+  | Group | Nodes | Median height | Role |
+  |---|---|---|---|
+  | `0x1034` | LOD1, coli, collision, placeableBuildingCollision | 6.3 m | placeable buildings |
+  | `0x3e` | LOD1, col, interiorRoomsLOD, containers | 1.9 m | map buildings and props |
+  | `0x20000000` | infoTrigger, palletTrigger, siloAreaTrigger | 4.5 m | triggers (a trap: high up) |
+  | `0x40000000` | exactFillRootNode, unloadTrigger | 0 m | fill roots |
+  | `0x8`, `0x80000` | tipCollision | 0 to 0.5 m | tipping surfaces |
+  | `0x17` | floorCollision | 0 m | floors |
 
 ## Decisions
 
 1. **Where to look**: the bounding box of all the placeable's areas (indoor,
-   clear, level, test, tip-occlusion), plus 2 m. The areas are kept for that
-   only; they no longer draw the outline.
-2. **Coarse pass**: one vertical ray per cell of a 2 m grid, cast down from
-   50 m above the terrain, keeping the first hit whose node belongs to the
-   placeable (a descendant of its root node). Trees, vehicles and other
-   placeables are thus ignored. A cell is "roof" when that hit is at least
-   2.0 m above the terrain height at that point.
-3. **Edge refinement**: along every grid edge between a roof cell and a
-   non-roof cell, bisect three times (2 m → 0.25 m) to place the edge
-   crossing. The outline is traced through these crossings (marching
-   squares), then simplified (Douglas-Peucker, 0.3 m), so straight walls stay
-   straight without a 0.25 m grid everywhere.
-4. **Simple shapes**: the traced roof is then fitted with simple shapes,
-   kept only when they cover it well:
-   - rectangles aligned with the building (its yaw is known from the
-     placeable, so only position and size are fitted), at most 3 per
-     building, unioned (an L-shaped barn, a barn and its annex);
-   - circles, for round tanks and silos (at least 12 edge points);
+   clear, level, test, tip-occlusion), plus 2 m. The areas also confine the
+   map's own geometry (rule below); they no longer draw the outline.
+2. **Hit rule** (`RoofProbe.roofHeight`, pure and unit-tested). Each ray is
+   cast down from 50 m above the terrain and records every hit, top down.
+   The first hit that passes both tests below decides:
+   - solid: its collision group has bit `0x20` (`SOLID_BIT`), shared by
+     `0x1034` and `0x3e`, and none of the trigger bits `0x60000000`
+     (`TRIGGER_MASK`: `0x20000000` triggers, `0x40000000` fill roots);
+   - its own: the hit node descends from the placeable's root node, or else
+     the ray is inside one of the placeable's areas (map geometry of a
+     preplaced building, never the neighbour's).
+   The cell is a roof when that hit stands at least 2 m (`MIN_ROOF_M`) above
+   the terrain; a lower one (a floor, a slab) means no roof.
+   Values come from the v1 table above.
+3. **Grid and edges**: a 2 m grid, then every boundary between a roof cell
+   and a non-roof neighbour is bisected twice (2 m → 0.5 m). A building whose
+   boundary needs more than 4 000 bisections keeps its grid only.
+4. **Simple shapes, in the dashboard** (`lib/roofshapes.js`, pure, tested
+   under node; changed from the Lua side on the Lead's decision, since this is
+   display geometry and node tests are easier). Each 4-connected roof of at
+   least 4 cells is fitted with:
+   - up to 3 rectangles, unioned: greedy largest rectangle of the part not yet
+     covered, its sides moved onto the refined boundary points; orientation =
+     the building's yaw (either sign convention), else the tightest bounding
+     box's;
+   - or a circle (algebraic fit on at least 12 boundary points, mean residual
+     under 5 % of the radius), for round tanks and silos;
    - no ellipse until one is met in game.
-   The fit is kept when its intersection over union with the traced roof is
-   at least 0.92; otherwise the traced outline is exported as is.
-5. **Budget**: at most 300 rays per frame, run from `update()`, one building
-   after the other, results cached by uniqueId for the session. The barn
-   needs about 1 300 coarse rays plus about 400 for the edges: under 10
-   frames.
-6. **Fallback**: a building with no roof hit keeps today's footprint, with
-   `source` unchanged. A building with roofs gets `source: "roof"`.
-7. **Export**: in `buildings.json`, each building gains `roofs`: a list of
-   shapes, each `{"rect": [x1, z1, …, x4, z4]}`, `{"circle": [cx, cz, r]}` or
-   `{"ring": [x1, z1, …]}` (traced outline, when no fit passes), in metres
-   rounded to 0.1. `areas` and
-   `yards` stay as they are. The dashboard draws `roofs` when present, else
-   the current union of areas.
-8. **Pens** (fences) are not concerned: they keep their own segments.
+   A fit is kept when its agreement score reaches 0.92; otherwise the roof is
+   exported as its convex hull (`ring`). The score is the lower of two shares:
+   grid cells away from the boundary that the shape classes right (roof
+   inside, ground outside), and boundary points within 0.75 m of its outline.
+   An IoU against the 2 m cells would punish even a perfect shape for the
+   cells' staircase.
+5. **Budget**: at most 300 rays and 4 ms per frame, from `update()`, one
+   building after the other, once per session 20 s after load (or on demand
+   with the console command `fmRoofProbe`).
+6. **Size guard**: the grid step grows (2, 3, 4 m…) until the whole scan fits
+   150 000 cells. A grid row is one character per cell and the edges a few
+   bytes each, so a building file stays in the tens of kilobytes.
+7. **Fallback**: a building with no roof keeps today's footprint.
+8. **Output**: `roofs/<uniqueId>.json` per building (id with every character
+   outside `[A-Za-z0-9_-]` replaced by `_`), compact:
+   `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, rows: ["0110…"], edges: [x, z, …]}`.
+   The dashboard turns it into `roofs` shapes: `{rect: [x1, z1, …, x4, z4]}`,
+   `{circle: [cx, cz, r]}` or `{ring: [x1, z1, …]}`, each with its `score`.
+9. **Checked writing**: the v1 dump was cut at 5.4 MB while its status said
+   "done". Every file is now written by `RoofProbe.writeChecked` (the return
+   of `write`, then of `close`). `roofs/status.json` lists, per building, the
+   file, the bytes written and any error; its state is `done` only when
+   every file was written in full, else `error`.
+10. **Pens** (fences) are not concerned: they keep their own segments.
 
 ## Acceptance criteria
 
-- Lua unit tests, with a stub raycast over a known shape: a rotated
-  rectangle comes out as one `rect` within 0.25 m; an L-shape as two
-  `rect`s; a disc of radius 6 m as one `circle` with r within 0.2 m; a shape
-  no fit covers at 0.92 as one `ring`; hits on a foreign node are ignored; a
-  building without hits keeps its areas and its source.
-- Lua unit test: the per-frame budget is never exceeded and the scan resumes
-  where it stopped.
-- JS unit test: the dashboard draws rings and circles from `roofs`, and the
-  areas' union when `roofs` is missing.
-- Offline check (scratchpad only, never shipped): on `cowBarnBigGea` the roof
-  outline overlaps the decoded body meshes' footprint with an IoU of at
-  least 0.9.
+- Lua unit tests (`tests/lua/test_roof_scan.lua`): the hit rule on the v1
+  groups (own building, low hit, triggers, fill roots, tip surfaces, floors,
+  map building inside and outside the areas, past a foreign object); point in
+  quads; the size guard; a write error reported, never `done`; a full stub
+  scan with a tree on the roof and map geometry outside an L of areas, edges
+  within 0.5 m of the walls, the status carrying the bytes written.
+- JS unit tests (`tests/js/roofshapes.test.js`): a rotated rectangle as one
+  `rect` within 0.75 m; an L as two `rect`s; a plus sign as three; a disc of
+  radius 6 m as one `circle` within 0.3 m; a five-point star as a `ring`; two
+  separate roofs as two shapes; specks under 4 cells dropped.
+- Offline check (scratchpad only, never shipped): on `cowBarnBigGea` the
+  roofs cover indoor area 1 and the decoded body meshes' footprint.
 - In game, with Géraud: the GEA barn shows its red roof and its grey annex
   and nothing else; a round silo shows a circle; the scan does not drop the
   frame rate visibly.
+- Then (next step, after the in-game check): the Map view draws the roof
+  shapes instead of the areas' union.
 
 ## Out of scope
 
