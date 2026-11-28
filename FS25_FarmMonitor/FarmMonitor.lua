@@ -3628,6 +3628,13 @@ end
 -- Vehicle meta  (static attributes, written every 10 s)
 -- ---------------------------------------------------------------------------
 
+-- vehicle.operatingTime is in milliseconds at runtime (the savegame's
+-- vehicles.xml stores seconds). Returns hours with one decimal.
+function FarmMonitor.operatingHours(operatingTime)
+    if operatingTime == nil or operatingTime <= 0 then return 0 end
+    return MathUtil.round(operatingTime / 3600000 * 10) / 10
+end
+
 function FarmMonitor:collectVehicleMeta()
     local result = FarmMonitor.arr()
     local farmId = g_currentMission:getFarmId()
@@ -3694,10 +3701,7 @@ function FarmMonitor:collectVehicleMeta()
                         end
                     end
 
-                    local opHours = 0
-                    if vehicle.operatingTime and vehicle.operatingTime > 0 then
-                        opHours = MathUtil.round(vehicle.operatingTime / 3600 * 10) / 10
-                    end
+                    local opHours = FarmMonitor.operatingHours(vehicle.operatingTime)
 
                     local motorKw = nil
                     if vehicle.spec_motorized ~= nil then
