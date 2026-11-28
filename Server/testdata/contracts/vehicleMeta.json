@@ -1,10 +1,10 @@
 {
- "timestamp": "2026-11-28T19:20:33",
+ "timestamp": "2026-11-28T19:32:35",
  "farmId": 1,
  "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
  "vehicles": [
   {
-   "id": "245292",
+   "id": "245524",
    "name": "Fourche à palettes",
    "brand": "MAGSI",
    "category": "TELELOADERTOOLS",
@@ -20,7 +20,7 @@
    "color2": null
   },
   {
-   "id": "245696",
+   "id": "245540",
    "name": "Fourche à balles F155A (Chariot télescopique)",
    "brand": "Albutt",
    "category": "TELELOADERTOOLS",
@@ -36,7 +36,7 @@
    "color2": null
   },
   {
-   "id": "245752",
+   "id": "245595",
    "name": "Fourche à fumier",
    "brand": "MAGSI",
    "category": "TELELOADERTOOLS",
@@ -52,7 +52,7 @@
    "color2": null
   },
   {
-   "id": "246317",
+   "id": "246101",
    "name": "DIRECT DISC 500",
    "brand": "CLAAS",
    "category": "FORAGEHARVESTERCUTTERS",
@@ -72,7 +72,7 @@
    ]
   },
   {
-   "id": "247887",
+   "id": "247888",
    "name": "AXION 950",
    "brand": "CLAAS",
    "category": "TRACTORSL",
@@ -88,14 +88,14 @@
    "color2": null
   },
   {
-   "id": "249901",
+   "id": "249815",
    "name": "ARION 630 - 50km/h",
    "brand": "CLAAS",
    "category": "TRACTORSS",
    "propState": "owned",
    "age": 2,
    "price": 154030,
-   "opHours": 1646.8,
+   "opHours": 1662.6,
    "fuelType": "DIESEL",
    "fuelCap": 370,
    "motorKw": 122,
@@ -104,7 +104,7 @@
    "color2": "#688106"
   },
   {
-   "id": "250773",
+   "id": "250811",
    "name": "850 Single Auger Grain Cart",
    "brand": "Demco",
    "category": "AUGERWAGONS",
@@ -120,7 +120,7 @@
    "color2": "#161a1c"
   },
   {
-   "id": "251803",
+   "id": "251804",
    "name": "DISCO 1100 C",
    "brand": "CLAAS",
    "category": "MOWERS",
@@ -141,7 +141,7 @@
    ]
   },
   {
-   "id": "252941",
+   "id": "252942",
    "name": "R732i PowrSpray",
    "brand": "John Deere",
    "category": "SPRAYERS",
@@ -165,7 +165,7 @@
    ]
   },
   {
-   "id": "255307",
+   "id": "255312",
    "name": "TRION 750",
    "brand": "CLAAS",
    "category": "HARVESTERS",
@@ -186,7 +186,7 @@
    ]
   },
   {
-   "id": "256352",
+   "id": "256389",
    "name": "CONVIO FLEX 1080",
    "brand": "CLAAS",
    "category": "CUTTERS",
@@ -206,7 +206,7 @@
    ]
   },
   {
-   "id": "256912",
+   "id": "256913",
    "name": "N60-35",
    "brand": "Nardi",
    "category": "CUTTERTRAILERS",
@@ -222,7 +222,7 @@
    "color2": "#030303"
   },
   {
-   "id": "257541",
+   "id": "257674",
    "name": "QUADRANT 5300 FC",
    "brand": "CLAAS",
    "category": "BALERSSQUARE",
@@ -242,7 +242,7 @@
    ]
   },
   {
-   "id": "258595",
+   "id": "258652",
    "name": "SCORPION 1033",
    "brand": "CLAAS",
    "category": "TELELOADERVEHICLES",
@@ -258,14 +258,14 @@
    "color2": null
   },
   {
-   "id": "259354",
+   "id": "259355",
    "name": "DPW 1800",
    "brand": "Farmtech",
    "category": "BALELOADERS",
    "propState": "owned",
    "age": 2,
    "price": 20500,
-   "opHours": 609.1,
+   "opHours": 624.9,
    "fuelType": null,
    "fuelCap": 0,
    "motorKw": null,
@@ -274,7 +274,7 @@
    "color2": null
   },
   {
-   "id": "260514",
+   "id": "260515",
    "name": "JAGUAR 990",
    "brand": "CLAAS",
    "category": "FORAGEHARVESTERS",
@@ -290,7 +290,7 @@
    "color2": "#688106"
   },
   {
-   "id": "261726",
+   "id": "261727",
    "name": "CARAT 140 TD",
    "brand": "CLAAS",
    "category": "TRAILERS",
@@ -306,7 +306,7 @@
    "color2": "#121212"
   },
   {
-   "id": "261879",
+   "id": "261880",
    "name": "DIRECT DISC 500 Remorque",
    "brand": "CLAAS",
    "category": "FORAGEHARVESTERCUTTERTRAILERS",
@@ -343,7 +343,7 @@
    ]
   },
   {
-   "id": "265735",
+   "id": "265468",
    "name": "DISCO 3600 FC",
    "brand": "CLAAS",
    "category": "MOWERS",
@@ -384,7 +384,7 @@
    ]
   },
   {
-   "id": "266561",
+   "id": "266530",
    "name": "HR 6040 RCS + BTFR 6030",
    "brand": "KUHN",
    "category": "SEEDERS",
@@ -405,7 +405,7 @@
    ]
   },
   {
-   "id": "267141",
+   "id": "267132",
    "name": "TF 1512",
    "brand": "KUHN",
    "category": "SEEDTANKS",
@@ -421,7 +421,7 @@
    "color2": null
   },
   {
-   "id": "267659",
+   "id": "267730",
    "name": "PFW 18000 MaxxLine Plus",
    "brand": "Fliegl",
    "category": "SLURRYTANKS",
@@ -445,7 +445,7 @@
    ]
   },
   {
-   "id": "268791",
+   "id": "268790",
    "name": "Finer 6 SL",
    "brand": "HORSCH",
    "category": "CULTIVATORS",
@@ -465,7 +465,7 @@
    ]
   },
   {
-   "id": "270233",
+   "id": "270180",
    "name": "AXION 960",
    "brand": "CLAAS",
    "category": "TRACTORSL",
@@ -481,7 +481,7 @@
    "color2": null
   },
   {
-   "id": "271687",
+   "id": "271341",
    "name": "K105",
    "brand": "BREDAL",
    "category": "FERTILIZERSPREADERS",
@@ -505,7 +505,7 @@
    ]
   },
   {
-   "id": "272890",
+   "id": "273132",
    "name": "Rexius 1230",
    "brand": "Väderstad",
    "category": "ROLLERS",

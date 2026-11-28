@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"sort"
 )
@@ -17,6 +18,13 @@ import (
 // game gives no such factor: this is an assumption, shown as such in the
 // interface, until a measure from the history replaces it.
 const contractFieldEfficiency = 0.75
+
+// Travel assumptions (spec, version 2): the game gives neither road
+// distances nor a road speed for towed tools.
+const (
+	contractDetourFactor = 1.3 // road length over straight-line distance
+	contractRoadSpeedKmh = 30.0
+)
 
 // Contract types timed later (spec decision 5).
 var contractUntimedTypes = map[string]string{
@@ -42,6 +50,9 @@ type contractRow struct {
 	Reason      string           `json:"reason,omitempty"`
 	Machine     *contractMachine `json:"machine"`
 	WorkHours   *float64         `json:"workHours"`
+	TravelKm    *float64         `json:"travelKm"`
+	TravelHours *float64         `json:"travelHours"`
+	TravelKnown bool             `json:"travelKnown"`
 	EurPerHour  *float64         `json:"eurPerHour"`
 	EndsInHours float64          `json:"endsInHours"`
 }
@@ -49,6 +60,8 @@ type contractRow struct {
 type contractReport struct {
 	SavegameID      string        `json:"savegameId"`
 	FieldEfficiency float64       `json:"fieldEfficiency"`
+	DetourFactor    float64       `json:"detourFactor"`
+	RoadSpeedKmh    float64       `json:"roadSpeedKmh"`
 	Contracts       []contractRow `json:"contracts"`
 }
 
@@ -135,7 +148,25 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 
 	rate := *tool.WorkWidth * *tool.WorkSpeed / 10 * contractFieldEfficiency // ha/h
 	hours := m.AreaHa / rate
-	eurPerHour := row.Net / hours
+	total := hours
+
+	// One-way trip from where the machine is (the shop for leased ones) to
+	// the field centre.
+	var from *contractPoint
+	if source == "own" {
+		if p, ok := in.Positions[tool.ID]; ok {
+			from = &p
+		}
+	} else {
+		from = in.LeaseOrigin
+	}
+	if to, ok := in.Fields[m.FarmlandID]; ok && from != nil {
+		km := math.Hypot(to.X-from.X, to.Z-from.Z) * contractDetourFactor / 1000
+		travel := km / contractRoadSpeedKmh
+		row.TravelKm, row.TravelHours, row.TravelKnown = &km, &travel, true
+		total += travel
+	}
+	eurPerHour := row.Net / total
 	row.Timed = true
 	row.Machine = &contractMachine{Source: source, Name: tool.Name, WorkWidth: *tool.WorkWidth, WorkSpeed: *tool.WorkSpeed}
 	row.WorkHours, row.EurPerHour = &hours, &eurPerHour
@@ -143,7 +174,8 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 }
 
 func buildContractReport(in contractInputs) contractReport {
-	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency, Contracts: []contractRow{}}
+	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency,
+		DetourFactor: contractDetourFactor, RoadSpeedKmh: contractRoadSpeedKmh, Contracts: []contractRow{}}
 	for _, m := range in.Missions {
 		rep.Contracts = append(rep.Contracts, buildContractRow(in, m))
 	}

@@ -9,3 +9,4 @@ All from savegame2 (Alps map), 2026-11-28.
   `sprayFillTypes` of the 3 sprayers are inferred from the machine type (fertiliser spreader, crop sprayer, slurry tank): the dump names them only by fill type index.
 
 Every file's `_synthetic` key says what, if anything, is not real.
+- `vehicles.json` and `fields.json`: the real exports of the same game session, reduced to what the travel time needs (machine `id`, `x`, `z`; field `farmlandId`, `cx`, `cz`). `vehicleMeta.json` was copied from that same session, because machine ids are scene node handles and change at every game start.

@@ -189,8 +189,10 @@ func TestContractCultivateField8HandOracle(t *testing.T) {
 	if c.WorkHours == nil || math.Abs(*c.WorkHours-0.290207) > 1e-6 {
 		t.Errorf("work hours = %v, want 0.290207", c.WorkHours)
 	}
-	if c.EurPerHour == nil || math.Abs(*c.EurPerHour-18630) > 0.01 {
-		t.Errorf("€/h = %v, want 18630", c.EurPerHour)
+	// Without travel the rate is 18630 €/h; the €/h shown includes travel
+	// (see TestContractTravelField8HandOracle).
+	if c.WorkHours != nil && math.Abs(c.Net / *c.WorkHours - 18630) > 0.01 {
+		t.Errorf("work-only €/h = %v, want 18630", c.Net / *c.WorkHours)
 	}
 }
 
@@ -223,5 +225,82 @@ func TestContractSprayProductMustFit(t *testing.T) {
 	}
 	if c := buildContractReport(only).Contracts[0]; c.Timed || c.Machine != nil {
 		t.Errorf("fertilise with a slurry tank only = %+v, want no matching machine", c)
+	}
+}
+
+// Hand-computed travel oracle on the cultivate contract of field 8:
+//
+//	machine     Finer 6 SL at x 82.6, z -738.4 (vehicles.json)
+//	field 8     centre x -702.3, z -479.4 (fields.json)
+//	straight    √(784.9² + 259.0²) = 826.5283 m
+//	road        826.5283 × 1.3 (assumed detour) = 1074.487 m = 1.074487 km
+//	travel      1.074487 / 30 km/h (assumed road speed) = 0.035816 h
+//	total       0.290207 (work) + 0.035816 = 0.326023 h
+//	€/h         5406.5610848801 / 0.326023 = 16583.35 €/h
+func TestContractTravelField8HandOracle(t *testing.T) {
+	in, err := loadContractInputs(filepath.Join("testdata", "contracts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep := buildContractReport(in)
+	if rep.DetourFactor != 1.3 || rep.RoadSpeedKmh != 30 {
+		t.Errorf("assumptions = %v / %v, want 1.3 and 30", rep.DetourFactor, rep.RoadSpeedKmh)
+	}
+	var c contractRow
+	for _, r := range rep.Contracts {
+		if r.FarmlandID == 8 {
+			c = r
+		}
+	}
+	if !c.TravelKnown || c.TravelKm == nil || math.Abs(*c.TravelKm-1.074487) > 1e-5 {
+		t.Fatalf("travel km = %v (known %v), want 1.074487", c.TravelKm, c.TravelKnown)
+	}
+	if c.TravelHours == nil || math.Abs(*c.TravelHours-0.035816) > 1e-5 {
+		t.Errorf("travel hours = %v, want 0.035816", c.TravelHours)
+	}
+	if c.WorkHours == nil || math.Abs(*c.WorkHours-0.290207) > 1e-6 {
+		t.Errorf("work hours = %v, want 0.290207 (travel must not change it)", c.WorkHours)
+	}
+	if c.EurPerHour == nil || math.Abs(*c.EurPerHour-16583.35) > 0.01 {
+		t.Errorf("€/h = %v, want 16583.35", c.EurPerHour)
+	}
+}
+
+func TestContractTravelSeparatesFieldsOfTheSameType(t *testing.T) {
+	tool := contractTool{ID: "1", Name: "Cult", WorkWidth: f64(6), WorkSpeed: f64(15), WorkAreaTypes: jsonList[string]{"CULTIVATOR"}}
+	in := contractInputs{
+		Missions: []contractMission{
+			{UniqueID: "far", Type: "cultivateMission", FarmlandID: 1, AreaHa: 2, Reward: 2000, WorkAreaTypes: jsonList[string]{"CULTIVATOR"}},
+			{UniqueID: "near", Type: "cultivateMission", FarmlandID: 2, AreaHa: 2, Reward: 2000, WorkAreaTypes: jsonList[string]{"CULTIVATOR"}},
+		},
+		Vehicles:  []contractTool{tool},
+		Positions: map[string]contractPoint{"1": {X: 0, Z: 0}},
+		Fields:    map[int]contractPoint{1: {X: 3000, Z: 0}, 2: {X: 100, Z: 0}},
+	}
+	rep := buildContractReport(in)
+	if rep.Contracts[0].UniqueID != "near" {
+		t.Errorf("first = %s, want the nearer field", rep.Contracts[0].UniqueID)
+	}
+}
+
+func TestContractLeasedMachinesStartAtTheShop(t *testing.T) {
+	plough := contractTool{Name: "Plough", WorkWidth: f64(3), WorkSpeed: f64(12), WorkAreaTypes: jsonList[string]{"PLOW"}}
+	in := contractInputs{
+		LeaseOrigin: &contractPoint{X: 0, Z: 0},
+		Missions: []contractMission{{UniqueID: "p", Type: "plowMission", FarmlandID: 1, AreaHa: 1, Reward: 3000, LeaseCost: 600,
+			WorkAreaTypes: jsonList[string]{"PLOW"}, LeaseVehicles: jsonList[contractTool]{plough}}},
+		Fields: map[int]contractPoint{1: {X: 0, Z: 1000}},
+	}
+	c := buildContractReport(in).Contracts[0]
+	// 1000 m × 1.3 = 1.3 km at 30 km/h.
+	if !c.TravelKnown || c.TravelKm == nil || !nearly(*c.TravelKm, 1.3) || c.Machine.Source != "lease" {
+		t.Errorf("leased travel = %v km (known %v), machine %+v", c.TravelKm, c.TravelKnown, c.Machine)
+	}
+
+	// Without a lease origin, travel is unknown and counts as 0.
+	in.LeaseOrigin = nil
+	c = buildContractReport(in).Contracts[0]
+	if c.TravelKnown || c.TravelKm != nil || c.TravelHours != nil || !nearly(*c.EurPerHour, 2400/(1.0/2.7)) {
+		t.Errorf("unknown travel = %+v", c)
 	}
 }

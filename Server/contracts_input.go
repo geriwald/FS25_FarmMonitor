@@ -33,6 +33,7 @@ func (l *jsonList[T]) UnmarshalJSON(b []byte) error {
 // contractTool is a machine able to work a field: one of the farm's, or one
 // a contract offers to lease.
 type contractTool struct {
+	ID            string           `json:"id,omitempty"`
 	Name          string           `json:"name"`
 	Category      string           `json:"category,omitempty"`
 	WorkWidth     *float64         `json:"workWidth"`     // m
@@ -55,21 +56,30 @@ type contractMission struct {
 	LeaseVehicles jsonList[contractTool] `json:"leaseVehicles"`
 }
 
+type contractPoint struct {
+	X float64 `json:"x"`
+	Z float64 `json:"z"`
+}
+
 type contractInputs struct {
-	SavegameID string
-	GameDay    int
-	DayTime    int64 // ms in the current day
-	Missions   []contractMission
-	Vehicles   []contractTool
+	SavegameID  string
+	GameDay     int
+	DayTime     int64 // ms in the current day
+	Missions    []contractMission
+	Vehicles    []contractTool
+	LeaseOrigin *contractPoint           // where the game spawns leased machines
+	Positions   map[string]contractPoint // machine id -> current position
+	Fields      map[int]contractPoint    // farmland id -> field centre
 }
 
 func loadContractInputs(dataDir string) (contractInputs, error) {
 	var in contractInputs
 	var missions struct {
-		SavegameID string                    `json:"savegameId"`
-		GameDay    int                       `json:"gameDay"`
-		DayTime    int64                     `json:"dayTime"`
-		Missions   jsonList[contractMission] `json:"missions"`
+		SavegameID  string                    `json:"savegameId"`
+		GameDay     int                       `json:"gameDay"`
+		DayTime     int64                     `json:"dayTime"`
+		Missions    jsonList[contractMission] `json:"missions"`
+		LeaseOrigin *contractPoint            `json:"leaseOrigin"`
 	}
 	raw, err := os.ReadFile(filepath.Join(dataDir, "missions.json"))
 	if errors.Is(err, os.ErrNotExist) {
@@ -82,6 +92,7 @@ func loadContractInputs(dataDir string) (contractInputs, error) {
 		return in, err
 	}
 	in.SavegameID, in.GameDay, in.DayTime, in.Missions = missions.SavegameID, missions.GameDay, missions.DayTime, missions.Missions
+	in.LeaseOrigin = missions.LeaseOrigin
 
 	var meta struct {
 		Vehicles jsonList[contractTool] `json:"vehicles"`
@@ -92,5 +103,36 @@ func loadContractInputs(dataDir string) (contractInputs, error) {
 		}
 	}
 	in.Vehicles = meta.Vehicles
+
+	// Positions and field centres feed the travel time. Missing files leave
+	// travel unknown instead of failing the report.
+	in.Positions = map[string]contractPoint{}
+	var vehicles struct {
+		Vehicles jsonList[struct {
+			ID string  `json:"id"`
+			X  float64 `json:"x"`
+			Z  float64 `json:"z"`
+		}] `json:"vehicles"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(dataDir, "vehicles.json")); err == nil && json.Unmarshal(raw, &vehicles) == nil {
+		for _, v := range vehicles.Vehicles {
+			in.Positions[v.ID] = contractPoint{X: v.X, Z: v.Z}
+		}
+	}
+	in.Fields = map[int]contractPoint{}
+	var fields struct {
+		Fields jsonList[struct {
+			FarmlandID int      `json:"farmlandId"`
+			CX         *float64 `json:"cx"`
+			CZ         *float64 `json:"cz"`
+		}] `json:"fields"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(dataDir, "fields.json")); err == nil && json.Unmarshal(raw, &fields) == nil {
+		for _, f := range fields.Fields {
+			if f.CX != nil && f.CZ != nil {
+				in.Fields[f.FarmlandID] = contractPoint{X: *f.CX, Z: *f.CZ}
+			}
+		}
+	}
 	return in, nil
 }
