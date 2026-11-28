@@ -123,7 +123,30 @@
       + `<g transform="translate(5.6 7.4) scale(0.8)">${glyphMarkup(c.glyph, ink, color)}</g></svg>`;
   }
 
-  const api = { FAMILIES, GLYPHS, classify, productBadge };
+  // The one switch every view uses: crop → diamond, product → tag, live animal
+  // → the husbandry pin of its species (no goat pin: the nearest, sheep).
+  const SPECIES = [['COW_', 'COW'], ['PIG_', 'PIG'], ['SHEEP_', 'SHEEP'], ['HORSE_', 'HORSE'], ['CHICKEN', 'CHICKEN'], ['GOAT', 'SHEEP']];
+  function route(fillType) {
+    if (!fillType) return { kind: 'none' };
+    const c = classify(fillType);
+    if (c.kind === 'crop') return { kind: 'crop', type: fillType };
+    if (c.kind === 'product') return { kind: 'product', type: fillType };
+    if (c.kind === 'live') return { kind: 'place', type: SPECIES.find(([p]) => fillType.startsWith(p))[1] };
+    return { kind: 'none' };
+  }
+
+  // The product a contract is about, from its mission type; null for soil work
+  // and for harvests (their crop is the field's, known to the caller).
+  const MISSION_FILL = {
+    fertilizeMission: 'FERTILIZER', herbicideMission: 'HERBICIDE', limeMission: 'LIME', sowMission: 'SEEDS',
+    mowMission: 'GRASS', tedderMission: 'DRYGRASS_WINDROW', baleMission: 'SQUAREBALE', baleWrapMission: 'SILAGE',
+    treeTransportMission: 'WOOD', deadwoodMission: 'WOOD', woodHarvestMission: 'WOOD',
+  };
+  function missionFillType(type) {
+    return MISSION_FILL[type] || null;
+  }
+
+  const api = { FAMILIES, GLYPHS, classify, productBadge, route, missionFillType };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ProductIcons = api;
 })(this);

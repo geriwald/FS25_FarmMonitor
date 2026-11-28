@@ -59,3 +59,24 @@ test('productBadge: a sized inline-fill tag, nothing for crops and animals', () 
 test('the pictogram keeps a contrast of at least 4.5 on its family colour', () => {
   for (const f of Object.values(P.FAMILIES)) assert.equal(f.ink, V.inkOn(f.color));
 });
+
+test('route: one switch picks the crop diamond, the product tag or the husbandry pin', () => {
+  assert.deepEqual(P.route('WHEAT'), { kind: 'crop', type: 'WHEAT' });
+  assert.deepEqual(P.route('LETTUCE'), { kind: 'crop', type: 'LETTUCE' });
+  assert.deepEqual(P.route('MILK'), { kind: 'product', type: 'MILK' });
+  assert.deepEqual(P.route('COW_HOLSTEIN'), { kind: 'place', type: 'COW' });
+  assert.deepEqual(P.route('PIG_BERKSHIRE'), { kind: 'place', type: 'PIG' });
+  assert.deepEqual(P.route('CHICKEN_ROOSTER'), { kind: 'place', type: 'CHICKEN' });
+  assert.deepEqual(P.route('GOAT'), { kind: 'place', type: 'SHEEP' }, 'no goat pin: the nearest husbandry');
+  assert.deepEqual(P.route('AIR'), { kind: 'none' });
+  assert.deepEqual(P.route(undefined), { kind: 'none' });
+});
+
+test('a contract names its product from the mission type; soil work has none', () => {
+  assert.equal(P.missionFillType('fertilizeMission'), 'FERTILIZER');
+  assert.equal(P.missionFillType('herbicideMission'), 'HERBICIDE');
+  assert.equal(P.missionFillType('treeTransportMission'), 'WOOD');
+  assert.equal(P.missionFillType('mowMission'), 'GRASS');
+  for (const m of ['plowMission', 'cultivateMission', 'stonePickMission', 'destructibleRockMission', 'harvestMission', 'nope'])
+    assert.equal(P.missionFillType(m), null, m);
+});
