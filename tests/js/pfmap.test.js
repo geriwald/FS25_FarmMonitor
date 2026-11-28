@@ -222,3 +222,7 @@ test('nitrogen need: three clearly distinct steps, light to dark, colour-blind v
   assert.notDeepEqual(P.legendSpec('pf_n_need', null, null, true).bands.map(b => b.color),
     P.legendSpec('pf_n_need', null, null, false).bands.map(b => b.color));
 });
+
+test('nitrogen need ranges, as the computation bounds them: 1-39, 40-79, 80 and more', () => {
+  assert.deepEqual(P.nNeedRanges(P.legendSpec('pf_n_need', null).bands), [{ from: 1, to: 39 }, { from: 40, to: 79 }, { from: 80, to: null }]);
+});

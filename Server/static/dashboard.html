@@ -7336,11 +7336,13 @@ function _pfLegend(name) {
     pf_ph: b => t('map.pfLegend.phBelow', { v: fmt(b.bound) }),
     pf_lime: b => t('map.pfLegend.limeFrom', { l: fmt(b.bound) }),
     pf_nitrogen: b => t('map.pfLegend.nitrogenBelow', { kg: fmt(b.bound) }),
-    pf_n_need: b => b.bound === 0 ? t('map.pfLegend.nNeedAbove', { kg: fmt(b.bound) }) : t('map.pfLegend.nNeedFrom', { kg: fmt(b.bound) }),
   }[name];
   const lines = spec.kind === 'categories'
     ? spec.items.map(e => [_symBar(e.color), _soilTypeName(e.value)])
-    : spec.bands.map(b => [_symBar(b.color || PF_LIME_COLOR), label(b)]);
+    : name === 'pf_n_need'
+      ? PFMap.nNeedRanges(spec.bands).map((r, i) => [_symBar(spec.bands[i].color),
+        r.to == null ? t('map.pfLegend.nNeedAndMore', { kg: fmt(r.from) }) : t('map.pfLegend.nNeedRange', { from: fmt(r.from), to: fmt(r.to) })])
+      : spec.bands.map(b => [_symBar(b.color || PF_LIME_COLOR), label(b)]);
   if (name === 'pf_n_need') lines.push([_symBar(_PF_HATCH_NOCROP), t('map.pfNoCrop')]);
   return { sub: _layerName(name), lines: [...lines, [_symBar(_PF_HATCH), t('map.pfUnsampled')]] };
 }

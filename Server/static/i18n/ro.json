@@ -381,8 +381,8 @@
       "phBelow": "pH sub {{v}}",
       "limeFrom": "de la {{l}} l/ha",
       "nitrogenBelow": "sub {{kg}} kg N/ha",
-      "nNeedFrom": "de la {{kg}} kg N/ha",
-      "nNeedAbove": "peste {{kg}} kg N/ha"
+      "nNeedRange": "{{from}}–{{to}} kg N/ha",
+      "nNeedAndMore": "{{kg}} kg N/ha și peste"
     },
     "iconSize": "Mărime",
     "pfSection": "Precision Farming",

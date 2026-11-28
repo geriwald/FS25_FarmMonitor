@@ -381,8 +381,8 @@
       "phBelow": "pH unter {{v}}",
       "limeFrom": "ab {{l}} l/ha",
       "nitrogenBelow": "unter {{kg}} kg N/ha",
-      "nNeedFrom": "ab {{kg}} kg N/ha",
-      "nNeedAbove": "mehr als {{kg}} kg N/ha"
+      "nNeedRange": "{{from}} bis {{to}} kg N/ha",
+      "nNeedAndMore": "{{kg}} kg N/ha und mehr"
     },
     "iconSize": "Größe",
     "pfSection": "Precision Farming",

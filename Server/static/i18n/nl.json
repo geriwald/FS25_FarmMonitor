@@ -381,8 +381,8 @@
       "phBelow": "pH onder {{v}}",
       "limeFrom": "vanaf {{l}} l/ha",
       "nitrogenBelow": "onder {{kg}} kg N/ha",
-      "nNeedFrom": "vanaf {{kg}} kg N/ha",
-      "nNeedAbove": "meer dan {{kg}} kg N/ha"
+      "nNeedRange": "{{from}} tot {{to}} kg N/ha",
+      "nNeedAndMore": "{{kg}} kg N/ha en meer"
     },
     "iconSize": "Grootte",
     "pfSection": "Precision Farming",

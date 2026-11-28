@@ -41,10 +41,13 @@ test('the map draws each need band in its legend colour, the colour-blind one wh
   assert.match(src, /PFMap\.legendSpec\(name, layer\.legend, layer\.limeLPerHaPerStep, colorBlindOn\(\)\)\.bands\[i\]\.color/);
 });
 
-test('the need legend says "more than 0", then "from 40" and "from 80"', () => {
-  assert.match(src, /pf_n_need: b => b\.bound === 0 \? t\('map\.pfLegend\.nNeedAbove', \{ kg: fmt\(b\.bound\) \}\) : t\('map\.pfLegend\.nNeedFrom', \{ kg: fmt\(b\.bound\) \}\)/);
+test('the need legend gives even ranges: 1 to 39, 40 to 79, 80 and more (Lead, 2026-11-29)', () => {
+  assert.match(src, /PFMap\.nNeedRanges\(spec\.bands\)/);
+  assert.match(src, /t\('map\.pfLegend\.nNeedRange', \{ from: fmt\(r\.from\), to: fmt\(r\.to\) \}\)/);
+  assert.match(src, /t\('map\.pfLegend\.nNeedAndMore', \{ kg: fmt\(r\.from\) \}\)/);
   for (const lang of ['en', 'fr', 'de', 'es', 'pt', 'nl', 'pl', 'cs', 'hu', 'ro', 'tr', 'ja', 'ko', 'zh']) {
     const d = JSON.parse(require('node:fs').readFileSync(`Server/static/i18n/${lang}.json`, 'utf8'));
-    assert.ok(d.map.pfLegend.nNeedAbove, lang);
+    assert.ok(d.map.pfLegend.nNeedRange && d.map.pfLegend.nNeedAndMore, lang);
+    assert.ok(!d.map.pfLegend.nNeedAbove && !d.map.pfLegend.nNeedFrom, lang + ': the old labels go');
   }
 });

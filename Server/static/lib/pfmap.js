@@ -102,6 +102,12 @@
     };
   }
 
+  // The need bands as whole-kilogram ranges, as the computation bounds
+  // them (> 0, >= 40, >= 80): 1 to 39, 40 to 79, 80 and more (to: null).
+  function nNeedRanges(bands) {
+    return bands.map((b, i) => ({ from: b.bound === 0 ? 1 : b.bound, to: i + 1 < bands.length ? bands[i + 1].bound - 1 : null }));
+  }
+
   function ownerColor(owner) {
     return OWNER_COLORS[owner] || OWNER_COLORS.forSale;
   }
@@ -179,7 +185,7 @@
     return live ? 'map.pfAsOfLive' : 'map.pfUpdatedAt';
   }
 
-  const api = { PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  const api = { nNeedRanges, PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

@@ -381,8 +381,8 @@
       "phBelow": "pH {{v}} alatt",
       "limeFrom": "{{l}} l/ha-tól",
       "nitrogenBelow": "{{kg}} kg N/ha alatt",
-      "nNeedFrom": "{{kg}} kg N/ha-tól",
-      "nNeedAbove": "több mint {{kg}} kg N/ha"
+      "nNeedRange": "{{from}}–{{to}} kg N/ha",
+      "nNeedAndMore": "{{kg}} kg N/ha vagy több"
     },
     "iconSize": "Méret",
     "pfSection": "Precision Farming",
