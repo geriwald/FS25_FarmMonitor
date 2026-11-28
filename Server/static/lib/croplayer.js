@@ -30,7 +30,23 @@
     return Math.sqrt((areaHa || 0) * 10000) * pxPerMetre * zoom >= markerPx;
   }
 
-  const api = { stateKey, cropMarkers, markerVisible };
+  // Darker outline of the same hue, as the vehicle badges.
+  function darker(hex, f = 0.55) {
+    return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+  }
+
+  // The marker in a 32x32 box centred on (16,16): the rounded diamond Géraud
+  // chose (white halo on the map, then the crop colour with a darker outline)
+  // and the pictogram in a contrasting ink.
+  function markerMarkup(bg, ink, glyph, { halo = true } = {}) {
+    const shape = (fill, stroke, width, extra = '') =>
+      `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
+      + shape(bg, darker(bg), 1.6)
+      + `<g transform="translate(7.6 7.6) scale(0.7)" color="${ink}" fill="currentColor">${glyph}</g>`;
+  }
+
+  const api = { stateKey, cropMarkers, markerVisible, markerMarkup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

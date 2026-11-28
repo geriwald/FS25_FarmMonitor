@@ -39,3 +39,16 @@ test('markerVisible hides the marker when the field is smaller on screen than it
   assert.equal(C.markerVisible(1, 0.5, 0.3, 20), false);
   assert.equal(C.markerVisible(0.01, 0.5, 30, 20), true);
 });
+
+test('markerMarkup draws the validated rounded diamond (Géraud chose B on 2026-11-28)', () => {
+  const svg = C.markerMarkup('#ceab4f', '#1c1917', '<path d="M0 0"/>');
+  // White halo first, then the shape with a darker outline of the same hue.
+  const rects = svg.match(/<rect [^>]*>/g);
+  assert.equal(rects.length, 2);
+  assert.match(rects[0], /x="4\.6" y="4\.6" width="22\.8" height="22\.8" rx="4\.5" transform="rotate\(45 16 16\)"/);
+  assert.match(rects[0], /fill="none" stroke="#ffffff" stroke-width="3\.4" stroke-opacity="0\.85"/);
+  assert.match(rects[1], /fill="#ceab4f" stroke="#715e2b" stroke-width="1\.6"/);
+  assert.match(svg, /<g transform="translate\(7\.6 7\.6\) scale\(0\.7\)" color="#1c1917" fill="currentColor"><path d="M0 0"\/><\/g>/);
+  // Off the map, no halo.
+  assert.equal(C.markerMarkup('#ceab4f', '#1c1917', '', { halo: false }).match(/<rect /g).length, 1);
+});
