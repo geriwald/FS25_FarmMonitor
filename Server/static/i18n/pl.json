@@ -398,7 +398,9 @@
       "fences": "Ogrodzenia",
       "vehiclesFootprint": "Rzeczywisty rozmiar",
       "yards": "Place",
-      "vehiclesIcons": "Ikony"
+      "vehiclesIcons": "Ikony",
+      "aiRoads": "Drogi pomocników AI",
+      "aiTraffic": "Ruch"
     },
     "group": {
       "base": "Tło",
@@ -454,6 +456,13 @@
       "fence": "Ogrodzenie ozdobne",
       "yard": "Plac: skład lub zniwelowany teren",
       "farmland": "Granica działki (kolor właściciela)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splajnów w {{parts}} oddzielnych sieciach",
+      "part": "Sieć {{n}}: {{count}} splajnów",
+      "more": "+ {{count}} mniejszych sieci",
+      "traffic": "Ruch (auta NPC, nieużywany przez pomocników)",
+      "tooltip": "{{name}} · sieć {{n}}"
     }
   },
   "goods": {

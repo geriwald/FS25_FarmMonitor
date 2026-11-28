@@ -398,7 +398,9 @@
       "fences": "Clôtures",
       "vehiclesFootprint": "Taille réelle",
       "yards": "Aires",
-      "vehiclesIcons": "Icônes"
+      "vehiclesIcons": "Icônes",
+      "aiRoads": "Routes des ouvriers IA",
+      "aiTraffic": "Trafic"
     },
     "group": {
       "base": "Fond",
@@ -454,6 +456,13 @@
       "fence": "Clôture décorative",
       "yard": "Aire : dépôt ou terrain nivelé",
       "farmland": "Limite de parcelle (couleur du propriétaire)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splines en {{parts}} réseaux séparés",
+      "part": "Réseau {{n}} : {{count}} splines",
+      "more": "+ {{count}} réseaux plus petits",
+      "traffic": "Trafic (voitures PNJ, non utilisé par les ouvriers)",
+      "tooltip": "{{name}} · réseau {{n}}"
     }
   },
   "goods": {

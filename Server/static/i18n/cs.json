@@ -398,7 +398,9 @@
       "fences": "Ploty",
       "vehiclesFootprint": "Skutečná velikost",
       "yards": "Plochy",
-      "vehiclesIcons": "Ikony"
+      "vehiclesIcons": "Ikony",
+      "aiRoads": "Cesty pomocníků AI",
+      "aiTraffic": "Doprava"
     },
     "group": {
       "base": "Podklad",
@@ -454,6 +456,13 @@
       "fence": "Ozdobný plot",
       "yard": "Plocha: sklad nebo urovnaný terén",
       "farmland": "Hranice pozemku (barva vlastníka)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splinů v {{parts}} oddělených sítích",
+      "part": "Síť {{n}}: {{count}} splinů",
+      "more": "+ {{count}} menších sítí",
+      "traffic": "Doprava (auta NPC, pomocníci ji nepoužívají)",
+      "tooltip": "{{name}} · síť {{n}}"
     }
   },
   "goods": {

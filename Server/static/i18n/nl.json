@@ -398,7 +398,9 @@
       "fences": "Hekken",
       "vehiclesFootprint": "Ware grootte",
       "yards": "Terreinen",
-      "vehiclesIcons": "Pictogrammen"
+      "vehiclesIcons": "Pictogrammen",
+      "aiRoads": "Wegen van AI-helpers",
+      "aiTraffic": "Verkeer"
     },
     "group": {
       "base": "Achtergrond",
@@ -454,6 +456,13 @@
       "fence": "Siersomheining",
       "yard": "Terrein: opslag of geëgaliseerde grond",
       "farmland": "Perceelgrens (kleur eigenaar)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splines in {{parts}} afzonderlijke netwerken",
+      "part": "Netwerk {{n}}: {{count}} splines",
+      "more": "+ {{count}} kleinere netwerken",
+      "traffic": "Verkeer (NPC-auto's, niet gebruikt door helpers)",
+      "tooltip": "{{name}} · netwerk {{n}}"
     }
   },
   "goods": {

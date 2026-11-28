@@ -398,7 +398,9 @@
       "fences": "Fences",
       "vehiclesFootprint": "Real size",
       "yards": "Yards",
-      "vehiclesIcons": "Icons"
+      "vehiclesIcons": "Icons",
+      "aiRoads": "AI worker roads",
+      "aiTraffic": "Traffic"
     },
     "group": {
       "base": "Background",
@@ -454,6 +456,13 @@
       "fence": "Decorative fence",
       "yard": "Yard: storage or levelled ground",
       "farmland": "Farmland boundary (owner colour)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splines in {{parts}} separate networks",
+      "part": "Network {{n}}: {{count}} splines",
+      "more": "+ {{count}} smaller networks",
+      "traffic": "Traffic (NPC cars, not used by workers)",
+      "tooltip": "{{name}} · network {{n}}"
     }
   },
   "goods": {

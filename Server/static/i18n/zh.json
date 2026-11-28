@@ -398,7 +398,9 @@
       "fences": "栅栏",
       "vehiclesFootprint": "真实尺寸",
       "yards": "场地",
-      "vehiclesIcons": "图标"
+      "vehiclesIcons": "图标",
+      "aiRoads": "AI 帮工道路",
+      "aiTraffic": "交通"
     },
     "group": {
       "base": "背景",
@@ -454,6 +456,13 @@
       "fence": "装饰栅栏",
       "yard": "场地：堆放区或平整地面",
       "farmland": "地块边界（所有者颜色）"
+    },
+    "aiRoads": {
+      "summary": "{{parts}} 个独立路网中共 {{splines}} 条样条",
+      "part": "路网 {{n}}：{{count}} 条样条",
+      "more": "+ {{count}} 个更小的路网",
+      "traffic": "交通（NPC 车辆，帮工不使用）",
+      "tooltip": "{{name}} · 路网 {{n}}"
     }
   },
   "goods": {

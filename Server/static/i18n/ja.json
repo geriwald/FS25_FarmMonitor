@@ -398,7 +398,9 @@
       "fences": "柵",
       "vehiclesFootprint": "実寸",
       "yards": "区域",
-      "vehiclesIcons": "アイコン"
+      "vehiclesIcons": "アイコン",
+      "aiRoads": "AIヘルパーの道",
+      "aiTraffic": "交通"
     },
     "group": {
       "base": "背景",
@@ -454,6 +456,13 @@
       "fence": "装飾用の柵",
       "yard": "区域：資材置き場または整地",
       "farmland": "農地区画の境界（所有者の色）"
+    },
+    "aiRoads": {
+      "summary": "{{parts}} 個の独立したネットワークに {{splines}} 本のスプライン",
+      "part": "ネットワーク {{n}}：{{count}} 本のスプライン",
+      "more": "+ さらに小さなネットワーク {{count}} 個",
+      "traffic": "交通（NPCの車、ヘルパーは使用しない）",
+      "tooltip": "{{name}} · ネットワーク {{n}}"
     }
   },
   "goods": {

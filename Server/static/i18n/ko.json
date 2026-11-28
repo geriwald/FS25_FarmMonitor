@@ -398,7 +398,9 @@
       "fences": "울타리",
       "vehiclesFootprint": "실제 크기",
       "yards": "구역",
-      "vehiclesIcons": "아이콘"
+      "vehiclesIcons": "아이콘",
+      "aiRoads": "AI 일꾼 도로",
+      "aiTraffic": "교통"
     },
     "group": {
       "base": "배경",
@@ -454,6 +456,13 @@
       "fence": "장식용 울타리",
       "yard": "구역: 적재장 또는 평탄지",
       "farmland": "농지 경계(소유자 색)"
+    },
+    "aiRoads": {
+      "summary": "분리된 네트워크 {{parts}}개에 스플라인 {{splines}}개",
+      "part": "네트워크 {{n}}: 스플라인 {{count}}개",
+      "more": "+ 더 작은 네트워크 {{count}}개",
+      "traffic": "교통(NPC 차량, 일꾼은 사용하지 않음)",
+      "tooltip": "{{name}} · 네트워크 {{n}}"
     }
   },
   "goods": {

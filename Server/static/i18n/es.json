@@ -398,7 +398,9 @@
       "fences": "Vallas",
       "vehiclesFootprint": "Tamaño real",
       "yards": "Zonas",
-      "vehiclesIcons": "Iconos"
+      "vehiclesIcons": "Iconos",
+      "aiRoads": "Caminos de los ayudantes IA",
+      "aiTraffic": "Tráfico"
     },
     "group": {
       "base": "Fondo",
@@ -454,6 +456,13 @@
       "fence": "Valla decorativa",
       "yard": "Zona: almacén o terreno nivelado",
       "farmland": "Límite de parcela (color del propietario)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splines en {{parts}} redes separadas",
+      "part": "Red {{n}}: {{count}} splines",
+      "more": "+ {{count}} redes más pequeñas",
+      "traffic": "Tráfico (coches PNJ, no lo usan los ayudantes)",
+      "tooltip": "{{name}} · red {{n}}"
     }
   },
   "goods": {

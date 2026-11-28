@@ -398,7 +398,9 @@
       "fences": "Vedações",
       "vehiclesFootprint": "Tamanho real",
       "yards": "Áreas",
-      "vehiclesIcons": "Ícones"
+      "vehiclesIcons": "Ícones",
+      "aiRoads": "Caminhos dos ajudantes IA",
+      "aiTraffic": "Tráfego"
     },
     "group": {
       "base": "Fundo",
@@ -454,6 +456,13 @@
       "fence": "Vedação decorativa",
       "yard": "Área: depósito ou terreno nivelado",
       "farmland": "Limite da parcela (cor do proprietário)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} splines em {{parts}} redes separadas",
+      "part": "Rede {{n}}: {{count}} splines",
+      "more": "+ {{count}} redes mais pequenas",
+      "traffic": "Tráfego (carros NPC, não usado pelos ajudantes)",
+      "tooltip": "{{name}} · rede {{n}}"
     }
   },
   "goods": {

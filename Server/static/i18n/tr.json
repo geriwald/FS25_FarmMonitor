@@ -398,7 +398,9 @@
       "fences": "Çitler",
       "vehiclesFootprint": "Gerçek boyut",
       "yards": "Alanlar",
-      "vehiclesIcons": "Simgeler"
+      "vehiclesIcons": "Simgeler",
+      "aiRoads": "Yapay zekâ yardımcı yolları",
+      "aiTraffic": "Trafik"
     },
     "group": {
       "base": "Arka plan",
@@ -454,6 +456,13 @@
       "fence": "Süs çiti",
       "yard": "Alan: depolama veya düzlenmiş zemin",
       "farmland": "Arazi sınırı (sahip rengi)"
+    },
+    "aiRoads": {
+      "summary": "{{parts}} ayrı ağda {{splines}} spline",
+      "part": "Ağ {{n}}: {{count}} spline",
+      "more": "+ {{count}} daha küçük ağ",
+      "traffic": "Trafik (NPC arabaları, yardımcılar kullanmaz)",
+      "tooltip": "{{name}} · ağ {{n}}"
     }
   },
   "goods": {

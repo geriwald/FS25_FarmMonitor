@@ -398,7 +398,9 @@
       "fences": "Garduri",
       "vehiclesFootprint": "Mărime reală",
       "yards": "Zone",
-      "vehiclesIcons": "Pictograme"
+      "vehiclesIcons": "Pictograme",
+      "aiRoads": "Drumurile ajutoarelor AI",
+      "aiTraffic": "Trafic"
     },
     "group": {
       "base": "Fundal",
@@ -454,6 +456,13 @@
       "fence": "Gard decorativ",
       "yard": "Zonă: depozit sau teren nivelat",
       "farmland": "Limita parcelei (culoarea proprietarului)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} spline-uri în {{parts}} rețele separate",
+      "part": "Rețeaua {{n}}: {{count}} spline-uri",
+      "more": "+ {{count}} rețele mai mici",
+      "traffic": "Trafic (mașini NPC, nefolosit de ajutoare)",
+      "tooltip": "{{name}} · rețeaua {{n}}"
     }
   },
   "goods": {

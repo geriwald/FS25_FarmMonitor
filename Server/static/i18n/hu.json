@@ -398,7 +398,9 @@
       "fences": "Kerítések",
       "vehiclesFootprint": "Valós méret",
       "yards": "Területek",
-      "vehiclesIcons": "Ikonok"
+      "vehiclesIcons": "Ikonok",
+      "aiRoads": "MI-segítők útjai",
+      "aiTraffic": "Forgalom"
     },
     "group": {
       "base": "Háttér",
@@ -454,6 +456,13 @@
       "fence": "Díszkerítés",
       "yard": "Terület: tároló vagy egyengetett talaj",
       "farmland": "Földterület határa (tulajdonos színe)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} spline {{parts}} külön hálózatban",
+      "part": "{{n}}. hálózat: {{count}} spline",
+      "more": "+ {{count}} kisebb hálózat",
+      "traffic": "Forgalom (NPC-autók, a segítők nem használják)",
+      "tooltip": "{{name}} · {{n}}. hálózat"
     }
   },
   "goods": {

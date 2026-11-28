@@ -398,7 +398,9 @@
       "fences": "Zäune",
       "vehiclesFootprint": "Echte Größe",
       "yards": "Flächen",
-      "vehiclesIcons": "Symbole"
+      "vehiclesIcons": "Symbole",
+      "aiRoads": "Wege der KI-Helfer",
+      "aiTraffic": "Verkehr"
     },
     "group": {
       "base": "Hintergrund",
@@ -454,6 +456,13 @@
       "fence": "Zierzaun",
       "yard": "Fläche: Lager oder planierter Boden",
       "farmland": "Grundstücksgrenze (Besitzerfarbe)"
+    },
+    "aiRoads": {
+      "summary": "{{splines}} Splines in {{parts}} getrennten Netzen",
+      "part": "Netz {{n}}: {{count}} Splines",
+      "more": "+ {{count}} kleinere Netze",
+      "traffic": "Verkehr (NPC-Autos, nicht von Helfern genutzt)",
+      "tooltip": "{{name}} · Netz {{n}}"
     }
   },
   "goods": {
