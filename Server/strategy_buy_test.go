@@ -11,9 +11,12 @@ var synthCatalog = []storeItem{
 	{Name: "Seeder S", Category: "SEEDERS", Price: 30000, SowFruits: []string{"WHEAT", "BARLEY"}},
 	{Name: "Seeder L", Category: "SEEDERS", Price: 80000, SowFruits: []string{"WHEAT", "BARLEY", "CANOLA"}},
 	{Name: "Planter", Category: "PLANTERS", Price: 45000, SowFruits: []string{"SUGARBEET"}},
-	{Name: "Header", Category: "CUTTERS", Price: 25000, HarvestFruits: []string{"WHEAT", "BARLEY", "CANOLA"}, NeedsCategory: "HARVESTERS"},
-	{Name: "Combine small", Category: "HARVESTERS", Price: 200000},
-	{Name: "Combine big", Category: "HARVESTERS", Price: 450000},
+	{Name: "Header", Category: "CUTTERS", Price: 25000, HarvestFruits: []string{"WHEAT", "BARLEY", "CANOLA"},
+		Combinations: []string{"combine-big.xml", "combine-small.xml", "header-trailer.xml"}},
+	{Name: "Header trailer", Category: "CUTTERTRAILERS", Price: 5000, Xml: "header-trailer.xml"},
+	{Name: "Combine small", Category: "HARVESTERS", Price: 200000, Xml: "combine-small.xml"},
+	{Name: "Combine big", Category: "HARVESTERS", Price: 450000, Xml: "combine-big.xml"},
+	{Name: "Combine other brand", Category: "HARVESTERS", Price: 150000, Xml: "combine-other.xml"},
 	{Name: "Beet harvester", Category: "BEETHARVESTERS", Price: 300000, HarvestFruits: []string{"SUGARBEET"}},
 }
 
@@ -30,7 +33,8 @@ func TestEquipmentToBuy(t *testing.T) {
 	fleet := []strategyTool{{Name: "Own seeder", Category: "SEEDERS", SowFruits: []string{"WHEAT", "BARLEY"}}}
 
 	// Wheat: sowing owned; harvesting needs the cheapest header plus the
-	// cheapest combine it needs: 25,000 + 200,000.
+	// cheapest combine it combines with (not the cheaper combine of another
+	// brand, nor the header trailer): 25,000 + 200,000.
 	w := equipmentToBuy("WHEAT", fleet, synthCatalog)
 	if w.Cost != 225000 || len(w.Items) != 2 || names(w.Items)[0] != "Header" || names(w.Items)[1] != "Combine small" {
 		t.Errorf("wheat = %+v", w)
@@ -81,5 +85,26 @@ func TestPaybackAndAmortisedMargin(t *testing.T) {
 	}
 	if n := paybackHarvests(1000, -5, 2.92); n != -1 {
 		t.Errorf("a losing crop never pays back: %d, want -1", n)
+	}
+}
+
+// The game's catalogue as the mod exports it: categories expanded into
+// crops, and the real MF 8570 pair read in storeCatalogDebug.json on
+// 2026-11-28 (header 30,000 €, its combine 104,500 €).
+func TestCatalogFromTheModExport(t *testing.T) {
+	cats, _ := parseFruitCategories([]byte(synthFruitCategoriesXML))
+	raw := []byte(`{"items":[
+		{"name":"MF 8570 Barre de coupe","category":"CUTTERS","price":30000,"xml":"h.xml","harvestCategories":["GRAINHEADER"],"combinations":["mf8570.xml","trailer.xml"]},
+		{"name":"MF 8570","category":"HARVESTERS","price":104500,"xml":"mf8570.xml"},
+		{"name":"Trailer","category":"CUTTERTRAILERS","price":9000,"xml":"trailer.xml"},
+		{"name":"Versa","category":"SEEDERS","price":25500,"xml":"v.xml","sowCategories":["SOWINGMACHINE"]}]}`)
+	catalog, err := parseStoreCatalog(raw, cats)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fleet := []strategyTool{{Name: "Plough", Category: "PLOWS"}}
+	w := equipmentToBuy("WHEAT", fleet, catalog)
+	if w.Cost != 25500+30000+104500 || len(w.Items) != 3 {
+		t.Errorf("wheat from scratch = %+v, want Versa + MF 8570 header + MF 8570 (160,000 €)", w)
 	}
 }

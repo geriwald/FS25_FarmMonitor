@@ -4,16 +4,56 @@ package main
 // shop catalogue, and how fast it pays back on a field.
 // Spec: docs/specs/2026-11-28-strategy-equipment-cost-design.md
 
-import "math"
+import (
+	"encoding/json"
+	"math"
+	"strings"
+)
 
 // storeItem is a shop item of the base game or a DLC (storeCatalog.json).
 type storeItem struct {
-	Name          string   `json:"name"`
-	Category      string   `json:"category"`
-	Price         float64  `json:"price"`
-	SowFruits     []string `json:"sowFruits"`
-	HarvestFruits []string `json:"harvestFruits"`
-	NeedsCategory string   `json:"needsCategory"` // the carrier a tool needs (a header needs a combine)
+	Name              string   `json:"name"`
+	Category          string   `json:"category"`
+	Price             float64  `json:"price"`
+	Xml               string   `json:"xml"`
+	SowCategories     []string `json:"sowCategories"`
+	HarvestCategories []string `json:"harvestCategories"`
+	HarvestFruitNames []string `json:"harvestFruitNames"`
+	Combinations      []string `json:"combinations"`  // xml files of the vehicles it works with
+	SowFruits         []string `json:"sowFruits"`     // expanded by parseStoreCatalog
+	HarvestFruits     []string `json:"harvestFruits"` // expanded by parseStoreCatalog
+}
+
+// parseStoreCatalog reads the mod's storeCatalog.json and expands each
+// item's sowing and harvesting categories into crops.
+func parseStoreCatalog(raw []byte, cats map[string][]string) ([]storeItem, error) {
+	var doc struct {
+		Items []storeItem `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	tools := make([]strategyTool, len(doc.Items))
+	for i, it := range doc.Items {
+		tools[i] = strategyTool{SowCategories: it.SowCategories, HarvestCategories: it.HarvestCategories, HarvestFruitNames: it.HarvestFruitNames}
+	}
+	tools = expandFleetCategories(tools, cats)
+	for i := range doc.Items {
+		doc.Items[i].SowFruits, doc.Items[i].HarvestFruits = tools[i].SowFruits, tools[i].HarvestFruits
+	}
+	return doc.Items, nil
+}
+
+// carriers are the catalogue vehicles an item combines with, header
+// trailers aside (a header's combines).
+func carriers(item storeItem, catalog []storeItem) []storeItem {
+	var out []storeItem
+	for _, c := range catalog {
+		if c.Xml != "" && containsCrop(item.Combinations, c.Xml) && !strings.HasSuffix(strings.ToUpper(c.Category), "TRAILERS") {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 type buyList struct {
@@ -44,20 +84,10 @@ func cheapestFor(crop string, catalog []storeItem, list func(storeItem) []string
 	return best, found
 }
 
-func cheapestOfCategory(category string, catalog []storeItem) (storeItem, bool) {
-	var best storeItem
-	found := false
-	for _, it := range catalog {
-		if it.Category == category && (!found || it.Price < best.Price) {
-			best, found = it, true
-		}
-	}
-	return best, found
-}
-
 // equipmentToBuy picks, for each role the fleet does not cover (sowing,
 // harvesting), the cheapest catalogue item that covers it, plus the
-// cheapest carrier it needs when the farm has none. A role counts as
+// cheapest vehicle it combines with (a header's combine) when the farm owns
+// none of that kind. A role counts as
 // covered when a tool lists the crop, or when the farm owns a tool of the
 // same shop category as the item it would buy whose crop list is empty,
 // hence unreadable (Géraud's header on 2026-11-28); a readable list that
@@ -105,12 +135,20 @@ func equipmentToBuy(crop string, fleet []strategyTool, catalog []storeItem) buyL
 		}
 		out.Items = append(out.Items, item)
 		out.Cost += item.Price
-		if item.NeedsCategory != "" && !ownsCategory(item.NeedsCategory) {
-			if carrier, ok := cheapestOfCategory(item.NeedsCategory, catalog); ok {
-				out.Items = append(out.Items, carrier)
-				out.Cost += carrier.Price
-			} else {
-				out.Available = false
+		if cs := carriers(item, catalog); len(cs) > 0 {
+			owned := false
+			best := cs[0]
+			for _, c := range cs {
+				if ownsCategory(c.Category) {
+					owned = true
+				}
+				if c.Price < best.Price {
+					best = c
+				}
+			}
+			if !owned {
+				out.Items = append(out.Items, best)
+				out.Cost += best.Price
 			}
 		}
 	}
