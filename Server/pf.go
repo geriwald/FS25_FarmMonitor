@@ -449,9 +449,10 @@ func i3dFarmlandFile(raw []byte) string {
 // ---------------------------------------------------------------------------
 
 type pfLegendEntry struct {
-	Value int    `json:"value"`
-	Label string `json:"label"`
-	Color string `json:"color"`
+	Value      int    `json:"value"`
+	Label      string `json:"label"`
+	Color      string `json:"color"`
+	ColorBlind string `json:"colorBlind,omitempty"` // PF's colour-blind palette
 }
 
 type pfLegend struct {
@@ -461,11 +462,12 @@ type pfLegend struct {
 }
 
 type pfXMLValue struct {
-	Name      string `xml:"name,attr"`
-	Value     string `xml:"value,attr"`
-	RealValue string `xml:"realValue,attr"`
-	Color     string `xml:"color,attr"`
-	ShowOnHud string `xml:"showOnHud,attr"`
+	Name       string `xml:"name,attr"`
+	Value      string `xml:"value,attr"`
+	RealValue  string `xml:"realValue,attr"`
+	Color      string `xml:"color,attr"`
+	ColorBlind string `xml:"colorBlind,attr"`
+	ShowOnHud  string `xml:"showOnHud,attr"`
 }
 
 func parsePFLegend(raw []byte) (pfLegend, error) {
@@ -479,7 +481,7 @@ func parsePFLegend(raw []byte) (pfLegend, error) {
 	}
 	var lg pfLegend
 	for i, s := range doc.Soil {
-		lg.Soil = append(lg.Soil, pfLegendEntry{Value: i + 1, Label: s.Name, Color: rgbHex(s.Color)})
+		lg.Soil = append(lg.Soil, pfLegendEntry{Value: i + 1, Label: s.Name, Color: rgbHex(s.Color), ColorBlind: rgbHex(s.ColorBlind)})
 	}
 	conv := func(vs []pfXMLValue) []pfLegendEntry {
 		var out []pfLegendEntry
@@ -491,7 +493,7 @@ func parsePFLegend(raw []byte) (pfLegend, error) {
 			if err != nil {
 				continue
 			}
-			out = append(out, pfLegendEntry{Value: n, Label: v.RealValue, Color: rgbHex(v.Color)})
+			out = append(out, pfLegendEntry{Value: n, Label: v.RealValue, Color: rgbHex(v.Color), ColorBlind: rgbHex(v.ColorBlind)})
 		}
 		return out
 	}

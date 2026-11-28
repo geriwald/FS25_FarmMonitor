@@ -352,12 +352,12 @@ func TestPFFarmlandLayerFallsBackNextToTheI3D(t *testing.T) {
 
 const synthPFXML = `<precisionFarming>
   <soilMap><soilTypes>
-    <soilType name="$l10n_ui_soilType_1" color="1.0 0.5 0.0"/>
+    <soilType name="$l10n_ui_soilType_1" color="1.0 0.5 0.0" colorBlind="0.0 0.0 1.0"/>
     <soilType name="$l10n_ui_soilType_2" color="0.0 1.0 0.0"/>
   </soilTypes></soilMap>
   <pHMap><pHValues>
     <pHValue value="9" realValue="5.500" color="1.0 0.0 0.0"/>
-    <pHValue value="13" realValue="6.000" color="0.0 0.0 1.0"/>
+    <pHValue value="13" realValue="6.000" color="0.0 0.0 1.0" colorBlind="1.0 1.0 0.0"/>
     <pHValue value="31" realValue="8.250" color="0.0 0.0 0.0" showOnHud="false"/>
   </pHValues></pHMap>
   <nitrogenMap><nitrogenValues amountPerState="5">
@@ -380,6 +380,11 @@ func TestPFLegendFromPrecisionFarmingXML(t *testing.T) {
 	}
 	if len(lg.Nitrogen) != 2 || lg.Nitrogen[1].Label != "40" {
 		t.Errorf("nitrogen legend = %+v", lg.Nitrogen)
+	}
+	// PF's colour-blind palette, for the global colour-blind setting; empty
+	// where the XML gives none.
+	if lg.Soil[0].ColorBlind != "#0000ff" || lg.PH[1].ColorBlind != "#ffff00" || lg.Soil[1].ColorBlind != "" {
+		t.Errorf("colour-blind colours: soil %q / %q, pH %q", lg.Soil[0].ColorBlind, lg.Soil[1].ColorBlind, lg.PH[1].ColorBlind)
 	}
 }
 
