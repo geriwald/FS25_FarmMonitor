@@ -400,7 +400,8 @@
       "yards": "Flächen",
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",
-      "aiTraffic": "Verkehr"
+      "aiTraffic": "Verkehr",
+      "fieldPolygons": "Von der Karte vorgesehene Umrisse"
     },
     "group": {
       "base": "Hintergrund",

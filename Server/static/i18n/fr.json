@@ -400,7 +400,8 @@
       "yards": "Aires",
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers IA",
-      "aiTraffic": "Trafic"
+      "aiTraffic": "Trafic",
+      "fieldPolygons": "Contours prévus par la carte"
     },
     "group": {
       "base": "Fond",

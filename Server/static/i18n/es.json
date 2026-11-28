@@ -400,7 +400,8 @@
       "yards": "Zonas",
       "vehiclesIcons": "Iconos",
       "aiRoads": "Caminos de los ayudantes IA",
-      "aiTraffic": "Tráfico"
+      "aiTraffic": "Tráfico",
+      "fieldPolygons": "Contornos previstos por el mapa"
     },
     "group": {
       "base": "Fondo",

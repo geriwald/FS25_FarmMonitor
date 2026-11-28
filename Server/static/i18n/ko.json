@@ -400,7 +400,8 @@
       "yards": "구역",
       "vehiclesIcons": "아이콘",
       "aiRoads": "AI 일꾼 도로",
-      "aiTraffic": "교통"
+      "aiTraffic": "교통",
+      "fieldPolygons": "맵에서 계획한 윤곽"
     },
     "group": {
       "base": "배경",

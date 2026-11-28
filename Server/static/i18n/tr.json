@@ -400,7 +400,8 @@
       "yards": "Alanlar",
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
-      "aiTraffic": "Trafik"
+      "aiTraffic": "Trafik",
+      "fieldPolygons": "Haritanın öngördüğü sınırlar"
     },
     "group": {
       "base": "Arka plan",

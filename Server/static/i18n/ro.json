@@ -400,7 +400,8 @@
       "yards": "Zone",
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",
-      "aiTraffic": "Trafic"
+      "aiTraffic": "Trafic",
+      "fieldPolygons": "Contururi prevăzute de hartă"
     },
     "group": {
       "base": "Fundal",

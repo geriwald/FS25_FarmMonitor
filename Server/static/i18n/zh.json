@@ -400,7 +400,8 @@
       "yards": "场地",
       "vehiclesIcons": "图标",
       "aiRoads": "AI 帮工道路",
-      "aiTraffic": "交通"
+      "aiTraffic": "交通",
+      "fieldPolygons": "地图预设的轮廓"
     },
     "group": {
       "base": "背景",

@@ -400,7 +400,8 @@
       "yards": "Place",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
-      "aiTraffic": "Ruch"
+      "aiTraffic": "Ruch",
+      "fieldPolygons": "Obrysy przewidziane przez mapę"
     },
     "group": {
       "base": "Tło",

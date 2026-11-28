@@ -400,7 +400,8 @@
       "yards": "Területek",
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",
-      "aiTraffic": "Forgalom"
+      "aiTraffic": "Forgalom",
+      "fieldPolygons": "A térkép által tervezett körvonalak"
     },
     "group": {
       "base": "Háttér",

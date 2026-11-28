@@ -400,7 +400,8 @@
       "yards": "Plochy",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
-      "aiTraffic": "Doprava"
+      "aiTraffic": "Doprava",
+      "fieldPolygons": "Obrysy plánované mapou"
     },
     "group": {
       "base": "Podklad",

@@ -400,7 +400,8 @@
       "yards": "Terreinen",
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
-      "aiTraffic": "Verkeer"
+      "aiTraffic": "Verkeer",
+      "fieldPolygons": "Door de kaart voorziene omtrekken"
     },
     "group": {
       "base": "Achtergrond",

@@ -400,7 +400,8 @@
       "yards": "区域",
       "vehiclesIcons": "アイコン",
       "aiRoads": "AIヘルパーの道",
-      "aiTraffic": "交通"
+      "aiTraffic": "交通",
+      "fieldPolygons": "マップで予定された輪郭"
     },
     "group": {
       "base": "背景",

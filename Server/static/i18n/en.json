@@ -400,7 +400,8 @@
       "yards": "Yards",
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
-      "aiTraffic": "Traffic"
+      "aiTraffic": "Traffic",
+      "fieldPolygons": "Map's planned outlines"
     },
     "group": {
       "base": "Background",
