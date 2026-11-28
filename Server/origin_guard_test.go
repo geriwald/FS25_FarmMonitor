@@ -2,8 +2,10 @@ package main
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -76,5 +78,38 @@ func TestSameOrigin(t *testing.T) {
 		if got != want {
 			t.Errorf("sameOrigin(%q) = %v, want %v", origin, got, want)
 		}
+	}
+}
+
+func TestSavegameAndSoilPresenceRefuseForeignOrigin(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	foreign := map[string]string{"Origin": evil, "Content-Type": "text/plain"}
+
+	put := func(h map[string]string) int {
+		req := httptest.NewRequest("PUT", "/api/savegame/sg1", strings.NewReader(`{"hidden":[]}`))
+		req.Host = "localhost:8080"
+		req.SetPathValue("savegameId", "sg1")
+		for k, v := range h {
+			req.Header.Set(k, v)
+		}
+		rec := httptest.NewRecorder()
+		handleSavegame()(rec, req)
+		return rec.Code
+	}
+	if code := put(foreign); code != http.StatusForbidden {
+		t.Errorf("savegame PUT from a foreign origin: code %d, want 403", code)
+	}
+	if code := put(nil); code == http.StatusForbidden {
+		t.Error("savegame PUT without Origin refused")
+	}
+
+	sp := newSoilPresence(t.TempDir())
+	body := `{"clientId":"c1","layers":["weed"]}`
+	if rec := serve(sp.handler(), "POST", "/api/soil/presence", body, foreign); rec.Code != http.StatusForbidden {
+		t.Errorf("soil presence POST from a foreign origin: code %d, want 403", rec.Code)
+	}
+	if rec := serve(sp.handler(), "POST", "/api/soil/presence", body, nil); rec.Code == http.StatusForbidden {
+		t.Error("soil presence POST without Origin refused")
 	}
 }

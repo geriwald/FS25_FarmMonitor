@@ -164,7 +164,7 @@ func savegamePath(savegameID string) string {
 }
 
 func handleSavegame() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		savegameID := r.PathValue("savegameId")
 		if savegameID == "" || len(savegameID) > 512 {
 			http.Error(w, "invalid savegameId", http.StatusBadRequest)
@@ -203,7 +203,7 @@ func handleSavegame() http.HandlerFunc {
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
-	}
+	})
 }
 
 // ---------------------------------------------------------------------------
@@ -716,7 +716,7 @@ func (sp *soilPresence) handler() http.HandlerFunc {
 		ClientID string   `json:"clientId"`
 		Layers   []string `json:"layers"`
 	}
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
@@ -746,7 +746,7 @@ func (sp *soilPresence) handler() http.HandlerFunc {
 
 		sp.reconcile()
 		w.WriteHeader(http.StatusNoContent)
-	}
+	})
 }
 
 // ---------------------------------------------------------------------------
