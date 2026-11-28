@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-11-28T19:38:53",
+    "timestamp": "2026-11-28T19:58:39",
     "farmId": 1,
     "savegame": "Ma partie",
     "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
@@ -8,15 +8,15 @@
         {
             "fillType": "WATER",
             "title": "Eau",
-            "totalLiters": 325043,
+            "totalLiters": 326698,
             "maxPrice": 0.345,
-            "maxValue": 112140,
+            "maxValue": 112711,
             "bestPeriod": 7,
             "storageLocations": [
                 {
                     "uniqueId": "placeable6677471dc645064480da518381e94bf9",
                     "name": "Pompe pour eaux souterraines",
-                    "liters": 325043,
+                    "liters": 326698,
                     "sourceType": "production",
                     "ppUniqueId": "placeable6677471dc645064480da518381e94bf9",
                     "fillType": "WATER",
@@ -83,27 +83,27 @@
             ],
             "sellingStations": [
                 {
-                    "name": "Moulin de montagne",
-                    "price": 1.6733,
-                    "value": 17380,
+                    "name": "Usine de céréales",
+                    "price": 1.6866,
+                    "value": 17518,
                     "trend": "FALLING"
                 },
                 {
-                    "name": "Usine de céréales",
-                    "price": 1.6458,
-                    "value": 17095,
-                    "trend": "CLIMBING"
-                },
-                {
                     "name": "Stockage des céréales",
-                    "price": 1.6358,
-                    "value": 16991,
+                    "price": 1.6367,
+                    "value": 17000,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Felsbrunn",
-                    "price": 1.6259,
-                    "value": 16888,
+                    "price": 1.6274,
+                    "value": 16903,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Moulin de montagne",
+                    "price": 1.586,
+                    "value": 16474,
                     "trend": "CLIMBING"
                 }
             ]
@@ -128,27 +128,21 @@
             ],
             "sellingStations": [
                 {
-                    "name": "Hay Silage Production",
-                    "price": 0.173,
-                    "value": 15439,
-                    "trend": "STABLE"
-                },
-                {
                     "name": "Coopérative Agricole",
                     "price": 0.1697,
-                    "value": 15136,
+                    "value": 15143,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Chaufferie biomasse",
-                    "price": 0.1688,
-                    "value": 15058,
+                    "price": 0.1689,
+                    "value": 15069,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Négociant en bétail",
                     "price": 0.1655,
-                    "value": 14765,
+                    "value": 14762,
                     "trend": "CLIMBING"
                 }
             ]
@@ -170,8 +164,8 @@
             "sellingStations": [
                 {
                     "name": "Felsbrunn",
-                    "price": 1.0264,
-                    "value": 5132,
+                    "price": 1.0271,
+                    "value": 5135,
                     "trend": "CLIMBING"
                 }
             ]
@@ -197,26 +191,20 @@
             "sellingStations": [
                 {
                     "name": "Coopérative Agricole",
-                    "price": 0.3705,
-                    "value": 16539,
+                    "price": 0.3701,
+                    "value": 16523,
                     "trend": "FALLING"
                 },
                 {
                     "name": "Négociant en bétail",
-                    "price": 0.3631,
+                    "price": 0.3632,
                     "value": 16212,
                     "trend": "STABLE"
                 },
                 {
-                    "name": "Hay Silage Production",
-                    "price": 0.3593,
-                    "value": 16038,
-                    "trend": "FALLING"
-                },
-                {
                     "name": "Usine de biogaz dans les Alpes.",
-                    "price": 0.3535,
-                    "value": 15782,
+                    "price": 0.3589,
+                    "value": 16023,
                     "trend": "CLIMBING"
                 }
             ]
@@ -224,87 +212,87 @@
         {
             "fillType": "MILK",
             "title": "Lait",
-            "totalLiters": 5295,
+            "totalLiters": 5420,
             "maxPrice": 2.7795,
-            "maxValue": 14717,
+            "maxValue": 15064,
             "bestPeriod": 8,
             "storageLocations": [
                 {
                     "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
                     "name": "Grange à vaches avec robot d'alimentation (GEA)",
-                    "liters": 5295
+                    "liters": 5420
                 }
             ],
             "sellingStations": [
                 {
                     "name": "Fromagerie Erlengrat",
-                    "price": 2.6787,
-                    "value": 14183,
+                    "price": 2.6434,
+                    "value": 14326,
                     "trend": "FALLING"
                 },
                 {
                     "name": "Chocolatier Liechti",
-                    "price": 2.6491,
-                    "value": 14026,
-                    "trend": "FALLING"
+                    "price": 2.6368,
+                    "value": 14291,
+                    "trend": "CLIMBING"
                 }
             ]
         },
         {
             "fillType": "EGG",
             "title": "Œufs",
-            "totalLiters": 1813,
+            "totalLiters": 1854,
             "maxPrice": 4.2,
-            "maxValue": 7613,
+            "maxValue": 7788,
             "bestPeriod": 9,
             "storageLocations": [
                 {
                     "uniqueId": "pallets_placeable3cc8155bad733ceb90c403f141bda299",
                     "name": "Paletten: Poulailler",
-                    "liters": 1813
+                    "liters": 1854
                 }
             ],
             "sellingStations": [
                 {
                     "name": "Supermarkt",
-                    "price": 3.8312,
-                    "value": 6944,
-                    "trend": "CLIMBING"
-                },
-                {
-                    "name": "Boulangerie",
-                    "price": 3.7294,
-                    "value": 6759,
+                    "price": 3.8373,
+                    "value": 7115,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Restaurant",
-                    "price": 3.7249,
-                    "value": 6751,
+                    "price": 3.731,
+                    "value": 6918,
                     "trend": "CLIMBING"
                 },
                 {
-                    "name": "Firstbahn",
-                    "price": 3.6386,
-                    "value": 6595,
-                    "trend": "CLIMBING"
-                },
-                {
-                    "name": "Business Hotel Aventurin",
-                    "price": 3.6213,
-                    "value": 6564,
-                    "trend": "CLIMBING"
-                },
-                {
-                    "name": "Felsbrunn",
-                    "price": 3.6151,
-                    "value": 6552,
+                    "name": "Boulangerie",
+                    "price": 3.7029,
+                    "value": 6866,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Centre des légumes",
-                    "price": 3.6009,
-                    "value": 6527,
+                    "price": 3.6633,
+                    "value": 6792,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Firstbahn",
+                    "price": 3.6422,
+                    "value": 6753,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Business Hotel Aventurin",
+                    "price": 3.6303,
+                    "value": 6731,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Felsbrunn",
+                    "price": 3.627,
+                    "value": 6725,
                     "trend": "CLIMBING"
                 }
             ]
@@ -326,20 +314,20 @@
             "sellingStations": [
                 {
                     "name": "Felsbrunn",
-                    "price": 1.0692,
-                    "value": 5346,
+                    "price": 1.0699,
+                    "value": 5349,
                     "trend": "FALLING"
                 },
                 {
                     "name": "Moulin de montagne",
-                    "price": 1.0649,
-                    "value": 5325,
-                    "trend": "STABLE"
+                    "price": 1.0249,
+                    "value": 5125,
+                    "trend": "CLIMBING"
                 },
                 {
                     "name": "Stockage des céréales",
-                    "price": 1.0073,
-                    "value": 5036,
+                    "price": 1.008,
+                    "value": 5040,
                     "trend": "CLIMBING"
                 }
             ]
@@ -347,34 +335,34 @@
         {
             "fillType": "STRAW",
             "title": "Paille",
-            "totalLiters": 17530,
+            "totalLiters": 17451,
             "maxPrice": 0.1488,
-            "maxValue": 2609,
+            "maxValue": 2597,
             "bestPeriod": 11,
             "storageLocations": [
                 {
                     "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
                     "name": "Grange à vaches avec robot d'alimentation (GEA)",
-                    "liters": 17530
+                    "liters": 17451
                 }
             ],
             "sellingStations": [
                 {
                     "name": "Négociant en bétail",
-                    "price": 0.1238,
-                    "value": 2171,
+                    "price": 0.1239,
+                    "value": 2162,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Coopérative Agricole",
-                    "price": 0.1237,
-                    "value": 2169,
+                    "price": 0.1239,
+                    "value": 2162,
                     "trend": "CLIMBING"
                 },
                 {
                     "name": "Chaufferie biomasse",
-                    "price": 0.1232,
-                    "value": 2160,
+                    "price": 0.1235,
+                    "value": 2155,
                     "trend": "CLIMBING"
                 }
             ]
@@ -382,22 +370,22 @@
         {
             "fillType": "LIQUIDMANURE",
             "title": "Lisier",
-            "totalLiters": 7708,
+            "totalLiters": 7917,
             "maxPrice": 0.1099,
-            "maxValue": 847,
+            "maxValue": 870,
             "bestPeriod": 11,
             "storageLocations": [
                 {
                     "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
                     "name": "Grange à vaches avec robot d'alimentation (GEA)",
-                    "liters": 7708
+                    "liters": 7917
                 }
             ],
             "sellingStations": [
                 {
                     "name": "Usine de biogaz dans les Alpes.",
-                    "price": 0.0974,
-                    "value": 750,
+                    "price": 0.0972,
+                    "value": 769,
                     "trend": "CLIMBING"
                 }
             ]
@@ -405,22 +393,22 @@
         {
             "fillType": "MANURE",
             "title": "Fumier",
-            "totalLiters": 7667,
+            "totalLiters": 7833,
             "maxPrice": 0.1099,
-            "maxValue": 842,
+            "maxValue": 861,
             "bestPeriod": 11,
             "storageLocations": [
                 {
                     "uniqueId": "placeable7c2881a313e0ebe27f95f4b22fd59f76",
                     "name": "Extension tas de fumier",
-                    "liters": 7667
+                    "liters": 7833
                 }
             ],
             "sellingStations": [
                 {
                     "name": "Usine de biogaz dans les Alpes.",
-                    "price": 0.098,
-                    "value": 751,
+                    "price": 0.0992,
+                    "value": 777,
                     "trend": "CLIMBING"
                 }
             ]

@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-11-28T19:38:53",
+    "timestamp": "2026-11-28T19:58:39",
     "farmId": 1,
     "savegame": "Ma partie",
     "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
@@ -21,7 +21,7 @@
                 {
                     "fillType": "WATER",
                     "title": "Eau",
-                    "level": 325043,
+                    "level": 326698,
                     "capacity": 1000000,
                     "outputMode": "deliver",
                     "needed": true
@@ -174,15 +174,6 @@
         {
             "fillTypes": [
                 {
-                    "fillType": "ELECTRICCHARGE",
-                    "pricePerLiter": 1.0499999821186
-                }
-            ],
-            "name": "Station de recharge électrique"
-        },
-        {
-            "fillTypes": [
-                {
                     "fillType": "DEF",
                     "pricePerLiter": 2.0999999046326
                 },
@@ -192,6 +183,19 @@
                 }
             ],
             "name": "Station-service"
+        },
+        {
+            "fillTypes": [
+                {
+                    "fillType": "FERTILIZER",
+                    "pricePerLiter": 4.3199999499321
+                },
+                {
+                    "fillType": "LIME",
+                    "pricePerLiter": 0.60749996781349
+                }
+            ],
+            "name": "Station de vente d'engrais minéraux et de chaux"
         },
         {
             "fillTypes": [
@@ -365,15 +369,11 @@
         {
             "fillTypes": [
                 {
-                    "fillType": "FERTILIZER",
-                    "pricePerLiter": 4.3199999499321
-                },
-                {
-                    "fillType": "LIME",
-                    "pricePerLiter": 0.60749996781349
+                    "fillType": "ELECTRICCHARGE",
+                    "pricePerLiter": 1.0499999821186
                 }
             ],
-            "name": "Station de vente d'engrais minéraux et de chaux"
+            "name": "Station de recharge électrique"
         },
         {
             "fillTypes": [

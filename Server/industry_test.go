@@ -9,8 +9,10 @@ import (
 )
 
 // testdata/industry holds a real productions.json and goods.json exported by
-// the mod from the Alps savegame (2026-11-28 20:38), rate fields included.
-// Best prices: hay 0.173 €/L, silage 0.3705 €/L; water and grass have none.
+// the mod from the Alps savegame (2026-11-28 20:58), rate fields included,
+// with the player's own selling stations already left out of goods.json.
+// Best prices: hay 0.1697 €/L (Coopérative Agricole), silage 0.3701 €/L;
+// water and grass have none.
 const industryDir = "testdata/industry"
 
 func industryFixture(t *testing.T) industryReport {
@@ -102,12 +104,12 @@ func TestIndustryHaySilageSharedThroughputAndBottleneck(t *testing.T) {
 	// If supplied: 720,000 L a month at the best price, minus the running
 	// cost. Grass has no price, which the report says.
 	cost := 0.016666666666667 * 1440
-	near(t, "hay margin", hay.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.173-cost, 1e-6)
-	near(t, "silage margin", silage.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.3705-cost, 1e-6)
+	near(t, "hay margin", hay.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.1697-cost, 1e-6)
+	near(t, "silage margin", silage.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.3701-cost, 1e-6)
 	// The headline figure: value added per litre of grass, here the output
 	// price less a negligible running cost per cycle (0.005 € per 150 L).
-	near(t, "hay value added per litre", *hay.ValueAddedPerInputLiter, 0.173-0.016666666666667/3.3333333333333/150, 1e-12)
-	near(t, "silage value added per litre", *silage.ValueAddedPerInputLiter, 0.3705-0.016666666666667/3.3333333333333/150, 1e-12)
+	near(t, "hay value added per litre", *hay.ValueAddedPerInputLiter, 0.1697-0.016666666666667/3.3333333333333/150, 1e-12)
+	near(t, "silage value added per litre", *silage.ValueAddedPerInputLiter, 0.3701-0.016666666666667/3.3333333333333/150, 1e-12)
 	if len(hay.UnpricedInputs) != 1 || hay.UnpricedInputs[0] != "GRASS_WINDROW" {
 		t.Errorf("hay unpriced inputs = %v, want [GRASS_WINDROW]", hay.UnpricedInputs)
 	}
