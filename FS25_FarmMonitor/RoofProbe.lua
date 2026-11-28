@@ -1,55 +1,125 @@
--- Roof probe (spec: docs/specs/2026-11-28-map-building-roofs-design.md, step 1)
--- Diagnostic: do roofs have colliders, which collision groups do they carry,
--- and can a hit be traced back to its placeable? Once per session, DELAY_MS
--- after the map loads (or on demand with the console command fmRoofProbe),
--- it casts one vertical ray per STEP metres over the bounding box of every
--- placeable's areas and records every hit along each ray. The scan is spread
--- over frames: at most MAX_RAYS_PER_FRAME rays and BUDGET_MS per frame.
--- Writes roofProbe/status.json while running and roofProbe/roofProbe.json
--- at the end, in the mod's modSettings folder.
+-- Roof scan (spec: docs/specs/2026-11-28-map-building-roofs-design.md)
+-- Once per session, DELAY_MS after the map loads (or on demand with the
+-- console command fmRoofProbe), casts one vertical ray per grid cell over
+-- the bounding box of every placeable's areas, marks the cells whose first
+-- qualifying hit is a roof (RoofProbe.roofHeight), then refines each
+-- roof / no-roof boundary by bisection to EDGE_PRECISION metres. The scan is
+-- spread over frames (MAX_RAYS_PER_FRAME rays and BUDGET_MS per frame).
+-- Output, in the mod's modSettings folder: roofs/<uniqueId>.json, one small
+-- file per building, every write checked, and roofs/status.json, "done"
+-- only when every file was written in full. The dashboard fits rectangles
+-- and circles on these grids (lib/roofshapes.js).
 
 RoofProbe = {
-    STEP = 2, MARGIN = 2, TOP = 50,
+    STEP = 2, MARGIN = 2, TOP = 50, MIN_ROOF_M = 2, EDGE_ITERATIONS = 2,
     DELAY_MS = 20000, MAX_RAYS_PER_FRAME = 300, BUDGET_MS = 4,
-    job = nil, done = false,
+    MAX_CELLS = 150000,        -- size guard: the grid coarsens beyond this
+    MAX_EDGE_TASKS = 4000,     -- per building; a bigger boundary is not refined
+    job = nil, done = false, lastStatus = nil,
 }
 RoofProbe.delay = RoofProbe.DELAY_MS
 
--- Points of areas given by start/width/height nodes, or by start/end nodes.
-local function addSWH(areas, pts)
-    for _, a in ipairs(areas or {}) do
-        for _, n in ipairs({ a.start, a.width, a.height }) do
-            if entityExists(n) then
-                local x, _, z = getWorldTranslation(n)
-                pts[#pts + 1] = { x, z }
+-- Collision groups, as read in game on 2026-11-28 (roofProbe v1 dump):
+-- 0x1034 placeable buildings (LOD1, coli, collision), 0x3e map buildings and
+-- props, both with bit 0x20; triggers 0x20000000 (infoTrigger, palletTrigger,
+-- up to 4.5 m high) and fill roots 0x40000000 are skipped; tip collisions
+-- (0x8, 0x80000) and floors (0x17) lack bit 0x20.
+RoofProbe.SOLID_BIT = 0x20
+RoofProbe.TRIGGER_MASK = 0x60000000
+
+local function band(a, b)
+    if bit32 ~= nil then return bit32.band(a, b) end
+    local r, bitv = 0, 1
+    while a > 0 and b > 0 do
+        if a % 2 == 1 and b % 2 == 1 then r = r + bitv end
+        a, b, bitv = math.floor(a / 2), math.floor(b / 2), bitv * 2
+    end
+    return r
+end
+
+-- Height of the roof above the terrain at a cell, or nil. hits: top-down
+-- list of {group, y, own}. The first hit that is solid (bit 0x20) and not a
+-- trigger decides; a foreign one (map geometry) only counts inside the
+-- building's areas. It is a roof when it stands MIN_ROOF_M or more above ty.
+function RoofProbe.roofHeight(hits, ty, insideAreas)
+    for _, h in ipairs(hits) do
+        local g = h.group or 0
+        if band(g, RoofProbe.TRIGGER_MASK) == 0 and band(g, RoofProbe.SOLID_BIT) ~= 0
+            and (h.own or insideAreas) then
+            local above = h.y - ty
+            if above >= RoofProbe.MIN_ROOF_M then return MathUtil.round(above, 1) end
+            return nil
+        end
+    end
+    return nil
+end
+
+-- Point in any convex quad {x1,z1,…,x4,z4}, either winding.
+function RoofProbe.insideQuads(quads, x, z)
+    for _, q in ipairs(quads) do
+        local pos, neg = false, false
+        for i = 1, 8, 2 do
+            local j = i + 2 > 8 and 1 or i + 2
+            local c = (q[j] - q[i]) * (z - q[i + 1]) - (q[j + 1] - q[i + 1]) * (x - q[i])
+            if c > 0 then pos = true elseif c < 0 then neg = true end
+        end
+        if not (pos and neg) then return true end
+    end
+    return false
+end
+
+-- Grid step that keeps the scan under maxCells (cells fall with step²).
+function RoofProbe.chooseStep(cellsAtBase, baseStep, maxCells)
+    local step = baseStep
+    while cellsAtBase * (baseStep / step) ^ 2 > maxCells do step = step + 1 end
+    return step
+end
+
+-- Write a whole file and check it: bytes written, or nil and the error.
+function RoofProbe.writeChecked(path, text)
+    local f, err = io.open(path, "w")
+    if f == nil then return nil, tostring(err or "cannot open") end
+    local ok, werr = f:write(text)
+    local closed, cerr = f:close()
+    if not ok then return nil, tostring(werr or "write failed") end
+    if not closed then return nil, tostring(cerr or "close failed") end
+    return #text, nil
+end
+
+-- Areas as quads: start/width/height areas, and start/end areas.
+local function quadsOf(p)
+    local quads = {}
+    local function swh(areas)
+        for _, a in ipairs(areas or {}) do
+            if entityExists(a.start) and entityExists(a.width) and entityExists(a.height) then
+                local sx, _, sz = getWorldTranslation(a.start)
+                local wx, _, wz = getWorldTranslation(a.width)
+                local hx, _, hz = getWorldTranslation(a.height)
+                quads[#quads + 1] = { sx, sz, wx, wz, wx + hx - sx, wz + hz - sz, hx, hz }
             end
         end
     end
-end
-
-local function addSE(areas, pts)
-    for _, a in ipairs(areas or {}) do
-        if entityExists(a.startNode) and entityExists(a.endNode) then
-            local ex, _, ez = getTranslation(a.endNode)
-            for _, c in ipairs({ { 0, 0 }, { ex, 0 }, { ex, ez }, { 0, ez } }) do
-                local x, _, z = localToWorld(a.startNode, c[1], 0, c[2])
-                pts[#pts + 1] = { x, z }
+    local function se(areas)
+        for _, a in ipairs(areas or {}) do
+            if entityExists(a.startNode) and entityExists(a.endNode) then
+                local ex, _, ez = getTranslation(a.endNode)
+                local q = {}
+                for _, c in ipairs({ { 0, 0 }, { ex, 0 }, { ex, ez }, { 0, ez } }) do
+                    local x, _, z = localToWorld(a.startNode, c[1], 0, c[2])
+                    q[#q + 1] = x; q[#q + 1] = z
+                end
+                quads[#quads + 1] = q
             end
         end
     end
+    if p.spec_indoorAreas ~= nil then swh(p.spec_indoorAreas.areas) end
+    if p.spec_clearAreas ~= nil then swh(p.spec_clearAreas.areas) end
+    if p.spec_leveling ~= nil then swh(p.spec_leveling.levelAreas) end
+    if p.spec_placement ~= nil then se(p.spec_placement.testAreas) end
+    if p.spec_tipOcclusionAreas ~= nil then se(p.spec_tipOcclusionAreas.areas) end
+    return quads
 end
 
-function RoofProbe.areaPoints(p)
-    local pts = {}
-    if p.spec_indoorAreas ~= nil then addSWH(p.spec_indoorAreas.areas, pts) end
-    if p.spec_clearAreas ~= nil then addSWH(p.spec_clearAreas.areas, pts) end
-    if p.spec_leveling ~= nil then addSWH(p.spec_leveling.levelAreas, pts) end
-    if p.spec_placement ~= nil then addSE(p.spec_placement.testAreas, pts) end
-    if p.spec_tipOcclusionAreas ~= nil then addSE(p.spec_tipOcclusionAreas.areas, pts) end
-    return pts
-end
-
--- Is `node` the placeable's root node or one of its descendants?
 function RoofProbe.belongsTo(node, root)
     local n, guard = node, 0
     while n ~= nil and n ~= 0 and guard < 64 do
@@ -60,68 +130,133 @@ function RoofProbe.belongsTo(node, root)
     return false
 end
 
--- raycastAll callback: keep every hit down the ray (at most 8).
 local Ray = {}
 Ray.__index = Ray
-function Ray:raycastCallback(hitId, x, y, z)
+function Ray:raycastCallback(hitId, x, y)
     local ok, group = pcall(getCollisionFilterGroup, hitId)
-    local okName, name = pcall(getName, hitId)
-    self.hits[#self.hits + 1] = {
-        y = MathUtil.round(y, 2), node = okName and name or "?",
-        group = string.format("0x%x", ok and group or 0), own = RoofProbe.belongsTo(hitId, self.root),
-    }
+    self.hits[#self.hits + 1] = { y = y, group = ok and group or 0, own = RoofProbe.belongsTo(hitId, self.root) }
     return #self.hits < 8
 end
 
--- One entry per placeable with areas: its grid, scanned cell by cell.
+-- Roof height at (x, z) for building e, or nil. One ray.
+local function sample(e, x, z)
+    local ty = getTerrainHeightAtWorldPos(g_terrainNode, x, 0, z)
+    local ray = setmetatable({ hits = {}, root = e.p.rootNode }, Ray)
+    raycastAll(x, ty + RoofProbe.TOP, z, 0, -1, 0, RoofProbe.TOP + 5, "raycastCallback", ray, 0xFFFFFFFF)
+    return RoofProbe.roofHeight(ray.hits, ty, RoofProbe.insideQuads(e.quads, x, z))
+end
+
 local function newJob()
-    local list = {}
+    local list, cells = {}, 0
     for _, p in pairs(g_currentMission.placeableSystem.placeables) do
-        local pts = p.rootNode ~= nil and RoofProbe.areaPoints(p) or {}
-        if #pts > 0 then
+        local quads = p.rootNode ~= nil and quadsOf(p) or {}
+        if #quads > 0 then
             local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
-            for _, q in ipairs(pts) do
-                x0 = math.min(x0, q[1]); x1 = math.max(x1, q[1])
-                z0 = math.min(z0, q[2]); z1 = math.max(z1, q[2])
+            for _, q in ipairs(quads) do
+                for i = 1, 8, 2 do
+                    x0 = math.min(x0, q[i]); x1 = math.max(x1, q[i])
+                    z0 = math.min(z0, q[i + 1]); z1 = math.max(z1, q[i + 1])
+                end
             end
             local m = RoofProbe.MARGIN
-            local rx, _, rz = getWorldTranslation(p.rootNode)
-            list[#list + 1] = {
-                p = p, x0 = x0 - m, z0 = z0 - m, x1 = x1 + m, z1 = z1 + m,
-                out = { name = p.getName ~= nil and p:getName() or "?", xml = p.configFileName or "",
-                        uniqueId = p.uniqueId or "", x = MathUtil.round(rx, 1), z = MathUtil.round(rz, 1),
-                        bbox = { x0 - m, z0 - m, x1 + m, z1 + m }, cells = {} },
-            }
+            list[#list + 1] = { p = p, quads = quads, bx0 = x0 - m, bz0 = z0 - m, bx1 = x1 + m, bz1 = z1 + m }
+            cells = cells + ((x1 - x0 + 2 * m) / RoofProbe.STEP + 1) * ((z1 - z0 + 2 * m) / RoofProbe.STEP + 1)
         end
     end
-    return { list = list, i = 1, x = nil, z = nil, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0 }
+    local step = RoofProbe.chooseStep(cells, RoofProbe.STEP, RoofProbe.MAX_CELLS)
+    for _, e in ipairs(list) do
+        e.nx = math.floor((e.bx1 - e.bx0) / step) + 1
+        e.nz = math.floor((e.bz1 - e.bz0) / step) + 1
+        e.grid, e.h, e.ci, e.edges, e.tasks, e.ti = {}, {}, 0, {}, nil, 1
+    end
+    return { list = list, i = 1, step = step, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0, results = {} }
 end
 
-local function status(job, state)
-    return { state = state, placeables = #job.list, placeablesDone = math.min(job.i - 1, #job.list),
-             rays = job.rays, frames = job.frames, totalMs = MathUtil.round(job.totalMs, 1),
-             maxFrameMs = MathUtil.round(job.maxFrameMs, 2), maxRaysPerFrame = RoofProbe.MAX_RAYS_PER_FRAME,
-             budgetMs = RoofProbe.BUDGET_MS }
+-- Boundaries between roof and no-roof neighbours: one bisection task each.
+local function edgeTasks(e, step)
+    local tasks = {}
+    local function cell(ix, iz) return e.grid[iz * e.nx + ix + 1] end
+    for iz = 0, e.nz - 1 do
+        for ix = 0, e.nx - 1 do
+            local a = cell(ix, iz)
+            for _, d in ipairs({ { 1, 0 }, { 0, 1 } }) do
+                local jx, jz = ix + d[1], iz + d[2]
+                if jx < e.nx and jz < e.nz and cell(jx, jz) ~= a then
+                    tasks[#tasks + 1] = { ax = e.bx0 + ix * step, az = e.bz0 + iz * step,
+                                          bx = e.bx0 + jx * step, bz = e.bz0 + jz * step, sa = a, it = 0 }
+                end
+            end
+        end
+    end
+    if #tasks > RoofProbe.MAX_EDGE_TASKS then return {} end
+    return tasks
 end
 
--- Casts rays until the frame's budget is spent; true when the scan is over.
-function RoofProbe.step(job)
+-- A number with at most `d` decimals, trailing zeros dropped.
+local function num(v, d)
+    local t = string.format("%." .. (d or 1) .. "f", v)
+    if t:find("%.") then t = t:gsub("0+$", ""):gsub("%.$", "") end
+    if t == "-0" then t = "0" end
+    return t
+end
+
+local function encode(e, step)
+    local rows = {}
+    for iz = 0, e.nz - 1 do
+        local r = {}
+        for ix = 0, e.nx - 1 do r[#r + 1] = e.grid[iz * e.nx + ix + 1] and "1" or "0" end
+        rows[#rows + 1] = '"' .. table.concat(r) .. '"'
+    end
+    local hs, n = 0, 0
+    for _, h in pairs(e.h) do hs, n = hs + h, n + 1 end
+    local p = e.p
+    local rx, _, rz = getWorldTranslation(p.rootNode)
+    local _, ry = getWorldRotation(p.rootNode)
+    local esc = function(s) return (tostring(s or ""):gsub('[%c"\\]', "")) end
+    return string.format('{"uniqueId":"%s","name":"%s","xml":"%s","x":%s,"z":%s,"rot":%s,"step":%s,"x0":%s,"z0":%s,"nx":%d,"nz":%d,"roofH":%s,"rows":[%s],"edges":[%s]}\n',
+        esc(p.uniqueId), esc(p.getName ~= nil and p:getName() or "?"), esc(p.configFileName),
+        num(rx), num(rz), num(ry or 0, 3), num(step), num(e.bx0, 2), num(e.bz0, 2), e.nx, e.nz,
+        n > 0 and num(hs / n) or "null", table.concat(rows, ","), table.concat(e.edges, ","))
+end
+
+local function safeName(id)
+    return (tostring(id or "unknown"):gsub("[^%w_%-]", "_"))
+end
+
+-- Casts rays until the frame's budget is spent; true when all is scanned.
+function RoofProbe.step(job, dir)
     local t0, n = getTimeSec(), 0
+    local step = job.step
     while job.i <= #job.list do
         local e = job.list[job.i]
-        job.x = job.x or e.x0
-        job.z = job.z or e.z0
-        if job.x > e.x1 then
-            job.i, job.x, job.z = job.i + 1, nil, nil
+        local cast = true
+        if e.ci < e.nx * e.nz then
+            local ix, iz = e.ci % e.nx, math.floor(e.ci / e.nx)
+            local h = sample(e, e.bx0 + ix * step, e.bz0 + iz * step)
+            e.ci = e.ci + 1
+            e.grid[e.ci] = h ~= nil
+            if h ~= nil then e.h[e.ci] = h end
         else
-            local x, z = job.x, job.z
-            local ty = getTerrainHeightAtWorldPos(g_terrainNode, x, 0, z)
-            local ray = setmetatable({ hits = {}, root = e.p.rootNode }, Ray)
-            raycastAll(x, ty + RoofProbe.TOP, z, 0, -1, 0, RoofProbe.TOP + 5, "raycastCallback", ray, 0xFFFFFFFF)
-            e.out.cells[#e.out.cells + 1] = { x = MathUtil.round(x, 1), z = MathUtil.round(z, 1), ty = MathUtil.round(ty, 2), hits = ray.hits }
+            e.tasks = e.tasks or edgeTasks(e, step)
+            local t = e.tasks[e.ti]
+            if t ~= nil then
+                local mx, mz = (t.ax + t.bx) / 2, (t.az + t.bz) / 2
+                if (sample(e, mx, mz) ~= nil) == t.sa then t.ax, t.az = mx, mz else t.bx, t.bz = mx, mz end
+                t.it = t.it + 1
+                if t.it >= RoofProbe.EDGE_ITERATIONS then
+                    e.edges[#e.edges + 1] = num((t.ax + t.bx) / 2, 2) .. "," .. num((t.az + t.bz) / 2, 2)
+                    e.ti = e.ti + 1
+                end
+            else
+                cast = false
+                local file = safeName(e.p.uniqueId) .. ".json"
+                local bytes, err = RoofProbe.writeChecked(dir .. file, encode(e, step))
+                job.results[#job.results + 1] = { uniqueId = e.p.uniqueId or "", file = file, bytes = bytes, error = err }
+                job.i = job.i + 1
+            end
+        end
+        if cast then
             job.rays, n = job.rays + 1, n + 1
-            job.z = z + RoofProbe.STEP
-            if job.z > e.z1 then job.x, job.z = x + RoofProbe.STEP, nil end
             if n >= RoofProbe.MAX_RAYS_PER_FRAME or (getTimeSec() - t0) * 1000 >= RoofProbe.BUDGET_MS then break end
         end
     end
@@ -130,9 +265,24 @@ function RoofProbe.step(job)
     return job.i > #job.list
 end
 
+local function status(job, state)
+    local failed = 0
+    for _, r in ipairs(job.results) do if r.error ~= nil then failed = failed + 1 end end
+    return { state = state, step = job.step, placeables = #job.list, written = #job.results, failed = failed,
+             rays = job.rays, frames = job.frames, totalMs = MathUtil.round(job.totalMs, 1),
+             maxFrameMs = MathUtil.round(job.maxFrameMs, 2), maxRaysPerFrame = RoofProbe.MAX_RAYS_PER_FRAME,
+             budgetMs = RoofProbe.BUDGET_MS, buildings = job.results }
+end
+
+local function writeStatus(dir, st)
+    RoofProbe.lastStatus = st
+    local bytes, err = RoofProbe.writeChecked(dir .. "status.json", FarmMonitor:encodeJSON(st))
+    if bytes == nil then print("[FarmMonitor] roofs: cannot write status.json: " .. tostring(err)) end
+end
+
 function RoofProbe:start()
     RoofProbe.job = newJob()
-    createFolder(FarmMonitor.paths.outputDir .. "roofProbe/")
+    createFolder(FarmMonitor.paths.outputDir .. "roofs/")
 end
 
 function RoofProbe:update(dt)
@@ -143,34 +293,33 @@ function RoofProbe:update(dt)
         RoofProbe:start()
     end
     local job = RoofProbe.job
-    local dir = FarmMonitor.paths.outputDir .. "roofProbe/"
-    local ok, finished = pcall(RoofProbe.step, job)
+    local dir = FarmMonitor.paths.outputDir .. "roofs/"
+    local ok, finished = pcall(RoofProbe.step, job, dir)
     if not ok then
         RoofProbe.done, RoofProbe.job = true, nil
         local st = status(job, "error")
         st.error = tostring(finished)
-        FarmMonitor:writeJSON(dir .. "status.json", st)
+        writeStatus(dir, st)
         return
     end
     if finished then
-        local out = {}
-        for _, e in ipairs(job.list) do out[#out + 1] = e.out end
-        FarmMonitor:writeJSON(dir .. "roofProbe.json", { placeables = out })
-        FarmMonitor:writeJSON(dir .. "status.json", status(job, "done"))
+        local st = status(job, "done")
+        if st.failed > 0 then st.state = "error" end
+        writeStatus(dir, st)
         RoofProbe.done, RoofProbe.job = true, nil
-        print(string.format("[FarmMonitor] roofProbe: %d placeables, %d rays, %d frames, max %.2f ms per frame",
-            #job.list, job.rays, job.frames, job.maxFrameMs))
-    else
-        FarmMonitor:writeJSON(dir .. "status.json", status(job, "running"))
+        print(string.format("[FarmMonitor] roofs: %s, %d buildings, %d failed, %d rays, %d frames, max %.2f ms per frame",
+            st.state, st.placeables, st.failed, job.rays, job.frames, job.maxFrameMs))
+    elseif job.frames % 20 == 1 then
+        writeStatus(dir, status(job, "running"))
     end
 end
 
--- On demand (needs the developer console): run the scan again.
+-- On demand (needs the developer console): scan again.
 function RoofProbe:consoleCommand()
     RoofProbe.done = false
     RoofProbe:start()
-    return "roofProbe: started"
+    return "roofs: scan started"
 end
 
 addModEventListener(RoofProbe)
-addConsoleCommand("fmRoofProbe", "FarmMonitor: probe building roofs with vertical rays", "consoleCommand", RoofProbe)
+addConsoleCommand("fmRoofProbe", "FarmMonitor: scan building roofs with vertical rays", "consoleCommand", RoofProbe)
