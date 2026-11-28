@@ -772,6 +772,32 @@ function FarmMonitor:collectMissions()
     return out
 end
 
+-- What a tool can sow (spec_sowingMachine.seeds) and harvest
+-- (spec_cutter.fruitTypes), as crop names, for the strategy module. The
+-- game stores these as lists of fruit type indices or as sets keyed by
+-- index. nil for a vehicle that does neither.
+local function fruitNamesOf(set)
+    local names = {}
+    for k, v in pairs(set or {}) do
+        local index = (v == true) and k or v
+        if type(index) == "number" and g_fruitTypeManager ~= nil then
+            local ok, ft = pcall(g_fruitTypeManager.getFruitTypeByIndex, g_fruitTypeManager, index)
+            if ok and ft ~= nil and ft.name ~= nil then names[ft.name] = true end
+        end
+    end
+    local out = FarmMonitor.arr()
+    for name in pairs(names) do table.insert(out, name) end
+    table.sort(out)
+    return out
+end
+
+function FarmMonitor:getToolFruits(vehicle)
+    local seeds = vehicle.spec_sowingMachine ~= nil and vehicle.spec_sowingMachine.seeds or nil
+    local cut = vehicle.spec_cutter ~= nil and vehicle.spec_cutter.fruitTypes or nil
+    if seeds == nil and cut == nil then return nil end
+    return { sowFruits = fruitNamesOf(seeds), harvestFruits = fruitNamesOf(cut) }
+end
+
 function FarmMonitor:collectAndSave()
     local ok, err = pcall(function()
         local ts           = getDate("%Y-%m-%dT%H:%M:%S")
@@ -3698,6 +3724,7 @@ function FarmMonitor:collectVehicleMeta()
                     end
                     workWidth = workWidth > 0 and (MathUtil.round(workWidth * 10) / 10) or nil
                     local workInfo = FarmMonitor:getToolWorkInfo(vehicle)
+                    local toolFruits = FarmMonitor:getToolFruits(vehicle)
 
                     -- Vehicle colors (designColor + baseColor, fallback to any available color config)
                     local color1 = nil
@@ -3761,6 +3788,8 @@ function FarmMonitor:collectVehicleMeta()
                         "workSpeed", workInfo and workInfo.workSpeed or nil,
                         "workAreaTypes", workInfo and workInfo.workAreaTypes or nil,
                         "sprayFillTypes", workInfo and workInfo.sprayFillTypes or nil,
+                        "sowFruits", toolFruits and toolFruits.sowFruits or nil,
+                        "harvestFruits", toolFruits and toolFruits.harvestFruits or nil,
                         "color1",    color1,
                         "color2",    color2
                     ))
