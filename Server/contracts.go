@@ -95,11 +95,15 @@ func toolFits(tool contractTool, accepted, products []string) bool {
 
 // bestTool returns the fitting tool with the highest theoretical work rate
 // (width × speed), and whether some fitting tool lacked width or speed.
-func bestTool(tools []contractTool, accepted, products []string) (best *contractTool, incomplete bool) {
+// Leased machines come from the store without work area types; the game
+// picked them for this contract, so they all fit, and the width and speed
+// check below keeps the implement and leaves out the tractor.
+func bestTool(tools []contractTool, accepted, products []string, leased bool) (best *contractTool, incomplete bool) {
 	bestRate := 0.0
 	for i := range tools {
 		t := &tools[i]
-		if !toolFits(*t, accepted, products) {
+		trusted := leased && len(t.WorkAreaTypes) == 0
+		if !trusted && !toolFits(*t, accepted, products) {
 			continue
 		}
 		if t.WorkWidth == nil || t.WorkSpeed == nil || *t.WorkWidth <= 0 || *t.WorkSpeed <= 0 {
@@ -129,11 +133,11 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 	}
 
 	products := contractRequiredProducts[m.Type]
-	tool, ownIncomplete := bestTool(in.Vehicles, m.WorkAreaTypes, products)
+	tool, ownIncomplete := bestTool(in.Vehicles, m.WorkAreaTypes, products, false)
 	source := "own"
 	if tool == nil {
 		var leaseIncomplete bool
-		tool, leaseIncomplete = bestTool(m.LeaseVehicles, m.WorkAreaTypes, products)
+		tool, leaseIncomplete = bestTool(m.LeaseVehicles, m.WorkAreaTypes, products, true)
 		source = "lease"
 		if tool == nil {
 			if ownIncomplete || leaseIncomplete {
