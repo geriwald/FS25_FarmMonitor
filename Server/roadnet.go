@@ -6,8 +6,12 @@ package main
 
 import (
 	"container/heap"
+	"encoding/json"
+	"fmt"
 	"math"
+	"os"
 	"sort"
+	"sync"
 )
 
 // contractMaxOffRoadM: farther than this from the network, a trip does not
@@ -83,6 +87,76 @@ type roadNetwork struct {
 	lines [][]aiPoint
 	cuts  [][]roadCut
 	adj   map[int][]roadArc
+
+	mu         sync.Mutex
+	detour     *detourMeasure // last measured detour, see cachedDetour
+	detourRuns int            // measurements made, for the tests
+}
+
+// contractDetourFarmMoveM: the measured detour is kept until the farm (the
+// mean position of its machines) moves farther than this.
+const contractDetourFarmMoveM = 100.0
+
+type detourMeasure struct {
+	farm      contractPoint
+	fieldsKey string
+	factor    float64
+	trips     int
+}
+
+func fieldsKey(fields map[int]contractPoint) string {
+	ids := make([]int, 0, len(fields))
+	for id := range fields {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	return fmt.Sprint(ids)
+}
+
+// cachedDetour is measuredDetour, computed again only when the fields
+// change or the farm moves more than contractDetourFarmMoveM.
+func (n *roadNetwork) cachedDetour(farm contractPoint, fields map[int]contractPoint) (float64, int) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	key := fieldsKey(fields)
+	if d := n.detour; d != nil && d.fieldsKey == key && math.Hypot(d.farm.X-farm.X, d.farm.Z-farm.Z) <= contractDetourFarmMoveM {
+		return d.factor, d.trips
+	}
+	f, trips := n.measuredDetour(farm, fields)
+	n.detourRuns++
+	n.detour = &detourMeasure{farm, key, f, trips}
+	return f, trips
+}
+
+// The network of the last aiRoads.json read, rebuilt only when the file's
+// size or modification time changes.
+var roadNetworkCache struct {
+	sync.Mutex
+	key string
+	net *roadNetwork
+}
+
+func loadRoadNetwork(path string) *roadNetwork {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil
+	}
+	key := fmt.Sprintf("%s|%d|%d", path, info.Size(), info.ModTime().UnixNano())
+	roadNetworkCache.Lock()
+	defer roadNetworkCache.Unlock()
+	if roadNetworkCache.key == key {
+		return roadNetworkCache.net
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var f aiRoadsFile
+	if json.Unmarshal(raw, &f) != nil {
+		return nil
+	}
+	roadNetworkCache.key, roadNetworkCache.net = key, newRoadNetwork(f)
+	return roadNetworkCache.net
 }
 
 func newRoadNetwork(f aiRoadsFile) *roadNetwork {

@@ -212,7 +212,7 @@ func buildContractReport(in contractInputs) contractReport {
 	// network reaches at least 3 fields from the farm (version 3).
 	detour, trips := contractDetourFactor, 0
 	if farm, ok := farmPoint(in); ok && in.Roads != nil {
-		detour, trips = in.Roads.measuredDetour(farm, in.Fields)
+		detour, trips = in.Roads.cachedDetour(farm, in.Fields)
 	}
 	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency,
 		DetourFactor: detour, DetourMeasured: trips >= 3, DetourTrips: trips, RoadSpeedKmh: contractRoadSpeedKmh,

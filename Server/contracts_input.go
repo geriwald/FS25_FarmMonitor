@@ -137,9 +137,6 @@ func loadContractInputs(dataDir string) (contractInputs, error) {
 	}
 	// The road network gives road distances (version 3); without it the
 	// straight-line estimate applies.
-	var roads aiRoadsFile
-	if raw, err := os.ReadFile(filepath.Join(dataDir, "aiRoads.json")); err == nil && json.Unmarshal(raw, &roads) == nil {
-		in.Roads = newRoadNetwork(roads)
-	}
+	in.Roads = loadRoadNetwork(filepath.Join(dataDir, "aiRoads.json"))
 	return in, nil
 }
