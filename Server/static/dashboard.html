@@ -10176,7 +10176,7 @@ mapLayers.register({
     + _legendDot('#3b82f6', 'fleet.legendPlayer'),
 });
 mapLayers.register({
-  id: 'player-labels', group: 'vehicles', order: 71, defaultOn: true, labelKey: 'map.layer.playerLabels', parent: 'vehicles',
+  id: 'player-labels', group: 'vehicles', order: 71, defaultOn: false, labelKey: 'map.layer.playerLabels', parent: 'vehicles',
   apply: vis => document.querySelectorAll('.player-label-g').forEach(el => { el.style.display = vis ? '' : 'none'; }),
 });
 mapLayers.register({
