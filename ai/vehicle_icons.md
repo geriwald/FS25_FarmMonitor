@@ -15,7 +15,7 @@ trailers and left every other vehicle as a dot.
 | Near | **Footprint**: rectangle at real scale from `vehicleMeta.size`, rotated, with a heading chevron | `.vehicle-footprint` (inside `.vehicle-rot`) |
 
 A vehicle switches to its footprint when the narrow side of its rectangle
-reaches `Footprint.FOOTPRINT_MIN_PX` (5 px) and the "Real size" sub-layer is on.
+reaches `Footprint.FOOTPRINT_MIN_PX` (5 px) and the "Footprint" sub-layer is on.
 `VehicleIcons.markerVisibility()` decides the badges from which footprints show:
 a root vehicle carries its tools until it shows its own footprint, then each tool
 stands alone (its footprint, or its own badge at its position).
@@ -71,4 +71,4 @@ its own `fill` / `stroke`; a test enforces it for every glyph × family × domai
   vehicle badge.
 - `refreshVehicleMarkers()` applies `markerVisibility()`; it runs after every
   update, every zoom (`applyMapTransform()`) and every toggle of the
-  "Real size" sub-layer.
+  "Footprint" sub-layer.
