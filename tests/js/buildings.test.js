@@ -67,3 +67,10 @@ test('signature changes only when the drawn content changes', () => {
   assert.notEqual(B.signature(a), B.signature(sold));
   assert.equal(B.signature(null), '');
 });
+
+test('building outlines stay thin at every map zoom', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const m = html.match(/#layer-buildings polygon \{([^}]*)\}/);
+  assert.ok(m, '#layer-buildings polygon rule not found');
+  assert.match(m[1], /stroke-width:\s*calc\(\s*0\.8px\s*\/\s*var\(--map-zoom, 1\)\s*\)/);
+});

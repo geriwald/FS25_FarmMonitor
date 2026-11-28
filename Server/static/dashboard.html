@@ -2710,7 +2710,8 @@
   .contracts-table tr.untimed td { color: var(--muted, #9ca3af); }
   .contracts-lease { font-size: 11px; color: #f59e0b; margin-left: 6px; }
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
-  #layer-buildings polygon { fill-opacity: 0.35; stroke-opacity: 0.9; stroke-width: 0.6; }
+  /* One screen-pixel-ish outline at any zoom (--map-zoom comes from applyMapTransform). */
+  #layer-buildings polygon { fill-opacity: 0.35; stroke-opacity: 0.9; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
   #layer-buildings .building-fallback polygon { fill-opacity: 0.15; stroke-dasharray: 1.5,1.5; }
   .layer-toggle {
     display: flex;
