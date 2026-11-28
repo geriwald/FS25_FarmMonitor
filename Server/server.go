@@ -696,6 +696,18 @@ func (sp *soilPresence) unionLocked() string {
 	return strings.Join(names, ",")
 }
 
+// claims tells whether a live browser currently claims a layer.
+func (sp *soilPresence) claims(layer string) bool {
+	sp.mu.Lock()
+	defer sp.mu.Unlock()
+	for _, l := range strings.Split(sp.unionLocked(), ",") {
+		if l == layer {
+			return true
+		}
+	}
+	return false
+}
+
 // reconcile recomputes the union; if it changed since the last write, it emits a
 // soilScan.setLayers command for Lua.
 func (sp *soilPresence) reconcile() {
@@ -1682,6 +1694,7 @@ func main() {
 	mux.HandleFunc("/api/map/overview", handleMapOverview(mc))
 	mux.HandleFunc("/api/map/heightmap", handleMapHeightmap(dataDir))
 	pfs := newPFStore(dataDir, resolveModsDir(*mods, dataDir))
+	pfs.livePresent = func() bool { return soilPres.claims("pfLive") }
 	if home, err := os.UserHomeDir(); err == nil {
 		pfs.gameDir = findGameDir(*game, "", home, runtime.GOOS, envMap())
 	}

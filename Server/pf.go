@@ -540,7 +540,8 @@ type pfSnapshot struct {
 	savegameID  string
 	terrainSize float64
 	hasPF       bool
-	live        bool // PF maps read from the mod's live export
+	live        bool      // PF maps read from the mod's live export
+	liveAt      time.Time // newest live map's time
 	savedAt     time.Time
 	layers      map[string]pfLayer
 	fields      []pfFieldSummary
@@ -554,6 +555,9 @@ type pfStore struct {
 	dataDir string
 	modsDir string
 	gameDir string // game installation, needed by base-game maps
+	// livePresent tells whether a browser claims the live PF export
+	// (presence union); nil when unknown.
+	livePresent func() bool
 
 	warnedBaseMap bool
 
@@ -569,6 +573,15 @@ func newPFStore(dataDir, modsDir string) *pfStore {
 // pfLiveDir holds the live PF maps the mod writes while a browser shows PF
 // data, under the savegame's file names.
 const pfLiveDir = "pfLive"
+
+// pfLiveMaxAge: live maps count as live for two export intervals (60 s).
+const pfLiveMaxAge = 2 * time.Minute
+
+// isLive says whether the PF data shown is live: read from the live maps,
+// those under two export intervals old, and a browser claiming the export.
+func (s *pfStore) isLive(snap *pfSnapshot) bool {
+	return snap.live && time.Since(snap.liveAt) < pfLiveMaxAge && s.livePresent != nil && s.livePresent()
+}
 
 var pfSaveFiles = []string{"precisionFarming_soilMap.grle", "precisionFarming_phMap.grle", "precisionFarming_nitrogenMap.grle"}
 
@@ -705,6 +718,9 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 		}
 		maps[i] = pix
 		snap.live = snap.live || live
+		if live && at.After(snap.liveAt) {
+			snap.liveAt = at
+		}
 		if at.After(snap.savedAt) {
 			snap.savedAt = at
 		}
@@ -852,7 +868,7 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 		if l.AreaHa != nil {
 			resp["areaHa"] = l.AreaHa
 		}
-		resp["live"] = snap.live
+		resp["live"] = store.isLive(snap)
 		if !snap.savedAt.IsZero() {
 			resp["savedAt"] = snap.savedAt.Format(time.RFC3339)
 		} else {
@@ -890,7 +906,7 @@ func handlePFFields(store *pfStore) http.HandlerFunc {
 		writeJSON(w, map[string]any{
 			"savegameId": snap.savegameID,
 			"savedAt":    snap.savedAt.Format(time.RFC3339),
-			"live":       snap.live,
+			"live":       store.isLive(snap),
 			"fields":     snap.fields,
 		})
 	}

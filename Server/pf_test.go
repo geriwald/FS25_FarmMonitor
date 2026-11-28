@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -442,7 +443,14 @@ func pfWorld(t *testing.T, hiddenPH, hiddenN byte, withPF bool) (dataDir string)
 
 func pfGet(t *testing.T, dataDir, url string) (int, []byte) {
 	t.Helper()
+	return pfGetWith(t, dataDir, url, false)
+}
+
+// pfGetWith serves with a browser claiming the live PF export (present) or not.
+func pfGetWith(t *testing.T, dataDir, url string, present bool) (int, []byte) {
+	t.Helper()
 	store := newPFStore(dataDir, filepath.Join(filepath.Dir(filepath.Dir(dataDir)), "mods"))
+	store.livePresent = func() bool { return present }
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, store))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(store))
@@ -713,7 +721,7 @@ func TestPFPrefersNewerLiveMaps(t *testing.T) {
 		}
 	}
 	read := func() (float64, bool) {
-		_, body := pfGet(t, dir, "/api/pf/fields")
+		_, body := pfGetWith(t, dir, "/api/pf/fields", true)
 		var r struct {
 			Live   bool             `json:"live"`
 			Fields []pfFieldSummary `json:"fields"`
@@ -729,7 +737,7 @@ func TestPFPrefersNewerLiveMaps(t *testing.T) {
 	if ph, live := read(); ph != 6.5 || !live {
 		t.Errorf("newer live maps: pH %v live %v, want 6.5 live", ph, live)
 	}
-	_, body := pfGet(t, dir, "/api/map/layer/pf_ph")
+	_, body := pfGetWith(t, dir, "/api/map/layer/pf_ph", true)
 	var layer struct {
 		Live bool `json:"live"`
 	}
@@ -747,5 +755,72 @@ func TestPFPrefersNewerLiveMaps(t *testing.T) {
 func TestPresenceAcceptsThePFLiveToken(t *testing.T) {
 	if !validSoilLayers["pfLive"] {
 		t.Error("the presence union must carry pfLive to the mod")
+	}
+}
+
+// "Live" only while the live maps are fresh (under two export intervals)
+// and a browser claims the export; otherwise the label gives the time of
+// the newest map, live or savegame (Lead's rule, 2026-11-28).
+func TestPFLiveNeedsFreshMapsAndPresence(t *testing.T) {
+	dir := pfWorld(t, 30, 60, true)
+	var save string
+	{
+		var meta struct {
+			SavegameDir string `json:"savegameDir"`
+		}
+		raw, _ := os.ReadFile(filepath.Join(dir, "mapMeta.json"))
+		json.Unmarshal(raw, &meta)
+		save = meta.SavegameDir
+	}
+	old := time.Now().Add(-time.Hour)
+	for _, f := range pfSaveFiles {
+		os.Chtimes(filepath.Join(save, f), old, old)
+	}
+	in := synthMaps(30, 60)
+	live := filepath.Join(dir, pfLiveDir)
+	os.MkdirAll(live, 0755)
+	write := func(at time.Time) {
+		for i, f := range pfSaveFiles {
+			pix := [][]byte{in.Soil, in.PH, in.N}[i]
+			p := filepath.Join(live, f)
+			os.WriteFile(p, encodeGRLE(sw, sw, pix), 0644)
+			os.Chtimes(p, at, at)
+		}
+	}
+	get := func(present bool) (bool, time.Time) {
+		_, body := pfGetWith(t, dir, "/api/pf/fields", present)
+		var r struct {
+			Live    bool      `json:"live"`
+			SavedAt time.Time `json:"savedAt"`
+		}
+		json.Unmarshal(body, &r)
+		return r.Live, r.SavedAt
+	}
+	now := time.Now().Truncate(time.Second)
+
+	write(now)
+	if l, at := get(true); !l || !at.Equal(now) {
+		t.Errorf("fresh maps, browser claiming: live %v at %v, want live at %v", l, at, now)
+	}
+	if l, at := get(false); l || !at.Equal(now) {
+		t.Errorf("fresh maps, nobody claiming: live %v at %v, want not live, the maps' time", l, at)
+	}
+	stale := now.Add(-3 * time.Minute)
+	write(stale)
+	if l, at := get(true); l || !at.Equal(stale) {
+		t.Errorf("maps 3 min old: live %v at %v, want not live, the maps' time %v", l, at, stale)
+	}
+}
+
+func TestPresenceClaims(t *testing.T) {
+	sp := newSoilPresence(t.TempDir())
+	if sp.claims("pfLive") {
+		t.Fatal("nobody claims anything yet")
+	}
+	body := strings.NewReader(`{"clientId":"a","layers":["weed","pfLive"]}`)
+	w := httptest.NewRecorder()
+	sp.handler()(w, httptest.NewRequest(http.MethodPost, "/api/soil/presence", body))
+	if !sp.claims("pfLive") || sp.claims("stone") {
+		t.Errorf("claims after a presence with weed and pfLive: pfLive %v stone %v", sp.claims("pfLive"), sp.claims("stone"))
 	}
 }
