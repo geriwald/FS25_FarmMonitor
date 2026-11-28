@@ -1,0 +1,477 @@
+{
+    "timestamp": "2026-11-28T19:20:33",
+    "farmId": 1,
+    "savegame": "Ma partie",
+    "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+    "hasPSC": false,
+    "goods": [
+        {
+            "fillType": "WATER",
+            "title": "Eau",
+            "totalLiters": 324126,
+            "maxPrice": 0.345,
+            "maxValue": 111823,
+            "bestPeriod": 7,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable6677471dc645064480da518381e94bf9",
+                    "name": "Pompe pour eaux souterraines",
+                    "liters": 324126,
+                    "sourceType": "production",
+                    "ppUniqueId": "placeable6677471dc645064480da518381e94bf9",
+                    "fillType": "WATER",
+                    "outputMode": "deliver"
+                }
+            ],
+            "sellingStations": []
+        },
+        {
+            "fillType": "HERBICIDE",
+            "title": "Herbicide",
+            "totalLiters": 16000,
+            "maxPrice": 3.6,
+            "maxValue": 57600,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 14000
+                },
+                {
+                    "uniqueId": "pallets_outside",
+                    "name": "Paletten: Außenbereich",
+                    "liters": 2000
+                }
+            ],
+            "sellingStations": []
+        },
+        {
+            "fillType": "LIQUIDFERTILIZER",
+            "title": "Engrais liquide",
+            "totalLiters": 12640,
+            "maxPrice": 3.6,
+            "maxValue": 45504,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 6640
+                },
+                {
+                    "uniqueId": "pallets_outside",
+                    "name": "Paletten: Außenbereich",
+                    "liters": 6000
+                }
+            ],
+            "sellingStations": []
+        },
+        {
+            "fillType": "OAT",
+            "title": "Avoine",
+            "totalLiters": 10387,
+            "maxPrice": 1.9312,
+            "maxValue": 20059,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablee98c34c360637f89fa535362771de599",
+                    "name": "Silo de ferme alpine.",
+                    "liters": 10387
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Usine de céréales",
+                    "price": 1.6786,
+                    "value": 17436,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Moulin de montagne",
+                    "price": 1.6723,
+                    "value": 17370,
+                    "trend": "STABLE"
+                },
+                {
+                    "name": "Stockage des céréales",
+                    "price": 1.6354,
+                    "value": 16986,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Felsbrunn",
+                    "price": 1.6251,
+                    "value": 16880,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "DRYGRASS_WINDROW",
+            "title": "Foin",
+            "totalLiters": 89220,
+            "maxPrice": 0.1865,
+            "maxValue": 16638,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
+                    "name": "Hay Silage Production",
+                    "liters": 89220,
+                    "sourceType": "production",
+                    "ppUniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
+                    "fillType": "DRYGRASS_WINDROW",
+                    "outputMode": "deliver"
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Coopérative Agricole",
+                    "price": 0.1696,
+                    "value": 15133,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Chaufferie biomasse",
+                    "price": 0.1687,
+                    "value": 15055,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Hay Silage Production",
+                    "price": 0.1666,
+                    "value": 14865,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Négociant en bétail",
+                    "price": 0.1655,
+                    "value": 14767,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "SEEDS",
+            "title": "Semences",
+            "totalLiters": 5000,
+            "maxPrice": 3.267,
+            "maxValue": 16335,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 5000
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Felsbrunn",
+                    "price": 1.026,
+                    "value": 5130,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "SILAGE",
+            "title": "Ensilage",
+            "totalLiters": 44643,
+            "maxPrice": 0.363,
+            "maxValue": 16205,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
+                    "name": "Hay Silage Production",
+                    "liters": 44643,
+                    "sourceType": "production",
+                    "ppUniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
+                    "fillType": "SILAGE",
+                    "outputMode": "deliver"
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Coopérative Agricole",
+                    "price": 0.3707,
+                    "value": 16548,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Hay Silage Production",
+                    "price": 0.3691,
+                    "value": 16478,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Usine de biogaz dans les Alpes.",
+                    "price": 0.3686,
+                    "value": 16454,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Négociant en bétail",
+                    "price": 0.3631,
+                    "value": 16211,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "MILK",
+            "title": "Lait",
+            "totalLiters": 5295,
+            "maxPrice": 2.7795,
+            "maxValue": 14717,
+            "bestPeriod": 8,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
+                    "name": "Grange à vaches avec robot d'alimentation (GEA)",
+                    "liters": 5295
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Fromagerie Erlengrat",
+                    "price": 2.7982,
+                    "value": 14816,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Chocolatier Liechti",
+                    "price": 2.7347,
+                    "value": 14479,
+                    "trend": "FALLING"
+                }
+            ]
+        },
+        {
+            "fillType": "EGG",
+            "title": "Œufs",
+            "totalLiters": 1813,
+            "maxPrice": 4.2,
+            "maxValue": 7613,
+            "bestPeriod": 9,
+            "storageLocations": [
+                {
+                    "uniqueId": "pallets_placeable3cc8155bad733ceb90c403f141bda299",
+                    "name": "Paletten: Poulailler",
+                    "liters": 1813
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Supermarkt",
+                    "price": 3.8279,
+                    "value": 6938,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Restaurant",
+                    "price": 3.7215,
+                    "value": 6745,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Boulangerie",
+                    "price": 3.6848,
+                    "value": 6679,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Centre des légumes",
+                    "price": 3.6381,
+                    "value": 6594,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Firstbahn",
+                    "price": 3.6367,
+                    "value": 6592,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Business Hotel Aventurin",
+                    "price": 3.6165,
+                    "value": 6555,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Felsbrunn",
+                    "price": 3.6086,
+                    "value": 6541,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "WHEAT",
+            "title": "Blé",
+            "totalLiters": 5000,
+            "maxPrice": 1.2233,
+            "maxValue": 6117,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 5000
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Felsbrunn",
+                    "price": 1.0688,
+                    "value": 5344,
+                    "trend": "FALLING"
+                },
+                {
+                    "name": "Stockage des céréales",
+                    "price": 1.0069,
+                    "value": 5035,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Moulin de montagne",
+                    "price": 1.0054,
+                    "value": 5027,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "MINERAL_FEED",
+            "title": "Complément minéral",
+            "totalLiters": 1050,
+            "maxPrice": 3.6,
+            "maxValue": 3780,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 1050
+                }
+            ],
+            "sellingStations": []
+        },
+        {
+            "fillType": "STRAW",
+            "title": "Paille",
+            "totalLiters": 17530,
+            "maxPrice": 0.1488,
+            "maxValue": 2609,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
+                    "name": "Grange à vaches avec robot d'alimentation (GEA)",
+                    "liters": 17530
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Négociant en bétail",
+                    "price": 0.1238,
+                    "value": 2171,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Coopérative Agricole",
+                    "price": 0.1237,
+                    "value": 2168,
+                    "trend": "CLIMBING"
+                },
+                {
+                    "name": "Chaufferie biomasse",
+                    "price": 0.123,
+                    "value": 2157,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "LIQUIDMANURE",
+            "title": "Lisier",
+            "totalLiters": 7708,
+            "maxPrice": 0.1099,
+            "maxValue": 847,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae",
+                    "name": "Grange à vaches avec robot d'alimentation (GEA)",
+                    "liters": 7708
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Usine de biogaz dans les Alpes.",
+                    "price": 0.0998,
+                    "value": 769,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "MANURE",
+            "title": "Fumier",
+            "totalLiters": 7667,
+            "maxPrice": 0.1099,
+            "maxValue": 842,
+            "bestPeriod": 11,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeable7c2881a313e0ebe27f95f4b22fd59f76",
+                    "name": "Extension tas de fumier",
+                    "liters": 7667
+                }
+            ],
+            "sellingStations": [
+                {
+                    "name": "Usine de biogaz dans les Alpes.",
+                    "price": 0.0981,
+                    "value": 752,
+                    "trend": "CLIMBING"
+                }
+            ]
+        },
+        {
+            "fillType": "SILAGE_ADDITIVE",
+            "title": "Additifs d'ensilage",
+            "totalLiters": 23,
+            "maxPrice": 3.6,
+            "maxValue": 83,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 23
+                }
+            ],
+            "sellingStations": []
+        },
+        {
+            "fillType": "BALE_TWINE",
+            "title": "Ficelle à balles carrées",
+            "totalLiters": 24,
+            "maxPrice": 3,
+            "maxValue": 72,
+            "bestPeriod": 1,
+            "storageLocations": [
+                {
+                    "uniqueId": "placeablef949863b076ea37cccade735cfd86049",
+                    "name": "Stockage des balles et des palettes",
+                    "liters": 24
+                }
+            ],
+            "sellingStations": []
+        }
+    ]
+}

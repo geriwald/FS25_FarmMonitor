@@ -1,0 +1,167 @@
+{
+    "timestamp": "2026-11-28T19:20:33",
+    "farmId": 1,
+    "savegame": "Ma partie",
+    "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+    "productions": [
+        {
+            "uniqueId": "placeable6677471dc645064480da518381e94bf9",
+            "name": "Pompe pour eaux souterraines",
+            "inputs": [
+                {
+                    "fillType": "GROUNDWATER",
+                    "title": "Eau souterraine",
+                    "level": 1000000,
+                    "capacity": 1000000,
+                    "needed": true
+                }
+            ],
+            "outputs": [
+                {
+                    "fillType": "WATER",
+                    "title": "Eau",
+                    "level": 324126,
+                    "capacity": 1000000,
+                    "outputMode": "deliver",
+                    "needed": true
+                }
+            ],
+            "productions": [
+                {
+                    "id": "agua",
+                    "name": "Eau",
+                    "status": "running",
+                    "cyclesPerMonth": 240,
+                    "inputs": [
+                        {
+                            "fillType": "GROUNDWATER",
+                            "title": "Eau souterraine",
+                            "amountPerCycle": 0.0416667
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "fillType": "WATER",
+                            "title": "Eau",
+                            "amountPerCycle": 1000
+                        }
+                    ],
+                    "cyclesPerMinute": 0.16666666666666666,
+                    "costsPerActiveMinute": 0.5
+                }
+            ],
+            "sharedThroughputCapacity": true
+        },
+        {
+            "uniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
+            "name": "Hay Silage Production",
+            "inputs": [
+                {
+                    "fillType": "GRASS_WINDROW",
+                    "title": "Herbe",
+                    "level": 1,
+                    "capacity": 5000000,
+                    "needed": true
+                },
+                {
+                    "fillType": "CHAFF",
+                    "title": "Paille hachée",
+                    "level": 0,
+                    "capacity": 5000000,
+                    "needed": false
+                }
+            ],
+            "outputs": [
+                {
+                    "fillType": "DRYGRASS_WINDROW",
+                    "title": "Foin",
+                    "level": 89220,
+                    "capacity": 5000000,
+                    "outputMode": "deliver",
+                    "needed": true
+                },
+                {
+                    "fillType": "SILAGE",
+                    "title": "Ensilage",
+                    "level": 44643,
+                    "capacity": 5000000,
+                    "outputMode": "deliver",
+                    "needed": true
+                }
+            ],
+            "productions": [
+                {
+                    "id": "grassHay",
+                    "name": "De l'herbe à Foins",
+                    "status": "stopped",
+                    "cyclesPerMonth": 4800,
+                    "inputs": [
+                        {
+                            "fillType": "GRASS_WINDROW",
+                            "title": "Herbe",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "fillType": "DRYGRASS_WINDROW",
+                            "title": "Foin",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "cyclesPerMinute": 3.3333333333333335,
+                    "costsPerActiveMinute": 2.0,
+                    "stopReason": "missingInputs"
+                },
+                {
+                    "id": "grassSilage",
+                    "name": "De l'herbe à Ensilage",
+                    "status": "stopped",
+                    "cyclesPerMonth": 4800,
+                    "inputs": [
+                        {
+                            "fillType": "GRASS_WINDROW",
+                            "title": "Herbe",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "fillType": "SILAGE",
+                            "title": "Ensilage",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "cyclesPerMinute": 3.3333333333333335,
+                    "costsPerActiveMinute": 2.0,
+                    "stopReason": "missingInputs"
+                },
+                {
+                    "id": "chaffSilage",
+                    "name": "Paille hachée Ensilage",
+                    "status": "inactive",
+                    "cyclesPerMonth": 4800,
+                    "inputs": [
+                        {
+                            "fillType": "CHAFF",
+                            "title": "Paille hachée",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "fillType": "SILAGE",
+                            "title": "Ensilage",
+                            "amountPerCycle": 150
+                        }
+                    ],
+                    "cyclesPerMinute": 3.3333333333333335,
+                    "costsPerActiveMinute": 2.0
+                }
+            ],
+            "sharedThroughputCapacity": true
+        }
+    ],
+    "_note": "Real export from the Alps savegame (2026-11-28). SYNTHETIC fields, added by hand until the mod exports them: timeAdjustment, sharedThroughputCapacity, and per chain cyclesPerMinute (cyclesPerMonth / 1440), costsPerActiveMinute and stopReason; the groundwater amount per cycle (exported as 0 by the rounding bug) is set to 0.0416667.",
+    "timeAdjustment": 1
+}

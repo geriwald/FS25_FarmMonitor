@@ -1556,6 +1556,7 @@ func main() {
 	animals := flag.Bool("animals", false, "Print the animals report as JSON for the data directory and exit")
 	game := flag.String("game", "", "Path to the FS25 installation folder, needed by base-game maps (default: auto-detect from Steam)")
 	contracts := flag.Bool("contracts", false, "Print the contracts report as JSON for the data directory and exit")
+	industry := flag.Bool("industry", false, "Print the industry report as JSON for the data directory and exit")
 	flag.Parse()
 
 	// Apply saved settings for any flag not explicitly set via CLI.
@@ -1596,6 +1597,12 @@ func main() {
 
 	if *contracts {
 		if err := writeContractReport(os.Stdout, dataDir); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if *industry {
+		if err := writeIndustryReport(os.Stdout, dataDir); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -1646,6 +1653,7 @@ func main() {
 	mux.Handle("/icons/", http.FileServer(http.FS(staticFS)))
 	mux.HandleFunc("/api/data", handleData(dataDir))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
+	mux.HandleFunc("/api/industry", handleIndustry(dataDir))
 	mux.HandleFunc("/api/events", handleEvents(b))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/vehicle-events", handleVehicleEvents(vb))
