@@ -4645,10 +4645,10 @@ function renderFields(data) {
     if (ft.name) fruitTypeLookup[ft.name] = ft;
   });
 
-  // Cards, then the fields the player made (worked ground without a map
-  // Field), which have no crop data in fields.json.
+  // Cards, then the fields the player made (CropLayer.ownFields, the one
+  // list of the player's fields).
   const playerCards = (fieldFilter === 'all' || fieldFilter === 'empty')
-    ? PFMap.playerOnlyFields(pfState.playerFields).map(_playerFieldCardHtml).join('') : '';
+    ? CropLayer.ownFields(appData?.fields, pfState.playerFields).filter(f => f.playerMade).map(_playerFieldCardHtml).join('') : '';
   el.innerHTML = filtered.map((f, idx) => _fieldCardHtml(f, idx, fruitTypeLookup)).join('') + playerCards;
 }
 
@@ -4664,6 +4664,7 @@ function _playerFieldCardHtml(f) {
           </div>
           ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         </div>
+        ${f.fruitType ? `<div class="field-crop-row"><span class="field-crop-name">${cropIconHtml(f.fruitType)}${f.fruitTitle || f.fruitType}</span></div>` : ''}
         ${_pfFieldBlockHtml(f.farmlandId)}
         ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
@@ -4977,7 +4978,7 @@ function collectAllAlerts(data) {
 
   // Fields
   const { fieldWeedWarn: fWW, fieldStoneWarn: fSW } = alertThresholds();
-  (Array.isArray(data.fields?.fields) ? data.fields.fields : []).forEach(f => {
+  CropLayer.ownFields(data.fields, pfState.playerFields).forEach(f => {
     const fSrc = _plotTitle(f);
     if (f.harvestReady)                  alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType), text: t('alerts.fieldHarvestReady', { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
     if (f.needsPreparation)              alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType), text: t('alerts.fieldNeedsPrep',    { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
@@ -5171,7 +5172,7 @@ function renderHome(data) {
   const prodCount      = data?.productions?.productions?.length ?? 0;
   const husCount       = data?.husbandries?.husbandries?.length ?? 0;
   const animals        = (Array.isArray(data?.husbandries?.husbandries) ? data.husbandries.husbandries : []).reduce((s, h) => s + (h.numAnimals || 0), 0);
-  const { count: fieldCount, ready: harvestCount } = CropLayer.fieldStats(data?.fields);
+  const { count: fieldCount, ready: harvestCount } = CropLayer.fieldStats(data?.fields, pfState.playerFields);
   const allAlerts      = collectAllAlerts(data);
   const critCount      = allAlerts.filter(a => a.level === 'crit').length;
   const alertCount     = allAlerts.length;
@@ -7038,7 +7039,12 @@ async function refreshPF() {
     pfState.playerFields = pr && pr.ok ? await pr.json() : null;
     pfState.workedArea = PFMap.fieldAreaById(pfState.playerFields);
     pfState.fieldLayer = gl && gl.ok ? await gl.json() : null;
-    if (currentView === 'map') { renderGroundFields(); if (appData && mapLayerVisible('crop-state')) renderCropStateFill(mapLayerG('crop-state'), _mapLayerCtx(appData)); }
+    if (currentView === 'map') {
+      renderGroundFields();
+      if (appData && mapLayerVisible('crop-state')) renderCropStateFill(mapLayerG('crop-state'), _mapLayerCtx(appData));
+      if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
+    }
+    if (prevPlayers !== JSON.stringify(pfState.playerFields) && currentView === 'home') rerenderCurrentView();
     if (prevPlayers !== JSON.stringify(pfState.playerFields) && currentView === 'fields') rerenderCurrentView();
     const wasAvailable = pfState.available;
     const prevSaved = pfState.savedAt;
@@ -10404,7 +10410,7 @@ async function refreshCropColors() {
 
 function renderCrops(g, ctx) {
   if (cropState.colors === null) { refreshCropColors(); return; }
-  const markers = CropLayer.cropMarkers(appData?.fields);
+  const markers = CropLayer.cropMarkers(appData?.fields, pfState.playerFields);
   const blind = colorBlindOn();
   const sig = `${JSON.stringify(markers)}|${blind}|${ctx.terrainSize}`;
   if (sig === cropState.sig) return;
@@ -10623,7 +10629,7 @@ function openMapDetail(type, id) {
     html = _fieldCardHtml(f, null, null);
 
   } else if (type === 'playerField') {
-    const f = PFMap.playerOnlyFields(pfState.playerFields).find(f => f.farmlandId === Number(id));
+    const f = CropLayer.ownFields(appData?.fields, pfState.playerFields).find(f => f.playerMade && f.farmlandId === Number(id));
     if (!f) return;
     titleStr = t('fields.fieldNum', { id: f.farmlandId });
     html = _playerFieldCardHtml(f);

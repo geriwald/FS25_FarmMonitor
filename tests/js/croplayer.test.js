@@ -16,11 +16,18 @@ const fieldsData = {
   ],
 };
 
+// The server's worked-ground rows for those farmlands (56 has none).
+const playerReport = { fields: [
+  { farmlandId: 51, areaHa: 0.58, owned: true, hasMapField: true },
+  { farmlandId: 55, areaHa: 2.92, owned: true, hasMapField: false },
+  { farmlandId: 60, areaHa: 2, owned: false, hasMapField: false },
+] };
+
 test('cropMarkers lists every own field with a crop, map or player-made', () => {
-  const m = C.cropMarkers(fieldsData);
+  const m = C.cropMarkers(fieldsData, playerReport);
   assert.deepEqual(m.map(x => x.farmlandId), [51, 53, 55]);
   assert.deepEqual(m[0], { farmlandId: 51, crop: 'wheat', title: 'Wheat', state: 'growing', x: 10, z: 20, areaHa: 0.58 });
-  assert.equal(m[2].areaHa, 4.66, 'player-made fields use the farmland area');
+  assert.equal(m[2].areaHa, 2.92, 'player-made fields use their worked area');
   assert.equal(m[2].state, 'withered');
   assert.deepEqual(C.cropMarkers(null), []);
 });
@@ -85,23 +92,39 @@ test('the marker offset beside its label is a whole number of pixels', () => {
   assert.match(html, /inner\.setAttribute\('x', String\(Math\.round\(row\.markerDx - cropMarkerPx\(\) \/ 2\)\)\)/);
 });
 
-test('ownFields: own map fields plus player-made ones, the one list for the Home card and the Crops layer', () => {
-  // Values of the live save on 2026-11-28 (fields.json of 23:38): 36 map
-  // fields, 3 own (51, 52, 53), 2 made by the player (50, 55); only 50 ready.
+test('ownFields: own map fields plus player-made ones with worked ground, the one list of every view', () => {
+  // Values of the live save on 2026-11-28 (fields.json and /api/fields/player
+  // of 23:50): 36 map fields, 3 own (51, 52, 53); the mod samples 50 and 55
+  // as player-made, but 50 (the farmyard) has no worked ground, so the server
+  // lists 55 only. 53 is OAT ready, as the savegame holds it.
   const data = {
     fields: [
-      ...Array.from({ length: 33 }, (_, i) => ({ id: String(i + 1), owned: false })),
-      { id: '51', owned: true, fruitType: 'GRASS', cut: true },
-      { id: '52', owned: true, fruitType: 'MAIZE' },
-      { id: '53', owned: true, fruitType: 'WHEAT' },
+      ...Array.from({ length: 33 }, (_, i) => ({ id: String(i + 1), farmlandId: i + 1, owned: false })),
+      { id: '51', farmlandId: 51, owned: true, fruitType: 'GRASS', growthStage: 5, cut: true },
+      { id: '52', farmlandId: 52, owned: true, fruitType: 'MAIZE', growthStage: 6 },
+      { id: '53', farmlandId: 53, owned: true, fruitType: 'OAT', growthStage: 5, harvestReady: true },
     ],
     playerMadeFields: [
-      { id: '50', owned: true, playerMade: true, fruitType: 'MEADOW', harvestReady: true },
-      { id: '55', owned: true, playerMade: true, fruitType: 'GRASS', cut: true },
+      { id: '50', farmlandId: 50, owned: true, playerMade: true, fruitType: 'MEADOW', growthStage: 4, harvestReady: true, area: 3.15 },
+      { id: '55', farmlandId: 55, owned: true, playerMade: true, fruitType: 'GRASS', growthStage: 5, area: 4.66, cx: 293.8, cz: -917.5 },
     ],
   };
-  assert.deepEqual(C.ownFields(data).map(f => f.id), ['51', '52', '53', '50', '55']);
-  assert.deepEqual(C.fieldStats(data), { count: 5, ready: 1 });
+  const report = { fields: [
+    { farmlandId: 1, areaHa: 1.47, owned: false, hasMapField: true },
+    { farmlandId: 51, areaHa: 0.58, owned: true, hasMapField: true },
+    { farmlandId: 52, areaHa: 1.15, owned: true, hasMapField: true },
+    { farmlandId: 53, areaHa: 1.53, owned: true, hasMapField: true },
+    { farmlandId: 55, areaHa: 2.92, owned: true, hasMapField: false },
+  ] };
+  const own = C.ownFields(data, report);
+  assert.deepEqual(own.map(f => f.id), ['51', '52', '53', '55'], 'no farmland 50');
+  const f55 = own[3];
+  assert.equal(f55.fruitType, 'GRASS', 'the crop the mod sampled');
+  assert.equal(f55.playerMade, true);
+  assert.equal(f55.area, 2.92, 'the worked area, not the farmland area');
+  assert.equal(f55.cx, 293.8);
+  assert.deepEqual(C.fieldStats(data, report), { count: 4, ready: 1 }, '53 is the one ready');
+  assert.deepEqual(C.ownFields(data, null).map(f => f.id), ['51', '52', '53'], 'no worked-ground rows: no player-made field');
   assert.deepEqual(C.fieldStats({ fields: [{ owned: true, needsPreparation: true }] }), { count: 1, ready: 0 }, 'preparation is not ready');
   assert.deepEqual(C.fieldStats(null), { count: 0, ready: 0 });
 });
@@ -109,7 +132,7 @@ test('ownFields: own map fields plus player-made ones, the one list for the Home
 test('the Home card counts fields with CropLayer.fieldStats, no second rule', () => {
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
   const fn = html.slice(html.indexOf('function renderHome'), html.indexOf('// Goods state + helpers'));
-  assert.match(fn, /CropLayer\.fieldStats\(data\?\.fields\)/);
+  assert.match(fn, /CropLayer\.fieldStats\(data\?\.fields, pfState\.playerFields\)/);
   assert.ok(!/f\.harvestReady|needsPreparation/.test(fn), 'no own harvest rule in renderHome');
 });
 

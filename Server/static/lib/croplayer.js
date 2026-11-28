@@ -12,22 +12,34 @@
     return 'growing';
   }
 
-  // The player's fields: own map fields (fields.json fields) and fields the
-  // player made (playerMadeFields).
-  function ownFields(fieldsData) {
-    const rows = [...((fieldsData && fieldsData.fields) || []), ...((fieldsData && fieldsData.playerMadeFields) || [])];
-    return rows.filter(f => f.owned);
+  // The player's fields, the one list every view uses: own map fields
+  // (fields.json fields), then the fields the player made. Those come from
+  // the server's worked-ground rows (/api/fields/player: owned, no map
+  // field, at least 0.1 ha of field ground), with the crop the mod sampled
+  // (playerMadeFields) and the worked area. Without those rows (not answered
+  // yet, no ground map) no player-made field is listed: a farmland without
+  // worked ground is not a field (farmland 50, the farmyard, 2026-11-28).
+  function ownFields(fieldsData, playerReport) {
+    const mapFields = ((fieldsData && fieldsData.fields) || []).filter(f => f.owned);
+    const sampled = {};
+    for (const f of (fieldsData && fieldsData.playerMadeFields) || []) sampled[f.farmlandId] = f;
+    const made = ((playerReport && playerReport.fields) || [])
+      .filter(r => r.owned && !r.hasMapField)
+      .sort((a, b) => a.farmlandId - b.farmlandId)
+      .map(r => ({ ...(sampled[r.farmlandId] || {}), id: String(r.farmlandId), farmlandId: r.farmlandId,
+        owned: true, playerMade: true, area: r.areaHa, areaHa: r.areaHa }));
+    return [...mapFields, ...made];
   }
 
   // Count of the player's fields and of those ready to harvest (stateKey).
-  function fieldStats(fieldsData) {
-    const own = ownFields(fieldsData);
+  function fieldStats(fieldsData, playerReport) {
+    const own = ownFields(fieldsData, playerReport);
     return { count: own.length, ready: own.filter(f => stateKey(f) === 'harvestReady').length };
   }
 
   // One marker per own field with a crop.
-  function cropMarkers(fieldsData) {
-    return ownFields(fieldsData)
+  function cropMarkers(fieldsData, playerReport) {
+    return ownFields(fieldsData, playerReport)
       .filter(f => f.fruitType && f.cx != null && f.cz != null)
       .map(f => ({
         farmlandId: f.farmlandId, crop: f.fruitType.toLowerCase(), title: f.fruitTitle || f.fruitType,
