@@ -611,8 +611,7 @@
     "showInProductions": "Zobrazit ve Výrobách"
   },
   "alerts": {
-    "sellNowSingle": "Prodat nyní v {{station}}: {{price}}",
-    "sellNow": "Prodat nyní v {{station}}: {{price}}, o {{gain}} více než v dalším",
+    "sellNow": "prodej teď: {{reasons}}. Nejlepší cena v {{station}}, {{price}}, tedy ≈ {{total}} za tvou zásobu.",
     "title": "Upozornění",
     "subtitle": "Všechna aktivní oznámení a kritické stavy",
     "loading": "Načítání upozornění …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} téměř plné ({{pct}}%)",
     "prodCritLow": "{{fillType}} kritická úroveň ({{pct}}%)",
     "prodLow": "{{fillType}} nízká úroveň ({{pct}}%)",
-    "noAlerts": "Žádná aktivní upozornění — vše v pořádku!"
+    "noAlerts": "Žádná aktivní upozornění — vše v pořádku!",
+    "sellWhy": {
+      "price": "cena na {{pct}} % ročního maxima",
+      "falling": "klesá",
+      "greatDemand": "dočasně vysoká poptávka",
+      "bestMonth": "je to nejlepší měsíc roku",
+      "bestMonthPassed": "nejlepší měsíc už minul",
+      "nearCapacity": "sklad téměř plný"
+    }
   },
   "fleet": {
     "title": "Vozidla",

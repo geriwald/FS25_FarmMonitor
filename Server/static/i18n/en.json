@@ -611,8 +611,7 @@
     "showInProductions": "Show in Productions"
   },
   "alerts": {
-    "sellNowSingle": "Sell now at {{station}}: {{price}}",
-    "sellNow": "Sell now at {{station}}: {{price}}, {{gain}} more than the next",
+    "sellNow": "sell now: {{reasons}}. Best price at {{station}}, {{price}}, about {{total}} for your stock.",
     "title": "Alerts",
     "subtitle": "All active notices and critical states",
     "loading": "Loading alerts …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} almost full ({{pct}}%)",
     "prodCritLow": "{{fillType}} critically low ({{pct}}%)",
     "prodLow": "{{fillType}} low ({{pct}}%)",
-    "noAlerts": "No active alerts — everything is in the green!"
+    "noAlerts": "No active alerts — everything is in the green!",
+    "sellWhy": {
+      "price": "price at {{pct}}% of the yearly high",
+      "falling": "falling",
+      "greatDemand": "temporary high demand",
+      "bestMonth": "this is the best month of the year",
+      "bestMonthPassed": "the best month has passed",
+      "nearCapacity": "storage almost full"
+    }
   },
   "fleet": {
     "title": "Vehicles",

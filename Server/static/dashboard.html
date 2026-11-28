@@ -5020,13 +5020,21 @@ function collectAllAlerts(data) {
 
   // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no second one.
   if (alertThresholds().sellNow) {
+    const pin = name => placeIconHtml('SELLING_STATION') + _esc(name);
+    // Fill types sitting in a silo filled past the warning threshold.
+    const { siloWarn } = alertThresholds();
+    const fullSilos = new Set();
+    for (const silo of data.silos?.silos || []) {
+      const level = (silo.contents || []).reduce((n, c) => n + (c.level || 0), 0);
+      if (silo.capacity > 0 && level / silo.capacity * 100 >= siloWarn) (silo.contents || []).forEach(c => fullSilos.add(c.fillType));
+    }
+    const list = new Intl.ListFormat(getCurrentLang(), { type: 'conjunction' });
     const STATION = '@@STATION@@';   // i18next escapes HTML: the pin goes in after translation
-    GoodsAdvice.sellAlerts(data.goods?.goods).forEach(s => {
-      const text = s.gainPerLiter != null
-        ? t('alerts.sellNow', { station: STATION, price: fmtPricePerLiter(s.price), gain: fmtPricePerLiter(s.gainPerLiter) })
-        : t('alerts.sellNowSingle', { station: STATION, price: fmtPricePerLiter(s.price) });
+    GoodsAdvice.sellAlerts(data.goods?.goods, { period: data.weather?.gameTime?.period, fullSilos }).forEach(s => {
+      const reasons = list.format(s.reasons.map(r => t('alerts.sellWhy.' + r.key, { pct: r.pct })));
+      const text = t('alerts.sellNow', { reasons, station: STATION, price: fmtPricePerLiter(s.price), total: fmtCurrency(s.stockValue) });
       alerts.push({ src: s.title, icon: fillTypeIcon(s.fillType), level: 'sell', goto: s.fillType,
-        text: text.replace(STATION, placeIconHtml('SELLING_STATION') + s.station) });
+        text: text.replace(STATION, pin(s.station)) });
     });
   }
 

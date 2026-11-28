@@ -611,8 +611,7 @@
     "showInProductions": "Arată în Producții"
   },
   "alerts": {
-    "sellNowSingle": "Vinde acum la {{station}}: {{price}}",
-    "sellNow": "Vinde acum la {{station}}: {{price}}, cu {{gain}} mai mult decât la următorul",
+    "sellNow": "vinde acum: {{reasons}}. Cel mai bun preț la {{station}}, {{price}}, adică ≈ {{total}} pentru stocul tău.",
     "title": "Alerte",
     "subtitle": "Toate notificările active și stările critice",
     "loading": "Se încarcă alertele …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} aproape plin ({{pct}}%)",
     "prodCritLow": "{{fillType}} nivel critic ({{pct}}%)",
     "prodLow": "{{fillType}} nivel scăzut ({{pct}}%)",
-    "noAlerts": "Fără alerte active — totul este în regulă!"
+    "noAlerts": "Fără alerte active — totul este în regulă!",
+    "sellWhy": {
+      "price": "preț la {{pct}}% din maximul anual",
+      "falling": "în scădere",
+      "greatDemand": "cerere mare temporară",
+      "bestMonth": "este cea mai bună lună a anului",
+      "bestMonthPassed": "cea mai bună lună a trecut",
+      "nearCapacity": "depozit aproape plin"
+    }
   },
   "fleet": {
     "title": "Vehicule",

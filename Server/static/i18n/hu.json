@@ -611,8 +611,7 @@
     "showInProductions": "Megjelenítés a Termelésekben"
   },
   "alerts": {
-    "sellNowSingle": "Add el most itt: {{station}}: {{price}}",
-    "sellNow": "Add el most itt: {{station}}: {{price}}, {{gain}} többel, mint a következőnél",
+    "sellNow": "adj el most: {{reasons}}. Legjobb ár: {{station}}, {{price}}, azaz ≈ {{total}} a készletedért.",
     "title": "Figyelmeztetések",
     "subtitle": "Összes aktív értesítés és kritikus állapot",
     "loading": "Figyelmeztetések betöltése …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} majdnem tele ({{pct}}%)",
     "prodCritLow": "{{fillType}} kritikus szint ({{pct}}%)",
     "prodLow": "{{fillType}} alacsony szint ({{pct}}%)",
-    "noAlerts": "Nincsenek aktív figyelmeztetések — minden rendben!"
+    "noAlerts": "Nincsenek aktív figyelmeztetések — minden rendben!",
+    "sellWhy": {
+      "price": "az ár az éves maximum {{pct}}%-a",
+      "falling": "csökken",
+      "greatDemand": "átmenetileg nagy kereslet",
+      "bestMonth": "ez az év legjobb hónapja",
+      "bestMonthPassed": "a legjobb hónap már elmúlt",
+      "nearCapacity": "a tároló majdnem tele"
+    }
   },
   "fleet": {
     "title": "Járművek",

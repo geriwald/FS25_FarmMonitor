@@ -611,8 +611,7 @@
     "showInProductions": "Mostrar em Produções"
   },
   "alerts": {
-    "sellNowSingle": "Vender agora em {{station}}: {{price}}",
-    "sellNow": "Vender agora em {{station}}: {{price}}, {{gain}} a mais que no seguinte",
+    "sellNow": "vende agora: {{reasons}}. Melhor preço em {{station}}, {{price}}, cerca de {{total}} pelo teu stock.",
     "title": "Alertas",
     "subtitle": "Todas as notificações ativas e estados críticos",
     "loading": "Carregando alertas …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} quase cheio ({{pct}}%)",
     "prodCritLow": "{{fillType}} nível crítico ({{pct}}%)",
     "prodLow": "{{fillType}} nível baixo ({{pct}}%)",
-    "noAlerts": "Sem alertas ativos — tudo em ordem!"
+    "noAlerts": "Sem alertas ativos — tudo em ordem!",
+    "sellWhy": {
+      "price": "preço a {{pct}}% do máximo anual",
+      "falling": "em queda",
+      "greatDemand": "procura alta temporária",
+      "bestMonth": "é o melhor mês do ano",
+      "bestMonthPassed": "o melhor mês já passou",
+      "nearCapacity": "armazém quase cheio"
+    }
   },
   "fleet": {
     "title": "Veículos",

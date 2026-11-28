@@ -611,8 +611,7 @@
     "showInProductions": "생산에서 보기"
   },
   "alerts": {
-    "sellNowSingle": "지금 판매: {{station}}, {{price}}",
-    "sellNow": "지금 판매: {{station}}, {{price}} (다음보다 {{gain}} 높음)",
+    "sellNow": "지금 판매: {{reasons}}. 최고가는 {{station}}, {{price}}, 현재 재고로 약 {{total}}.",
     "title": "알림",
     "subtitle": "모든 활성 알림 및 위험 상태",
     "loading": "알림 불러오는 중 …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} 거의 가득 ({{pct}}%)",
     "prodCritLow": "{{fillType}} 위험 수준 ({{pct}}%)",
     "prodLow": "{{fillType}} 낮은 수준 ({{pct}}%)",
-    "noAlerts": "활성 알림 없음 — 모든 것이 정상입니다!"
+    "noAlerts": "활성 알림 없음 — 모든 것이 정상입니다!",
+    "sellWhy": {
+      "price": "가격이 연중 최고가의 {{pct}}%",
+      "falling": "하락 중",
+      "greatDemand": "일시적인 높은 수요",
+      "bestMonth": "연중 가장 좋은 달",
+      "bestMonthPassed": "가장 좋은 달이 지났음",
+      "nearCapacity": "저장고가 거의 가득 참"
+    }
   },
   "fleet": {
     "title": "차량",

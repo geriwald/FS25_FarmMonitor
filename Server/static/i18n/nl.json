@@ -611,8 +611,7 @@
     "showInProductions": "Tonen in Productie"
   },
   "alerts": {
-    "sellNowSingle": "Nu verkopen bij {{station}}: {{price}}",
-    "sellNow": "Nu verkopen bij {{station}}: {{price}}, {{gain}} meer dan bij de volgende",
+    "sellNow": "nu verkopen: {{reasons}}. Beste prijs bij {{station}}, {{price}}, dus ≈ {{total}} voor je voorraad.",
     "title": "Waarschuwingen",
     "subtitle": "Alle actieve meldingen en kritieke statussen",
     "loading": "Waarschuwingen laden …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} bijna vol ({{pct}}%)",
     "prodCritLow": "{{fillType}} kritiek niveau ({{pct}}%)",
     "prodLow": "{{fillType}} laag niveau ({{pct}}%)",
-    "noAlerts": "Geen actieve waarschuwingen — alles in orde!"
+    "noAlerts": "Geen actieve waarschuwingen — alles in orde!",
+    "sellWhy": {
+      "price": "prijs op {{pct}}% van het jaarmaximum",
+      "falling": "dalend",
+      "greatDemand": "tijdelijk grote vraag",
+      "bestMonth": "dit is de beste maand van het jaar",
+      "bestMonthPassed": "de beste maand is voorbij",
+      "nearCapacity": "opslag bijna vol"
+    }
   },
   "fleet": {
     "title": "Voertuigen",

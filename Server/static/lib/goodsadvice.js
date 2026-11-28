@@ -40,22 +40,47 @@
     return 'wait';
   }
 
-  // Every good whose recommendation is sellNow, with its best station, price,
-  // and what it earns over the next station (null when there is no next one).
-  function sellAlerts(goods) {
+  // A station name as the game gives it may end with a dot ("… Alpes."): it
+  // goes inside a sentence, so the final dot and spaces are dropped.
+  const stationName = n => String(n || '').replace(/[.\s]+$/, '');
+
+  // Why sell now, in a fixed order, only the reasons that hold, from the
+  // recommendation's own inputs: the best price's share of the yearly maximum
+  // (the 95 % of recommendation()), the best station's trend, the current
+  // period against the good's best one, and a full silo holding it.
+  // ctx: {period: current game period 1–12, fullSilo: boolean}.
+  function sellReasons(g, ctx = {}) {
+    const out = [];
+    const pct = pricePct(g);
+    if (pct >= 95) out.push({ key: 'price', pct });
+    const tCls = trendClass(g);
+    if (tCls === 'falling') out.push({ key: 'falling' });
+    else if (tCls === 'great-demand') out.push({ key: 'greatDemand' });
+    if (g && g.bestPeriod && ctx.period) {
+      if (ctx.period === g.bestPeriod) out.push({ key: 'bestMonth' });
+      else if (ctx.period > g.bestPeriod) out.push({ key: 'bestMonthPassed' });
+    }
+    if (ctx.fullSilo) out.push({ key: 'nearCapacity' });
+    return out;
+  }
+
+  // Every good to sell now (recommendation sellNow or greatDemand), with why,
+  // its best station, price, and what the stock held now is worth there.
+  // ctx: {period, fullSilos: Set of fill types sitting in a full silo}.
+  function sellAlerts(goods, ctx = {}) {
     return (Array.isArray(goods) ? goods : [])
-      .filter(g => recommendation(trendClass(g), pricePct(g)) === 'sellNow')
+      .filter(g => ['sellNow', 'greatDemand'].includes(recommendation(trendClass(g), pricePct(g))))
       .map(g => {
-        const [best, next] = stationsOf(g);
+        const best = stationsOf(g)[0];
         return {
-          fillType: g.fillType, title: g.title || g.fillType, station: best.name, price: best.price,
-          gainPerLiter: next ? best.price - next.price : null,
-          gainValue: next ? (best.value || 0) - (next.value || 0) : null,
+          fillType: g.fillType, title: g.title || g.fillType, station: stationName(best.name), price: best.price,
+          stockValue: best.value || 0,
+          reasons: sellReasons(g, { period: ctx.period, fullSilo: !!(ctx.fullSilos && ctx.fullSilos.has(g.fillType)) }),
         };
       });
   }
 
-  const api = { trendClass, pricePct, visualClass, recommendation, sellAlerts };
+  const api = { trendClass, pricePct, visualClass, recommendation, sellReasons, sellAlerts, stationName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GoodsAdvice = api;
 })(this);

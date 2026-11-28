@@ -611,8 +611,7 @@
     "showInProductions": "Üretimlerde göster"
   },
   "alerts": {
-    "sellNowSingle": "Şimdi sat: {{station}}: {{price}}",
-    "sellNow": "Şimdi sat: {{station}}: {{price}}, sonrakinden {{gain}} fazla",
+    "sellNow": "şimdi sat: {{reasons}}. En iyi fiyat {{station}}, {{price}}, stoğun için yaklaşık {{total}}.",
     "title": "Uyarılar",
     "subtitle": "Tüm aktif bildirimler ve kritik durumlar",
     "loading": "Uyarılar yükleniyor …",
@@ -623,7 +622,15 @@
     "siloNearFull": "{{fillType}} neredeyse dolu ({{pct}}%)",
     "prodCritLow": "{{fillType}} kritik seviye ({{pct}}%)",
     "prodLow": "{{fillType}} düşük seviye ({{pct}}%)",
-    "noAlerts": "Aktif uyarı yok — her şey yolunda!"
+    "noAlerts": "Aktif uyarı yok — her şey yolunda!",
+    "sellWhy": {
+      "price": "fiyat yıllık zirvenin %{{pct}} seviyesinde",
+      "falling": "düşüşte",
+      "greatDemand": "geçici yüksek talep",
+      "bestMonth": "yılın en iyi ayı",
+      "bestMonthPassed": "en iyi ay geçti",
+      "nearCapacity": "depo neredeyse dolu"
+    }
   },
   "fleet": {
     "title": "Araçlar",
