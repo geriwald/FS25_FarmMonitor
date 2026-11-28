@@ -92,6 +92,17 @@ eq(r.farmlandId, nil, "no field for a rock contract")
 eq(r.leaseCost, 0, "a failing getter gives 0, not a crash")
 eq(r.reward, 2200, "rock contract reward")
 
+-- leaseOrigin: where the game spawns leased machines (storeSpawnPlaces) --------
+eq(doc.leaseOrigin, nil, "no lease origin without store spawn places")
+g_currentMission.storeSpawnPlaces = { { startX = -12.5, startY = 80, startZ = -60.25 }, { startX = 1, startZ = 2 } }
+doc = FarmMonitor:collectMissions()
+eq(doc.leaseOrigin ~= nil and doc.leaseOrigin.x, -12.5, "lease origin x from the first spawn place")
+eq(doc.leaseOrigin ~= nil and doc.leaseOrigin.z, -60.25, "lease origin z from the first spawn place")
+g_currentMission.storeSpawnPlaces = { { x = 3, z = 4 } }
+doc = FarmMonitor:collectMissions()
+eq(doc.leaseOrigin ~= nil and doc.leaseOrigin.x, 3, "lease origin from x/z when start fields are absent")
+g_currentMission.storeSpawnPlaces = nil
+
 -- collectAndSave writes missions.json -----------------------------------------
 getDate = function() return "2026-11-28T20:30:00" end
 g_modIsLoaded = {}

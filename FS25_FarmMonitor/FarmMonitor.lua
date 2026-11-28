@@ -695,6 +695,17 @@ function FarmMonitor:collectMissions()
         "dayTime",    env ~= nil and env.dayTime or nil,
         "missions",   FarmMonitor.arr()
     )
+    -- The game spawns leased machines at the shop's spawn places
+    -- (AbstractMission:spawnVehicle), so the first one is where they start.
+    local places = g_currentMission.storeSpawnPlaces
+    local place = type(places) == "table" and places[1] or nil
+    if type(place) == "table" then
+        local x, z = place.startX or place.x, place.startZ or place.z
+        if type(x) == "number" and type(z) == "number" then
+            out.leaseOrigin = FarmMonitor.obj("x", x, "z", z)
+            table.insert(out.__order, "leaseOrigin")
+        end
+    end
     for _, m in ipairs(safeCall(g_missionManager, "getMissions") or {}) do
         local open = m.farmId == nil and (MissionStatus == nil or m.status == MissionStatus.CREATED)
         if open then
