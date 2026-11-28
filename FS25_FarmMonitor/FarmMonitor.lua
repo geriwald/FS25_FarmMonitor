@@ -27,6 +27,7 @@ FarmMonitor.fillTypesExported   = false
 FarmMonitor.animalFoodExported  = false
 FarmMonitor.feedingRobotDebugExported = false
 FarmMonitor.productionDebugExported = false
+FarmMonitor.contractDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -281,6 +282,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.animalFood   = outputDir .. "animalFood.json"
     FarmMonitor.paths.feedingRobotDebug = outputDir .. "feedingRobotDebug.json"
     FarmMonitor.paths.productionDebug = outputDir .. "productionDebug.json"
+    FarmMonitor.paths.contractDebug = outputDir .. "contractDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -430,6 +432,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.animalFoodExported = false
         FarmMonitor.feedingRobotDebugExported = false
         FarmMonitor.productionDebugExported = false
+        FarmMonitor.contractDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -509,6 +512,9 @@ function FarmMonitor:update(dt)
 
     if not FarmMonitor.productionDebugExported then
         FarmMonitor:exportProductionDebug()
+    end
+    if not FarmMonitor.contractDebugExported then
+        FarmMonitor:exportContractDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -4200,6 +4206,95 @@ function FarmMonitor:exportProductionDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.productionDebug, FarmMonitor:collectProductionDebug())
     end)
     if not ok then print("[FarmMonitor] production debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic for the contracts module (contractDebug.json), to
+-- confirm before implementation: the WorkAreaType names and their lookup,
+-- the mission types and their per-hectare rates, the game's own reward and
+-- lease cost of each open mission, and for each own tool its speed limit,
+-- its working areas and the speed and width its specialisations report.
+local function contractCall(obj, method, ...)
+    if obj == nil or type(obj[method]) ~= "function" then return nil end
+    local ok, a = pcall(obj[method], obj, ...)
+    if ok then return a end
+    return nil
+end
+
+function FarmMonitor:collectContractDebug()
+    local mission = g_currentMission
+    local out = {
+        savegameId          = FarmMonitor.savegameId,
+        economicDifficulty  = mission.missionInfo ~= nil and mission.missionInfo.economicDifficulty or nil,
+        vehicleUseCost      = AbstractMission ~= nil and AbstractMission.VEHICLE_USE_COST or nil,
+        workAreaTypeClass   = WorkAreaType ~= nil and FarmMonitor:dumpValue(WorkAreaType, 1) or nil,
+        workAreaTypeManager = FarmMonitor:dumpValue(g_workAreaTypeManager, 2),
+        workAreaTypeNames   = {},
+        missionTypes        = g_missionManager ~= nil and FarmMonitor:dumpValue(g_missionManager.missionTypes, 3) or nil,
+        missions            = FarmMonitor.arr(),
+        tools               = FarmMonitor.arr(),
+    }
+    if WorkAreaType ~= nil then
+        for _, index in pairs(WorkAreaType) do
+            if type(index) == "number" then
+                out.workAreaTypeNames[tostring(index)] = contractCall(g_workAreaTypeManager, "getWorkAreaTypeNameByIndex", index)
+            end
+        end
+    end
+
+    local missions = contractCall(g_missionManager, "getMissions") or {}
+    for _, m in ipairs(missions) do
+        local open = m.farmId == nil and (MissionStatus == nil or m.status == MissionStatus.CREATED)
+        if open and #out.missions < 30 then
+            local field = m.field
+            table.insert(out.missions, {
+                type           = contractCall(m, "getMissionTypeName"),
+                status         = m.status,
+                reward         = contractCall(m, "getReward"),
+                vehicleCosts   = contractCall(m, "getVehicleCosts"),
+                farmlandId     = contractCall(field, "getId"),
+                areaHa         = contractCall(field, "getAreaHa"),
+                workAreaTypes  = FarmMonitor:dumpValue(m.workAreaTypes, 1),
+                vehiclesToLoad = FarmMonitor:dumpValue(m.vehiclesToLoad, 2),
+            })
+        end
+    end
+
+    local farmId = mission:getFarmId()
+    for _, v in ipairs(mission.vehicleSystem ~= nil and mission.vehicleSystem.vehicles or {}) do
+        local areas = v.spec_workArea ~= nil and v.spec_workArea.workAreas or nil
+        if v.ownerFarmId == farmId and areas ~= nil and #areas > 0 and #out.tools < 20 then
+            local row = {
+                name          = contractCall(v, "getName"),
+                typeName      = v.typeName,
+                speedLimit    = v.speedLimit,
+                getSpeedLimit = contractCall(v, "getSpeedLimit"),
+                workAreas     = {},
+                sprayer       = v.spec_sprayer ~= nil and FarmMonitor:dumpValue(v.spec_sprayer, 2) or nil,
+            }
+            for i, area in ipairs(areas) do
+                row.workAreas[tostring(i)] = {
+                    type         = area.type,
+                    typeName     = type(area.type) == "number" and contractCall(g_workAreaTypeManager, "getWorkAreaTypeNameByIndex", area.type) or nil,
+                    functionName = area.functionName,
+                    workWidth    = area.workWidth,
+                }
+            end
+            local item = contractCall(g_storeManager, "getItemByXMLFilename", v.configFileName)
+            if item ~= nil then row.storeSpecs = FarmMonitor:dumpValue(item.specs, 2) end
+            table.insert(out.tools, row)
+        end
+    end
+    return out
+end
+
+function FarmMonitor:exportContractDebug()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.contractDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.contractDebug, FarmMonitor:collectContractDebug())
+    end)
+    if not ok then print("[FarmMonitor] contract debug failed: " .. tostring(err)) end
 end
 
 -- Fill type names from a robot table, which holds either a list of indices
