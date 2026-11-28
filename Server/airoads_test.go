@@ -23,24 +23,24 @@ func partSizes(r aiRoadsResponse) []int {
 	return out
 }
 
+// The Alps check runs on a local fixture only: the roads are the map
+// author's data and stay out of the repository (licence). To regenerate it,
+// run the fs25-ai-network Python tool on the Alps map and write the 192 AI
+// splines (aiRoads.json format) and their part sizes to testdata/local/.
 func TestAIRoadPartsMatchThePythonToolOnTheAlps(t *testing.T) {
 	var f aiRoadsFile
-	data, err := os.ReadFile("testdata/airoads_alps.json")
+	data, err := os.ReadFile("testdata/local/airoads_alps.json")
 	if err != nil {
-		t.Fatal(err)
+		t.Skip("testdata/local/airoads_alps.json absent: map-derived fixture, kept out of the repository")
 	}
 	if err := json.Unmarshal(data, &f); err != nil {
 		t.Fatal(err)
 	}
 	var want []int
-	data, _ = os.ReadFile("testdata/airoads_alps_parts.json")
+	data, _ = os.ReadFile("testdata/local/airoads_alps_parts.json")
 	json.Unmarshal(data, &want)
 
-	r := buildAIRoads(f)
-	if len(r.Splines) != 192 {
-		t.Fatalf("splines = %d, want 192", len(r.Splines))
-	}
-	got := partSizes(r)
+	got := partSizes(buildAIRoads(f))
 	if len(got) != len(want) {
 		t.Fatalf("parts = %d %v, want %d %v", len(got), got, len(want), want)
 	}
@@ -49,8 +49,25 @@ func TestAIRoadPartsMatchThePythonToolOnTheAlps(t *testing.T) {
 			t.Fatalf("part sizes = %v, want %v", got, want)
 		}
 	}
-	if r.Parts[0].ID != 1 || r.Parts[0].LengthM <= 0 {
-		t.Errorf("largest part first with a length, got %+v", r.Parts[0])
+}
+
+// A small synthetic network: a chain of three, a pair and a lone spline,
+// numbered largest first.
+func TestAIRoadPartsOnASyntheticNetwork(t *testing.T) {
+	r := buildAIRoads(aiRoadsFile{Splines: []aiRoadSpline{
+		spline(1, "map", "500,0 600,0"),
+		spline(2, "map", "0,0 100,0"),
+		spline(3, "map", "100,0 200,0"),
+		spline(4, "map", "200,0 200,100"),
+		spline(5, "map", "0,500 100,500"),
+		spline(6, "placeable", "102,500 102,600"),
+	}})
+	got := partSizes(r)
+	if len(got) != 3 || got[0] != 3 || got[1] != 2 || got[2] != 1 {
+		t.Fatalf("part sizes = %v, want [3 2 1]", got)
+	}
+	if r.Parts[0].ID != 1 || r.Parts[0].LengthM != 300 {
+		t.Errorf("largest part first with its length, got %+v", r.Parts[0])
 	}
 }
 

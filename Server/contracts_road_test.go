@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"math"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -109,7 +111,7 @@ func TestContractTravelFallsBackOffTheNetwork(t *testing.T) {
 	}
 }
 
-// Field 8 with the real Alps network (aiRoads.json of 2026-11-28): the
+// Field 8 with the real Alps network (the game's aiRoads.json of 2026-11-28): the
 // machine stands 2.4 m from the road, the field centre 55.1 m. With the
 // traffic splines, which join the farm's and the field's networks, an
 // independent Python Dijkstra on the same rules gives 1255.157424 m with
@@ -119,6 +121,18 @@ func TestContractTravelField8OnTheRealNetwork(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The real Alps roads are the map author's data: kept out of the
+	// repository, in testdata/local/ (copy the game's aiRoads.json there as
+	// airoads_alps_runtime.json to run this oracle).
+	raw, err := os.ReadFile(filepath.Join("testdata", "local", "airoads_alps_runtime.json"))
+	if err != nil {
+		t.Skip("testdata/local/airoads_alps_runtime.json absent: map-derived fixture, kept out of the repository")
+	}
+	var roads aiRoadsFile
+	if err := json.Unmarshal(raw, &roads); err != nil {
+		t.Fatal(err)
+	}
+	in.Roads = newRoadNetwork(roads)
 	m, ok := in.Roads.distance(in.Positions["268790"], in.Fields[8], 1.3)
 	if !ok || math.Abs(m-1255.157424) > 1e-3 {
 		t.Fatalf("field 8 road distance = %v (ok %v), want 1255.157424", m, ok)
