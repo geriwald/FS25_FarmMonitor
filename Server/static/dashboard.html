@@ -1959,7 +1959,10 @@
   .fleet-section-head { flex-direction: row; }
   .fleet-section-head .fleet-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; flex-wrap: nowrap; }
   .fleet-goods-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  #fleet-filter-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  #fleet-filter-bar { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .fleet-facet-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .fleet-cat-btn.empty { opacity: .4; }
+  .fleet-pill-count { margin-left: 5px; font-size: 10px; opacity: .7; }
   .fleet-cat-btn {
     padding: 3px 9px; border-radius: 7px; border: 1px solid var(--line);
     background: rgba(255,255,255,.035); color: var(--fg-muted);
@@ -3326,6 +3329,7 @@
 <script src="/lib/mapgesture.js"></script>
 <script src="/lib/poiicons.js"></script>
 <script src="/lib/iconscale.js"></script>
+<script src="/lib/fleetfilter.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -9569,23 +9573,32 @@ function nearestHotspot(vehicleId, vx, vz, speed, hotspots, fields) {
 }
 
 // ── Fleet category groups ─────────────────────────────────────────
-const FLEET_CAT_GROUPS = [
-  { id: 'g_tractors',  i18nKey: 'fleet.g_tractors',  cats: new Set(['TRACTORSL','TRACTORSM','TRACTORSS']) },
-  { id: 'g_harvesters',i18nKey: 'fleet.g_harvesters', cats: new Set(['HARVESTERS','COTTONHARVESTERS','POTATOHARVESTING']) },
-  { id: 'g_forage',    i18nKey: 'fleet.g_forage',    cats: new Set(['FORAGEHARVESTERS']) },
-  { id: 'g_trucks',    i18nKey: 'fleet.g_trucks',    cats: new Set(['TRUCKS']) },
-  { id: 'g_cars',      i18nKey: 'fleet.g_cars',      cats: new Set(['CARS']) },
-  { id: 'g_harvest',   i18nKey: 'fleet.g_harvest',   cats: new Set(['CUTTERS','BALERSSQUARE','BALELOADERS','CUTTERTRAILERS','AUGERWAGONS','BELTS']) },
-  { id: 'g_fieldwork', i18nKey: 'fleet.g_fieldwork', cats: new Set(['PLOWS','PLANTERS','SPRAYERS','FERTILIZERSPREADERS','WEEDERS','ROLLERS','POTATOPLANTING']) },
-  { id: 'g_transport', i18nKey: 'fleet.g_transport', cats: new Set(['TRAILERS','TRAILERSSEMI','SLURRYTRANSPORT','COTTONTRANSPORT','ANIMALTRANSPORT','BARRELS']) },
-  { id: 'g_misc',      i18nKey: 'fleet.g_misc',      cats: new Set(['LOADERS','TELEHANDLERS','FRONTLOADERTOOLS','CRANES','MISC']) },
-];
-
 // ── Fleet filter state ────────────────────────────────────────────
-let fleetFilter = { search: '', category: null, status: 'all', condition: 'all' };
+// Family and domain pills follow the badge taxonomy (lib/fleetfilter.js); their
+// selection is remembered across sessions.
+const FLEET_FACETS_KEY = 'farmmonitor_fleet_facets';
+function _loadFleetFacets() {
+  try { return FleetFilter.parse(localStorage.getItem(FLEET_FACETS_KEY)); } catch (_) { return { families: [], domains: [] }; }
+}
+function _saveFleetFacets() {
+  try { localStorage.setItem(FLEET_FACETS_KEY, JSON.stringify({ families: fleetFilter.families, domains: fleetFilter.domains })); } catch (_) { /* private mode */ }
+}
+let fleetFilter = { search: '', status: 'all', condition: 'all', ..._loadFleetFacets() };
 
-function setFleetCatFilter(cat) {
-  fleetFilter.category = (fleetFilter.category === cat) ? null : cat;
+function toggleFleetFamily(f) {
+  fleetFilter.families = FleetFilter.toggle(fleetFilter.families, f);
+  _saveFleetFacets();
+  renderVehicleFleet(appData);
+}
+function toggleFleetDomain(d) {
+  fleetFilter.domains = FleetFilter.toggle(fleetFilter.domains, d);
+  _saveFleetFacets();
+  renderVehicleFleet(appData);
+}
+function resetFleetFacets() {
+  fleetFilter.families = [];
+  fleetFilter.domains = [];
+  _saveFleetFacets();
   renderVehicleFleet(appData);
 }
 function setFleetStatusFilter(val) {
@@ -9601,7 +9614,8 @@ function setFleetSearch(val) {
   renderVehicleFleet(appData);
 }
 function resetFleetFilter() {
-  fleetFilter = { search: '', category: null, status: 'all', condition: 'all' };
+  fleetFilter = { search: '', status: 'all', condition: 'all', families: [], domains: [] };
+  _saveFleetFacets();
   const si = document.getElementById('fleet-search-input');
   if (si) si.value = '';
   const ss = document.getElementById('fleet-status-select');
@@ -9611,11 +9625,12 @@ function resetFleetFilter() {
   renderVehicleFleet(appData);
 }
 
-function _renderFleetFilterBar(sortedCats, totalCount, shownCount) {
+function _renderFleetFilterBar(facetCounts, totalCount, shownCount) {
   const bar = document.getElementById('fleet-filter-bar');
   if (!bar) return;
   const ff = fleetFilter;
-  const isActive = ff.search !== '' || ff.category !== null || ff.status !== 'all' || ff.condition !== 'all';
+  const hasFacets = ff.families.length > 0 || ff.domains.length > 0;
+  const isActive = ff.search !== '' || hasFacets || ff.status !== 'all' || ff.condition !== 'all';
 
   // Sync active class on static dropdowns
   const ss = document.getElementById('fleet-status-select');
@@ -9623,21 +9638,29 @@ function _renderFleetFilterBar(sortedCats, totalCount, shownCount) {
   const cs = document.getElementById('fleet-condition-select');
   if (cs) cs.className = 'filter-btn' + (ff.condition !== 'all' ? ' active' : '');
 
-  const catBtns = [null, ...sortedCats].map(grp => {
-    const isAll = grp === null;
-    const label = isAll ? t('fleet.filterAll') : t(grp.i18nKey);
-    const active = isAll ? ff.category === null : ff.category === grp.id;
-    const onclick = isAll ? `setFleetCatFilter(null)` : `setFleetCatFilter('${grp.id}')`;
-    const badge = isAll ? '' : VehicleIcons.groupBadge(grp.cats, 16);
-    return `<button class="fleet-cat-btn${active ? ' active' : ''}" onclick="${onclick}">${badge ? `<span class="vbadge">${badge}</span>` : ''}${label}</button>`;
-  }).join('');
+  // A pill: icon, label, count; greyed when it would show nothing.
+  const pill = (active, n, onclick, icon, label) =>
+    `<button class="fleet-cat-btn${active ? ' active' : ''}${!active && !n ? ' empty' : ''}" onclick="${onclick}">`
+    + `<span class="vbadge">${icon}</span>${label}<span class="fleet-pill-count">${n}</span></button>`;
+  const familyLabel = { auto: t('map.vehicles.familyAuto'), trailer: t('map.vehicles.familyTrailer'), tool: t('map.vehicles.familyTool') };
+  const domainLabel = {
+    soil: t('map.vehicles.domain.soil'), seeding: t('map.vehicles.domain.seeding'), care: t('map.vehicles.domain.care'),
+    forage: t('map.vehicles.domain.forage'), harvest: t('map.vehicles.domain.harvest'), transport: t('map.vehicles.domain.transport'),
+    forest: t('map.vehicles.domain.forest'), misc: t('map.vehicles.domain.misc'),
+  };
+  const families = FleetFilter.FAMILIES.map(f => pill(ff.families.includes(f), facetCounts.families[f],
+    `toggleFleetFamily('${f}')`, VehicleIcons.legendShape(f), familyLabel[f])).join('');
+  const shape = FleetFilter.swatchShape(ff.families);
+  const domains = FleetFilter.DOMAINS.map(d => pill(ff.domains.includes(d), facetCounts.domains[d],
+    `toggleFleetDomain('${d}')`, VehicleIcons.swatch(shape, VehicleIcons.DOMAINS[d].color, 14), domainLabel[d])).join('');
+  const all = `<button class="fleet-cat-btn${hasFacets ? '' : ' active'}" onclick="resetFleetFacets()">${t('fleet.filterAll')}</button>`;
 
   const meta = isActive
     ? `<span style="font-size:10px;color:var(--fg-muted);white-space:nowrap">${shownCount}/${totalCount}</span>
        <button class="fleet-cat-btn" style="color:var(--fg-muted)" onclick="resetFleetFilter()">✕</button>`
     : '';
 
-  bar.innerHTML = meta + (meta ? '<span style="width:4px;display:inline-block"></span>' : '') + catBtns;
+  bar.innerHTML = `<div class="fleet-facet-row">${meta}${all}${families}</div><div class="fleet-facet-row">${domains}</div>`;
 }
 
 function renderVehicleFleet(appData) {
@@ -9715,18 +9738,10 @@ function renderVehicleFleet(appData) {
     return (metaById[a]?.name || '').localeCompare(metaById[b]?.name || '');
   });
 
-  // Collect available category groups (root vehicles only, in FLEET_CAT_GROUPS order)
-  const availableCats = new Set();
-  for (const rootId of rootIds) {
-    const cat = metaById[rootId]?.category;
-    if (cat) availableCats.add(cat);
-  }
-  const sortedCats = FLEET_CAT_GROUPS.filter(g => [...g.cats].some(c => availableCats.has(c)));
-
   // Apply filters
   const ff = fleetFilter;
   const _fsearch = ff.search.trim();
-  const filteredRootIds = rootIds.filter(rootId => {
+  const baseRootIds = rootIds.filter(rootId => {
     const ids = groups[rootId];
     if (_fsearch) {
       const matches = ids.some(id => {
@@ -9735,10 +9750,6 @@ function renderVehicleFleet(appData) {
             || (m?.brand || '').toLowerCase().includes(_fsearch);
       });
       if (!matches) return false;
-    }
-    if (ff.category !== null) {
-      const grp = FLEET_CAT_GROUPS.find(g => g.id === ff.category);
-      if (!grp || !grp.cats.has(metaById[rootId]?.category)) return false;
     }
     if (ff.status !== 'all') {
       const rs = stateById[rootId] || {};
@@ -9758,7 +9769,14 @@ function renderVehicleFleet(appData) {
     return true;
   });
 
-  _renderFleetFilterBar(sortedCats, rootIds.length, filteredRootIds.length);
+  // Family and domain pills: counted over the other filters, then applied.
+  const facetItems = FleetFilter.facets(baseRootIds.map(id => ({
+    id, category: metaById[id]?.category, motorized: stateById[id]?.motorized,
+  })), VehicleIcons.classify);
+  const keep = new Set(FleetFilter.apply(facetItems, ff));
+  const filteredRootIds = baseRootIds.filter(id => keep.has(id));
+
+  _renderFleetFilterBar(FleetFilter.counts(facetItems, ff), rootIds.length, filteredRootIds.length);
 
   const fss = loadFleetSettings();
 

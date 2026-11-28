@@ -64,3 +64,14 @@ test('a stored selection is read back safely', () => {
   assert.deepEqual(F.parse('not json'), none);
   assert.deepEqual(F.parse(null), none);
 });
+
+const { readFileSync } = require('node:fs');
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+
+test('the Vehicles view filters with family and domain pills, not shop categories', () => {
+  assert.ok(html.indexOf('<script src="/lib/fleetfilter.js"></script>') > 0);
+  assert.ok(!/FLEET_CAT_GROUPS|setFleetCatFilter/.test(html), 'old category buttons are gone');
+  assert.match(html, /FleetFilter\.facets\([\s\S]*?VehicleIcons\.classify\)/, 'the badge mapping is the only source');
+  assert.match(html, /localStorage\.setItem\(FLEET_FACETS_KEY/, 'selection remembered');
+  assert.match(html, /onclick="resetFleetFacets\(\)">\$\{t\('fleet\.filterAll'\)\}/, 'an All button resets the pills');
+});
