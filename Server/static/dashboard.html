@@ -628,8 +628,9 @@
   }
 
   .animal-icon {
-    display: flex; align-items: center; justify-content: center;
+    display: flex; justify-content: center;
     width: 32px; flex-shrink: 0;
+    align-self: flex-start;   /* top-aligned: centring on an odd height lands on half pixels */
   }
 
   .animal-card h3 {
