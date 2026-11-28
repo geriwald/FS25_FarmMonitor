@@ -1555,6 +1555,7 @@ func main() {
 	historyDir := flag.String("history-dir", defaultHistoryDir(), "Directory where the history is recorded")
 	animals := flag.Bool("animals", false, "Print the animals report as JSON for the data directory and exit")
 	game := flag.String("game", "", "Path to the FS25 installation folder, needed by base-game maps (default: auto-detect from Steam)")
+	contracts := flag.Bool("contracts", false, "Print the contracts report as JSON for the data directory and exit")
 	flag.Parse()
 
 	// Apply saved settings for any flag not explicitly set via CLI.
@@ -1588,6 +1589,13 @@ func main() {
 	}
 	if *animals {
 		if err := writeAnimalReport(os.Stdout, dataDir, *historyDir); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
+	if *contracts {
+		if err := writeContractReport(os.Stdout, dataDir); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -1644,6 +1652,7 @@ func main() {
 	mux.HandleFunc("/api/settings", handleSettings())
 	historyRec := startHistory(historyConfig{Enabled: *history, Dir: *historyDir, SourceDir: dataDir})
 	mux.HandleFunc("/api/history/{source}", handleHistory(*historyDir, historyRec))
+	mux.HandleFunc("/api/contracts", handleContracts(dataDir))
 	mux.HandleFunc("/api/savegame/{savegameId}", handleSavegame())
 	mux.HandleFunc("/api/command", handleCommand(dataDir))
 	soilPres := newSoilPresence(dataDir)

@@ -1,0 +1,169 @@
+package main
+
+// Contracts module: ranks the open contracts by euros per hour of work with
+// the farm's own machines, or the leased ones when the farm has none.
+// Spec: docs/specs/2026-11-28-contracts-module-design.md
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"sort"
+)
+
+// contractFieldEfficiency covers headland turns, overlaps and refills. The
+// game gives no such factor: this is an assumption, shown as such in the
+// interface, until a measure from the history replaces it.
+const contractFieldEfficiency = 0.75
+
+// Contract types timed later (spec decision 5).
+var contractUntimedTypes = map[string]string{
+	"harvestMission": "harvest timing is not in this version",
+}
+
+type contractMachine struct {
+	Source    string  `json:"source"` // "own" or "lease"
+	Name      string  `json:"name"`
+	WorkWidth float64 `json:"workWidth"`
+	WorkSpeed float64 `json:"workSpeed"`
+}
+
+type contractRow struct {
+	UniqueID    string           `json:"uniqueId"`
+	Type        string           `json:"type"`
+	FarmlandID  int              `json:"farmlandId"`
+	AreaHa      float64          `json:"areaHa"`
+	Reward      float64          `json:"reward"`
+	LeaseCost   float64          `json:"leaseCost"`
+	Net         float64          `json:"net"`
+	Timed       bool             `json:"timed"`
+	Reason      string           `json:"reason,omitempty"`
+	Machine     *contractMachine `json:"machine"`
+	WorkHours   *float64         `json:"workHours"`
+	EurPerHour  *float64         `json:"eurPerHour"`
+	EndsInHours float64          `json:"endsInHours"`
+}
+
+type contractReport struct {
+	SavegameID      string        `json:"savegameId"`
+	FieldEfficiency float64       `json:"fieldEfficiency"`
+	Contracts       []contractRow `json:"contracts"`
+}
+
+func toolFits(tool contractTool, accepted []string) bool {
+	for _, a := range accepted {
+		for _, t := range tool.WorkAreaTypes {
+			if a == t {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// bestTool returns the fitting tool with the highest theoretical work rate
+// (width × speed), and whether some fitting tool lacked width or speed.
+func bestTool(tools []contractTool, accepted []string) (best *contractTool, incomplete bool) {
+	bestRate := 0.0
+	for i := range tools {
+		t := &tools[i]
+		if !toolFits(*t, accepted) {
+			continue
+		}
+		if t.WorkWidth == nil || t.WorkSpeed == nil || *t.WorkWidth <= 0 || *t.WorkSpeed <= 0 {
+			incomplete = true
+			continue
+		}
+		if rate := *t.WorkWidth * *t.WorkSpeed; rate > bestRate {
+			best, bestRate = t, rate
+		}
+	}
+	return best, incomplete
+}
+
+func buildContractRow(in contractInputs, m contractMission) contractRow {
+	row := contractRow{
+		UniqueID: m.UniqueID, Type: m.Type, FarmlandID: m.FarmlandID, AreaHa: m.AreaHa,
+		Reward: m.Reward, LeaseCost: m.LeaseCost, Net: m.Reward,
+		EndsInHours: float64(m.EndDay-in.GameDay)*24 + float64(m.EndDayTime-in.DayTime)/3.6e6,
+	}
+	if m.FarmlandID == 0 || len(m.WorkAreaTypes) == 0 {
+		row.Reason = "not a field contract"
+		return row
+	}
+	if reason, ok := contractUntimedTypes[m.Type]; ok {
+		row.Reason = reason
+		return row
+	}
+
+	tool, ownIncomplete := bestTool(in.Vehicles, m.WorkAreaTypes)
+	source := "own"
+	if tool == nil {
+		var leaseIncomplete bool
+		tool, leaseIncomplete = bestTool(m.LeaseVehicles, m.WorkAreaTypes)
+		source = "lease"
+		if tool == nil {
+			if ownIncomplete || leaseIncomplete {
+				row.Reason = "the matching machine has no working width or speed"
+			} else {
+				row.Reason = "no matching machine"
+			}
+			return row
+		}
+		row.Net = m.Reward - m.LeaseCost
+	}
+
+	rate := *tool.WorkWidth * *tool.WorkSpeed / 10 * contractFieldEfficiency // ha/h
+	hours := m.AreaHa / rate
+	eurPerHour := row.Net / hours
+	row.Timed = true
+	row.Machine = &contractMachine{Source: source, Name: tool.Name, WorkWidth: *tool.WorkWidth, WorkSpeed: *tool.WorkSpeed}
+	row.WorkHours, row.EurPerHour = &hours, &eurPerHour
+	return row
+}
+
+func buildContractReport(in contractInputs) contractReport {
+	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency, Contracts: []contractRow{}}
+	for _, m := range in.Missions {
+		rep.Contracts = append(rep.Contracts, buildContractRow(in, m))
+	}
+	sort.SliceStable(rep.Contracts, func(i, j int) bool {
+		a, b := rep.Contracts[i], rep.Contracts[j]
+		if a.Timed != b.Timed {
+			return a.Timed
+		}
+		if a.Timed {
+			return *a.EurPerHour > *b.EurPerHour
+		}
+		return a.Reward > b.Reward
+	})
+	return rep
+}
+
+func writeContractReport(w io.Writer, dataDir string) error {
+	in, err := loadContractInputs(dataDir)
+	if err != nil {
+		return err
+	}
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	return enc.Encode(buildContractReport(in))
+}
+
+func handleContracts(dataDir string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var buf bytes.Buffer
+		if err := writeContractReport(&buf, dataDir); err != nil {
+			status := http.StatusInternalServerError
+			if errors.Is(err, errNoMissions) {
+				status = http.StatusNotFound
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(buf.Bytes())
+	}
+}
