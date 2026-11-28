@@ -2602,7 +2602,7 @@ function FarmMonitor:collectProductions()
                         table.insert(chainInputs, FarmMonitor.obj(
                             "fillType",       g_fillTypeManager:getFillTypeNameByIndex(input.type) or "UNKNOWN",
                             "title",          FarmMonitor:fillTypeTitle(input.type),
-                            "amountPerCycle", MathUtil.round(input.amount or 0)
+                            "amountPerCycle", input.amount or 0
                         ))
                     end
                 end
@@ -2612,7 +2612,7 @@ function FarmMonitor:collectProductions()
                         table.insert(chainOutputs, FarmMonitor.obj(
                             "fillType",       g_fillTypeManager:getFillTypeNameByIndex(output.type) or "UNKNOWN",
                             "title",          FarmMonitor:fillTypeTitle(output.type),
-                            "amountPerCycle", MathUtil.round(output.amount or 0)
+                            "amountPerCycle", output.amount or 0
                         ))
                     end
                 end
