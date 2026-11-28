@@ -4663,6 +4663,9 @@ function openFieldOnMap(farmlandId) {
   const f = (appData?.fields?.fields || []).find(x => String(x.farmlandId) === String(farmlandId));
   const fr = f && FieldMiniMap.frame(_fieldRings(f), { size: 1, margin: 0.75 });
   showView('map');
+  // The field outlines may be switched off in the layers panel: switch them
+  // on through the registry so the panel and the saved state stay in step.
+  if (!mapLayers.isVisible(_mapLayerStateNow(), 'fields')) setMapLayerOn('fields', true);
   if (!fr) return;
   setTimeout(() => {
     const c = document.getElementById('map-container');
