@@ -12,12 +12,23 @@
     return 'growing';
   }
 
-  // One marker per own field with a crop: map fields (fields.json fields)
-  // and fields the player made (playerMadeFields).
-  function cropMarkers(fieldsData) {
+  // The player's fields: own map fields (fields.json fields) and fields the
+  // player made (playerMadeFields).
+  function ownFields(fieldsData) {
     const rows = [...((fieldsData && fieldsData.fields) || []), ...((fieldsData && fieldsData.playerMadeFields) || [])];
-    return rows
-      .filter(f => f.owned && f.fruitType && f.cx != null && f.cz != null)
+    return rows.filter(f => f.owned);
+  }
+
+  // Count of the player's fields and of those ready to harvest (stateKey).
+  function fieldStats(fieldsData) {
+    const own = ownFields(fieldsData);
+    return { count: own.length, ready: own.filter(f => stateKey(f) === 'harvestReady').length };
+  }
+
+  // One marker per own field with a crop.
+  function cropMarkers(fieldsData) {
+    return ownFields(fieldsData)
+      .filter(f => f.fruitType && f.cx != null && f.cz != null)
       .map(f => ({
         farmlandId: f.farmlandId, crop: f.fruitType.toLowerCase(), title: f.fruitTitle || f.fruitType,
         state: stateKey(f), x: f.cx, z: f.cz, areaHa: f.playerMade ? f.area : f.fieldArea,
@@ -54,7 +65,7 @@
     return { markerDx: left + markerPx / 2, textDx: left + markerPx + gapPx + labelPx / 2 };
   }
 
-  const api = { stateKey, cropMarkers, markerVisible, markerMarkup, labelRow };
+  const api = { ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

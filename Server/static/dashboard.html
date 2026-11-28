@@ -5168,9 +5168,7 @@ function renderHome(data) {
   const prodCount      = data?.productions?.productions?.length ?? 0;
   const husCount       = data?.husbandries?.husbandries?.length ?? 0;
   const animals        = (Array.isArray(data?.husbandries?.husbandries) ? data.husbandries.husbandries : []).reduce((s, h) => s + (h.numAnimals || 0), 0);
-  const fieldsList     = Array.isArray(data?.fields?.fields) ? data.fields.fields : [];
-  const fieldCount     = fieldsList.length;
-  const harvestCount   = fieldsList.filter(f => f.harvestReady || f.needsPreparation).length;
+  const { count: fieldCount, ready: harvestCount } = CropLayer.fieldStats(data?.fields);
   const allAlerts      = collectAllAlerts(data);
   const critCount      = allAlerts.filter(a => a.level === 'crit').length;
   const alertCount     = allAlerts.length;

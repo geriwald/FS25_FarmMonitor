@@ -84,3 +84,32 @@ test('the marker offset beside its label is a whole number of pixels', () => {
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
   assert.match(html, /inner\.setAttribute\('x', String\(Math\.round\(row\.markerDx - cropMarkerPx\(\) \/ 2\)\)\)/);
 });
+
+test('ownFields: own map fields plus player-made ones, the one list for the Home card and the Crops layer', () => {
+  // Values of the live save on 2026-11-28 (fields.json of 23:38): 36 map
+  // fields, 3 own (51, 52, 53), 2 made by the player (50, 55); only 50 ready.
+  const data = {
+    fields: [
+      ...Array.from({ length: 33 }, (_, i) => ({ id: String(i + 1), owned: false })),
+      { id: '51', owned: true, fruitType: 'GRASS', cut: true },
+      { id: '52', owned: true, fruitType: 'MAIZE' },
+      { id: '53', owned: true, fruitType: 'WHEAT' },
+    ],
+    playerMadeFields: [
+      { id: '50', owned: true, playerMade: true, fruitType: 'MEADOW', harvestReady: true },
+      { id: '55', owned: true, playerMade: true, fruitType: 'GRASS', cut: true },
+    ],
+  };
+  assert.deepEqual(C.ownFields(data).map(f => f.id), ['51', '52', '53', '50', '55']);
+  assert.deepEqual(C.fieldStats(data), { count: 5, ready: 1 });
+  assert.deepEqual(C.fieldStats({ fields: [{ owned: true, needsPreparation: true }] }), { count: 1, ready: 0 }, 'preparation is not ready');
+  assert.deepEqual(C.fieldStats(null), { count: 0, ready: 0 });
+});
+
+test('the Home card counts fields with CropLayer.fieldStats, no second rule', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const fn = html.slice(html.indexOf('function renderHome'), html.indexOf('// Goods state + helpers'));
+  assert.match(fn, /CropLayer\.fieldStats\(data\?\.fields\)/);
+  assert.ok(!/f\.harvestReady|needsPreparation/.test(fn), 'no own harvest rule in renderHome');
+});
+
