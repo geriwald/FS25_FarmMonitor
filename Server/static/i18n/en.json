@@ -212,6 +212,7 @@
     "noFields": "No owned fields found",
     "noMatch": "No fields match the filter",
     "fieldNum": "Field {{id}}",
+    "playerMade": "Made by the player",
     "fieldArea": "Field",
     "landArea": "Land",
     "noPlanting": "No crop",

@@ -212,6 +212,7 @@
     "noFields": "Nu s-au găsit câmpuri proprii",
     "noMatch": "Niciun câmp nu corespunde filtrului",
     "fieldNum": "Câmpul {{id}}",
+    "playerMade": "Creat de jucător",
     "fieldArea": "Câmp",
     "landArea": "Teren",
     "noPlanting": "Fără cultură",

@@ -212,6 +212,7 @@
     "noFields": "自分の畑が見つかりません",
     "noMatch": "フィルターに一致する畑がありません",
     "fieldNum": "畑 {{id}}",
+    "playerMade": "プレイヤーが作成",
     "fieldArea": "畑",
     "landArea": "農地",
     "noPlanting": "未作付け",

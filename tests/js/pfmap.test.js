@@ -82,3 +82,21 @@ test('outlineMode defaults to fields and keeps a saved choice', () => {
   assert.equal(P.outlineMode('farmlands'), 'farmlands');
   assert.equal(P.outlineMode('nonsense'), 'fields');
 });
+
+test('playerOnlyFields lists own fields that have no map Field, by number', () => {
+  const rep = { fields: [
+    { farmlandId: 55, areaHa: 2.92, owned: true, hasMapField: false },
+    { farmlandId: 51, areaHa: 0.58, owned: true, hasMapField: true },
+    { farmlandId: 48, areaHa: 3.1, owned: false, hasMapField: false },
+    { farmlandId: 54, areaHa: 0.4, owned: true, hasMapField: false },
+  ] };
+  assert.deepEqual(P.playerOnlyFields(rep).map(f => f.farmlandId), [54, 55]);
+  assert.deepEqual(P.playerOnlyFields(undefined), []);
+});
+
+test('fieldAreaById gives the worked area of each field, for every farmland', () => {
+  const byId = P.fieldAreaById({ fields: [{ farmlandId: 52, areaHa: 1.13 }, { farmlandId: 55, areaHa: 2.92 }] });
+  assert.equal(byId[52], 1.13);
+  assert.equal(byId[55], 2.92);
+  assert.equal(byId[1], undefined);
+});

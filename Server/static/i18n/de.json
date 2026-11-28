@@ -212,6 +212,7 @@
     "noFields": "Keine eigenen Felder gefunden",
     "noMatch": "Kein Feld passt zum Filter",
     "fieldNum": "Feld {{id}}",
+    "playerMade": "Vom Spieler angelegt",
     "fieldArea": "Feld",
     "landArea": "Land",
     "noPlanting": "Kein Anbau",

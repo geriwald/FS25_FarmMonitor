@@ -212,6 +212,7 @@
     "noFields": "Nenhum campo próprio encontrado",
     "noMatch": "Nenhum campo corresponde ao filtro",
     "fieldNum": "Campo {{id}}",
+    "playerMade": "Criado pelo jogador",
     "fieldArea": "Campo",
     "landArea": "Terreno",
     "noPlanting": "Sem cultura",

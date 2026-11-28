@@ -212,6 +212,7 @@
     "noFields": "Nie znaleziono własnych pól",
     "noMatch": "Żadne pole nie pasuje do filtru",
     "fieldNum": "Pole {{id}}",
+    "playerMade": "Utworzone przez gracza",
     "fieldArea": "Pole",
     "landArea": "Grunt",
     "noPlanting": "Brak uprawy",

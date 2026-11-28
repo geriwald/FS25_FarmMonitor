@@ -212,6 +212,7 @@
     "noFields": "Kendi tarlası bulunamadı",
     "noMatch": "Hiçbir tarla filtreyle eşleşmiyor",
     "fieldNum": "Tarla {{id}}",
+    "playerMade": "Oyuncu tarafından oluşturuldu",
     "fieldArea": "Tarla",
     "landArea": "Arazi",
     "noPlanting": "Ekin yok",

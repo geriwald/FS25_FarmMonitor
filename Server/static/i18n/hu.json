@@ -212,6 +212,7 @@
     "noFields": "Nem található saját mező",
     "noMatch": "Egyetlen mező sem felel meg a szűrőnek",
     "fieldNum": "{{id}}. mező",
+    "playerMade": "A játékos hozta létre",
     "fieldArea": "Mező",
     "landArea": "Telek",
     "noPlanting": "Nincs növény",

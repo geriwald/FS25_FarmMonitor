@@ -212,6 +212,7 @@
     "noFields": "Geen eigen velden gevonden",
     "noMatch": "Geen veld komt overeen met het filter",
     "fieldNum": "Veld {{id}}",
+    "playerMade": "Door de speler aangelegd",
     "fieldArea": "Veld",
     "landArea": "Perceel",
     "noPlanting": "Geen gewas",

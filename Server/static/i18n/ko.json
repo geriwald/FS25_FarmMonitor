@@ -212,6 +212,7 @@
     "noFields": "자체 농지를 찾을 수 없음",
     "noMatch": "필터와 일치하는 농지 없음",
     "fieldNum": "농지 {{id}}",
+    "playerMade": "플레이어가 만든 밭",
     "fieldArea": "농지",
     "landArea": "토지",
     "noPlanting": "미경작",

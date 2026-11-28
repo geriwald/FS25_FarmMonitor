@@ -95,7 +95,21 @@
     return saved === 'farmlands' ? 'farmlands' : 'fields';
   }
 
-  const api = { PF_BANDS, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode };
+  // Own fields that exist only as worked ground (no map Field): the player
+  // made them, so fields.json does not list them (player fields spec).
+  function playerOnlyFields(report) {
+    return ((report && report.fields) || [])
+      .filter(f => f.owned && !f.hasMapField)
+      .sort((a, b) => a.farmlandId - b.farmlandId);
+  }
+
+  function fieldAreaById(report) {
+    const byId = {};
+    for (const f of (report && report.fields) || []) byId[f.farmlandId] = f.areaHa;
+    return byId;
+  }
+
+  const api = { PF_BANDS, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

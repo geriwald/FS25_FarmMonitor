@@ -212,6 +212,7 @@
     "noFields": "Aucun champ possédé trouvé",
     "noMatch": "Aucun champ ne correspond au filtre",
     "fieldNum": "Champ {{id}}",
+    "playerMade": "Créé par le joueur",
     "fieldArea": "Champ",
     "landArea": "Terrain",
     "noPlanting": "Pas de culture",

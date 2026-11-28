@@ -212,6 +212,7 @@
     "noFields": "Nenalezena žádná vlastní pole",
     "noMatch": "Žádné pole neodpovídá filtru",
     "fieldNum": "Pole {{id}}",
+    "playerMade": "Vytvořeno hráčem",
     "fieldArea": "Pole",
     "landArea": "Pozemek",
     "noPlanting": "Bez osiva",
