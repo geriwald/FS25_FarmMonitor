@@ -34,10 +34,16 @@
   // A pin `size` px wide; `picto` is the pictogram as a complete <svg> whose
   // own viewBox and fills/strokes are set by the caller (it is placed in the
   // round head of the pin).
-  function pinSvg(type, size, picto) {
+  // An icon's tooltip (spec 2026-11-29-icon-family-tooltips): given a title,
+  // the SVG is named for hover and screen readers; without one, hidden from them.
+  const _esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const a11y = title => title ? `role="img" aria-label="${_esc(title)}"` : 'aria-hidden="true"';
+  const titleTag = title => title ? `<title>${_esc(title)}</title>` : '';
+
+  function pinSvg(type, size, picto, title) {
     const { color } = KINDS[kindOf(type)];
     const head = (picto || '').replace(/^<svg\b/, '<svg x="7" y="6.5" width="18" height="18"');
-    return `<svg width="${size}" height="${Math.round(size * VB_H / VB_W)}" viewBox="0 -1 ${VB_W} ${VB_H}" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
+    return `<svg width="${size}" height="${Math.round(size * VB_H / VB_W)}" viewBox="0 -1 ${VB_W} ${VB_H}" overflow="visible" shape-rendering="geometricPrecision" ${a11y(title)}>${titleTag(title)}`
       + `<path d="${PIN}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-opacity="0.85"/>`
       + `<path d="${PIN}" fill="${color}" stroke="${darker(color)}" stroke-width="1.6"/>`
       + head + '</svg>';

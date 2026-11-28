@@ -115,11 +115,17 @@
   const TAG = 'M5.5,3.5 H21 L29,11.5 V26 Q29,29 26,29 H5.5 Q3,29 3,26 V6 Q3,3.5 5.5,3.5 Z';
 
   // The tag of a product, `size` px; '' for crops, live animals and non-stock.
-  function productBadge(fillType, size = 24) {
+  // An icon's tooltip (spec 2026-11-29-icon-family-tooltips): given a title,
+  // the SVG is named for hover and screen readers; without one, hidden from them.
+  const _esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const a11y = title => title ? `role="img" aria-label="${_esc(title)}"` : 'aria-hidden="true"';
+  const titleTag = title => title ? `<title>${_esc(title)}</title>` : '';
+
+  function productBadge(fillType, size = 24, title) {
     const c = classify(fillType);
     if (c.kind !== 'product') return '';
     const { color, ink } = FAMILIES[c.family];
-    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="geometricPrecision" aria-hidden="true">`
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="geometricPrecision" ${a11y(title)}>${titleTag(title)}`
       + `<path d="${TAG}" fill="${color}" stroke="${darker(color)}" stroke-width="1.6"/>`
       + `<circle cx="23.2" cy="9.4" r="1.7" fill="${darker(color, 0.35)}"/>`
       + `<g transform="translate(5.6 7.4) scale(0.8)">${glyphMarkup(c.glyph, ink, color)}</g></svg>`;

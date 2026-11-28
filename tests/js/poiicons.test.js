@@ -44,7 +44,7 @@ const html = readFileSync('Server/static/dashboard.html', 'utf8');
 test('the dashboard draws every place with the same pin component', () => {
   assert.ok(html.indexOf('<script src="/lib/poiicons.js"></script>') > 0);
   const fn = html.match(/function renderHotspotPins\([\s\S]*?\n\}/)[0];
-  assert.match(fn, /poiPin\(hs\.type, pinPx\)/);
+  assert.match(fn, /poiPin\(hs\.type, pinPx, false\)/);
   assert.match(fn, /PoiIcons\.tipOffset\(pinPx\)/, 'tip anchored on the place');
   assert.ok(!/setAttribute\('rx'/.test(fn), 'no more square tiles');
   assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, ICON_PX\.\w+\);/);
