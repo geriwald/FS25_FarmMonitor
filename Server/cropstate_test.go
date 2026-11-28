@@ -28,9 +28,9 @@ func TestCropPixelClass(t *testing.T) {
 		{px(2, 5), "harvestReady"},
 		{px(2, 6), "withered"},
 		{px(2, 7), "cut"},
-		{px(0, 0), ""},         // no crop
-		{px(9, 3), "unknown"},  // a fruit type the table does not know
-		{px(2, 3), "unknown"},  // a state the table does not list
+		{px(0, 0), ""},        // no crop
+		{px(9, 3), "unknown"}, // a fruit type the table does not know
+		{px(2, 3), "unknown"}, // a state the table does not list
 	} {
 		if got := classifyCropPixel(c.v, testLayout, testClasses).Class; got != c.want {
 			t.Errorf("value %#x: class %q, want %q", c.v, got, c.want)
