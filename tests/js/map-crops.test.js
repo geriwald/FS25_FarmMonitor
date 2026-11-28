@@ -47,3 +47,13 @@ test('colour-blind colours are one global setting, not a Crops sub-layer (Gérau
   assert.match(fn('renderPFLayer'), /colorBlindOn\(\)/);
   assert.match(src, /id="cfg-colorblind"/);
 });
+
+// A PF layer restored on at load (fm_mapLayers), never clicked, must still
+// claim the live PF export: the presence reads the registry's effective
+// state at every heartbeat, not a set filled by toggle events (Lead,
+// 2026-11-28).
+test('the presence claims live PF from the layers visible in the registry', () => {
+  const fn = (src.match(/function sendSoilPresence\(\) \{([\s\S]*?)\n\}/) || [])[1] || '';
+  assert.match(fn, /pfLayers: Object\.keys\(PF_LAYER_META\)\.filter\(n => mapLayerVisible\(n\)\)\.length/);
+  assert.match(src, /setInterval\(sendSoilPresence, 15000\)/);
+});

@@ -7357,7 +7357,9 @@ function sendSoilPresence() {
   // Only claim layers while the map view is open — leaving the map lets our
   // entry expire (TTL) so Lua stops scanning if nobody else is watching.
   const layers = PFMap.presenceLayers({
-    view: currentView, soilLayers: [...activeSoilLayers], pfLayers: activePFLayers.size,
+    // The registry's effective state, so a PF layer restored on at load
+    // claims the live export too, not only one toggled by a click.
+    view: currentView, soilLayers: [...activeSoilLayers], pfLayers: Object.keys(PF_LAYER_META).filter(n => mapLayerVisible(n)).length,
     fieldDetail: !!_mdpCurrent && /field/i.test(_mdpCurrent.type),
   });
   fetch('/api/soil/presence', {
