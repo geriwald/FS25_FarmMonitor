@@ -321,3 +321,10 @@ test('swatch: a domain colour in the shape of a family, or a neutral rounded squ
   assert.match(V.swatch('neutral', c, 14), /^<svg width="14" height="14"/);
   assert.ok(!/<style|class=/.test(V.swatch('tool', c, 14)));
 });
+
+test('player names: plain text with a dark halo, no coloured box', () => {
+  const block = html.match(/lg\.classList\.add\('player-label-g'\);[\s\S]*?el\.appendChild\(lg\);/)[0];
+  assert.ok(!/createElementNS\([^)]*'rect'\)/.test(block), 'no rectangle behind the name');
+  assert.match(block, /setAttribute\('paint-order', 'stroke'\)/);
+  assert.match(block, /setAttribute\('stroke', '#0b0f0b'\)/);
+});

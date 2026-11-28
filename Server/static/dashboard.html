@@ -7703,27 +7703,20 @@ function updateVehicles(vehiclesData, terrainSize) {
         lg.style.transform = `scale(${(1 / mapZoom).toFixed(4)})`;
         lg.style.pointerEvents = 'none';
         if (!mapLayerVisible('player-labels')) lg.style.display = 'none';
-        const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
-        bg.setAttribute('rx','6');
-        bg.setAttribute('fill', v.farmColor || '#000');
-        bg.setAttribute('fill-opacity', '0.55');
+        // The name alone, light text with a dark halo: readable on any background.
         const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
         txt.setAttribute('text-anchor','middle');
         txt.setAttribute('y', -25);
-        txt.setAttribute('fill','#fff');
+        txt.setAttribute('fill','#ffffff');
+        txt.setAttribute('stroke', '#0b0f0b');
+        txt.setAttribute('stroke-width', '3');
+        txt.setAttribute('stroke-linejoin', 'round');
+        txt.setAttribute('paint-order', 'stroke');
         txt.setAttribute('font-size','16');
+        txt.setAttribute('font-weight','600');
         txt.textContent = v.name || 'Player';
-        lg.appendChild(bg);
         lg.appendChild(txt);
         el.appendChild(lg);
-        requestAnimationFrame(() => {
-          const bb = txt.getBBox();
-          const pad = 4;
-          bg.setAttribute('x', bb.x - pad);
-          bg.setAttribute('y', bb.y - pad);
-          bg.setAttribute('width',  bb.width  + pad * 2);
-          bg.setAttribute('height', bb.height + pad * 2);
-        });
       }
 
       el.style.transition = 'none';
