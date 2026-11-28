@@ -628,15 +628,9 @@
   }
 
   .animal-icon {
-    width: 52px; height: 52px;
-    border-radius: 50%;
-    display: grid; place-items: center;
-    border: none;
-    background: radial-gradient(circle at 30% 20%, rgba(154,227,58,.16), rgba(255,255,255,.04));
-    color: #edf3e8;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; flex-shrink: 0;
   }
-  .animal-icon svg { width: 32px; height: 32px; }
 
   .animal-card h3 {
     margin: 0 0 3px;
@@ -1593,7 +1587,7 @@
   .field-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
   @media (max-width: 480px) { .field-minimap { width: 80px; height: 80px; } }
   .field-minimap:hover { border-color: rgba(134,239,172,.4); }
-  .inline-icon { display: inline-flex; vertical-align: -0.2em; margin-right: 5px; flex: none; }
+  .inline-icon { display: inline-flex; vertical-align: -3px; margin-right: 5px; flex: none; }
   .inline-icon svg { display: block; }
   .field-card-head {
     display: flex;
@@ -3919,7 +3913,7 @@ function placeIconHtml(type, px = ICON_INLINE_PX) {
 
 // Husbandry card header icon: the barn is a place, so it shows its place pin.
 function husbandryIconHtml(type) {
-  return poiPin(type, 30);   // the place pin, as on the map
+  return poiPin(type, 32);   // the place pin, as on the map
 }
 
 // ═══════════════════════════════════════════════════════════
