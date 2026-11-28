@@ -9951,8 +9951,11 @@ mapLayers.register({
 });
 mapLayers.register({
   id: 'vehicles', group: 'vehicles', order: 70, defaultOn: true, labelKey: 'fleet.legendSection',
-  legend: () => _legendDot('#22c55e', 'fleet.legendTractor') + _legendDot('#f97316', 'fleet.legendHarvester')
-    + _legendDot('#9ca3af', 'fleet.legendImplement') + _legendDot('#3b82f6', 'fleet.legendPlayer'),
+  // Shape = family, colour = work domain (lib/vehicleicons.js).
+  legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
+      .map(([f, label]) => `<div class="legend-item">${VehicleIcons.legendShape(f)}<span>${label}</span></div>`).join('')
+    + Object.entries(VehicleIcons.DOMAINS).map(([d, c]) => _legendDot(c.color, 'map.vehicles.domain.' + d)).join('')
+    + _legendDot('#3b82f6', 'fleet.legendPlayer'),
 });
 mapLayers.register({
   id: 'player-labels', group: 'vehicles', order: 71, defaultOn: true, labelKey: 'map.layer.playerLabels', parent: 'vehicles',
