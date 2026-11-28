@@ -28,14 +28,14 @@ test('markers take the game colour and a contrasting pictogram, and keep their s
   assert.match(t[1], /CropLayer\.markerVisible\(/);
 });
 
-test('crop markers sit left of the field label, as one centred row (Lead, 2026-11-28)', () => {
+test('crop markers sit under the field label, the pair centred (Géraud, 2026-11-29)', () => {
   const fn = name => (src.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
   assert.match(fn('renderGroundFields'), /lg\.dataset\.farmland = id/);
   assert.match(fn('renderGroundFields'), /_alignCropLabels\(\)/);
   assert.match(fn('renderCrops'), /_alignCropLabels\(\)/);
   const align = fn('_alignCropLabels');
-  assert.match(align, /CropLayer\.labelRow\(/);
-  assert.match(align, /getComputedTextLength\(\)/);
+  assert.match(align, /CropLayer\.labelStack\(/);
+  assert.match(align, /setAttribute\('y', '0'\)/, 'Crops off: the label recentres');
   assert.match(src, /id: 'crops'[\s\S]*?onToggle: \(\) => _alignCropLabels\(\)/);
 });
 

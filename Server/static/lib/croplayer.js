@@ -69,15 +69,15 @@
       + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
   }
 
-  // The marker and the field label as one row centred on the label's point:
-  // horizontal offsets (screen px) of the marker's centre and the label's
-  // centre.
-  function labelRow(labelPx, markerPx, gapPx) {
-    const left = -(markerPx + gapPx + labelPx) / 2;
-    return { markerDx: left + markerPx / 2, textDx: left + markerPx + gapPx + labelPx / 2 };
+  // The field label above its marker, the pair stacked and centred on the
+  // label's point (Géraud, 2026-11-29): vertical offsets (screen px) of the
+  // label's centre and the marker's centre.
+  function labelStack(labelPx, markerPx, gapPx) {
+    const top = -(labelPx + gapPx + markerPx) / 2;
+    return { textDy: top + labelPx / 2, markerDy: top + labelPx + gapPx + markerPx / 2 };
   }
 
-  const api = { ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelRow };
+  const api = { ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

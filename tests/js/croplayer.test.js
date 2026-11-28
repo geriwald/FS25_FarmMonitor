@@ -60,13 +60,18 @@ test('markerMarkup draws the validated rounded diamond (Géraud chose B on 2026-
   assert.equal(C.markerMarkup('#ceab4f', '#1c1917', '', { halo: false }).match(/<rect /g).length, 1);
 });
 
-test('labelRow centres the marker and the field label as one row', () => {
-  // Marker 24 px, gap 4 px, label 40 px: the row is 68 px wide, centred on 0.
-  const r = C.labelRow(40, 24, 4);
-  assert.equal(r.markerDx, -22);
-  assert.equal(r.textDx, 14);
-  // Left edge of the marker and right edge of the label are symmetric.
-  assert.equal(r.markerDx - 12, -(r.textDx + 20));
+test('labelStack puts the marker under the field label, the pair centred on the label point (Géraud, 2026-11-29)', () => {
+  const S = require('../../Server/static/lib/iconscale.js');
+  // Label 11 px high, gap 3 px, marker 32 px at M: the stack is 46 px high.
+  const r = C.labelStack(11, 32, 3);
+  assert.equal(r.textDy, -17.5, 'label centre');
+  assert.equal(r.markerDy, 7, 'marker centre, below the label');
+  for (const lvl of ['S', 'M', 'L']) {
+    const m = S.size('crop', lvl);
+    const k = C.labelStack(11, m, 3);
+    assert.equal((k.textDy - 5.5) + (k.markerDy + m / 2), 0, `${lvl}: the stack is centred on 0`);
+    assert.equal((k.markerDy - m / 2) - (k.textDy + 5.5), 3, `${lvl}: the gap between label and marker`);
+  }
 });
 
 test('the crop glyph fills the diamond at 0.75 px per unit at M, like the vehicle glyphs', () => {
@@ -87,9 +92,10 @@ test('the map snaps crop markers, place pins and field labels to whole pixels', 
   assert.match(fn, /IconScale\.snap\(\+el\.dataset\.y, mapPanY, mapZoom\)/);
 });
 
-test('the marker offset beside its label is a whole number of pixels', () => {
+test('the marker under its label is centred and placed on whole pixels', () => {
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
-  assert.match(html, /inner\.setAttribute\('x', String\(Math\.round\(row\.markerDx - cropMarkerPx\(\) \/ 2\)\)\)/);
+  assert.match(html, /inner\.setAttribute\('y', String\(Math\.round\(stack\.markerDy - cropMarkerPx\(\) \/ 2\)\)\)/);
+  assert.match(html, /inner\.setAttribute\('x', String\(-cropMarkerPx\(\) \/ 2\)\)/);
 });
 
 test('ownFields: own map fields plus player-made ones with worked ground, the one list of every view', () => {
