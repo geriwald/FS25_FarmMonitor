@@ -28,7 +28,7 @@
 
   // What the margins leave out or do not know yet.
   function caveats(report) {
-    const out = ['machines'];
+    const out = [report.equipmentCostKnown ? 'running' : 'machines'];
     if (report.careMultiplierMeasured === false) out.push('care');
     if (report.careMultiplierMeasured === true) out.push('careBonus');
     if (report.priceMultiplierKnown === false) out.push('price');
@@ -36,7 +36,19 @@
     return out;
   }
 
-  const api = { topCrops, periodMonth, equipmentLine, caveats };
+  // The equipment a crop needs and the farm lacks (null without the shop
+  // catalogue): its cost, the items, the harvests that pay it back on the
+  // field (-1: never) and the margin per hectare amortised over the horizon.
+  function buyLine(c) {
+    if (!c || !c.toBuy) return null;
+    return {
+      cost: c.toBuy.cost || 0, items: (c.toBuy.items || []).map(i => i.name),
+      payback: c.paybackHarvests ?? 0, amortised: c.amortisedMarginPerHa ?? c.marginPerHa,
+      available: c.toBuy.available !== false,
+    };
+  }
+
+  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmStrategy = api;
 })(this);

@@ -47,3 +47,19 @@ test('caveats name what the margin leaves out or does not know yet', () => {
   assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: false, fleetKnown: true }), ['machines', 'careBonus', 'price']);
   assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: true, fleetKnown: false }), ['machines', 'careBonus', 'fleet']);
 });
+
+test('buyLine: the equipment to buy, its payback and the amortised margin', () => {
+  // The MF 8570 with its header, the oracle of 2026-11-28.
+  const c = { crop: 'WHEAT', marginPerHa: 5000, amortisedMarginPerHa: 4589.04, paybackHarvests: 4,
+    toBuy: { items: [{ name: 'MF 8570 header', price: 30000 }, { name: 'MF 8570', price: 104500 }], cost: 134500, available: true } };
+  assert.deepEqual(S.buyLine(c), { cost: 134500, items: ['MF 8570 header', 'MF 8570'], payback: 4, amortised: 4589.04, available: true });
+  assert.deepEqual(S.buyLine({ marginPerHa: 900, toBuy: { items: null, cost: 0, available: true } }),
+    { cost: 0, items: [], payback: 0, amortised: 900, available: true }, 'nothing to buy: the gross margin');
+  assert.equal(S.buyLine({ marginPerHa: 900 }), null, 'no catalogue: no line');
+  assert.equal(S.buyLine({ marginPerHa: -10, paybackHarvests: -1, toBuy: { items: [{ name: 'x', price: 1 }], cost: 1, available: true } }).payback, -1);
+});
+
+test('caveats: with the equipment cost known, only running costs are left out', () => {
+  assert.deepEqual(S.caveats({ equipmentCostKnown: true }), ['running']);
+  assert.deepEqual(S.caveats({}), ['machines']);
+});
