@@ -2754,7 +2754,20 @@
     user-select: none;
   }
   .layer-toggle input { margin: 0; accent-color: #4ade80; cursor: pointer; }
-  .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; }
+  .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
+  .legend-sheet { position: absolute; top: 16px; right: 72px; z-index: 11; width: min(720px, calc(100% - 104px)); max-height: calc(100% - 32px); overflow-y: auto;
+    background: rgba(20,28,20,.94); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 10px 14px; font-size: 11px; }
+  .ls-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ls-head b { flex: 1; font-size: 12px; }
+  .ls-all { display: flex; align-items: center; gap: 5px; color: #9ca3af; cursor: pointer; }
+  .ls-close { background: none; border: none; color: #9ca3af; font-size: 16px; cursor: pointer; }
+  .ls-body { columns: 220px; column-gap: 18px; }
+  .ls-group { break-inside: avoid; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ls-group h4 { margin: 0 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
+  .ls-item { display: flex; flex-direction: column; gap: 3px; }
+  .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
+  .ls-empty { color: #9ca3af; margin: 0; }
   .layer-row { display: flex; align-items: center; gap: 6px; }
   .layer-row .layer-toggle { flex: 1; }
   .layer-row.sub { padding-left: 16px; }
@@ -3216,6 +3229,7 @@
         <button class="map-btn" id="map-center"   data-i18n-title="map.center" title="Zentrieren">⌖</button>
       </div>
       <div class="map-legend" id="map-layers-panel"></div>
+      <div class="legend-sheet" id="map-legend-sheet" hidden></div>
 
       <!-- Map Detail Backdrop + Panel -->
       <div id="mdp-backdrop" class="mdp-backdrop" onclick="closeMapDetail()"></div>
@@ -7235,15 +7249,18 @@ function renderBuildings(data, terrainSize) {
   }
 }
 
+// Pin colour per hotspot type, shared by the pins and the legend.
+const HOTSPOT_COLORS = {
+  SELLING_STATION:'#22c55e', PRODUCTION_POINT:'#3b82f6',
+  COW:'#a78058', PIG:'#f97316', SHEEP:'#d1d5db',
+  CHICKEN:'#fde68a', HORSE:'#b45309', GOOSE:'#94a3b8',
+  RABBIT:'#c084fc', BEE:'#fbbf24',
+};
+
 function renderHotspotPins(hotspotsData, terrainSize) {
   const layer = document.getElementById('layer-hotspots');
   layer.innerHTML = '';
-  const colors = {
-    SELLING_STATION:'#22c55e', PRODUCTION_POINT:'#3b82f6',
-    COW:'#a78058', PIG:'#f97316', SHEEP:'#d1d5db',
-    CHICKEN:'#fde68a', HORSE:'#b45309', GOOSE:'#94a3b8',
-    RABBIT:'#c084fc', BEE:'#fbbf24',
-  };
+  const colors = HOTSPOT_COLORS;
   const hsClickable = new Set(['PRODUCTION_POINT','SELLING_STATION',
     'COW','PIG','SHEEP','CHICKEN','HORSE','GOOSE','RABBIT','BEE']);
   (hotspotsData?.hotspots || []).forEach((hs, hsIdx) => {
@@ -9891,7 +9908,8 @@ function buildMapLayersPanel() {
     const title = (layers.length > 1 || extras[g.id]) ? `<div class="legend-section-title">${t('map.group.' + g.id)}</div>` : '';
     return title + (extras[g.id] ? extras[g.id]() : '') + layers.map(_mapLayerRowHtml).join('');
   }).filter(Boolean);
-  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}</div>` + groups.join('<div class="legend-divider"></div>');
+  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}<button class="layers-legend-btn" onclick="openLegendSheet()">${t('map.legendSheet')}</button></div>` + groups.join('<div class="legend-divider"></div>');
+  buildLegendSheet();
   _updatePFAsOf();
 }
 
@@ -9909,6 +9927,7 @@ Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
   id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true,
   labelKey: SOIL_LAYER_META[name].labelKey,
   swatch: () => soilLayerSwatch(name),
+  legend: () => `<div class="legend-item">${soilLayerSwatch(name)}${SOIL_LAYER_META[name].tooltipKey ? `<span>${t(SOIL_LAYER_META[name].tooltipKey)}</span>` : ''}</div>`,
   onToggle: on => setSoilLayerActive(name, on),
 }));
 Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
@@ -9965,7 +9984,40 @@ mapLayers.register({
   id: 'vehicles-footprint', group: 'vehicles', order: 72, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint', parent: 'vehicles',
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
 });
-mapLayers.register({ id: 'hotspots', group: 'transport', order: 80, defaultOn: true, labelKey: 'map.layer.hotspots' });
+mapLayers.register({
+  id: 'hotspots', group: 'transport', order: 66, defaultOn: true, labelKey: 'map.layer.hotspots',
+  legend: () => Object.entries(HOTSPOT_COLORS).map(([type, color]) =>
+    `<div class="legend-item"><span class="legend-dot" style="background:${color};border-radius:3px"></span><span>${t('map.poi.' + _camel(type))}</span></div>`).join(''),
+});
+
+const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+// ── Legend sheet: every legend of the visible layers, read at a glance ──
+let _legendSheetAll = false;
+
+function openLegendSheet() {
+  const sheet = document.getElementById('map-legend-sheet');
+  sheet.hidden = !sheet.hidden;
+  if (!sheet.hidden) buildLegendSheet();
+}
+
+function setLegendSheetAll(on) {
+  _legendSheetAll = on;
+  buildLegendSheet();
+}
+
+function buildLegendSheet() {
+  const sheet = document.getElementById('map-legend-sheet');
+  if (!sheet || sheet.hidden) return;
+  const groups = mapLayers.legendSheet(_mapLayerStateNow(), { all: _legendSheetAll });
+  const body = groups.map(g => `<section class="ls-group"><h4>${t('map.group.' + g.id)}</h4>`
+    + g.items.map(item => `<div class="ls-item">${g.items.length > 1 || item.labelKey !== 'map.group.' + g.id ? `<div class="ls-label">${t(item.labelKey)}</div>` : ''}${item.legend(t)}</div>`).join('')
+    + '</section>').join('');
+  sheet.innerHTML = `<div class="ls-head"><b>${t('map.legendSheet')}</b>
+      <label class="ls-all"><input type="checkbox"${_legendSheetAll ? ' checked' : ''} onchange="setLegendSheetAll(this.checked)"> ${t('map.legendShowAll')}</label>
+      <button class="ls-close" onclick="openLegendSheet()" title="${t('common.close')}">×</button></div>
+    <div class="ls-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
+}
 
 function renderMap(data) {
   if (!data?.mapMeta) return;
