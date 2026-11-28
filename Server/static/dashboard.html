@@ -10800,7 +10800,7 @@ async function loadData() {
   try {
     const res = await fetch('/api/data');
     if (!res.ok) throw new Error(res.status);
-    const d = await res.json();
+    const d = FarmFormat.cleanGameNames(await res.json());
     try {
       const ar = await fetch('/api/animals');
       d.animals = ar.ok ? FarmAnimals.reportsById(await ar.json()) : {};

@@ -25,7 +25,25 @@
     return n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + symbol + '/l';
   }
 
-  const api = { numberLocale, formatNumber, formatCurrency, formatPricePerLiter };
+  // A name from the game, shown without the full stop the game puts after
+  // some place names ("Silo de ferme alpine.").
+  function gameName(n) {
+    return String(n ?? '').replace(/[.\s]+$/, '');
+  }
+
+  // Every `name` field of the data, cleaned in place, once as it arrives.
+  function cleanGameNames(o) {
+    if (Array.isArray(o)) o.forEach(cleanGameNames);
+    else if (o && typeof o === 'object') {
+      for (const k of Object.keys(o)) {
+        if (k === 'name' && typeof o[k] === 'string') o[k] = gameName(o[k]);
+        else if (o[k] && typeof o[k] === 'object') cleanGameNames(o[k]);
+      }
+    }
+    return o;
+  }
+
+  const api = { numberLocale, formatNumber, formatCurrency, formatPricePerLiter, gameName, cleanGameNames };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmFormat = api;
 })(this);
