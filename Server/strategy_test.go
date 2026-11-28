@@ -1,0 +1,106 @@
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+// Wheat as the game defines it (fruitTypes.json; maps_fillTypes.xml) and as
+// Precision Farming requires it (PrecisionFarming.xml fruitRequirements).
+var testWheat = strategyCrop{
+	Name: "WHEAT", LiterPerSqm: 0.89, SeedUsagePerSqm: 0.0308, PricePerLiter: 0.337,
+	Factors: []float64{1.00, 1.07, 0.99, 0.94, 0.85, 0.81, 0.86, 0.99, 1.08, 1.13, 1.21, 1.08},
+}
+
+var testInputs = strategyInputs{
+	SeedPrice: 0.9, FertilizerPrice: 1.6, FertilizerNPerLiter: 0.27 * 0.8, LimePrice: 0.225,
+	PriceMultiplier: 1, CostMultiplier: 1,
+	Requirements: map[string][4]pfRequirement{
+		"WHEAT": {{Target: 140, Potential: 0.8}, {Target: 180, Potential: 1.0}, {Target: 200, Potential: 1.25}, {Target: 160, Potential: 0.9}},
+		"OAT":   {{Target: 80, Potential: 0.8}, {Target: 100, Potential: 1.0}, {Target: 140, Potential: 1.25}, {Target: 100, Potential: 0.9}},
+	},
+}
+
+func f64p(v float64) *float64 { return &v }
+func intp(v int) *int         { return &v }
+
+// Field 55 of savegame2 (exact values of /api/pf/fields).
+var testField55 = pfFieldSummary{
+	FarmlandID: 55, AreaHa: 2.92, SampledPct: 100, PHMean: f64p(6.23), LimeL: intp(986), NMean: intp(65),
+	SoilShares: []float64{0.5422592997811816, 0.26066739606126915, 0.19707330415754923, 0},
+}
+
+// Hand oracle, wheat on field 55, care multiplier 1 (not yet measured):
+//
+//	potential  0.54226×0.8 + 0.26067×1.0 + 0.19707×1.25        = 0.940816
+//	yield      0.89 l/m² × 10,000 × 0.940816                  = 8,373.27 l/ha
+//	price      0.337 €/l × 1.21 (best factor, period 11)       = 0.40777 €/l
+//	revenue    8,373.27 × 0.40777                             = 3,414.37 €/ha
+//	seed       0.0308 × 10,000 × 0.90                         =   277.20 €/ha
+//	lime       986 l / 2.92 ha × 0.225                        =    75.976 €/ha
+//	nitrogen   target 0.54226×140 + 0.26067×180 + 0.19707×200 = 162.2511 kg/ha,
+//	           need 162.2511 − 65 = 97.2511 kg, / 0.216 kg/l × 1.60 = 720.378 €/ha
+//	margin     3,414.37 − 277.20 − 75.976 − 720.378           = 2,340.81 €/ha,
+//	           × 2.92 ha                                      = 6,835.17 €
+func TestStrategyWheatOnField55HandOracle(t *testing.T) {
+	r := strategyForCrop(testField55, testWheat, testInputs)
+	check := func(label string, got, want, tol float64) {
+		if math.Abs(got-want) > tol {
+			t.Errorf("%s = %.6f, want %.6f", label, got, want)
+		}
+	}
+	check("potential", r.YieldPotential, 0.940816, 1e-6)
+	check("yield l/ha", r.YieldLPerHa, 8373.27, 0.01)
+	check("price €/l", r.PricePerLiter, 0.40777, 1e-6)
+	check("revenue €/ha", r.RevenuePerHa, 3414.37, 0.01)
+	check("seed €/ha", r.SeedCostPerHa, 277.20, 1e-6)
+	check("lime €/ha", r.LimeCostPerHa, 75.976, 0.001)
+	check("nitrogen €/ha", r.NitrogenCostPerHa, 720.378, 0.001)
+	check("margin €/ha", r.MarginPerHa, 2340.81, 0.01)
+	check("margin field €", r.MarginField, 6835.17, 0.03)
+	if r.BestPeriod != 11 {
+		t.Errorf("best period = %d, want 11", r.BestPeriod)
+	}
+}
+
+func TestStrategyCareMultiplierAndCostMultiplier(t *testing.T) {
+	in := testInputs
+	in.CareMultiplier = f64p(1.5)
+	in.CostMultiplier = 2
+	r := strategyForCrop(testField55, testWheat, in)
+	if math.Abs(r.YieldLPerHa-8373.27*1.5) > 0.02 || math.Abs(r.SeedCostPerHa-554.4) > 1e-6 {
+		t.Errorf("yield %v, seed %v, want ×1.5 and ×2", r.YieldLPerHa, r.SeedCostPerHa)
+	}
+}
+
+func TestStrategyWithoutPFData(t *testing.T) {
+	// No sample: soil shares known, pH and nitrogen unknown, so no lime or
+	// nitrogen cost, and a flag.
+	f := pfFieldSummary{FarmlandID: 1, AreaHa: 2, SoilShares: []float64{0, 1, 0, 0}}
+	r := strategyForCrop(f, testWheat, testInputs)
+	if r.LimeCostPerHa != 0 || r.NitrogenCostPerHa != 0 || !r.SoilStateUnknown || r.YieldPotential != 1.0 {
+		t.Errorf("unsampled field = %+v", r)
+	}
+	// No soil data at all: potential 1.
+	g := pfFieldSummary{FarmlandID: 2, AreaHa: 1}
+	if r := strategyForCrop(g, testWheat, testInputs); r.YieldPotential != 1 {
+		t.Errorf("no soil data: potential %v, want 1", r.YieldPotential)
+	}
+}
+
+func TestStrategyRanksCropsPerField(t *testing.T) {
+	oat := strategyCrop{Name: "OAT", LiterPerSqm: 0.45, SeedUsagePerSqm: 0.0283, PricePerLiter: 0.302,
+		Factors: []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}}
+	poplar := strategyCrop{Name: "POPLAR", LiterPerSqm: 1, SeedUsagePerSqm: 0.001, PricePerLiter: 1, Factors: []float64{1}}
+	rep := buildStrategyReport([]pfFieldSummary{testField55}, []strategyCrop{oat, testWheat, poplar}, testInputs)
+	if len(rep.Fields) != 1 {
+		t.Fatalf("fields = %d", len(rep.Fields))
+	}
+	crops := rep.Fields[0].Crops
+	if len(crops) != 2 || crops[0].Crop != "WHEAT" || crops[1].Crop != "OAT" {
+		t.Errorf("ranking = %+v, want wheat then oat, poplar left out (no PF requirement)", crops)
+	}
+	if rep.CareMultiplierMeasured {
+		t.Error("care multiplier reported as measured")
+	}
+}

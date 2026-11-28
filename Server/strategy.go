@@ -1,0 +1,126 @@
+package main
+
+// Strategy module: expected margin per hectare of each crop on each field,
+// planned for full care (limed to the soil's optimum, fertilised to the
+// crop's nitrogen target), so that PF's pH and nitrogen factors are 1.
+// Spec: docs/specs/2026-11-28-strategy-module-design.md
+
+import "sort"
+
+// pfRequirement is one soil type's line of a PF fruitRequirement.
+type pfRequirement struct {
+	Target    float64 // nitrogen target, kg/ha
+	Reduction float64 // nitrogen taken by a harvest, kg/ha
+	Potential float64 // yield potential of the soil type for this crop
+}
+
+type strategyCrop struct {
+	Name            string    `json:"name"`
+	LiterPerSqm     float64   `json:"literPerSqm"`
+	SeedUsagePerSqm float64   `json:"seedUsagePerSqm"`
+	PricePerLiter   float64   `json:"pricePerLiter"`
+	Factors         []float64 `json:"factors"` // one per period, March first
+}
+
+type strategyInputs struct {
+	SeedPrice           float64
+	FertilizerPrice     float64
+	FertilizerNPerLiter float64 // kg of nitrogen per litre of fertiliser
+	LimePrice           float64
+	PriceMultiplier     float64
+	CostMultiplier      float64
+	CareMultiplier      *float64 // base game's multiplier at full care; nil until measured
+	Requirements        map[string][4]pfRequirement
+}
+
+type strategyCropResult struct {
+	Crop              string  `json:"crop"`
+	YieldPotential    float64 `json:"yieldPotential"`
+	YieldLPerHa       float64 `json:"yieldLPerHa"`
+	BestPeriod        int     `json:"bestPeriod"`
+	PricePerLiter     float64 `json:"pricePerLiter"`
+	RevenuePerHa      float64 `json:"revenuePerHa"`
+	SeedCostPerHa     float64 `json:"seedCostPerHa"`
+	LimeCostPerHa     float64 `json:"limeCostPerHa"`
+	NitrogenCostPerHa float64 `json:"nitrogenCostPerHa"`
+	MarginPerHa       float64 `json:"marginPerHa"`
+	MarginField       float64 `json:"marginField"`
+	SoilStateUnknown  bool    `json:"soilStateUnknown,omitempty"`
+}
+
+func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {
+	req := in.Requirements[c.Name]
+	r := strategyCropResult{Crop: c.Name, YieldPotential: 1}
+
+	shareSum, potential, target := 0.0, 0.0, 0.0
+	for s, share := range f.SoilShares {
+		if s < 4 {
+			shareSum += share
+			potential += share * req[s].Potential
+			target += share * req[s].Target
+		}
+	}
+	if shareSum > 0 {
+		r.YieldPotential = potential / shareSum
+		target /= shareSum
+	}
+
+	care := 1.0
+	if in.CareMultiplier != nil {
+		care = *in.CareMultiplier
+	}
+	r.YieldLPerHa = c.LiterPerSqm * 10000 * care * r.YieldPotential
+
+	best := 0.0
+	for i, factor := range c.Factors {
+		if factor > best {
+			best, r.BestPeriod = factor, i+1
+		}
+	}
+	r.PricePerLiter = c.PricePerLiter * best * in.PriceMultiplier
+	r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter
+
+	r.SeedCostPerHa = c.SeedUsagePerSqm * 10000 * in.SeedPrice * in.CostMultiplier
+	if f.NMean == nil || f.LimeL == nil {
+		r.SoilStateUnknown = true
+	} else {
+		if f.AreaHa > 0 {
+			r.LimeCostPerHa = float64(*f.LimeL) / f.AreaHa * in.LimePrice * in.CostMultiplier
+		}
+		if need := target - float64(*f.NMean); need > 0 && in.FertilizerNPerLiter > 0 {
+			r.NitrogenCostPerHa = need / in.FertilizerNPerLiter * in.FertilizerPrice * in.CostMultiplier
+		}
+	}
+	r.MarginPerHa = r.RevenuePerHa - r.SeedCostPerHa - r.LimeCostPerHa - r.NitrogenCostPerHa
+	r.MarginField = r.MarginPerHa * f.AreaHa
+	return r
+}
+
+type strategyField struct {
+	FarmlandID int                  `json:"farmlandId"`
+	AreaHa     float64              `json:"areaHa"`
+	Crops      []strategyCropResult `json:"crops"`
+}
+
+type strategyReport struct {
+	CareMultiplierMeasured bool            `json:"careMultiplierMeasured"`
+	Fields                 []strategyField `json:"fields"`
+}
+
+// buildStrategyReport ranks, per field, every crop that has a PF
+// requirement, by margin per hectare.
+func buildStrategyReport(fields []pfFieldSummary, crops []strategyCrop, in strategyInputs) strategyReport {
+	rep := strategyReport{CareMultiplierMeasured: in.CareMultiplier != nil, Fields: []strategyField{}}
+	for _, f := range fields {
+		sf := strategyField{FarmlandID: f.FarmlandID, AreaHa: f.AreaHa, Crops: []strategyCropResult{}}
+		for _, c := range crops {
+			if _, ok := in.Requirements[c.Name]; !ok || c.LiterPerSqm <= 0 {
+				continue
+			}
+			sf.Crops = append(sf.Crops, strategyForCrop(f, c, in))
+		}
+		sort.SliceStable(sf.Crops, func(i, j int) bool { return sf.Crops[i].MarginPerHa > sf.Crops[j].MarginPerHa })
+		rep.Fields = append(rep.Fields, sf)
+	}
+	return rep
+}
