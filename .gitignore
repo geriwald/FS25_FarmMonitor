@@ -22,3 +22,6 @@ farmmonitor.exe
 
 # Test fixtures are real exports and must be tracked despite the rules above
 !Server/testdata/**
+
+# Third-party map data used by some tests, never committed (see Server/testdata/README.md)
+Server/testdata/local/
