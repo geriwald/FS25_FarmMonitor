@@ -113,6 +113,8 @@
     return { ...hit };
   }
 
+  // Strokes below 2 units fall under a pixel at 24 px and break up on screen.
+  const MIN_STROKE = 2;
   function glyphMarkup(name, color) {
     return GLYPHS[name].map(p => {
       switch (p[0]) {
@@ -122,8 +124,8 @@
         }
         case 'circle': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="${color}"/>`;
         case 'path': return `<path d="${p[1]}" fill="${color}"/>`;
-        case 'ring': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="none" stroke="${color}" stroke-width="${p[4]}"/>`;
-        default: return `<path d="${p[1]}" fill="none" stroke="${color}" stroke-width="${p[2]}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case 'ring': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="none" stroke="${color}" stroke-width="${Math.max(p[4], MIN_STROKE)}"/>`;
+        default: return `<path d="${p[1]}" fill="none" stroke="${color}" stroke-width="${Math.max(p[2], MIN_STROKE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
     }).join('');
   }
@@ -142,9 +144,11 @@
 
   // Badge content in a 32x32 box centred on (16,16): white halo, coloured shape
   // with a darker outline of the same hue, pictogram.
-  function badgeMarkup({ family, domain, glyph }) {
+  // The white halo keeps a badge readable on the map; elsewhere (dark cards) it
+  // only adds a grey fringe, so the UI badge goes without (halo: false).
+  function badgeMarkup({ family, domain, glyph }, { halo = true } = {}) {
     const d = DOMAINS[domain] || DOMAINS.misc;
-    return shapeMarkup(family, 'none', '#ffffff', 3.4, ' stroke-opacity="0.85"')
+    return (halo ? shapeMarkup(family, 'none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shapeMarkup(family, d.color, darker(d.color), 1.6)
       + `<g transform="translate(6.4 6.4) scale(0.8)">${glyphMarkup(GLYPHS[glyph] ? glyph : 'gear', d.fg)}</g>`;
   }
@@ -153,7 +157,7 @@
   // vehicle = {category, motorized} as in vehicleMeta / vehicles.json.
   function vehicleBadge(vehicle, size = 24) {
     const fn = classify(vehicle && vehicle.category, vehicle && vehicle.motorized);
-    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" overflow="visible" aria-hidden="true">${badgeMarkup(fn)}</svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="geometricPrecision" aria-hidden="true">${badgeMarkup(fn, { halo: false })}</svg>`;
   }
 
   // Badge of a farm machine known only by its name (contracts, strategy), from

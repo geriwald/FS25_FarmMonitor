@@ -274,3 +274,30 @@ test('inkOn picks a pictogram colour with a contrast of at least 4.5 on any back
     assert.ok(cr(V.inkOn(bg), bg) >= 4.5 || cr('#ffffff', bg) < cr('#1c1917', bg), `${bg}: ${cr(V.inkOn(bg), bg).toFixed(2)}`);
   }
 });
+
+test('badges never ask for crisp or fast shape rendering', () => {
+  const src = readFileSync('Server/static/lib/vehicleicons.js', 'utf8');
+  assert.ok(!/crispEdges|optimizeSpeed/.test(src), 'no crispEdges/optimizeSpeed in the badge module');
+  assert.ok(!/crispEdges|optimizeSpeed/.test(html), 'no crispEdges/optimizeSpeed in the dashboard');
+  assert.match(V.vehicleBadge({ category: 'MOWERS' }, 24), /shape-rendering="geometricPrecision"/);
+});
+
+test('outside the map a badge has no white halo, which only adds a grey fringe on dark cards', () => {
+  const ui = V.vehicleBadge({ category: 'MOWERS' }, 24);
+  assert.ok(!ui.includes('stroke-opacity="0.85"'), 'no halo in the UI badge');
+  assert.ok(V.badgeMarkup({ family: 'tool', domain: 'forage', glyph: 'mower' }).includes('stroke-opacity="0.85"'), 'the map keeps its halo');
+});
+
+test('pictogram strokes stay at least 2 units wide, so they keep about a pixel at 24 px', () => {
+  for (const glyph of Object.keys(V.GLYPHS)) {
+    const svg = V.badgeMarkup({ family: 'tool', domain: 'misc', glyph });
+    const widths = [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map(m => +m[1]).slice(2);   // after halo and outline
+    for (const w of widths) assert.ok(w >= 2, `${glyph}: stroke ${w}`);
+  }
+});
+
+test('UI badges use sizes that scale the 32-unit viewBox cleanly', () => {
+  const sizes = [...html.matchAll(/VehicleIcons\.vehicleBadge\(\{[^}]*\}, (\d+)\)/g)].map(m => +m[1]);
+  assert.ok(sizes.length >= 3);
+  for (const s of sizes) assert.equal(s % 8, 0, `badge size ${s} is not a multiple of 8`);
+});

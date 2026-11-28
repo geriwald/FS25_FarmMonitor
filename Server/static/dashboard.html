@@ -9032,7 +9032,7 @@ function _renderImplCard(implId, implMeta, implState) {
   }
 
   const miniHeader = `<div class="vd-impl-mini-header">
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: implMeta.category, motorized: implState.motorized }, 36)}</span>
+    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: implMeta.category, motorized: implState.motorized }, 32)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -9189,7 +9189,7 @@ function _renderVehicleDetail(id) {
 
   document.getElementById('vd-header').innerHTML = `
     ${speedBlock}
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: rootMeta.category, motorized: rootState.motorized }, 44)}</span>
+    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: rootMeta.category, motorized: rootState.motorized }, 48)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -9886,7 +9886,7 @@ function renderVehicleFleet(appData) {
         ${speedBlock}
         <div class="fleet-cell-body">
           <div class="fleet-cell-top">
-            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, 26)}</span>
+            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, 24)}</span>
             <div class="fleet-identity">
               ${driverTag}
               <div class="fleet-brand-row">
