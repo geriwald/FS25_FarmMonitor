@@ -440,6 +440,7 @@ func pfGet(t *testing.T, dataDir, url string) (int, []byte) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, store))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(store))
+	mux.HandleFunc("/api/fields/player", handlePlayerFields(store))
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, url, nil))
 	return w.Code, w.Body.Bytes()

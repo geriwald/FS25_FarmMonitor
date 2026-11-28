@@ -534,6 +534,8 @@ type pfSnapshot struct {
 	savedAt     time.Time
 	layers      map[string]pfLayer
 	fields      []pfFieldSummary
+	hasGround   bool
+	players     []playerFieldRow
 	legend      pfLegend
 	owners      map[string]string
 }
@@ -578,7 +580,7 @@ func (s *pfStore) get() (*pfSnapshot, error) {
 		return nil, err
 	}
 	save := s.hostPath(meta.SavegameDir)
-	watched := []string{filepath.Join(s.dataDir, "mapMeta.json"), filepath.Join(s.dataDir, "fields.json"), filepath.Join(save, "farmland.xml")}
+	watched := []string{filepath.Join(s.dataDir, "mapMeta.json"), filepath.Join(s.dataDir, "fields.json"), filepath.Join(save, "farmland.xml"), filepath.Join(save, "densityMap_ground.gdm")}
 	for _, f := range pfSaveFiles {
 		watched = append(watched, filepath.Join(save, f))
 	}
@@ -685,6 +687,16 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	snap.layers = buildPFLayers(own, res)
 	snap.layers["farmlands"] = outlines["farmlands"]
 
+	// Player fields: the worked ground of each farmland (densityMap_ground.gdm).
+	var types []byte
+	gSize := 0
+	if raw, err := os.ReadFile(filepath.Join(save, "densityMap_ground.gdm")); err == nil {
+		if g, err := decodeGDM(raw); err == nil && g.Size%w == 0 {
+			types, gSize, snap.hasGround = groundTypes(g), g.Size, true
+			snap.layers["fields"] = buildFieldLayer(types, gSize, farmland, w, res)
+		}
+	}
+
 	if snap.hasPF {
 		var fj struct {
 			Fields []struct {
@@ -707,7 +719,14 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 			}
 		}
 		sort.Slice(polys, func(i, j int) bool { return polys[i].FarmlandID < polys[j].FarmlandID })
-		snap.fields = summarizePFFields(own, meta.TerrainSize, polys)
+		if snap.hasGround {
+			snap.fields = summarizeFarmlandFields(own, types, gSize, meta.TerrainSize, ownedFarmlands(owners, myFarm.FarmID))
+		} else {
+			snap.fields = summarizePFFields(own, meta.TerrainSize, polys)
+		}
+	}
+	if snap.hasGround {
+		snap.players = playerFieldRows(types, gSize, farmland, w, meta.TerrainSize, owners, myFarm.FarmID, mapFieldIDs(s.dataDir))
 	}
 	return snap, nil
 }
@@ -718,7 +737,7 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 
 func isPFLayer(name string) bool {
 	switch name {
-	case "pf_ph", "pf_lime", "pf_nitrogen", "pf_soil", "farmlands":
+	case "pf_ph", "pf_lime", "pf_nitrogen", "pf_soil", "farmlands", "fields":
 		return true
 	}
 	return false
@@ -745,7 +764,11 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 			http.Error(w, "layer not available: "+err.Error(), http.StatusNotFound)
 			return
 		}
-		if name != "farmlands" && !snap.hasPF {
+		if name == "fields" && !snap.hasGround {
+			http.Error(w, "ground map not available", http.StatusNotFound)
+			return
+		}
+		if name != "farmlands" && name != "fields" && !snap.hasPF {
 			http.Error(w, "Precision Farming data not available", http.StatusNotFound)
 			return
 		}
@@ -763,7 +786,7 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 			resp["bbox"] = l.BBox
 		}
 		switch name {
-		case "farmlands":
+		case "farmlands", "fields":
 			resp["owners"] = snap.owners
 		case "pf_soil":
 			resp["legend"] = snap.legend.Soil
@@ -799,4 +822,67 @@ func pfReadJSON(path string, v any) error {
 		return err
 	}
 	return json.Unmarshal(data, v)
+}
+
+func ownedFarmlands(owners map[int]int, myFarm int) []int {
+	var ids []int
+	for id, farm := range owners {
+		if myFarm != 0 && farm == myFarm {
+			ids = append(ids, id)
+		}
+	}
+	sort.Ints(ids)
+	return ids
+}
+
+// mapFieldIDs lists the farmlands that hold a map Field (fields.json).
+func mapFieldIDs(dataDir string) map[int]bool {
+	var fj struct {
+		Fields []struct {
+			FarmlandID int `json:"farmlandId"`
+		} `json:"fields"`
+	}
+	ids := map[int]bool{}
+	if pfReadJSON(filepath.Join(dataDir, "fields.json"), &fj) == nil {
+		for _, f := range fj.Fields {
+			ids[f.FarmlandID] = true
+		}
+	}
+	return ids
+}
+
+type playerFieldRow struct {
+	FarmlandID  int     `json:"farmlandId"`
+	AreaHa      float64 `json:"areaHa"`
+	Owned       bool    `json:"owned"`
+	HasMapField bool    `json:"hasMapField"`
+}
+
+func playerFieldRows(types []byte, gSize int, farmland []byte, fSize int, terrainSize float64, owners map[int]int, myFarm int, mapFields map[int]bool) []playerFieldRow {
+	area := fieldGroundByFarmland(types, gSize, farmland, fSize)
+	rows := []playerFieldRow{}
+	for id, px := range area {
+		rows = append(rows, playerFieldRow{
+			FarmlandID:  id,
+			AreaHa:      math.Round(groundAreaHa(px, gSize, terrainSize)*100) / 100,
+			Owned:       myFarm != 0 && owners[id] == myFarm,
+			HasMapField: mapFields[id],
+		})
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].FarmlandID < rows[j].FarmlandID })
+	return rows
+}
+
+// handlePlayerFields serves GET /api/fields/player: every farmland with field
+// ground, its area, owner and whether a map Field exists there. It does not
+// need Precision Farming.
+func handlePlayerFields(store *pfStore) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		snap, err := store.get()
+		if err != nil || !snap.hasGround {
+			http.Error(w, "ground map not available", http.StatusNotFound)
+			return
+		}
+		writeJSON(w, map[string]any{"savegameId": snap.savegameID, "fields": snap.players})
+	}
 }

@@ -1678,6 +1678,7 @@ func main() {
 	}
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, pfs))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
+	mux.HandleFunc("/api/fields/player", handlePlayerFields(pfs))
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
 	mux.HandleFunc("/api/ad-icons-preview", handleADIconsPreview(adIcons))
 	mux.HandleFunc("/api/mod-config", handleModConfig(dataDir))
