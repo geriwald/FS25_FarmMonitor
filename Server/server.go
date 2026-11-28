@@ -1691,7 +1691,7 @@ func main() {
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
 	mux.HandleFunc("/api/fields/player", handlePlayerFields(pfs))
 	mux.HandleFunc("/api/strategy", handleStrategy(pfs))
-	mux.HandleFunc("/api/crops/colors", handleCropColors(func() string { return pfs.gameDir }))
+	mux.HandleFunc("/api/crops/colors", handleCropColors(func() string { return pfs.gameDir }, pfs.mapMod))
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
 	mux.HandleFunc("/api/ad-icons-preview", handleADIconsPreview(adIcons))
 	mux.HandleFunc("/api/mod-config", handleModConfig(dataDir))

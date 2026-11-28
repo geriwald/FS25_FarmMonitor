@@ -572,6 +572,20 @@ type pfMapMeta struct {
 	OverviewDdsPath string  `json:"overviewDdsPath"`
 }
 
+// mapMod opens the current map's mod (folder or zip), or returns nil for a
+// base-game map or when mapMeta.json is not there yet.
+func (s *pfStore) mapMod() *modFS {
+	var meta pfMapMeta
+	if pfReadJSON(filepath.Join(s.dataDir, "mapMeta.json"), &meta) != nil {
+		return nil
+	}
+	m, err := openModRoot(s.hostPath(meta.OverviewDdsPath))
+	if err != nil {
+		return nil
+	}
+	return m
+}
+
 func (s *pfStore) hostPath(p string) string {
 	if h := wineToHostPath(p, s.dataDir); h != "" {
 		return h
