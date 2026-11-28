@@ -88,3 +88,62 @@ test('hitchOffsets chains the tools behind the heading, nearest first', () => {
   assert.ok(e[0].x < 0 && Math.abs(e[0].y) < 1e-9);
   assert.deepEqual(V.hitchOffsets(1, 0), []);
 });
+
+test('markerVisibility: the root carries its tools until it shows its footprint', () => {
+  const pins = [
+    { id: 't', rootId: 't', fpShown: false },   // tractor, low zoom
+    { id: 'm', rootId: 't', fpShown: false },   // its mower
+    { id: 'x', rootId: 'x', fpShown: false },   // lone trailer
+  ];
+  const v = V.markerVisibility(pins);
+  assert.deepEqual(v.own, { t: true, m: false, x: true });
+  assert.deepEqual(v.hitch, { t: true, x: true });
+  assert.deepEqual(v.hitchTool, { m: true });
+});
+
+test('markerVisibility: zoomed in, footprints replace the badges', () => {
+  const v = V.markerVisibility([
+    { id: 't', rootId: 't', fpShown: true },
+    { id: 'm', rootId: 't', fpShown: true },
+    { id: 's', rootId: 't', fpShown: false },   // tool without a size
+  ]);
+  assert.equal(v.own.t, false);
+  assert.equal(v.hitch.t, false);
+  assert.equal(v.own.m, false);
+  assert.equal(v.own.s, true, 'a tool without footprint shows its own badge at its position');
+});
+
+test('markerVisibility: a tool whose root is missing stands alone', () => {
+  const v = V.markerVisibility([{ id: 'm', rootId: 'gone', fpShown: false }]);
+  assert.equal(v.own.m, true);
+});
+
+test('markerVisibility: a tool showing its footprint leaves the hitch', () => {
+  const v = V.markerVisibility([
+    { id: 't', rootId: 't', fpShown: false },
+    { id: 'm', rootId: 't', fpShown: true },
+  ]);
+  assert.equal(v.hitchTool.m, false);
+  assert.equal(v.own.m, false);
+});
+
+const { readFileSync } = require('node:fs');
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+
+test('the dashboard loads the badge module before its main script', () => {
+  const lib = html.indexOf('<script src="/lib/vehicleicons.js"></script>');
+  assert.ok(lib > 0 && lib < html.indexOf('function updateVehicles('));
+});
+
+test('the hitch line and tool badges are drawn under the vehicle badge', () => {
+  const m = html.match(/bg\.appendChild\(hitch\);\s*bg\.appendChild\(badgeSvg\(fn, VehicleIcons\.BADGE_PX, 'own'\)\);/);
+  assert.ok(m, 'hitch group must come before the own badge');
+  const fn = html.match(/function refreshHitches\([\s\S]*?\n\}/)[0];
+  assert.ok(fn.indexOf("'polyline'") < fn.indexOf("badgeSvg("), 'line before tool badges');
+});
+
+test('zooming refreshes which of badge or footprint shows', () => {
+  const fn = html.match(/function applyMapTransform\(\) \{([\s\S]*?)\n\}/)[1];
+  assert.match(fn, /\.vehicle-badge/);
+  assert.match(fn, /refreshVehicleMarkers\(\)/);
+});

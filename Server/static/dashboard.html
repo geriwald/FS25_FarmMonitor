@@ -1781,6 +1781,7 @@
     will-change: transform;            /* zoom updates this instantly (no transition) */
   }
   .vehicle-footprint { pointer-events: all; }
+  .vehicle-badge { pointer-events: all; will-change: transform; }
   .vehicle-footprint rect { fill-opacity: 0.85; stroke: #000; stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   .vehicle-footprint polygon { fill: #000; fill-opacity: 0.55; stroke: none; }
   /* Thin outlines that keep their screen width at every zoom level. The map
@@ -3279,6 +3280,7 @@
 <script src="/lib/buildings.js"></script>
 <script src="/lib/assistant.js"></script>
 <script src="/lib/historycharts.js"></script>
+<script src="/lib/vehicleicons.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -6195,7 +6197,9 @@ function applyMapTransform() {
       : 1 / mapZoom;
     el.style.transform = `scale(${s.toFixed(4)})`;
   });
+  document.querySelectorAll('.vehicle-badge').forEach(el => { el.style.transform = `scale(${iconS})`; });
   document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility);
+  refreshVehicleMarkers();
   document.querySelectorAll('.player-label-g').forEach(el => {
     el.style.transform = `scale(${iconS})`;
   });
@@ -7351,24 +7355,91 @@ function buildFootprint(size, color, svgPxPerM) {
   return g;
 }
 
+// A function badge of `px` screen pixels centred on (x, y) of its group.
+function badgeSvg(fn, px, role, x = 0, y = 0) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox', '0 0 32 32');
+  s.setAttribute('width', px);
+  s.setAttribute('height', px);
+  s.setAttribute('x', (x - px / 2).toFixed(2));
+  s.setAttribute('y', (y - px / 2).toFixed(2));
+  s.setAttribute('overflow', 'visible');
+  s.dataset.role = role;
+  s.innerHTML = VehicleIcons.badgeMarkup(fn);
+  return s;
+}
+
+// Each root vehicle carries its attached tools as small badges behind it,
+// chained along the hitch line in order of distance.
+function refreshHitches(vehicles, catById) {
+  const byId = {}, toolsOf = {};
+  for (const v of vehicles) byId[String(v.id)] = v;
+  for (const v of vehicles) {
+    const rid = String(v.rootId ?? v.id);
+    if (v.type !== 'PLAYER' && rid !== String(v.id) && byId[rid]) (toolsOf[rid] ||= []).push(v);
+  }
+  document.querySelectorAll('.vehicle-hitch').forEach(hitch => {
+    const id = hitch.closest('.vehicle-pos').id.slice(3);
+    const root = byId[id];
+    const dist = t => (t.x - root.x) ** 2 + (t.z - root.z) ** 2;
+    const tools = (toolsOf[id] || []).sort((a, b) => dist(a) - dist(b));
+    const offs = VehicleIcons.hitchOffsets(root.rot || 0, tools.length);
+    const sig = tools.map(t => `${t.id}:${catById[String(t.id)] || ''}:${!!t.motorized}`).join(',');
+    if (hitch.dataset.sig !== sig) {
+      hitch.dataset.sig = sig;
+      hitch.replaceChildren();
+      if (!tools.length) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', '#ffffff');
+      line.setAttribute('stroke-width', '1.5');
+      line.setAttribute('stroke-opacity', '0.85');
+      hitch.appendChild(line);
+      tools.forEach(t => {
+        const b = badgeSvg(VehicleIcons.classify(catById[String(t.id)], t.motorized), VehicleIcons.TOOL_PX, 'tool');
+        b.dataset.toolId = String(t.id);
+        hitch.appendChild(b);
+      });
+    }
+    if (!tools.length) return;
+    hitch.querySelector('polyline').setAttribute('points',
+      ['0,0', ...offs.map(o => `${o.x.toFixed(2)},${o.y.toFixed(2)}`)].join(' '));
+    hitch.querySelectorAll('svg').forEach((b, i) => {
+      b.setAttribute('x', (offs[i].x - VehicleIcons.TOOL_PX / 2).toFixed(2));
+      b.setAttribute('y', (offs[i].y - VehicleIcons.TOOL_PX / 2).toFixed(2));
+    });
+  });
+}
+
+// Badge or footprint for every pin, from which footprints are currently shown.
+function refreshVehicleMarkers() {
+  const pins = [...document.querySelectorAll('.vehicle-badge')].map(bg => {
+    const el = bg.parentNode;
+    const fp = el.querySelector('.vehicle-footprint');
+    return { id: el.id.slice(3), rootId: el.dataset.rootId, fpShown: !!fp && fp.style.display !== 'none', bg };
+  });
+  const vis = VehicleIcons.markerVisibility(pins);
+  for (const p of pins) {
+    p.bg.querySelector('[data-role="own"]').style.display = vis.own[p.id] ? '' : 'none';
+    const hitch = p.bg.querySelector('.vehicle-hitch');
+    hitch.style.display = vis.hitch[p.id] ? '' : 'none';
+    hitch.querySelectorAll('[data-role="tool"]').forEach(b => {
+      b.style.display = vis.hitchTool[b.dataset.toolId] === false ? 'none' : '';
+    });
+  }
+}
+
 function updateVehicles(vehiclesData, terrainSize) {
   const layer = document.getElementById('layer-vehicles');
   const topLayer = document.getElementById('layer-vehicles-top');
   const vehicles = vehiclesData?.vehicles || [];
   const seen = new Set();
-  const typeColor  = { TRACTOR:'#22c55e', HARVESTER:'#f97316', TRAILER:'#9ca3af',
-                       TOOL:'#6b7280', TRUCK:'#92400e', PLAYER:'#3b82f6', VEHICLE:'#22c55e' };
-  // Dot-marker footprint in metres (HARVESTER/TOOL/VEHICLE and icon-load fallbacks).
-  const REAL_SIZE_M = { TRACTOR:5, HARVESTER:8, TRAILER:10, TOOL:4, TRUCK:8, PLAYER:2, VEHICLE:5 };
-  // All authored icons share the same viewBox width (91.13), so every icon vehicle
-  // (tractor/truck/trailer) renders at ONE common width — their relative size comes
-  // purely from the drawing's aspect ratio (longer vehicles = taller viewBox), never
-  // from a per-type factor. A tractor is only narrower than a truck if drawn so.
-  const ICON_WIDTH_M = 8;
+  const typeColor  = { PLAYER:'#3b82f6' };
   const svgPxPerM  = 512 / terrainSize;   // e.g. 0.25 px/m on a 2048 m map
-  const sizeById = {};
+  const sizeById = {}, catById = {};
   for (const m of (appData?.vehicleMeta?.vehicles || [])) {
     if (m.size) sizeById[String(m.id)] = m.size;
+    if (m.category) catById[String(m.id)] = m.category;
   }
 
   for (const v of vehicles) {
@@ -7379,42 +7450,31 @@ function updateVehicles(vehiclesData, terrainSize) {
     const ty  = p.y.toFixed(1);
     const size = v.type === 'PLAYER' ? null : sizeById[String(v.id)];
     const fpSig = Footprint.sizeSignature(size);
+    const sig = `${fpSig}|${catById[String(v.id)] || ''}|${!!v.motorized}`;
 
     let el = document.getElementById('vm-' + v.id);
-    // A size that arrives (or changes) after the pin was built rebuilds the pin.
-    if (el && (el.dataset.fp || '') !== fpSig) { el.remove(); el = null; }
+    // A size or category that arrives (or changes) after the pin was built rebuilds it.
+    if (el && el.dataset.sig !== sig) { el.remove(); el = null; }
     if (!el) {
-      const color      = (v.type === 'PLAYER' && v.farmColor) ? v.farmColor : (typeColor[v.type] || '#22c55e');
-      // The player marker stays a fixed on-screen size (like before the real-size
-      // rework) — a 2 m human has no meaningful map footprint. realPx=0 makes the
-      // scale logic fall back to 1/mapZoom (screen-constant) in both code paths.
+      // The player keeps its dot and arrow at a fixed on-screen size; every other
+      // vehicle gets a function badge (shape = family, colour = work domain).
       const isPlayer   = v.type === 'PLAYER';
-      // Top-down icon (points north, rotates with heading) for tractors, trucks
-      // and trailers; everything else keeps the simple dot. Trucks pick by
-      // truckKind (fallback tractor unit), trailers by kind/coupling.
-      const ic = v.type === 'TRACTOR' ? TRACTOR_ICON
-               : v.type === 'TRUCK'   ? (TRUCK_ICONS[v.truckKind] || TRUCK_ICON_TRACTOR)
-               : v.type === 'TRAILER' ? trailerIconFor(v)
-               : null;
-      // Icon vehicles all share ICON_WIDTH_M; dot vehicles use their footprint.
-      const realSvgPx  = isPlayer ? 26
-                       : ic       ? ICON_WIDTH_M * svgPxPerM
-                       : (REAL_SIZE_M[v.type] || 5) * svgPxPerM;
-      const trackPx    = isPlayer ? 0  : realSvgPx;   // 0 → screen-constant
-      const initScale  = isPlayer ? (1 / mapZoom)
-                                  : Math.max(1, MIN_VEHICLE_PX / (realSvgPx * mapZoom));
+      const fn         = isPlayer ? null : VehicleIcons.classify(catById[String(v.id)], v.motorized);
+      const color      = isPlayer ? (v.farmColor || typeColor.PLAYER) : VehicleIcons.DOMAINS[fn.domain].color;
 
       // Outer: translate only, smooth movement transition
       el = document.createElementNS('http://www.w3.org/2000/svg','g');
       el.id = 'vm-' + v.id;
       el.classList.add('vehicle-pos');
-      if (v.type !== 'PLAYER') {
+      el.dataset.sig = sig;
+      el.dataset.rootId = String(v.rootId ?? v.id);
+      if (!isPlayer) {
         el.style.cursor = 'pointer';
         addTapListener(el, () => openMapDetail('vehicle', v.id));
       }
 
-      // Rotation group (eases heading via CSS transition) wraps the scale group
-      // (instant zoom). Splitting them lets the heading glide while zoom stays snappy.
+      // Rotation group (eases heading via CSS transition): footprint and player
+      // marker turn with the vehicle; badges stay upright, outside it.
       const rot = document.createElementNS('http://www.w3.org/2000/svg','g');
       rot.classList.add('vehicle-rot');
       rot.dataset.deg = deg;               // unwrapped applied angle (see shortestAngle)
@@ -7422,69 +7482,48 @@ function updateVehicles(vehiclesData, terrainSize) {
       rot.style.transform = `rotate(${deg}deg)`;
 
       const inner = document.createElementNS('http://www.w3.org/2000/svg','g');
-      inner.classList.add('vehicle-scale');
-      inner.dataset.realPx = trackPx.toFixed(4);
-      inner.style.transform = `scale(${initScale.toFixed(4)})`;
-      rot.appendChild(inner);
-
-      if (ic) {
-        const vbp = ic.vb.split(/\s+/).map(Number);        // [minX, minY, vbW, vbH]
-        const vbW = vbp[2], vbH = vbp[3];
-        const W = realSvgPx, H = +(W * ic.ratio).toFixed(2);    // same width → longer icons are just taller
-        // Put the icon's coupling anchor at the pin WITHOUT moving the <svg>
-        // viewport (which must stay centred so rotation keeps pivoting on the pin —
-        // an off-centre viewport would rotate around its own centre and drift).
-        // Instead re-window the viewBox so the anchor lands at the viewport centre;
-        // overflow:visible draws the part hanging past the pin. No anchor → centre.
-        const aX = ic.anchor ? ic.anchor.x : vbW / 2;
-        const aY = ic.anchor ? ic.anchor.y : vbH / 2;
-        const minX = (vbp[0] || 0) + aX - vbW / 2;
-        const minY = (vbp[1] || 0) + aY - vbH / 2;
-        const tsvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-        tsvg.setAttribute('viewBox', `${minX} ${minY} ${vbW} ${vbH}`);
-        tsvg.setAttribute('width',  W);
-        tsvg.setAttribute('height', H);
-        tsvg.setAttribute('x', -W / 2);
-        tsvg.setAttribute('y', -H / 2);
-        tsvg.setAttribute('overflow', 'visible');
-        tsvg.innerHTML = ic.markup;
-        inner.appendChild(tsvg);
-      } else {
+      if (isPlayer) {
+        const rr = 13;
+        inner.classList.add('vehicle-scale');
+        inner.dataset.realPx = '0';        // 0 → screen-constant
+        inner.style.transform = `scale(${(1 / mapZoom).toFixed(4)})`;
         const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-        const rr0 = realSvgPx / 2;
-        circle.setAttribute('r', rr0.toFixed(2));
+        circle.setAttribute('r', rr);
         circle.setAttribute('fill', color);
         circle.setAttribute('stroke', '#000');
-        // Stroke proportional to radius so tiny real-size icons keep a thin
-        // outline instead of a black blob; the player uses a fixed 1px outline.
-        circle.setAttribute('stroke-width', isPlayer ? '1' : Math.max(0.1, rr0 * 0.2).toFixed(3));
+        circle.setAttribute('stroke-width', '1');
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+        arrow.setAttribute('points', `0,${-(rr + 6)} -3,${-rr} 3,${-rr}`);
+        arrow.setAttribute('fill', color);
+        arrow.setAttribute('stroke','#000');
+        arrow.setAttribute('stroke-width', '0.5');
         inner.appendChild(circle);
-
-        if (v.type !== 'TOOL' && v.type !== 'TRAILER') {
-          const arrow = document.createElementNS('http://www.w3.org/2000/svg','polygon');
-          const rr = realSvgPx / 2;
-          // Player keeps the original compact arrow; real-size icons scale theirs.
-          arrow.setAttribute('points', isPlayer
-            ? `0,${-(rr + 6)} -3,${-rr} 3,${-rr}`
-            : `0,${-(rr * 3).toFixed(2)} ${(-rr * 0.7).toFixed(2)},${(-rr).toFixed(2)} ${(rr * 0.7).toFixed(2)},${(-rr).toFixed(2)}`);
-          arrow.setAttribute('fill', color);
-          arrow.setAttribute('stroke','#000');
-          arrow.setAttribute('stroke-width', isPlayer ? '0.5' : Math.max(0.08, rr * 0.15).toFixed(3));
-          inner.appendChild(arrow);
-        }
+        inner.appendChild(arrow);
       }
+      rot.appendChild(inner);
 
       if (fpSig) {
-        el.dataset.fp = fpSig;
         const fp = buildFootprint(size, color, svgPxPerM);
         rot.insertBefore(fp, inner);
         applyFootprintVisibility(fp);
       }
 
-      // On the rotation group so the tooltip survives whichever shape is shown.
+      // On the pin itself so the tooltip covers whichever shape is shown.
       const title = document.createElementNS('http://www.w3.org/2000/svg','title');
-      rot.appendChild(title);
+      el.appendChild(title);
       el.appendChild(rot);
+
+      if (!isPlayer) {
+        // Screen-constant, upright: hitch line < tool badges < own badge.
+        const bg = document.createElementNS('http://www.w3.org/2000/svg','g');
+        bg.classList.add('vehicle-badge');
+        bg.style.transform = `scale(${(1 / mapZoom).toFixed(4)})`;
+        const hitch = document.createElementNS('http://www.w3.org/2000/svg','g');
+        hitch.classList.add('vehicle-hitch');
+        bg.appendChild(hitch);
+        bg.appendChild(badgeSvg(fn, VehicleIcons.BADGE_PX, 'own'));
+        el.appendChild(bg);
+      }
 
       if (v.type === 'PLAYER') {
         const lg = document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -7498,7 +7537,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         bg.setAttribute('fill-opacity', '0.55');
         const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
         txt.setAttribute('text-anchor','middle');
-        txt.setAttribute('y', -(realSvgPx / 2 + 12));
+        txt.setAttribute('y', -25);
         txt.setAttribute('fill','#fff');
         txt.setAttribute('font-size','16');
         txt.textContent = v.name || 'Player';
@@ -7555,7 +7594,8 @@ function updateVehicles(vehiclesData, terrainSize) {
   document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"]').forEach(el => {
     if (!seen.has(el.id.slice(3))) el.remove();
   });
-
+  refreshHitches(vehicles, catById);
+  refreshVehicleMarkers();
 }
 
 // ═══════════════════════════════════════════════════════════

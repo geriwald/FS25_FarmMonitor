@@ -161,7 +161,27 @@
     return out;
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, hitchOffsets };
+  // Which badge each pin shows, from whether each footprint is shown.
+  // pins: [{id, rootId, fpShown}]. A root carries its tools (hitch) until it
+  // shows its own footprint; a tool then stands alone (footprint or own badge).
+  function markerVisibility(pins) {
+    const byId = {};
+    for (const p of pins) byId[p.id] = p;
+    const own = {}, hitch = {}, hitchTool = {};
+    for (const p of pins) {
+      const root = p.rootId !== p.id ? byId[p.rootId] : null;
+      if (!root) {
+        own[p.id] = !p.fpShown;
+        hitch[p.id] = !p.fpShown;
+      } else {
+        hitchTool[p.id] = !root.fpShown && !p.fpShown;
+        own[p.id] = root.fpShown && !p.fpShown;
+      }
+    }
+    return { own, hitch, hitchTool };
+  }
+
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, hitchOffsets, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
