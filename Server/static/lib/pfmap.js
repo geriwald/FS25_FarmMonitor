@@ -9,6 +9,8 @@
     pf_ph:       [{ t: 17, above: false, opacity: 0.35 }, { t: 13, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
     pf_lime:     [{ t: 0, above: true, opacity: 0.35 }, { t: 3, above: true, opacity: 0.35 }, { t: 7, above: true, opacity: 0.35 }],
     pf_nitrogen: [{ t: 25, above: false, opacity: 0.35 }, { t: 17, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
+    // kg N/ha the crop lacks (the server sends the need itself, not a state).
+    pf_n_need:   [{ t: 0, above: true, opacity: 0.35 }, { t: 40, above: true, opacity: 0.35 }, { t: 80, above: true, opacity: 0.35 }],
   };
 
   // Farmlands only mark out land and carry no crop information: their colour
@@ -28,14 +30,14 @@
     return { kind: mode === 'farmlands' ? 'farmland' : 'field', number: farmlandId, name };
   }
 
-  // Replace the no-data and unsampled sentinels by a value that lies outside
-  // every band, so that no band ever fills them.
-  function maskSentinels(data, above, noDataVal, unsampledVal) {
+  // Replace the no-data, unsampled and no-crop sentinels by a value that
+  // lies outside every band, so that no band ever fills them.
+  function maskSentinels(data, above, noDataVal, unsampledVal, noCropVal) {
     const out = new Uint8Array(data.length);
     const empty = above ? 0 : 255;
     for (let i = 0; i < data.length; i++) {
       const v = data[i];
-      out[i] = v === noDataVal || v === unsampledVal ? empty : v;
+      out[i] = v === noDataVal || v === unsampledVal || (noCropVal != null && v === noCropVal) ? empty : v;
     }
     return out;
   }
@@ -83,10 +85,11 @@
       pf_ph: b => phOfState(b.t),
       pf_nitrogen: b => nitrogenOfState(b.t),
       pf_lime: b => (b.t + 1) * (limeLPerStep || 730),
+      pf_n_need: b => b.t,
     }[name];
     return {
       kind: 'bands',
-      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' ? null : legendColor(legend, b.t - 1, blind) })),
+      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' || name === 'pf_n_need' ? null : legendColor(legend, b.t - 1, blind) })),
     };
   }
 
@@ -112,6 +115,7 @@
       ph: sampled ? f.phMean.toFixed(2) : null,
       limeL: sampled ? f.limeL : null,
       nKg: sampled ? f.nMean : null,
+      nNeed: f.nNeed || null,
       soil,
     };
   }

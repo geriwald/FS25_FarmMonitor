@@ -72,8 +72,8 @@ test('fieldPF formats a field summary, and says when the soil was never sampled'
     { farmlandId: 53, sampledPct: 100, phMean: 6.88, limeL: 20, nMean: 209, soilPct: { 2: 11, 3: 27, 4: 62 } },
     { farmlandId: 2, sampledPct: 0, phMean: null, limeL: null, nMean: null, soilPct: { 2: 100 } },
   ] });
-  assert.deepEqual(P.fieldPF(byId[53]), { sampled: true, sampledPct: 100, ph: '6.88', limeL: 20, nKg: 209, soil: [[4, 62], [3, 27], [2, 11]] });
-  assert.deepEqual(P.fieldPF(byId[2]), { sampled: false, sampledPct: 0, ph: null, limeL: null, nKg: null, soil: [[2, 100]] });
+  assert.deepEqual(P.fieldPF(byId[53]), { sampled: true, sampledPct: 100, ph: '6.88', limeL: 20, nKg: 209, nNeed: null, soil: [[4, 62], [3, 27], [2, 11]] });
+  assert.deepEqual(P.fieldPF(byId[2]), { sampled: false, sampledPct: 0, ph: null, limeL: null, nKg: null, nNeed: null, soil: [[2, 100]] });
   assert.equal(P.fieldPF(undefined), null);
 });
 
@@ -179,4 +179,21 @@ test('legendColor and legendSpec take PF colour-blind colours when the setting i
   const soil = P.legendSpec('pf_soil', [{ value: 1, color: '#111111', colorBlind: '#222222' }], 730, true);
   assert.equal(soil.items[0].color, '#222222');
   assert.equal(P.legendSpec('pf_ph', legend, 730, true).bands[2].color, '#0000aa');
+});
+
+// Nitrogen need (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md).
+test('nitrogen need: bands of kg N/ha missing, no-crop cells left out of them', () => {
+  assert.deepEqual(P.PF_BANDS.pf_n_need.map(b => [b.t, b.above]), [[0, true], [40, true], [80, true]]);
+  const spec = P.legendSpec('pf_n_need', null);
+  assert.deepEqual(spec.bands.map(b => b.bound), [0, 40, 80]);
+  assert.ok(spec.bands.every(b => b.color === null), 'one colour of the dashboard, no PF palette');
+  const NO = 255, UN = 254, NC = 252;
+  assert.deepEqual(Array.from(P.maskSentinels([40, NC, UN, NO], true, NO, UN, NC)), [40, 0, 0, 0]);
+  assert.deepEqual(Array.from(P.unsampledMask([40, NC, UN, NC], NC)), [0, 255, 0, 255], 'the no-crop hatch');
+});
+
+test('fieldPF carries the field nitrogen need when the server gives one', () => {
+  const f = { farmlandId: 53, sampledPct: 100, phMean: 6.88, limeL: 20, nMean: 209, soilPct: { 4: 62 }, nNeed: { kgHa: 8, kg: 11.87 } };
+  assert.deepEqual(P.fieldPF(f).nNeed, { kgHa: 8, kg: 11.87 });
+  assert.equal(P.fieldPF({ ...f, nNeed: undefined }).nNeed, null);
 });
