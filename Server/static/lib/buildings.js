@@ -48,6 +48,11 @@
       .map(([cx, cz]) => pt(toMap(cx, cz))).join(' ')];
   }
 
+  // Fence segments [x1, z1, x2, z2] as one SVG path ("M x,y L x,y" per segment).
+  function fencePath(segments, toMap) {
+    return (segments || []).map(([x1, z1, x2, z2]) => `M${pt(toMap(x1, z1))}L${pt(toMap(x2, z2))}`).join('');
+  }
+
   function tooltip(building, owner, t) {
     const parts = [building.name, t(`map.buildingOwner.${owner}`)];
     if (!(building.areas || []).length) parts.push(t('map.buildingNoFootprint'));
@@ -59,10 +64,11 @@
   function signature(data) {
     if (!data) return '';
     return `${data.playerFarmId}|` + (data.buildings || [])
-      .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${b.x},${b.z}`).join('|');
+      .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${b.x},${b.z}:${JSON.stringify(b.fence || null)}`).join('|')
+      + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { OWNER_COLORS, ownerOf, convexHull, shapes, tooltip, signature };
+  const api = { OWNER_COLORS, ownerOf, convexHull, shapes, fencePath, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

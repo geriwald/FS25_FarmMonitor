@@ -74,3 +74,18 @@ test('building outlines stay thin at every map zoom', () => {
   assert.ok(m, '#layer-buildings polygon rule not found');
   assert.match(m[1], /stroke-width:\s*calc\(\s*0\.8px\s*\/\s*var\(--map-zoom, 1\)\s*\)/);
 });
+
+test('fencePath draws segments as one SVG path in map coordinates', () => {
+  const toMap = (x, z) => ({ x: x / 2, y: z / 2 });
+  assert.equal(B.fencePath([[0, 0, 10, 0], [10, 0, 10, 4]], toMap), 'M0.0,0.0L5.0,0.0M5.0,0.0L5.0,2.0');
+  assert.equal(B.fencePath([], toMap), '');
+  assert.equal(B.fencePath(undefined, toMap), '');
+});
+
+test('signature also changes with pens and decorative fences', () => {
+  const base = { playerFarmId: 1, buildings: [{ uniqueId: 'a', farmId: 1, areas: [] }], fences: [] };
+  const withPen = { ...base, buildings: [{ ...base.buildings[0], fence: [[0, 0, 1, 1]] }] };
+  const withDeco = { ...base, fences: [{ uniqueId: 'f', segments: [[0, 0, 1, 1]] }] };
+  assert.notEqual(B.signature(base), B.signature(withPen));
+  assert.notEqual(B.signature(base), B.signature(withDeco));
+});

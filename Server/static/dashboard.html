@@ -2723,6 +2723,9 @@
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
   /* One screen-pixel-ish outline at any zoom (--map-zoom comes from applyMapTransform). */
   #layer-buildings polygon { fill-opacity: 0.35; stroke-opacity: 0.9; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
+  /* Animal pens in their building's colour, decorative fences in quiet grey. */
+  #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; stroke-width: calc(1px / var(--map-zoom, 1)); }
+  #layer-buildings path.deco-fence { fill: none; stroke: rgba(203,213,225,0.45); stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   #layer-buildings .building-fallback polygon { fill-opacity: 0.15; stroke-dasharray: 1.5,1.5; }
   .layer-toggle {
     display: flex;
@@ -7007,10 +7010,23 @@ function renderBuildings(data, terrainSize) {
       el.setAttribute('stroke', color);
       g.appendChild(el);
     }
+    if (b.fence?.length) {
+      const pen = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pen.setAttribute('d', Buildings.fencePath(b.fence, toMap));
+      pen.setAttribute('stroke', color);
+      pen.classList.add('building-pen');
+      g.appendChild(pen);
+    }
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = Buildings.tooltip(b, owner, t);
     g.appendChild(title);
     layer.appendChild(g);
+  }
+  for (const f of data?.fences || []) {
+    const deco = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    deco.setAttribute('d', Buildings.fencePath(f.segments, toMap));
+    deco.classList.add('deco-fence');
+    layer.appendChild(deco);
   }
   let visible = true;
   try { visible = localStorage.getItem('fm_buildingsLayer') !== 'false'; } catch (e) {}
