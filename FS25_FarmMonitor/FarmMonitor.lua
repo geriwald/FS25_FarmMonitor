@@ -296,6 +296,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.modInfo           = outputDir .. "modInfo.json"
     FarmMonitor.paths.weather           = outputDir .. "weather.json"
     FarmMonitor.paths.farm              = outputDir .. "farm.json"
+    FarmMonitor.paths.missions          = outputDir .. "missions.json"
     FarmMonitor.paths.commandsXml = outputDir .. "commands.xml"
     FarmMonitor.paths.commandsAck = outputDir .. "commands.ack"
     FarmMonitor.paths.config      = outputDir .. "config.xml"
@@ -640,6 +641,94 @@ function FarmMonitor:writeJSON(path, data)
     end
 end
 
+-- ---------------------------------------------------------------------------
+-- Contracts (missions.json) and per-tool work info for vehicleMeta.json
+-- Spec: docs/specs/2026-11-28-contracts-module-design.md
+-- ---------------------------------------------------------------------------
+
+local function safeCall(obj, method, ...)
+    if obj == nil or type(obj[method]) ~= "function" then return nil end
+    local ok, a = pcall(obj[method], obj, ...)
+    if ok then return a end
+    return nil
+end
+
+local function sortedNames(set)
+    local out = FarmMonitor.arr()
+    for name in pairs(set) do table.insert(out, name) end
+    table.sort(out)
+    return out
+end
+
+-- Working speed (the tool's speed limit), the WorkAreaType names of its
+-- working areas, and the fill type names a sprayer accepts. nil for a
+-- vehicle without working areas.
+function FarmMonitor:getToolWorkInfo(vehicle)
+    local areas = vehicle.spec_workArea ~= nil and vehicle.spec_workArea.workAreas or nil
+    if areas == nil or #areas == 0 then return nil end
+    local types = {}
+    for _, area in ipairs(areas) do
+        local name = type(area.type) == "number" and safeCall(g_workAreaTypeManager, "getWorkAreaTypeNameByIndex", area.type) or nil
+        if name ~= nil and name ~= "AUXILIARY" and name ~= "DEFAULT" then types[name] = true end
+    end
+    local info = { workSpeed = vehicle.speedLimit, workAreaTypes = sortedNames(types) }
+    local spray = vehicle.spec_sprayer ~= nil and vehicle.spec_sprayer.supportedSprayTypes or nil
+    if spray ~= nil then
+        local fills = {}
+        for _, index in pairs(spray) do
+            local name = safeCall(g_fillTypeManager, "getFillTypeNameByIndex", index)
+            if name ~= nil then fills[name] = true end
+        end
+        info.sprayFillTypes = sortedNames(fills)
+    end
+    return info
+end
+
+-- Every contract still open to the player, with the game's own reward and
+-- lease cost (getReward / getVehicleCosts), its field and accepted work area
+-- types, and the machines it offers to lease.
+function FarmMonitor:collectMissions()
+    local env = g_currentMission.environment
+    local out = FarmMonitor.obj(
+        "savegameId", FarmMonitor.savegameId,
+        "gameDay",    env ~= nil and env.currentMonotonicDay or nil,
+        "dayTime",    env ~= nil and env.dayTime or nil,
+        "missions",   FarmMonitor.arr()
+    )
+    for _, m in ipairs(safeCall(g_missionManager, "getMissions") or {}) do
+        local open = m.farmId == nil and (MissionStatus == nil or m.status == MissionStatus.CREATED)
+        if open then
+            local types = {}
+            for index, accepted in pairs(m.workAreaTypes or {}) do
+                local name = accepted and safeCall(g_workAreaTypeManager, "getWorkAreaTypeNameByIndex", index) or nil
+                if name ~= nil then types[name] = true end
+            end
+            local lease = FarmMonitor.arr()
+            for _, v in ipairs(m.vehiclesToLoad or {}) do
+                if v.filename ~= nil then
+                    local item = safeCall(g_storeManager, "getItemByXMLFilename", v.filename)
+                    local name = item ~= nil and item.name or v.filename:match("([^/\\]+)%.xml$") or v.filename
+                    table.insert(lease, FarmMonitor.obj("name", name))
+                end
+            end
+            local endDate = m.endDate or {}
+            table.insert(out.missions, FarmMonitor.obj(
+                "uniqueId",      m.uniqueId,
+                "type",          safeCall(m, "getMissionTypeName"),
+                "farmlandId",    safeCall(m.field, "getId"),
+                "areaHa",        safeCall(m.field, "getAreaHa"),
+                "reward",        safeCall(m, "getReward") or 0,
+                "leaseCost",     safeCall(m, "getVehicleCosts") or 0,
+                "endDay",        endDate.endDay,
+                "endDayTime",    endDate.endDayTime,
+                "workAreaTypes", sortedNames(types),
+                "leaseVehicles", lease
+            ))
+        end
+    end
+    return out
+end
+
 function FarmMonitor:collectAndSave()
     local ok, err = pcall(function()
         local ts           = getDate("%Y-%m-%dT%H:%M:%S")
@@ -673,6 +762,12 @@ function FarmMonitor:collectAndSave()
         end)
         if not farmOk then
             print("[FarmMonitor] ERROR during farm export: " .. tostring(farmErr))
+        end
+        local missionsOk, missionsErr = pcall(function()
+            FarmMonitor:writeJSON(FarmMonitor.paths.missions, FarmMonitor:collectMissions())
+        end)
+        if not missionsOk then
+            print("[FarmMonitor] ERROR during missions export: " .. tostring(missionsErr))
         end
         FarmMonitor:writeJSON(FarmMonitor.paths.goods, FarmMonitor.obj(
             "timestamp", ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
@@ -3390,6 +3485,7 @@ function FarmMonitor:collectVehicleMeta()
                         if ok and w and w > 0 then workWidth = w end
                     end
                     workWidth = workWidth > 0 and (MathUtil.round(workWidth * 10) / 10) or nil
+                    local workInfo = FarmMonitor:getToolWorkInfo(vehicle)
 
                     -- Vehicle colors (designColor + baseColor, fallback to any available color config)
                     local color1 = nil
@@ -3450,6 +3546,9 @@ function FarmMonitor:collectVehicleMeta()
                         "fuelCap",   MathUtil.round(fuelCap),
                         "motorKw",   motorKw,
                         "workWidth", workWidth,
+                        "workSpeed", workInfo and workInfo.workSpeed or nil,
+                        "workAreaTypes", workInfo and workInfo.workAreaTypes or nil,
+                        "sprayFillTypes", workInfo and workInfo.sprayFillTypes or nil,
                         "color1",    color1,
                         "color2",    color2
                     ))
