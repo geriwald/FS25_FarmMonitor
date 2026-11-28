@@ -7479,7 +7479,7 @@ function refreshHitches(vehicles, catById) {
 
 // Icons and Real size sub-layers; both on outside the layers panel.
 function vehicleBadgesAlways() {
-  return VehicleIcons.badgesAlways(true, true);
+  return VehicleIcons.badgesAlways(mapLayerVisible('vehicles-icons'), mapLayerVisible('vehicles-footprint'));
 }
 
 // Badge or footprint for every pin, from which footprints are currently shown.
@@ -10071,12 +10071,19 @@ mapLayers.register({
   legend: () => _legendStroke(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'map.legendItem.yard'),
   apply: vis => document.getElementById('layer-buildings').classList.toggle('show-yards', vis),
 });
+// One example pictogram per work domain for the legend: [family, glyph].
+const VEHICLE_DOMAIN_EXAMPLE = {
+  soil: ['tool', 'plough'], seeding: ['tool', 'seeder'], care: ['tool', 'sprayer'], forage: ['tool', 'mower'],
+  harvest: ['auto', 'harvester'], transport: ['auto', 'tractor'], forest: ['auto', 'tree'], misc: ['tool', 'weight'],
+};
+const _legendBadge = (family, glyph, domain, key) => `<div class="legend-item"><svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">`
+  + `${VehicleIcons.badgeMarkup({ family, domain, glyph })}</svg><span>${t(key)}</span></div>`;
 mapLayers.register({
   id: 'vehicles', group: 'vehicles', order: 70, defaultOn: true, labelKey: 'fleet.legendSection',
   // Shape = family, colour = work domain (lib/vehicleicons.js).
   legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
       .map(([f, label]) => `<div class="legend-item">${VehicleIcons.legendShape(f)}<span>${label}</span></div>`).join('')
-    + Object.entries(VehicleIcons.DOMAINS).map(([d, c]) => _legendDot(c.color, 'map.vehicles.domain.' + d)).join('')
+    + Object.keys(VehicleIcons.DOMAINS).map(d => _legendBadge(...VEHICLE_DOMAIN_EXAMPLE[d], d, 'map.vehicles.domain.' + d)).join('')
     + _legendDot('#3b82f6', 'fleet.legendPlayer'),
 });
 mapLayers.register({
@@ -10086,6 +10093,20 @@ mapLayers.register({
 mapLayers.register({
   id: 'vehicles-footprint', group: 'vehicles', order: 72, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint', parent: 'vehicles',
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
+  legend: () => '<div class="legend-item"><svg width="22" height="12" viewBox="0 0 22 12">'
+    + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
+    + '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/></svg>'
+    + `<span>${t('map.vehicles.footprint')}</span></div>`,
+});
+mapLayers.register({
+  id: 'vehicles-icons', group: 'vehicles', order: 73, defaultOn: true, labelKey: 'map.layer.vehiclesIcons', parent: 'vehicles',
+  // Badges stay the fallback when this is off (see badgesAlways): refresh, never hide the layer.
+  apply: () => refreshVehicleMarkers(),
+  legend: () => '<div class="legend-item"><svg width="34" height="16" viewBox="0 0 34 16" overflow="visible">'
+    + '<line x1="8" y1="8" x2="26" y2="8" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>'
+    + `<svg x="20" y="2" width="12" height="12" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'tool', domain: 'forage', glyph: 'mower' })}</svg>`
+    + `<svg x="0" y="0" width="16" height="16" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'auto', domain: 'transport', glyph: 'tractor' })}</svg>`
+    + `</svg><span>${t('map.vehicles.hitch')}</span></div>`,
 });
 mapLayers.register({
   id: 'hotspots', group: 'transport', order: 66, defaultOn: true, labelKey: 'map.layer.hotspots',
