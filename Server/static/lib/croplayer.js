@@ -37,14 +37,43 @@
     return { count: own.length, ready: own.filter(f => stateKey(f) === 'harvestReady').length };
   }
 
-  // One marker per own field with a crop.
-  function cropMarkers(fieldsData, playerReport) {
+  // The crop planned on each field of a savegame (settings.plannedCrops);
+  // "" and null mean none.
+  function plannedCrops(settings, savegameId) {
+    const out = {};
+    for (const [id, crop] of Object.entries((settings && settings.plannedCrops && settings.plannedCrops[savegameId]) || {})) {
+      if (crop) out[id] = crop;
+    }
+    return out;
+  }
+
+  // The settings patch that plans a crop on a field, or clears it ("").
+  function plannedPatch(savegameId, farmlandId, crop) {
+    return { plannedCrops: { [savegameId]: { [farmlandId]: crop || '' } } };
+  }
+
+  // A field carries a sown crop unless it is empty, cut or withered.
+  function sown(f) {
+    return !!f.fruitType && !f.cut && !f.withered;
+  }
+
+  // One marker per own field with a crop: the sown crop, else the planned
+  // one (planned: true), else the cut or withered crop.
+  function cropMarkers(fieldsData, playerReport, planned) {
     return ownFields(fieldsData, playerReport)
-      .filter(f => f.fruitType && f.cx != null && f.cz != null)
-      .map(f => ({
-        farmlandId: f.farmlandId, crop: f.fruitType.toLowerCase(), title: f.fruitTitle || f.fruitType,
-        state: stateKey(f), x: f.cx, z: f.cz, areaHa: f.playerMade ? f.area : f.fieldArea,
-      }));
+      .filter(f => f.cx != null && f.cz != null)
+      .map(f => {
+        const plan = !sown(f) && planned && planned[f.farmlandId];
+        const crop = plan || f.fruitType;
+        if (!crop) return null;
+        const m = {
+          farmlandId: f.farmlandId, crop: crop.toLowerCase(), title: plan ? crop : (f.fruitTitle || f.fruitType),
+          state: plan ? 'planned' : stateKey(f), x: f.cx, z: f.cz, areaHa: f.playerMade ? f.area : f.fieldArea,
+        };
+        if (plan) m.planned = true;
+        return m;
+      })
+      .filter(Boolean);
   }
 
   // A field's width on screen, taken as a square of its area, must hold the
@@ -61,9 +90,16 @@
   // The marker in a 32x32 box centred on (16,16): the rounded diamond Géraud
   // chose (white halo on the map, then the crop colour with a darker outline)
   // and the pictogram in a contrasting ink.
-  function markerMarkup(bg, ink, glyph, { halo = true } = {}) {
+  // A planned crop (not sown yet) is the same diamond in dashed outline of
+  // the crop colour, its pictogram faded in that colour.
+  function markerMarkup(bg, ink, glyph, { halo = true, planned = false } = {}) {
     const shape = (fill, stroke, width, extra = '') =>
       `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    if (planned) {
+      return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
+        + shape('none', bg, 1.8, ' stroke-dasharray="3 2"')
+        + `<g transform="translate(7 7) scale(0.75)" color="${bg}" fill="currentColor" opacity="0.55">${glyph}</g>`;
+    }
     return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shape(bg, darker(bg), 1.6)
       + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
@@ -77,7 +113,7 @@
     return { textDy: top + labelPx / 2, markerDy: top + labelPx + gapPx + markerPx / 2 };
   }
 
-  const api = { ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
+  const api = { plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

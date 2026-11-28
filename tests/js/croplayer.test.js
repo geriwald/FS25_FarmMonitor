@@ -149,3 +149,37 @@ test('Home: compact KPI tiles first, alerts, then the weather', () => {
   assert.ok(k < a && a < w, 'kpis, alerts, weather');
   assert.match(html, /\.kpi-card \{[^}]*min-height: 0;/);
 });
+
+// Planned crop per field (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md, amendment).
+test('plannedCrops reads settings.plannedCrops of the savegame, "" and null meaning none', () => {
+  const settings = { plannedCrops: { S: { 51: 'WHEAT', 52: '', 53: null }, T: { 51: 'OAT' } } };
+  assert.deepEqual(C.plannedCrops(settings, 'S'), { 51: 'WHEAT' });
+  assert.deepEqual(C.plannedCrops(null, 'S'), {});
+  assert.deepEqual(C.plannedPatch('S', 55, 'OAT'), { plannedCrops: { S: { 55: 'OAT' } } });
+  assert.deepEqual(C.plannedPatch('S', 55, null), { plannedCrops: { S: { 55: '' } } }, 'cleared as ""');
+});
+
+test('a planned crop shows on an empty, cut or withered field only, as a planned marker', () => {
+  const data = { fields: [
+    { id: '51', farmlandId: 51, owned: true, cx: 1, cz: 1, fieldArea: 0.56, fruitType: 'GRASS', cut: true },
+    { id: '52', farmlandId: 52, owned: true, cx: 2, cz: 2, fieldArea: 0.79, fruitType: 'MAIZE' },
+    { id: '57', farmlandId: 57, owned: true, cx: 3, cz: 3, fieldArea: 1, fruitType: '' },
+  ] };
+  const m = C.cropMarkers(data, null, { 51: 'WHEAT', 52: 'WHEAT', 57: 'OAT' });
+  const by = Object.fromEntries(m.map(x => [x.farmlandId, x]));
+  assert.equal(by[51].crop, 'wheat');
+  assert.equal(by[51].planned, true);
+  assert.equal(by[51].state, 'planned');
+  assert.equal(by[52].crop, 'maize', 'the sown crop wins');
+  assert.ok(!by[52].planned);
+  assert.equal(by[57].crop, 'oat');
+  assert.equal(by[57].planned, true);
+  assert.equal(C.cropMarkers(data, null).find(x => x.farmlandId === 57), undefined, 'empty, nothing planned: no marker');
+});
+
+test('the planned marker is the diamond in dashed outline, its glyph faded', () => {
+  const m = C.markerMarkup('#22c55e', '#000000', '<circle cx="12" cy="12" r="3"/>', { planned: true });
+  assert.match(m, /fill="none" stroke="#22c55e"[^>]*stroke-dasharray/);
+  assert.match(m, /opacity="0\.55"/);
+  assert.equal((m.match(/stroke-opacity="0\.85"/g) || []).length, 1, 'the white halo stays');
+});
