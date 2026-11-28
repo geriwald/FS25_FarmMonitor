@@ -96,3 +96,14 @@ test('legend entries carry no owner colour in brackets, in any language', () => 
     for (const [k, v] of Object.entries(items)) assert.doesNotMatch(v, /[(（]/, `${lang} ${k}: ${v}`);
   }
 });
+
+test('soil, PF and crop state sliders drive the paths\' own opacity, up to full at 100 %', () => {
+  for (const pat of [/id: 'soil-' \+ name, group: 'soil'[^\n]*intensity: true/, /id: name, group: 'pf'[^\n]*intensity: true/, /id: 'crop-state'[^\n]*intensity: true/])
+    assert.match(html, pat);
+  const apply = fn('applyMapLayers');
+  assert.match(apply, /el\.style\.setProperty\('--k', String\(MapLayers\.intensityFactor\(state\[l\.id\]\.opacity\)\)\)/);
+  assert.match(html, /const _intensity = base => `min\(1, calc\(\$\{base\} \* var\(--k, 1\)\)\)`;/);
+  assert.match(html, /paths\[i\]\.style\.fillOpacity = _intensity\(band\.opacity\);/);
+  assert.match(fn('_pfPath'), /p\.style\.fillOpacity = _intensity\(opacity\);/);
+  assert.match(fn('renderCropStateFill'), /path\.style\.fillOpacity = _intensity\(alpha\);/);
+});

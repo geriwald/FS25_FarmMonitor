@@ -15,6 +15,12 @@
       return byId.get(layer.id);
     }
 
+    // A layer drawn in see-through paths (intensity) starts its slider at 50 %,
+    // which is today's look; 100 % is full opacity (see intensityFactor).
+    function defaultOpacity(l) {
+      return l.intensity ? 0.5 : 1;
+    }
+
     function layers() {
       return [...byId.values()].sort((a, b) => a.order - b.order);
     }
@@ -23,7 +29,7 @@
 
     function defaults() {
       const s = {};
-      for (const l of layers()) s[l.id] = { on: !!l.defaultOn, opacity: 1 };
+      for (const l of layers()) s[l.id] = { on: !!l.defaultOn, opacity: defaultOpacity(l) };
       return s;
     }
 
@@ -41,14 +47,17 @@
         const l = byId.get(id);
         const writtenDefault = typeof e.d === 'boolean' ? e.d : (l.formerDefaultOn ?? !!l.defaultOn);
         if (typeof e.on === 'boolean' && e.on !== writtenDefault) s[id].on = e.on;
-        if (typeof e.opacity === 'number' && e.opacity >= 0 && e.opacity <= 1) s[id].opacity = e.opacity;
+        // Opacity likewise: an entry still at the default it was written with
+        // (od; 1 before od existed) follows the current default.
+        const writtenOpacity = typeof e.od === 'number' ? e.od : 1;
+        if (typeof e.opacity === 'number' && e.opacity >= 0 && e.opacity <= 1 && e.opacity !== writtenOpacity) s[id].opacity = e.opacity;
       }
       return s;
     }
 
     function saveState(state) {
       const out = {};
-      for (const l of layers()) if (state[l.id]) out[l.id] = { on: !!state[l.id].on, opacity: state[l.id].opacity ?? 1, d: !!l.defaultOn };
+      for (const l of layers()) if (state[l.id]) out[l.id] = { on: !!state[l.id].on, opacity: state[l.id].opacity ?? 1, d: !!l.defaultOn, od: defaultOpacity(l) };
       return JSON.stringify(out);
     }
 
@@ -116,6 +125,12 @@
     return { register, registerLegend, legendSheet, legendCard, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
+  // Slider of an intensity layer → factor on its paths' own opacity: 0 at 0 %,
+  // 1 (today's look) at 50 %, 4 at 100 % (capped at full opacity by the paths).
+  function intensityFactor(s) {
+    return s <= 0.5 ? s / 0.5 : 1 + (s - 0.5) / 0.5 * 3;
+  }
+
   // Order of the groups in the layer panel (spec map-layers-panel, decision 13).
   const GROUP_ORDER = ['land', 'soil', 'pf', 'icons', 'buildings', 'transport'];
 
@@ -142,7 +157,7 @@
     return !(fieldsVisible && hasField);
   }
 
-  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown, GROUP_ORDER };
+  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown, GROUP_ORDER, intensityFactor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapLayers = api;
 })(this);

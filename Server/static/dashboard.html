@@ -6978,7 +6978,7 @@ function renderSoilLayerData(name, layerData) {
       loop.map((p, j) => (j === 0 ? `M${p.x.toFixed(1)},${p.y.toFixed(1)}` : `L${p.x.toFixed(1)},${p.y.toFixed(1)}`)).join('') + 'Z'
     ).join(' ');
     paths[i].setAttribute('fill', color);
-    paths[i].setAttribute('fill-opacity', String(band.opacity));
+    paths[i].style.fillOpacity = _intensity(band.opacity);
     paths[i].setAttribute('d', d || '');
   });
 }
@@ -7258,12 +7258,15 @@ function _loopsToPath(loops) {
   ).join(' ');
 }
 
+// A path of an intensity layer: its own opacity times the layer slider's factor (--k), capped at 1.
+const _intensity = base => `min(1, calc(${base} * var(--k, 1)))`;
+
 function _pfPath(name, d, fill, opacity) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('fill-rule', 'evenodd');
   p.setAttribute('stroke', 'none');
   p.setAttribute('fill', fill);
-  p.setAttribute('fill-opacity', String(opacity));
+  p.style.fillOpacity = _intensity(opacity);
   p.setAttribute('d', d || '');
   p.dataset.pf = name;
   p.style.pointerEvents = 'none';
@@ -10303,10 +10306,11 @@ function applyMapLayers() {
   const state = _mapLayerStateNow();
   for (const l of mapLayers.layers()) {
     const vis = mapLayers.isVisible(state, l.id);
-    const op = l.opacity ? String(state[l.id].opacity) : '';
+    const op = l.opacity && !l.intensity ? String(state[l.id].opacity) : '';
     document.querySelectorAll(`#layer-${l.id}, [data-layer-of="${l.id}"]`).forEach(el => {
       el.style.display = vis ? '' : 'none';
       el.style.opacity = op;
+      if (l.intensity) el.style.setProperty('--k', String(MapLayers.intensityFactor(state[l.id].opacity)));
     });
     if (l.apply) l.apply(vis, state[l.id]);
   }
@@ -10394,14 +10398,14 @@ const _symSteps = colors => `<span class="legend-steps">${colors.map(c => `<span
 
 mapLayers.register({ id: 'background', group: 'land', order: 0, defaultOn: true, labelKey: 'map.layer.background', opacity: true });
 Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
-  id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true,
+  id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true, intensity: true,
   labelKey: SOIL_LAYER_META[name].labelKey,
   tipKey: SOIL_LAYER_META[name].tooltipKey,
   legend: () => _soilLegend(name),
   onToggle: on => setSoilLayerActive(name, on),
 }));
 Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
-  id: name, group: 'pf', order: 20 + i / 10, defaultOn: false, opacity: true,
+  id: name, group: 'pf', order: 20 + i / 10, defaultOn: false, opacity: true, intensity: true,
   labelKey: PF_LAYER_META[name].labelKey,
   available: () => pfState.available,
   legend: () => _pfLegend(name),
@@ -10428,7 +10432,11 @@ function renderCropStateFill(g, ctx) {
   const add = (d, field) => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
-    path.setAttribute('fill', LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null));
+    // The growth colour made opaque; its own alpha becomes the path's opacity, scaled by the layer's intensity.
+    const fill = LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null);
+    const alpha = +(fill.match(/,\s*([\d.]+)\)$/)?.[1] ?? 1);
+    path.setAttribute('fill', fill.replace(/,\s*[\d.]+\)$/, ',1)'));
+    path.style.fillOpacity = _intensity(alpha);
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', 'none');
     path.style.pointerEvents = 'none';
@@ -10451,7 +10459,7 @@ function renderCropStateFill(g, ctx) {
 }
 
 mapLayers.register({
-  id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, labelKey: 'map.layer.cropState',
+  id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropStateFill(g, ctx),
   legend: () => ({ sub: _layerName('crop-state'), lines: [
     [_symBar('linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))'), t('map.legendGrowing')], [_symBar('#f59e0b'), t('map.legendHarvestReady')],
