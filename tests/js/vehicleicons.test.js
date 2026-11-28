@@ -147,3 +147,27 @@ test('zooming refreshes which of badge or footprint shows', () => {
   assert.match(fn, /\.vehicle-badge/);
   assert.match(fn, /refreshVehicleMarkers\(\)/);
 });
+
+test('legendShape draws the family shape alone, inline-fill', () => {
+  for (const family of FAMILIES) {
+    const svg = V.legendShape(family);
+    assert.ok(!/<style|class=/.test(svg));
+    assert.match(svg, /^<svg [^>]*viewBox="0 0 32 32"/);
+  }
+  assert.match(V.legendShape('auto'), /<circle/);
+  assert.match(V.legendShape('trailer'), /<rect/);
+  assert.match(V.legendShape('tool'), /<polygon/);
+});
+
+test('with the real-size layer off, every vehicle keeps a function badge', () => {
+  // Layer off: applyFootprintVisibility hides every footprint, at every zoom.
+  const pins = [
+    { id: 't', rootId: 't', fpShown: false }, { id: 'm', rootId: 't', fpShown: false },
+    { id: 's', rootId: 't', fpShown: false }, { id: 'x', rootId: 'x', fpShown: false },
+  ];
+  const v = V.markerVisibility(pins);
+  for (const p of pins) {
+    const badge = p.id === p.rootId ? v.own[p.id] : (v.hitch[p.rootId] && v.hitchTool[p.id]);
+    assert.ok(badge, `${p.id} has no badge`);
+  }
+});

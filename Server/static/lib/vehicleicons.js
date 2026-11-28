@@ -149,6 +149,11 @@
       + `<g transform="translate(6.4 6.4) scale(0.8)">${glyphMarkup(GLYPHS[glyph] ? glyph : 'gear', d.fg)}</g>`;
   }
 
+  // The family shape alone (neutral grey), for the map legend.
+  function legendShape(family) {
+    return `<svg width="14" height="14" viewBox="0 0 32 32">${shapeMarkup(family, '#9ca3af', '#4b5563', 2)}</svg>`;
+  }
+
   // Screen-pixel centres of n attached tools behind a vehicle heading `rot`
   // (map convention: rot 0 points north, -y). First tool nearest.
   function hitchOffsets(rot, n) {
@@ -181,7 +186,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, hitchOffsets, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, legendShape, hitchOffsets, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
