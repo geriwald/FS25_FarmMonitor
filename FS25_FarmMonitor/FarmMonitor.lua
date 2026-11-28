@@ -32,6 +32,7 @@ FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
 FarmMonitor.hotspotsExported          = false
+FarmMonitor.buildingsSignature        = nil    -- sorted uniqueIds of the last buildings.json export
 FarmMonitor.vehicleCategoriesExported = false
 FarmMonitor.autoDriveMarkersExported  = false
 FarmMonitor.savegameName        = nil
@@ -289,6 +290,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.fruitTypes   = outputDir .. "fruitTypes.json"
     FarmMonitor.paths.mapMeta      = outputDir .. "mapMeta.json"
     FarmMonitor.paths.hotspots     = outputDir .. "hotspots.json"
+    FarmMonitor.paths.buildings    = outputDir .. "buildings.json"
     FarmMonitor.paths.vehicles     = outputDir .. "vehicles.json"
     FarmMonitor.paths.vehicleMeta       = outputDir .. "vehicleMeta.json"
     FarmMonitor.paths.vehicleCategories = outputDir .. "vehicleCategories.json"
@@ -438,6 +440,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
         FarmMonitor.hotspotsExported          = false
+        FarmMonitor.buildingsSignature        = nil
         FarmMonitor.vehicleCategoriesExported = false
         FarmMonitor.autoDriveLastMaxId        = 0
         FarmMonitor.autoDriveMarkerCache      = nil
@@ -533,6 +536,10 @@ function FarmMonitor:update(dt)
         FarmMonitor.hotspotsExported = true
     end
 
+    if FarmMonitor.buildingsSignature == nil then
+        FarmMonitor:exportBuildingsIfChanged()
+    end
+
     -- vehicleCategories: retry each tick until shop system is ready
     if not FarmMonitor.vehicleCategoriesExported then
         if FarmMonitor:exportVehicleCategories() then
@@ -555,6 +562,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.timer = 0
         t0 = perfOn and getTime() or nil
         FarmMonitor:collectAndSave()
+        FarmMonitor:exportBuildingsIfChanged()
         if perfOn then appendPerfLine("collect", getTime() - t0, dt) end
         heavyFrame = true
     end
@@ -1350,32 +1358,36 @@ end
 -- Hotspots  (written once per session)
 -- ---------------------------------------------------------------------------
 
+function FarmMonitor:placeableType(placeable)
+    if placeable.spec_sellingStation  ~= nil then return "SELLING_STATION"  end
+    if placeable.spec_productionPoint ~= nil then return "PRODUCTION_POINT" end
+    if placeable.spec_shopConfiguration ~= nil then return "SHOP"           end
+    if placeable.spec_fuelStation     ~= nil then return "FUEL"             end
+    if placeable.spec_beehivePalletSpawner ~= nil then return "BEE"         end
+    if placeable.spec_husbandry       ~= nil then
+        return FarmMonitor:getAnimalType(placeable)
+    end
+    return "MISC"
+end
+
+function FarmMonitor:hotspotWorldPosition(hotspot)
+    local x, z = hotspot.worldX, hotspot.worldZ
+    if (x == nil or z == nil) and hotspot.getWorldPosition ~= nil then
+        local ok, wx, _, wz = pcall(hotspot.getWorldPosition, hotspot)
+        if ok then x, z = wx, wz end
+    end
+    return x, z
+end
+
 function FarmMonitor:exportHotspots()
     local ok, err = pcall(function()
         local result = FarmMonitor.arr()
 
-        local function placeableType(placeable)
-            if placeable.spec_sellingStation  ~= nil then return "SELLING_STATION"  end
-            if placeable.spec_productionPoint ~= nil then return "PRODUCTION_POINT" end
-            if placeable.spec_shopConfiguration ~= nil then return "SHOP"           end
-            if placeable.spec_fuelStation     ~= nil then return "FUEL"             end
-            if placeable.spec_beehivePalletSpawner ~= nil then return "BEE"         end
-            if placeable.spec_husbandry       ~= nil then
-                return FarmMonitor:getAnimalType(placeable)
-            end
-            return "MISC"
-        end
-
         for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
             if placeable.spec_hotspots ~= nil and placeable.spec_hotspots.mapHotspots ~= nil then
-                local pType = placeableType(placeable)
+                local pType = FarmMonitor:placeableType(placeable)
                 for _, hotspot in pairs(placeable.spec_hotspots.mapHotspots) do
-                    local x = hotspot.worldX
-                    local z = hotspot.worldZ
-                    if (x == nil or z == nil) and hotspot.getWorldPosition ~= nil then
-                        local ok2, wx, _, wz = pcall(hotspot.getWorldPosition, hotspot)
-                        if ok2 then x, z = wx, wz end
-                    end
+                    local x, z = FarmMonitor:hotspotWorldPosition(hotspot)
                     if x ~= nil and z ~= nil then
                         table.insert(result, FarmMonitor.obj(
                             "name", FarmMonitor:placeableName(placeable),
@@ -1396,6 +1408,141 @@ function FarmMonitor:exportHotspots()
     end)
     if not ok then
         print("[FarmMonitor] ERROR writing hotspots.json: " .. tostring(err))
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Building footprints  (spec: docs/specs/2026-11-28-map-buildings-design.md)
+-- ---------------------------------------------------------------------------
+
+local function r1(v) return MathUtil.round(v * 10) / 10 end
+
+-- Corners of a start/width/height area: start, start+width,
+-- start+width+height, start+height (width and height are world points).
+function FarmMonitor.quadFromStartWidthHeight(sx, sz, wx, wz, hx, hz)
+    return { r1(sx), r1(sz), r1(wx), r1(wz), r1(wx + hx - sx), r1(wz + hz - sz), r1(hx), r1(hz) }
+end
+
+local function startWidthHeightQuads(areas, out, seen)
+    for _, area in ipairs(areas or {}) do
+        if entityExists(area.start) and entityExists(area.width) and entityExists(area.height) then
+            local sx, _, sz = getWorldTranslation(area.start)
+            local wx, _, wz = getWorldTranslation(area.width)
+            local hx, _, hz = getWorldTranslation(area.height)
+            local quad = FarmMonitor.quadFromStartWidthHeight(sx, sz, wx, wz, hx, hz)
+            local key = table.concat(quad, ",")
+            if not seen[key] then
+                seen[key] = true
+                out[#out + 1] = quad
+            end
+        end
+    end
+end
+
+-- Areas given by a start node and an end node expressed in the start node's
+-- local space (placement test areas, tip-occlusion areas).
+local function startEndQuads(areas, out)
+    for _, area in ipairs(areas or {}) do
+        if area.startNode == nil and area.endNode == nil and not FarmMonitor.loggedAreaShape then
+            FarmMonitor.loggedAreaShape = true
+            local keys = {}
+            for k in pairs(area) do keys[#keys + 1] = tostring(k) end
+            print("[FarmMonitor] buildings: unexpected area fields: " .. table.concat(keys, ", "))
+        end
+        if entityExists(area.startNode) and entityExists(area.endNode) then
+            local ex, _, ez = getTranslation(area.endNode)
+            local x1, _, z1 = localToWorld(area.startNode, 0, 0, 0)
+            local x2, _, z2 = localToWorld(area.startNode, ex, 0, 0)
+            local x3, _, z3 = localToWorld(area.startNode, ex, 0, ez)
+            local x4, _, z4 = localToWorld(area.startNode, 0, 0, ez)
+            out[#out + 1] = { r1(x1), r1(z1), r1(x2), r1(z2), r1(x3), r1(z3), r1(x4), r1(z4) }
+        end
+    end
+end
+
+-- Footprint of a placeable: clear and level areas, else test areas, else
+-- tip-occlusion areas. Returns the list of quads and its source.
+function FarmMonitor:placeableAreas(placeable)
+    local quads, seen = FarmMonitor.arr(), {}
+    if placeable.spec_clearAreas ~= nil then
+        startWidthHeightQuads(placeable.spec_clearAreas.areas, quads, seen)
+    end
+    if placeable.spec_leveling ~= nil then
+        startWidthHeightQuads(placeable.spec_leveling.levelAreas, quads, seen)
+    end
+    if #quads > 0 then return quads, "clearLevel" end
+
+    if placeable.spec_placement ~= nil then
+        startEndQuads(placeable.spec_placement.testAreas, quads)
+    end
+    if #quads > 0 then return quads, "test" end
+
+    if placeable.spec_tipOcclusionAreas ~= nil then
+        startEndQuads(placeable.spec_tipOcclusionAreas.areas, quads)
+    end
+    if #quads > 0 then return quads, "tipOcclusion" end
+    return quads, "none"
+end
+
+function FarmMonitor:collectBuildings()
+    local result = FarmMonitor.arr()
+    for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
+        if placeable.spec_fence == nil then
+            local ok, areas, source = pcall(FarmMonitor.placeableAreas, FarmMonitor, placeable)
+            if not ok then areas, source = FarmMonitor.arr(), "none" end
+
+            local x, z
+            if source == "none" and placeable.spec_hotspots ~= nil then
+                for _, hotspot in pairs(placeable.spec_hotspots.mapHotspots or {}) do
+                    x, z = FarmMonitor:hotspotWorldPosition(hotspot)
+                    if x ~= nil then break end
+                end
+            end
+            if x == nil and placeable.rootNode ~= nil then
+                local wx, _, wz = getWorldTranslation(placeable.rootNode)
+                x, z = wx, wz
+            end
+
+            result[#result + 1] = FarmMonitor.obj(
+                "uniqueId",  tostring(placeable.uniqueId),
+                "name",      FarmMonitor:placeableName(placeable),
+                "type",      FarmMonitor:placeableType(placeable),
+                "farmId",    placeable.getOwnerFarmId and placeable:getOwnerFarmId() or 0,
+                "preplaced", placeable.isPreplaced == true,
+                "source",    source,
+                "x",         x and r1(x) or nil,
+                "z",         z and r1(z) or nil,
+                "areas",     areas
+            )
+        end
+    end
+    table.sort(result, function(a, b) return a.uniqueId < b.uniqueId end)
+    return result
+end
+
+-- Writes buildings.json when the set of placeables differs from the last
+-- export (first call of the session, building placed or sold).
+function FarmMonitor:exportBuildingsIfChanged()
+    local ids = {}
+    for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
+        ids[#ids + 1] = tostring(placeable.uniqueId)
+    end
+    table.sort(ids)
+    local signature = table.concat(ids, "|")
+    if signature == FarmMonitor.buildingsSignature then return end
+    FarmMonitor.buildingsSignature = signature
+
+    local ok, err = pcall(function()
+        local buildings = FarmMonitor:collectBuildings()
+        FarmMonitor:writeJSON(FarmMonitor.paths.buildings, FarmMonitor.obj(
+            "savegameId",   FarmMonitor.savegameId,
+            "playerFarmId", g_currentMission:getFarmId(),
+            "buildings",    buildings
+        ))
+        print("[FarmMonitor] buildings.json written (" .. #buildings .. " entries)")
+    end)
+    if not ok then
+        print("[FarmMonitor] ERROR writing buildings.json: " .. tostring(err))
     end
 end
 
