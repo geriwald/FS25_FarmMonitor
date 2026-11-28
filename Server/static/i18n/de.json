@@ -26,6 +26,7 @@
     "on": "EIN"
   },
   "settings": {
+    "alertSalesTitle": "Warnschwellen – Verkauf",
     "alertSellNow": "Warnungen „Jetzt verkaufen“ (Waren)",
     "autonomy": "Verbleibende Vorratstage",
     "autonomyHint": "Futter, Wasser und Stroh laut Tierbericht",

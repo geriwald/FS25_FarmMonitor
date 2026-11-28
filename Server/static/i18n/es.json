@@ -26,6 +26,7 @@
     "on": "ACTIVADA"
   },
   "settings": {
+    "alertSalesTitle": "Umbrales de alerta – ventas",
     "alertSellNow": "Alertas «Vender ahora» (Mercancías)",
     "autonomy": "Días de suministro restantes",
     "autonomyHint": "Comida, agua y paja, según el informe de animales",

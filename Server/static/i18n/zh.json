@@ -26,6 +26,7 @@
     "on": "开"
   },
   "settings": {
+    "alertSalesTitle": "提醒阈值 – 销售",
     "alertSellNow": "“立即出售”提醒（商品）",
     "autonomy": "剩余供应天数",
     "autonomyHint": "来自动物报告的饲料、水和稻草",

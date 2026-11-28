@@ -26,6 +26,7 @@
     "on": "PORNIT"
   },
   "settings": {
+    "alertSalesTitle": "Praguri de alertă – vânzări",
     "alertSellNow": "Alerte „Vinde acum” (Mărfuri)",
     "autonomy": "Zile de aprovizionare rămase",
     "autonomyHint": "Hrană, apă și paie, din raportul animalelor",

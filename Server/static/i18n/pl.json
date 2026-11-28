@@ -26,6 +26,7 @@
     "on": "WŁ."
   },
   "settings": {
+    "alertSalesTitle": "Progi alertów – sprzedaż",
     "alertSellNow": "Alerty „Sprzedaj teraz” (Towary)",
     "autonomy": "Pozostałe dni zapasów",
     "autonomyHint": "Pasza, woda i słoma według raportu zwierząt",

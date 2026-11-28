@@ -26,6 +26,7 @@
     "on": "ZAP"
   },
   "settings": {
+    "alertSalesTitle": "Prahy upozornění – prodej",
     "alertSellNow": "Upozornění „Prodat nyní“ (Zboží)",
     "autonomy": "Zbývající dny zásob",
     "autonomyHint": "Krmivo, voda a sláma podle hlášení o zvířatech",

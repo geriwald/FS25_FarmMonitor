@@ -26,6 +26,7 @@
     "on": "LIGADA"
   },
   "settings": {
+    "alertSalesTitle": "Limites de alerta – vendas",
     "alertSellNow": "Alertas «Vender agora» (Mercadorias)",
     "autonomy": "Dias de abastecimento restantes",
     "autonomyHint": "Alimento, água e palha, segundo o relatório dos animais",

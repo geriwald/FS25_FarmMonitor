@@ -26,6 +26,7 @@
     "on": "BE"
   },
   "settings": {
+    "alertSalesTitle": "Riasztási küszöbök – eladás",
     "alertSellNow": "„Add el most” riasztások (Áruk)",
     "autonomy": "Hátralévő ellátási napok",
     "autonomyHint": "Takarmány, víz és szalma az állatjelentés alapján",

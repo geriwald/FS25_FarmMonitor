@@ -26,6 +26,7 @@
     "on": "AAN"
   },
   "settings": {
+    "alertSalesTitle": "Waarschuwingsdrempels – verkoop",
     "alertSellNow": "Meldingen „Nu verkopen” (Goederen)",
     "autonomy": "Resterende voorraaddagen",
     "autonomyHint": "Voer, water en stro, uit het dierenrapport",

@@ -26,6 +26,7 @@
     "on": "ON"
   },
   "settings": {
+    "alertSalesTitle": "Alert thresholds – sales",
     "alertSellNow": "“Sell now” alerts (Goods)",
     "autonomy": "Days of supply left",
     "autonomyHint": "Food, water and straw, from the animals report",

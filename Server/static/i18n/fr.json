@@ -26,6 +26,7 @@
     "on": "ACTIVÉE"
   },
   "settings": {
+    "alertSalesTitle": "Seuils d’alerte – ventes",
     "alertSellNow": "Alertes « vendre maintenant » (Marchandises)",
     "autonomy": "Jours de stock restants",
     "autonomyHint": "Nourriture, eau et paille, d’après le rapport animaux",

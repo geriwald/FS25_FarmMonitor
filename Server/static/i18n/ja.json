@@ -26,6 +26,7 @@
     "on": "オン"
   },
   "settings": {
+    "alertSalesTitle": "アラートのしきい値 – 販売",
     "alertSellNow": "「今すぐ売却」アラート（商品）",
     "autonomy": "残りの供給日数",
     "autonomyHint": "動物レポートによる飼料・水・わら",

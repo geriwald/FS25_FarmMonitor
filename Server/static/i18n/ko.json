@@ -26,6 +26,7 @@
     "on": "켜짐"
   },
   "settings": {
+    "alertSalesTitle": "알림 기준 – 판매",
     "alertSellNow": "\"지금 판매\" 알림 (상품)",
     "autonomy": "남은 공급 일수",
     "autonomyHint": "동물 보고서 기준 사료, 물, 짚",

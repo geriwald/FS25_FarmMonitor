@@ -26,6 +26,7 @@
     "on": "AÇIK"
   },
   "settings": {
+    "alertSalesTitle": "Uyarı eşikleri – satış",
     "alertSellNow": "“Şimdi sat” uyarıları (Mallar)",
     "autonomy": "Kalan tedarik günü",
     "autonomyHint": "Hayvan raporuna göre yem, su ve saman",
