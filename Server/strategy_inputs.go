@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 type gameFillType struct {
@@ -171,13 +172,45 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 	return out
 }
 
+// The selling price multiplier per difficulty and the base game's harvest
+// multiplier at full care, read in strategyDebug.json on 2026-11-28:
+// EconomyManager.PRICE_MULTIPLIER {3, 1.8, 1}; getHarvestScaleMultiplier
+// with every care factor at 1 gives 2.0 (1 + the mission's ratios: spray
+// 0.45, plough 0.15, lime 0.15, weeds 0.20, stubble 0.025, roller 0.025).
+// EconomyManager.COST_MULTIPLIER {0.4, 0.7, 1} exists but does not touch
+// shop purchases: a 2,000 l fertiliser IBC costs 3,200 € on easy, the base
+// 1.60 €/l (measured in game by Géraud on 2026-11-28), so inputs keep their
+// base price.
+var priceMultiplierByDifficulty = map[string]float64{"EASY": 3, "NORMAL": 1.8, "HARD": 1}
+
+const gameCareMultiplier = 2.0
+
+// priceMultiplierFromSavegame reads the economic difficulty of a savegame
+// (careerSavegame.xml) and returns its selling price multiplier.
+func priceMultiplierFromSavegame(saveDir string) (float64, bool) {
+	raw, err := os.ReadFile(filepath.Join(saveDir, "careerSavegame.xml"))
+	if err != nil {
+		return 0, false
+	}
+	var doc struct {
+		Difficulty string `xml:"settings>economicDifficulty"`
+	}
+	if xml.Unmarshal(raw, &doc) != nil {
+		return 0, false
+	}
+	m, ok := priceMultiplierByDifficulty[strings.ToUpper(strings.TrimSpace(doc.Difficulty))]
+	return m, ok
+}
+
 var errNoGameFolder = errors.New("strategy needs the game folder (start with -game <install folder>)")
 
 type strategyResponse struct {
 	SavegameID             string          `json:"savegameId"`
 	PriceMultiplier        float64         `json:"priceMultiplier"`
 	PriceMultiplierKnown   bool            `json:"priceMultiplierKnown"`
+	CareMultiplier         float64         `json:"careMultiplier"`
 	CareMultiplierMeasured bool            `json:"careMultiplierMeasured"`
+	CostMultiplier         float64         `json:"costMultiplier"`
 	CostMultiplierMeasured bool            `json:"costMultiplierMeasured"`
 	FleetKnown             bool            `json:"fleetKnown"`
 	Fields                 []strategyField `json:"fields"`
@@ -227,10 +260,16 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 	for _, g := range goods.Goods {
 		gm = append(gm, goodsMaxPrice{g.FillType, g.MaxPrice})
 	}
-	mult, known := priceMultiplierFromGoods(gm, fts)
+	// The savegame's difficulty gives the price multiplier; goods.json is
+	// the fallback. Inputs keep their base price (verified in game).
+	cost, costKnown := 1.0, true
+	mult, known := priceMultiplierFromSavegame(store.savegameDir())
 	if !known {
-		mult = 1
+		if mult, known = priceMultiplierFromGoods(gm, fts); !known {
+			mult = 1
+		}
 	}
+	care := gameCareMultiplier
 
 	reqs := pf.Requirements
 	if len(reqs) == 0 {
@@ -243,7 +282,7 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 	in := strategyInputs{
 		SeedPrice: fts["SEEDS"].PricePerLiter, FertilizerPrice: fts["FERTILIZER"].PricePerLiter,
 		FertilizerNPerLiter: pf.NShare["FERTILIZER"] * fts["FERTILIZER"].MassPerLiter,
-		LimePrice:           fts["LIME"].PricePerLiter, PriceMultiplier: mult, CostMultiplier: 1, Requirements: reqs,
+		LimePrice:           fts["LIME"].PricePerLiter, PriceMultiplier: mult, CostMultiplier: cost, CareMultiplier: &care, Requirements: reqs,
 	}
 
 	fields := snap.fields
@@ -270,7 +309,8 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 		}
 	}
 	resp = strategyResponse{SavegameID: snap.savegameID, PriceMultiplier: mult, PriceMultiplierKnown: known,
-		CareMultiplierMeasured: rep.CareMultiplierMeasured, FleetKnown: fleetKnown, Fields: rep.Fields}
+		CareMultiplier: care, CareMultiplierMeasured: rep.CareMultiplierMeasured,
+		CostMultiplier: cost, CostMultiplierMeasured: costKnown, FleetKnown: fleetKnown, Fields: rep.Fields}
 	return resp, nil
 }
 

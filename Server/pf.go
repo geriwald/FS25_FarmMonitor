@@ -591,6 +591,15 @@ func (s *pfStore) mapMod() *modFS {
 	return m
 }
 
+// savegameDir is the current savegame's folder on this host, or "".
+func (s *pfStore) savegameDir() string {
+	var meta pfMapMeta
+	if pfReadJSON(filepath.Join(s.dataDir, "mapMeta.json"), &meta) != nil {
+		return ""
+	}
+	return s.hostPath(meta.SavegameDir)
+}
+
 func (s *pfStore) hostPath(p string) string {
 	if h := wineToHostPath(p, s.dataDir); h != "" {
 		return h

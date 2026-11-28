@@ -120,15 +120,17 @@ func TestStrategyEndpoint(t *testing.T) {
 	store.gameDir = game
 	var body struct {
 		PriceMultiplier        float64         `json:"priceMultiplier"`
+		CareMultiplier         float64         `json:"careMultiplier"`
 		CareMultiplierMeasured bool            `json:"careMultiplierMeasured"`
+		CostMultiplier         float64         `json:"costMultiplier"`
 		Fields                 []strategyField `json:"fields"`
 	}
 	code := getJSON(t, handleStrategy(store), &body)
 	if code != 200 || len(body.Fields) != 1 || body.Fields[0].FarmlandID != 1 || len(body.Fields[0].Crops) != 1 {
 		t.Fatalf("status %d, body %+v", code, body)
 	}
-	if math.Abs(body.PriceMultiplier-3) > 1e-3 || body.CareMultiplierMeasured {
-		t.Errorf("price multiplier %v, care measured %v", body.PriceMultiplier, body.CareMultiplierMeasured)
+	if math.Abs(body.PriceMultiplier-3) > 1e-3 || !body.CareMultiplierMeasured || body.CareMultiplier != 2 || body.CostMultiplier != 1 {
+		t.Errorf("price multiplier %v (from goods), care %v measured %v, cost %v", body.PriceMultiplier, body.CareMultiplier, body.CareMultiplierMeasured, body.CostMultiplier)
 	}
 	w := body.Fields[0].Crops[0]
 	// Field A: soil type 1 on its left half, type 3 on its right half (synthMaps).
@@ -167,5 +169,75 @@ func TestStrategyEndpointMarksEquipment(t *testing.T) {
 	}
 	if len(e.Harvest.Categories) != 1 || e.Harvest.Categories[0] != "GRAINHEADER" {
 		t.Errorf("harvest categories = %v", e.Harvest.Categories)
+	}
+}
+
+// The selling price multiplier comes from the savegame's difficulty, with
+// the game's table read in strategyDebug.json on 2026-11-28
+// (EconomyManager.PRICE_MULTIPLIER {3, 1.8, 1}).
+func TestPriceMultiplierFromCareerSavegame(t *testing.T) {
+	for _, c := range []struct {
+		xml   string
+		price float64
+		ok    bool
+	}{
+		{`<careerSavegame><settings><economicDifficulty>EASY</economicDifficulty></settings></careerSavegame>`, 3, true},
+		{`<careerSavegame><settings><economicDifficulty>NORMAL</economicDifficulty></settings></careerSavegame>`, 1.8, true},
+		{`<careerSavegame><settings><economicDifficulty>HARD</economicDifficulty></settings></careerSavegame>`, 1, true},
+		{`<careerSavegame><settings/></careerSavegame>`, 0, false},
+	} {
+		dir := t.TempDir()
+		os.WriteFile(filepath.Join(dir, "careerSavegame.xml"), []byte(c.xml), 0644)
+		if price, ok := priceMultiplierFromSavegame(dir); price != c.price || ok != c.ok {
+			t.Errorf("%s: price %v ok %v", c.xml, price, ok)
+		}
+	}
+	if _, ok := priceMultiplierFromSavegame(t.TempDir()); ok {
+		t.Error("no careerSavegame.xml must not be ok")
+	}
+}
+
+// The base game's harvest multiplier at full care: 1 + the mission's ratios
+// (spray 0.45, plough 0.15, lime 0.15, weeds 0.20, stubble 0.025, roller
+// 0.025), read as 2.0 in strategyDebug.json.
+func TestGameCareMultiplier(t *testing.T) {
+	if gameCareMultiplier != 2.0 {
+		t.Errorf("care multiplier = %v, want 2.0", gameCareMultiplier)
+	}
+}
+
+// On easy the shop sells inputs at their base price: Géraud's 2,000 l
+// fertiliser IBC cost 3,200 € (1.60 €/l) on 2026-11-28. The savegame's
+// difficulty sets the selling price multiplier, and wins over goods.json.
+func TestStrategyInputsAtBasePriceOnEasy(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	mods := filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods")
+	writeZip(t, filepath.Join(mods, "FS25_precisionFarming.zip"), map[string]string{"PrecisionFarming.xml": synthPFStrategyXML})
+	game := t.TempDir()
+	os.MkdirAll(filepath.Join(game, "data", "maps"), 0755)
+	os.WriteFile(filepath.Join(game, "data", "maps", "maps_fillTypes.xml"), []byte(synthFillTypesXML), 0644)
+	os.WriteFile(filepath.Join(dir, "fruitTypes.json"), []byte(`{"fruitTypes":[{"name":"WHEAT","literPerSqm":0.89,"seedUsagePerSqm":0.0308,"allowsSeeding":true}]}`), 0644)
+	os.WriteFile(filepath.Join(dir, "goods.json"), []byte(`{"goods":[{"fillType":"WHEAT","maxPrice":1.22331}]}`), 0644)
+	store := newPFStore(dir, mods)
+	store.gameDir = game
+	os.WriteFile(filepath.Join(store.savegameDir(), "careerSavegame.xml"), []byte(`<careerSavegame><settings><economicDifficulty>NORMAL</economicDifficulty></settings></careerSavegame>`), 0644)
+
+	fts, _ := parseGameFillTypes([]byte(synthFillTypesXML))
+	if got := 2000 * fts["FERTILIZER"].PricePerLiter; math.Abs(got-3200) > 1e-6 {
+		t.Fatalf("2,000 l of fertiliser = %v €, want 3,200 €", got)
+	}
+	var body struct {
+		PriceMultiplier float64         `json:"priceMultiplier"`
+		Fields          []strategyField `json:"fields"`
+	}
+	if code := getJSON(t, handleStrategy(store), &body); code != 200 {
+		t.Fatalf("status %d", code)
+	}
+	if body.PriceMultiplier != 1.8 {
+		t.Errorf("price multiplier %v, want 1.8 from the savegame", body.PriceMultiplier)
+	}
+	// Seeds at their base price: 0.0308 l/m² x 10,000 x 0.90 €/l.
+	if w := body.Fields[0].Crops[0]; math.Abs(w.SeedCostPerHa-277.2) > 0.01 {
+		t.Errorf("seed cost %v €/ha, want 277.2 at the base price", w.SeedCostPerHa)
 	}
 }
