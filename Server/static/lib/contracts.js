@@ -37,7 +37,19 @@
   // One-way trip to the field, or null when a position is unknown.
   function travel(c) {
     if (!c || !c.travelKnown || c.travelKm == null) return null;
-    return { km: c.travelKm.toFixed(1), min: Math.round((c.travelHours || 0) * 60) };
+    return {
+      km: c.travelKm.toFixed(1), min: Math.round((c.travelHours || 0) * 60),
+      source: c.travelSource || 'estimated', offNetwork: c.travelNote === 'off network',
+    };
+  }
+
+  // The travel sentence of the assumptions note (contracts spec, version 3):
+  // on the road network with a measured or an assumed detour, or straight.
+  function travelAssumption(report) {
+    const key = !report.roadNetwork ? 'contracts.travelStraight'
+      : report.detourMeasured ? 'contracts.travelRoadMeasured' : 'contracts.travelRoadAssumed';
+    const detour = String(Math.round(report.detourFactor * 100) / 100);
+    return { key, vars: { detour, trips: report.detourTrips, speed: report.roadSpeedKmh, maxOffRoad: report.maxOffRoadM } };
   }
 
   // The assumed factors behind every work and travel time.
@@ -45,7 +57,7 @@
     return { pct: efficiencyPct(report), detour: report.detourFactor, speed: report.roadSpeedKmh };
   }
 
-  const api = { splitHours, splitDays, rows, typeKey, efficiencyPct, travel, assumptions };
+  const api = { splitHours, splitDays, rows, typeKey, efficiencyPct, travel, travelAssumption, assumptions };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmContracts = api;
 })(this);

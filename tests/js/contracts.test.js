@@ -41,9 +41,27 @@ test('efficiencyPct shows the assumed field efficiency as a percentage', () => {
 });
 
 test('travel gives the one-way distance, or null when a position is unknown', () => {
-  assert.deepEqual(C.travel({ travelKnown: true, travelKm: 1.074487, travelHours: 0.035816 }), { km: '1.1', min: 2 });
+  assert.deepEqual(C.travel({ travelKnown: true, travelKm: 1.074487, travelHours: 0.035816 }), { km: '1.1', min: 2, source: 'estimated', offNetwork: false });
   assert.equal(C.travel({ travelKnown: false, travelKm: null }), null);
   assert.equal(C.travel({}), null);
+});
+
+test('travel says whether the distance follows the road or is estimated', () => {
+  const road = C.travel({ travelKnown: true, travelKm: 1.255, travelHours: 0.0418, travelSource: 'road' });
+  assert.equal(road.source, 'road');
+  assert.equal(road.offNetwork, false);
+  const off = C.travel({ travelKnown: true, travelKm: 1, travelHours: 0.03, travelSource: 'estimated', travelNote: 'off network' });
+  assert.equal(off.source, 'estimated');
+  assert.equal(off.offNetwork, true);
+});
+
+test('the travel assumption names the measured detour, the assumed one, or the straight line', () => {
+  const base = { fieldEfficiency: 0.75, roadSpeedKmh: 30, maxOffRoadM: 750 };
+  assert.deepEqual(C.travelAssumption({ ...base, roadNetwork: true, detourFactor: 1.49287, detourMeasured: true, detourTrips: 36 }),
+    { key: 'contracts.travelRoadMeasured', vars: { detour: '1.49', trips: 36, speed: 30, maxOffRoad: 750 } });
+  assert.equal(C.travelAssumption({ ...base, roadNetwork: true, detourFactor: 1.3, detourMeasured: false, detourTrips: 1 }).key, 'contracts.travelRoadAssumed');
+  assert.deepEqual(C.travelAssumption({ ...base, roadNetwork: false, detourFactor: 1.3 }),
+    { key: 'contracts.travelStraight', vars: { detour: '1.3', trips: undefined, speed: 30, maxOffRoad: 750 } });
 });
 
 test('assumptions lists every assumed factor of the report', () => {

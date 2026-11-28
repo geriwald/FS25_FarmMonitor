@@ -94,3 +94,9 @@ Straight lines miss rivers and mountain roads. The AI workers' road network, exp
 - Field 8 on the Alps fixture with the real `aiRoads.json`: 1,255.157 m with the 1.3 factor on the legs off the road, the value an independent Python Dijkstra on the same rules gives.
 - Measured detour, by hand: three fields at ratios 1.414, 1 and 1.4 give the median 1.4; two fields keep 1.3.
 - Traffic: a map spline, a traffic spline and a map spline end to end give a 700 m road trip.
+
+## Decisions taken during implementation
+
+- **2026-11-28, version 3, measured detour.** The detour factor for legs off the road and for the fallback is measured on the current map: the median, over the fields the road reaches from the farm (mean position of the farm's machines), of the network path over the straight line between its two ends. Below 3 measurable trips the 1.3 assumption stays. On the Alps fixture: × 1.492868 over 36 trips, confirmed by an independent Python oracle; field 8's cultivation contract goes from 16,583.35 €/h (version 2, 1.074 km) to 16,264.49 €/h (1.266 km by road).
+- **2026-11-28, version 3, traffic splines in the routing graph.** Without them the AI splines form 40 separate parts and no test contract is routable; with them, 5 parts and 8 of 8. The graph is undirected.
+- **2026-11-28, version 3, cost.** A report computes the 36 measuring trips and each contract's route on request, about 1.5 s on the Alps fixture. Caching the network per `aiRoads.json` is left for later if the view feels slow.

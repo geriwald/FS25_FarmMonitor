@@ -123,14 +123,26 @@ func TestContractTravelField8OnTheRealNetwork(t *testing.T) {
 	if !ok || math.Abs(m-1255.157424) > 1e-3 {
 		t.Fatalf("field 8 road distance = %v (ok %v), want 1255.157424", m, ok)
 	}
+	// Measured detour and the field 8 contract, from the same independent
+	// Python oracle: median 1.492868 over 36 trips from the farm; the trip
+	// is (2.38 + 55.1) m × 1.492868 off the road plus the network path,
+	// 1.266244 km, 0.042208 h at 30 km/h; 5406.56 € over 0.290207 h of work
+	// plus travel gives 16,264.49 €/h (16,583.35 with version 2).
 	rep := buildContractReport(in)
-	if !rep.DetourMeasured || rep.DetourTrips < 3 {
-		t.Fatalf("detour measured %v on %d trips, want measured on at least 3", rep.DetourMeasured, rep.DetourTrips)
+	if !rep.DetourMeasured || rep.DetourTrips != 36 || math.Abs(rep.DetourFactor-1.492868) > 1e-6 {
+		t.Fatalf("detour %v measured %v on %d trips, want 1.492868 on 36", rep.DetourFactor, rep.DetourMeasured, rep.DetourTrips)
 	}
+	var c contractRow
 	for _, r := range rep.Contracts {
-		if r.FarmlandID == 8 && r.TravelSource != "road" {
-			t.Errorf("field 8 source %q, want road", r.TravelSource)
+		if r.FarmlandID == 8 {
+			c = r
 		}
+	}
+	if c.TravelSource != "road" || math.Abs(*c.TravelKm-1.266244) > 1e-5 {
+		t.Fatalf("field 8: source %q, %v km, want road and 1.266244", c.TravelSource, *c.TravelKm)
+	}
+	if math.Abs(*c.EurPerHour-16264.49) > 0.05 {
+		t.Errorf("field 8 €/h = %v, want 16264.49", *c.EurPerHour)
 	}
 }
 
