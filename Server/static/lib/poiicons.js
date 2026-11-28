@@ -36,7 +36,7 @@
   // round head of the pin).
   function pinSvg(type, size, picto) {
     const { color } = KINDS[kindOf(type)];
-    const head = (picto || '').replace(/^<svg\b/, '<svg x="8" y="7.5" width="16" height="16"');
+    const head = (picto || '').replace(/^<svg\b/, '<svg x="7" y="6.5" width="18" height="18"');
     return `<svg width="${size}" height="${(size * VB_H / VB_W).toFixed(2)}" viewBox="0 -1 ${VB_W} ${VB_H}" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
       + `<path d="${PIN}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-opacity="0.85"/>`
       + `<path d="${PIN}" fill="${color}" stroke="${darker(color)}" stroke-width="1.6"/>`
