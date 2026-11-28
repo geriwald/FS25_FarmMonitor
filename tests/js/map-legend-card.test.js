@@ -35,7 +35,7 @@ test('the card reads the registry, visible and available layers only', () => {
 
 test('the card follows every switch, the colour-blind toggle and the PF bands', () => {
   assert.match(fn('buildMapLayersPanel'), /refreshMapLegend\(\)/);
-  assert.match(fn('setColorBlind'), /refreshMapLegend\(\)/);
+  assert.match(fn('applyColorBlind'), /refreshMapLegend\(\)/);
   assert.match(fn('renderPFLayer'), /refreshMapLegend\(\)/);
 });
 

@@ -68,7 +68,12 @@
       }
       if (spec.mode === 'secret' && !values[id]) return;
       const patch = {};
-      for (const [fid, f] of members) setPath(patch, f.key, values[fid]);
+      // toPatch: a field whose value maps to another shape (e.g. "clear the
+      // key" saves an empty key).
+      for (const [fid, f] of members) {
+        if (f.toPatch) Object.assign(patch, merge(patch, f.toPatch(values[fid])));
+        else setPath(patch, f.key, values[fid]);
+      }
       const target = spec.target || 'settings';
       const dedupKey = spec.group ? 'group:' + spec.group.name : id;
       const sig = target + JSON.stringify(patch);
@@ -79,6 +84,7 @@
           await save(target, patch);
           for (const [fid] of members) onStatus(fid, 'saved');
           if (spec.clear) spec.clear();
+          if (spec.after) spec.after(values[id]);
         } catch (e) {
           lastSaved.delete(dedupKey);
           onStatus(id, 'error', (e && e.message) || String(e));

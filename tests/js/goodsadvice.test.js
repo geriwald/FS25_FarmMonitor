@@ -84,11 +84,11 @@ test('icons in the Goods cards are twice the inline size, in multiples of 8', ()
   assert.deepEqual([+m[1], +m[2]], [32, 24]);
 });
 
-test('the sell-now setting has its own Sales section, saved with the alert settings', () => {
+test('the sell-now setting has its own Sales section, saved by the settings autosave', () => {
   const salesAt = html.indexOf("t('settings.alertSalesTitle')");
   const stallsAt = html.indexOf("t('settings.alertStallsTitle')");
   const boxAt = html.indexOf('id="cfg-sell-now"');
   assert.ok(salesAt > 0 && boxAt > salesAt, 'checkbox under the Sales title');
   assert.ok(stallsAt < salesAt, 'after the stalls block, not inside it');
-  assert.match(html.slice(boxAt, boxAt + 900), /onclick="saveAlertSettings\(\)"/);
+  assert.match(html, /\['cfg-sell-now', \{ mode: 'immediate', type: 'bool', key: 'alerts\.sellNow'/, 'saved by the settings autosave');
 });

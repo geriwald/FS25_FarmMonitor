@@ -169,3 +169,15 @@ test('merge deep-merges a patch into a settings object without touching the rest
   assert.deepEqual(A.merge({ alerts: { warn: 1, crit: 0 }, server: { port: 8080 } }, { alerts: { warn: 40 } }),
     { alerts: { warn: 40, crit: 0 }, server: { port: 8080 } });
 });
+
+test('toPatch maps a value to another shape, and after runs once saved', async () => {
+  const s = setup();
+  const seen = [];
+  s.auto.field('asst-clear-key', { mode: 'immediate', type: 'bool', read: s.read('asst-clear-key'),
+    toPatch: on => (on ? { assistant: { apiKey: '' } } : {}), after: v => seen.push(v) });
+  s.values['asst-clear-key'] = true;
+  s.auto.change('asst-clear-key');
+  await s.auto.idle();
+  assert.deepEqual(s.saves.map(x => x.patch), [{ assistant: { apiKey: '' } }]);
+  assert.deepEqual(seen, [true]);
+});
