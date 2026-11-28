@@ -45,8 +45,8 @@ Géraud's requests through the Lead, 2026-11-28.
    of order.
 6. **Third-party mods** (`GET /api/mods/third-party`, Go): for each mod
    FarmMonitor supports, from the code and `ai/` — AutoDrive, Courseplay,
-   ProductionStorageControl, EnhancedVehicle, VehicleInspector, and the
-   Precision Farming DLC — one row: installed or not in the mods folder (zip
+   ProductionStorageControl, EnhancedVehicle, VehicleInspector, and
+   Precision Farming (shipped as FS25_precisionFarming in the mods folder) — one row: installed or not in the mods folder (zip
    or folder), its version when its `modDesc.xml` is readable, active in the
    current game or not (`modInfo.detectedMods`, exported by the mod), what
    FarmMonitor uses it for (one line), and its own options if FarmMonitor

@@ -48,8 +48,8 @@ func TestThirdPartyModsInstalledAndVersion(t *testing.T) {
 	if m := by["psc"]; m.Installed {
 		t.Errorf("missing mod: %+v", m)
 	}
-	if m := by["precisionFarming"]; !m.DLC || m.Installed {
-		t.Errorf("Precision Farming is a DLC, not in the mods folder: %+v", m)
+	if m := by["precisionFarming"]; m.Installed {
+		t.Errorf("missing Precision Farming: %+v", m)
 	}
 	if len(mods) != 6 {
 		t.Errorf("want 6 supported mods, got %d", len(mods))

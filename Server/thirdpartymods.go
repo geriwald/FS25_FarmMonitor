@@ -20,7 +20,6 @@ import (
 type thirdPartyMod struct {
 	Key       string `json:"key"`
 	Name      string `json:"name"`
-	DLC       bool   `json:"dlc,omitempty"`
 	Installed bool   `json:"installed"`
 	File      string `json:"file,omitempty"`
 	Version   string `json:"version,omitempty"`
@@ -33,7 +32,7 @@ var supportedMods = []struct{ key, name, folder string }{
 	{"psc", "ProductionStorageControl", "FS25_ProductionStorageControl"},
 	{"enhancedVehicle", "EnhancedVehicle", "FS25_EnhancedVehicle"},
 	{"vehicleInspector", "VehicleInspector", "FS25_VehicleInspector"},
-	{"precisionFarming", "Precision Farming", ""}, // DLC: never in the mods folder
+	{"precisionFarming", "Precision Farming", "FS25_precisionFarming"},
 }
 
 func modDescVersion(r io.Reader) string {
@@ -49,8 +48,8 @@ func modDescVersion(r io.Reader) string {
 func thirdPartyMods(modsDir string) []thirdPartyMod {
 	out := make([]thirdPartyMod, 0, len(supportedMods))
 	for _, s := range supportedMods {
-		m := thirdPartyMod{Key: s.key, Name: s.name, DLC: s.folder == ""}
-		if s.folder != "" && modsDir != "" {
+		m := thirdPartyMod{Key: s.key, Name: s.name}
+		if modsDir != "" {
 			if zr, err := zip.OpenReader(filepath.Join(modsDir, s.folder+".zip")); err == nil {
 				m.Installed, m.File = true, s.folder+".zip"
 				for _, f := range zr.File {

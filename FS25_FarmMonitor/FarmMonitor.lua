@@ -1155,8 +1155,7 @@ function FarmMonitor:exportModInfo()
                 "psc",              g_modIsLoaded["FS25_ProductionStorageControl"] == true,
                 "enhancedVehicle",  g_modIsLoaded["FS25_EnhancedVehicle"]          == true,
                 "vehicleInspector", g_modIsLoaded["FS25_VehicleInspector"]         == true,
-                -- DLC, not in g_modIsLoaded: its script environment is a global.
-                "precisionFarming", type(_G["FS25_precisionFarming"])            == "table"
+                "precisionFarming", g_modIsLoaded["FS25_precisionFarming"]         == true
             )
         ))
         print("[FarmMonitor] modInfo.json written (version=" .. version .. ", lang=" .. lang .. ")")

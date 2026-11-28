@@ -6336,7 +6336,7 @@ async function renderThirdPartyMods() {
         ${options(m.key)}
       </div>
       <div class="tp-pills">
-        ${m.dlc ? `<span class="tp-pill">${t('settings.modDlc')}</span>` : pill(m.installed, 'settings.modInstalled', 'settings.modNotInstalled')}
+        ${pill(m.installed, 'settings.modInstalled', 'settings.modNotInstalled')}
         ${pill(dm[m.key] === true, 'settings.modActive', 'settings.modInactive')}
       </div>
     </div>`).join('')
