@@ -7112,9 +7112,8 @@ function renderFarmlandOutlines() {
     const color = PFMap.ownerColor(owner);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', _loopsToPath(loops));
-    path.setAttribute('fill', color);
-    path.setAttribute('fill-opacity', owner === 'own' ? '0.06' : '0.04');
-    path.setAttribute('fill-rule', 'evenodd');
+    // A farmland only marks out land: outline only, no fill.
+    path.setAttribute('fill', 'none');
     path.setAttribute('stroke', color);
     if (PFMap.ownerDashed(owner)) path.setAttribute('stroke-dasharray', '3,2');
     path.classList.toggle('own', owner === 'own');
