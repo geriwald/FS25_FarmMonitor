@@ -7494,6 +7494,15 @@ function refreshVehicleMarkers() {
   }
 }
 
+// Stack the pins by footprint, larger underneath (painter's algorithm). Nodes
+// move only when the order changes, so the position transitions keep running.
+function applyPaintOrder(layer, sizeById) {
+  const pins = [...layer.children].filter(el => el.id.startsWith('vm-') && !el.querySelector('.player-label-g'));
+  const order = Footprint.paintOrder(pins.map(el => ({ id: el.id, size: sizeById[el.id.slice(3)] })));
+  if (order.every((id, i) => pins[i].id === id)) return;
+  for (const id of order) layer.appendChild(document.getElementById(id));
+}
+
 function updateVehicles(vehiclesData, terrainSize) {
   const layer = document.getElementById('layer-vehicles');
   const topLayer = document.getElementById('layer-vehicles-top');
@@ -7659,6 +7668,7 @@ function updateVehicles(vehiclesData, terrainSize) {
   document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"]').forEach(el => {
     if (!seen.has(el.id.slice(3))) el.remove();
   });
+  applyPaintOrder(layer, sizeById);
   refreshHitches(vehicles, catById);
   refreshVehicleMarkers();
 }

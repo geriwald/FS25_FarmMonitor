@@ -40,7 +40,17 @@
     return [size.width, size.length, size.widthOffset || 0, size.lengthOffset || 0].join('|');
   }
 
-  const api = { FOOTPRINT_MIN_PX, footprintRect, showFootprint, chevronPoints, sizeSignature };
+  // Painter's algorithm: ids ordered bottom → top, larger footprint first, so a
+  // carried object (cutter, pallet, machine on a low loader) draws over its
+  // carrier without knowing the relation. Stable on equal areas; no size = top.
+  function paintOrder(items) {
+    const area = s => (validSize(s) ? s.width * s.length : 0);
+    return items.map((it, i) => ({ id: it.id, a: area(it.size), i }))
+      .sort((p, q) => q.a - p.a || p.i - q.i)
+      .map(p => p.id);
+  }
+
+  const api = { FOOTPRINT_MIN_PX, footprintRect, showFootprint, chevronPoints, sizeSignature, paintOrder };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Footprint = api;
 })(this);

@@ -73,3 +73,33 @@ test('zooming re-evaluates which of icon or footprint shows', () => {
   assert.ok(fn, 'applyMapTransform not found');
   assert.match(fn[1], /\.vehicle-footprint'\)\.forEach\(applyFootprintVisibility\)/);
 });
+
+test('the map publishes its zoom for the stroke widths', () => {
+  const fn = html.match(/function applyMapTransform\(\) \{([\s\S]*?)\n\}/);
+  assert.match(fn[1], /setProperty\('--map-zoom'/);
+});
+
+test('paintOrder draws the larger footprint underneath', () => {
+  const sz = (w, l) => ({ width: w, length: l, widthOffset: 0, lengthOffset: 0 });
+  // cutter (12 x 1.8) on its cutter trailer (3 x 13): trailer below, cutter on top
+  assert.deepEqual(F.paintOrder([{ id: 'cutter', size: sz(12, 1.8) }, { id: 'trailer', size: sz(3, 13) }]), ['trailer', 'cutter']);
+  // pallet on a flatbed
+  assert.deepEqual(F.paintOrder([{ id: 'pallet', size: sz(1.2, 0.8) }, { id: 'flatbed', size: sz(2.5, 8) }]), ['flatbed', 'pallet']);
+});
+
+test('paintOrder keeps input order on equal areas and puts unsized vehicles on top', () => {
+  const s = { width: 3, length: 6, widthOffset: 0, lengthOffset: 0 };
+  assert.deepEqual(F.paintOrder([{ id: 'a', size: s }, { id: 'b', size: s }, { id: 'c', size: s }]), ['a', 'b', 'c']);
+  assert.deepEqual(F.paintOrder([{ id: 'nosize', size: null }, { id: 'big', size: s }]), ['big', 'nosize']);
+});
+
+test('paintOrder leaves a tractor and its towed tool both drawn', () => {
+  const o = F.paintOrder([{ id: 'tractor', size: { width: 2.95, length: 5.5 } }, { id: 'mower', size: { width: 11, length: 2.5 } }]);
+  assert.deepEqual([...o].sort(), ['mower', 'tractor']);
+});
+
+test('updateVehicles stacks the pins with paintOrder', () => {
+  const fn = html.match(/function updateVehicles\([\s\S]*?\n\}/)[0];
+  assert.match(fn, /applyPaintOrder\(layer, sizeById\)/);
+  assert.match(html, /function applyPaintOrder\(layer, sizeById\) \{[\s\S]*?Footprint\.paintOrder\(/);
+});
