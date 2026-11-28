@@ -1508,6 +1508,18 @@ function FarmMonitor:placeableAreas(placeable)
     return quads, "none"
 end
 
+-- World position of a node, or of its first child placed away from the map
+-- origin when the node itself sits at (0,0); nil when none is placed.
+function FarmMonitor.placedPosition(rootNode)
+    local x, _, z = getWorldTranslation(rootNode)
+    if x ~= 0 or z ~= 0 then return x, z end
+    for i = 0, getNumOfChildren(rootNode) - 1 do
+        local cx, _, cz = getWorldTranslation(getChildAt(rootNode, i))
+        if cx ~= 0 or cz ~= 0 then return cx, cz end
+    end
+    return nil, nil
+end
+
 function FarmMonitor:collectBuildings()
     local result = FarmMonitor.arr()
     for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
@@ -1525,10 +1537,12 @@ function FarmMonitor:collectBuildings()
                 end
             end
             if x == nil and placeable.rootNode ~= nil then
-                local wx, _, wz = getWorldTranslation(placeable.rootNode)
-                x, z = wx, wz
+                x, z = FarmMonitor.placedPosition(placeable.rootNode)
             end
 
+            -- A building with neither area nor position is left out rather
+            -- than drawn at the map origin.
+            if #areas > 0 or x ~= nil then
             result[#result + 1] = FarmMonitor.obj(
                 "uniqueId",  tostring(placeable.uniqueId),
                 "name",      FarmMonitor:placeableName(placeable),
@@ -1540,6 +1554,7 @@ function FarmMonitor:collectBuildings()
                 "z",         z and r1(z) or nil,
                 "areas",     areas
             )
+            end
         end
     end
     table.sort(result, function(a, b) return a.uniqueId < b.uniqueId end)

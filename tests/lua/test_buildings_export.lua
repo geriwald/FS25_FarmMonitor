@@ -153,5 +153,21 @@ g_currentMission.placeableSystem.placeables = { yard, shed }
 FarmMonitor:exportBuildingsIfChanged()
 eq(#writes, 3, "a sold building rewrites")
 
+-- A fallback position never lands at the origin: a placeable without areas
+-- or hotspot whose root sits at (0,0) takes its first non-zero child, and is
+-- left out when it has none.
+getNumOfChildren = function(n) return n.children and #n.children or 0 end
+getChildAt = function(n, i) return n.children[i + 1] end
+local origin = node(0, 0)
+origin.children = { node(0, 0), node(812.34, -45.67) }
+local weigh = placeable("f_weigh", { rootNode = origin })
+local lost = placeable("g_lost", { rootNode = node(0, 0) })
+g_currentMission.placeableSystem.placeables = { weigh, lost }
+local fallbacks = FarmMonitor:collectBuildings()
+eq(#fallbacks, 1, "placeable stuck at the origin is left out")
+eq(fallbacks[1].uniqueId, "f_weigh", "placeable with a placed child kept")
+eq(fallbacks[1].x, 812.3, "position from the first non-zero child x")
+eq(fallbacks[1].z, -45.7, "position from the first non-zero child z")
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
