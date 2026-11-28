@@ -4578,6 +4578,7 @@ function _playerFieldCardHtml(f) {
             <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(f.areaHa)}<br><span style="opacity:.6">${t('fields.playerMade')}</span></span>
           </div>
         </div>
+        ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         ${_pfFieldBlockHtml(f.farmlandId)}
         ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
@@ -4661,7 +4662,7 @@ function _fieldMiniMapHtml(f) {
 // Opens the Map view zoomed on a field (frame = the field plus a wide margin).
 function openFieldOnMap(farmlandId) {
   const f = (appData?.fields?.fields || []).find(x => String(x.farmlandId) === String(farmlandId));
-  const fr = f && FieldMiniMap.frame(_fieldRings(f), { size: 1, margin: 0.75 });
+  const fr = FieldMiniMap.frame(_fieldRings(f || { farmlandId }), { size: 1, margin: 0.75 });
   showView('map');
   // The field outlines may be switched off in the layers panel: switch them
   // on through the registry so the panel and the saved state stay in step.
