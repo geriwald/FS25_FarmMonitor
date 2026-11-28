@@ -3910,7 +3910,11 @@ function renderHusbandryCard(h, idx) {
   const robot = FarmAnimals.robotSection(rep);
   if (robot) {
     food = `<div class="sub-label">${t('husbandries.feedingRobot')}</div>`
-      + (robot.readable ? '' : `<p class="robot-warning">${t('husbandries.robotStoreUnreadable')}</p>`);
+      + (robot.readable
+        ? robot.stock.map(st => metricRow(
+            st.fillTypes.map(ft => appData.fillTypesByName?.[ft]?.title || ft).join(' / '),
+            st.level, st.capacity, barClass(pct(st.level, st.capacity), false), undefined, dayBadge(st.days))).join('')
+        : `<p class="robot-warning">${t('husbandries.robotStoreUnreadable')}</p>`);
   } else if (Array.isArray(h.food) && h.food.length > 0) {
     const animalFoodDef = appData.animalFood?.animalFood?.[h.animalType];
     const isParallel = animalFoodDef?.consumptionType === 'PARALLEL';

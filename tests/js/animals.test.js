@@ -69,3 +69,12 @@ test('robotSection describes a feeding-robot barn and its stock state', () => {
   assert.equal(A.robotSection({ feedingRobot: false }), null);
   assert.deepEqual(A.robotSection({ feedingRobot: true, robotStore: 'unknown' }), { readable: false });
 });
+
+test('robotSection carries the robot stock when it is readable', () => {
+  const stock = [{ fillTypes: ['SILAGE'], level: 74101, capacity: 115000, days: null }];
+  assert.deepEqual(
+    A.robotSection({ feedingRobot: true, robotStore: 'readable', robotStock: stock }),
+    { readable: true, stock },
+  );
+  assert.deepEqual(A.robotSection({ feedingRobot: true, robotStore: 'readable' }), { readable: true, stock: [] });
+});

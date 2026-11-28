@@ -43,11 +43,12 @@
     return Math.round(amount).toLocaleString('de-DE') + ' ' + symbol;
   }
 
-  // Feeding-robot barns replace the trough rows with a robot section. The
-  // robot's stock is not readable yet, so the section is a warning for now.
+  // Feeding-robot barns replace the trough rows with a robot section: the
+  // robot's stock per product, or a warning when it cannot be read.
   function robotSection(rep) {
     if (!rep || !rep.feedingRobot) return null;
-    return { readable: rep.robotStore !== 'unknown' };
+    if (rep.robotStore === 'unknown') return { readable: false };
+    return { readable: true, stock: rep.robotStock || [] };
   }
 
   function reportsById(report) {
