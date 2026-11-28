@@ -225,3 +225,25 @@ test('badges live in their own layer, above every vehicle footprint, stacked lik
   assert.match(html, /applyPaintOrder\(badgeLayer, sizeById\)/);
   assert.match(html, /filter\(el => \/\^v\[mb\]-\/\.test\(el\.id\)/);
 });
+
+test('vehicleBadge renders a sized inline-fill badge for a vehicle', () => {
+  const svg = V.vehicleBadge({ category: 'TRACTORSL', motorized: true }, 24);
+  assert.match(svg, /^<svg [^>]*width="24" height="24" viewBox="0 0 32 32"/);
+  assert.ok(!/<style|class=/.test(svg));
+  assert.ok(svg.includes(V.DOMAINS.transport.color), 'tractor: transport colour');
+  assert.ok(svg.includes('<circle cx="16" cy="16" r="14.6"'), 'self-propelled: circle');
+  assert.match(svg, /<\/svg>$/);
+});
+
+test('vehicleBadge falls back to the misc tool badge for an unknown or missing vehicle', () => {
+  const fb = V.vehicleBadge({ category: 'NOPE' }, 20);
+  assert.ok(fb.includes(V.DOMAINS.misc.color));
+  assert.ok(fb.includes('<polygon'), 'tool: hexagon');
+  assert.equal(V.vehicleBadge(undefined, 20), fb);
+  assert.equal(V.vehicleBadge(null, 20), fb);
+});
+
+test('vehicleBadge sizes between card and header sizes, with a sane default', () => {
+  assert.match(V.vehicleBadge({ category: 'MOWERS' }, 48), /width="48" height="48"/);
+  assert.match(V.vehicleBadge({ category: 'MOWERS' }), /width="24" height="24"/);
+});

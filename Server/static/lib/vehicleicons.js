@@ -149,6 +149,13 @@
       + `<g transform="translate(6.4 6.4) scale(0.8)">${glyphMarkup(GLYPHS[glyph] ? glyph : 'gear', d.fg)}</g>`;
   }
 
+  // The badge of a vehicle anywhere in the webapp (fleet, detail, contracts…):
+  // vehicle = {category, motorized} as in vehicleMeta / vehicles.json.
+  function vehicleBadge(vehicle, size = 24) {
+    const fn = classify(vehicle && vehicle.category, vehicle && vehicle.motorized);
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" overflow="visible" aria-hidden="true">${badgeMarkup(fn)}</svg>`;
+  }
+
   // The family shape alone (neutral grey), for the map legend.
   function legendShape(family) {
     return `<svg width="14" height="14" viewBox="0 0 32 32">${shapeMarkup(family, '#9ca3af', '#4b5563', 2)}</svg>`;
@@ -193,7 +200,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
