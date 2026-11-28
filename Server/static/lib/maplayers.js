@@ -35,7 +35,12 @@
       for (const id of Object.keys(s)) {
         const e = saved[id];
         if (!e || typeof e !== 'object') continue;
-        if (typeof e.on === 'boolean') s[id].on = e.on;
+        // An entry records the default in force when it was written (d). One
+        // still equal to it was never touched, and follows the current default.
+        // An entry from before d compares with the layer's former default.
+        const l = byId.get(id);
+        const writtenDefault = typeof e.d === 'boolean' ? e.d : (l.formerDefaultOn ?? !!l.defaultOn);
+        if (typeof e.on === 'boolean' && e.on !== writtenDefault) s[id].on = e.on;
         if (typeof e.opacity === 'number' && e.opacity >= 0 && e.opacity <= 1) s[id].opacity = e.opacity;
       }
       return s;
@@ -43,7 +48,7 @@
 
     function saveState(state) {
       const out = {};
-      for (const l of layers()) if (state[l.id]) out[l.id] = { on: !!state[l.id].on, opacity: state[l.id].opacity ?? 1 };
+      for (const l of layers()) if (state[l.id]) out[l.id] = { on: !!state[l.id].on, opacity: state[l.id].opacity ?? 1, d: !!l.defaultOn };
       return JSON.stringify(out);
     }
 
@@ -57,14 +62,20 @@
       return isVisible(state, 'fields') ? 'fields' : 'farmlands';
     }
 
+    // The panel: groups in GROUP_ORDER (unknown groups after them, by the rank
+    // of their lowest layer), layers by panelOrder, which defaults to the
+    // stacking order and never changes it.
     function groups() {
+      const panel = l => l.panelOrder ?? l.order;
       const out = [];
       for (const l of layers()) {
         let g = out.find(x => x.id === l.group);
         if (!g) out.push(g = { id: l.group, layers: [] });
         g.layers.push(l);
       }
-      return out; // groups follow the rank of their lowest layer
+      for (const g of out) g.layers.sort((a, b) => panel(a) - panel(b));
+      const rank = g => { const i = GROUP_ORDER.indexOf(g.id); return i < 0 ? GROUP_ORDER.length : i; };
+      return out.map((g, i) => [g, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([g]) => g);
     }
 
     // A legend that belongs to no single layer (the ownership palette): shown
@@ -92,9 +103,12 @@
     return { register, registerLegend, legendSheet, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
+  // Order of the groups in the layer panel (spec map-layers-panel, decision 13).
+  const GROUP_ORDER = ['land', 'icons', 'soil', 'pf', 'buildings', 'transport'];
+
   // UI state of the map (localStorage fm_mapUi): whether the legend card is
-  // collapsed, and the soil scan mode sent to the mod. Bad values fall back.
-  const UI_DEFAULTS = { legendCollapsed: false, soilScanMode: 'owned' };
+  // collapsed. Bad values fall back.
+  const UI_DEFAULTS = { legendCollapsed: false };
 
   function loadUiState(raw) {
     const s = { ...UI_DEFAULTS };
@@ -102,12 +116,11 @@
     try { saved = JSON.parse(raw); } catch (_) { return s; }
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return s;
     if (typeof saved.legendCollapsed === 'boolean') s.legendCollapsed = saved.legendCollapsed;
-    if (saved.soilScanMode === 'owned' || saved.soilScanMode === 'all') s.soilScanMode = saved.soilScanMode;
     return s;
   }
 
   function saveUiState(s) {
-    return JSON.stringify({ legendCollapsed: s.legendCollapsed, soilScanMode: s.soilScanMode });
+    return JSON.stringify({ legendCollapsed: s.legendCollapsed });
   }
 
   // A field and its farmland share their number: with Fields on, a farmland
@@ -116,7 +129,7 @@
     return !(fieldsVisible && hasField);
   }
 
-  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown };
+  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown, GROUP_ORDER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapLayers = api;
 })(this);

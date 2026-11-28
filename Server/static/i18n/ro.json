@@ -385,7 +385,6 @@
     "zoomIn": "Mărire",
     "zoomOut": "Micșorare",
     "center": "Centrare",
-    "toggleScanMode": "Comutare: doar câmpuri proprii / toate câmpurile",
     "legendFields": "Câmpuri",
     "legendGrowing": "În creștere",
     "legendHarvestReady": "Gata de recoltat",
@@ -393,9 +392,6 @@
     "legendWithered": "Veștejit",
     "legendEmpty": "Gol / Recoltat",
     "legendSoilLayers": "Straturi sol",
-    "scanLabel": "Scan:",
-    "scanOwn": "câmpuri proprii",
-    "scanAll": "toate câmpurile",
     "soilWeed": "Buruieni",
     "soilWeedTip": "tânăr → penalizant → puternic",
     "soilStone": "Pietre",
@@ -407,7 +403,6 @@
     "soilLimeTip": "puțin var → fără var",
     "soilMulch": "Mulci lipsă",
     "soilRoller": "Tăvălug necesar",
-    "soilDebugTip": "Depanare: măsoară decalajul stratului de sol (rezultat în consola browserului + marcaj pe hartă)",
     "sellingStation": "Punct de vânzare",
     "legendBuildings": "Clădiri",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Limite desenate de autorul hărții, care pot diferi de terenul cultivat efectiv."
     },
     "group": {
-      "base": "Fundal",
       "soil": "Straturi de sol",
       "pf": "Agricultură de precizie",
       "land": "Terenuri",
       "buildings": "Clădiri",
-      "transport": "Drumuri și locuri",
-      "vehicles": "Vehicule",
+      "icons": "Pictograme",
+      "transport": "Drumuri",
       "ownership": "Proprietate"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Conturul solului lucrat",
       "originalBoundaries": "Limite originale",
-      "building": "Clădire (contur: proprietar)",
-      "pen": "Țarc (culoarea proprietarului)",
+      "building": "Clădire",
+      "pen": "Țarc",
       "fence": "Gard decorativ",
       "yard": "Zonă: depozit sau teren nivelat",
-      "farmland": "Limita parcelei (culoarea proprietarului)"
+      "farmland": "Limita parcelei"
     },
     "aiRoads": {
       "summary": "{{splines}} spline-uri în {{parts}} rețele separate",

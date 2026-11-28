@@ -385,7 +385,6 @@
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "center": "居中",
-    "toggleScanMode": "切换：仅自有田地 / 全部田地",
     "legendFields": "田地",
     "legendGrowing": "生长中",
     "legendHarvestReady": "可收割",
@@ -393,9 +392,6 @@
     "legendWithered": "枯萎",
     "legendEmpty": "空地 / 已收割",
     "legendSoilLayers": "土壤层",
-    "scanLabel": "扫描：",
-    "scanOwn": "自有田地",
-    "scanAll": "全部田地",
     "soilWeed": "杂草",
     "soilWeedTip": "幼苗 → 减产 → 严重",
     "soilStone": "石块",
@@ -407,7 +403,6 @@
     "soilLimeTip": "石灰少 → 无石灰",
     "soilMulch": "覆草不足",
     "soilRoller": "需要压辊",
-    "soilDebugTip": "调试：测量土壤图层偏移（结果见浏览器控制台 + 地图标记）",
     "sellingStation": "销售点",
     "legendBuildings": "建筑",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "由地图作者绘制的边界，可能与实际耕种的土地不同。"
     },
     "group": {
-      "base": "背景",
       "soil": "土壤图层",
       "pf": "精准农业",
       "land": "土地",
       "buildings": "建筑",
-      "transport": "道路与地点",
-      "vehicles": "车辆",
+      "icons": "图标",
+      "transport": "道路",
       "ownership": "所有权"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "耕作地块轮廓",
       "originalBoundaries": "原始边界",
-      "building": "建筑（轮廓：所有者）",
-      "pen": "动物围栏（所有者颜色）",
+      "building": "建筑",
+      "pen": "动物围栏",
       "fence": "装饰栅栏",
       "yard": "场地：堆放区或平整地面",
-      "farmland": "地块边界（所有者颜色）"
+      "farmland": "地块边界"
     },
     "aiRoads": {
       "summary": "{{parts}} 个独立路网中共 {{splines}} 条样条",

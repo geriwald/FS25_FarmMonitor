@@ -385,7 +385,6 @@
     "zoomIn": "Aproximar",
     "zoomOut": "Afastar",
     "center": "Centralizar",
-    "toggleScanMode": "Alternar: apenas campos próprios / todos os campos",
     "legendFields": "Campos",
     "legendGrowing": "Crescendo",
     "legendHarvestReady": "Pronto para colheita",
@@ -393,9 +392,6 @@
     "legendWithered": "Murchado",
     "legendEmpty": "Vazio / Colhido",
     "legendSoilLayers": "Camadas do solo",
-    "scanLabel": "Scan:",
-    "scanOwn": "campos próprios",
-    "scanAll": "todos os campos",
     "soilWeed": "Ervas daninhas",
     "soilWeedTip": "jovem → penalizante → forte",
     "soilStone": "Pedras",
@@ -407,7 +403,6 @@
     "soilLimeTip": "pouca cal → sem cal",
     "soilMulch": "Cobertura morta faltando",
     "soilRoller": "Rolo necessário",
-    "soilDebugTip": "Depuração: medir o desvio da camada de solo (resultado na consola do navegador + marcador no mapa)",
     "sellingStation": "Ponto de venda",
     "legendBuildings": "Edifícios",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Limites desenhados pelo autor do mapa, que podem diferir da terra realmente cultivada."
     },
     "group": {
-      "base": "Fundo",
       "soil": "Camadas de solo",
       "pf": "Agricultura de precisão",
       "land": "Terrenos",
       "buildings": "Edifícios",
-      "transport": "Estradas e locais",
-      "vehicles": "Veículos",
+      "icons": "Ícones",
+      "transport": "Estradas",
       "ownership": "Propriedade"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Contorno do solo trabalhado",
       "originalBoundaries": "Limites originais",
-      "building": "Edifício (contorno: proprietário)",
-      "pen": "Cercado (cor do proprietário)",
+      "building": "Edifício",
+      "pen": "Cercado",
       "fence": "Vedação decorativa",
       "yard": "Área: depósito ou terreno nivelado",
-      "farmland": "Limite da parcela (cor do proprietário)"
+      "farmland": "Limite da parcela"
     },
     "aiRoads": {
       "summary": "{{splines}} splines em {{parts}} redes separadas",

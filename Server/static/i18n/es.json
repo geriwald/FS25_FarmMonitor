@@ -385,7 +385,6 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "center": "Centrar",
-    "toggleScanMode": "Alternar: solo campos propios / todos los campos",
     "legendFields": "Campos",
     "legendGrowing": "Creciendo",
     "legendHarvestReady": "Listo para cosechar",
@@ -393,9 +392,6 @@
     "legendWithered": "Marchito",
     "legendEmpty": "Vacío / Cosechado",
     "legendSoilLayers": "Capas del suelo",
-    "scanLabel": "Scan:",
-    "scanOwn": "campos propios",
-    "scanAll": "todos los campos",
     "soilWeed": "Malas hierbas",
     "soilWeedTip": "joven → penalizante → fuerte",
     "soilStone": "Piedras",
@@ -407,7 +403,6 @@
     "soilLimeTip": "poca cal → sin cal",
     "soilMulch": "Mantillo faltante",
     "soilRoller": "Rodillo necesario",
-    "soilDebugTip": "Depuración: medir el desfase de la capa de suelo (resultado en la consola del navegador + marcador en el mapa)",
     "sellingStation": "Punto de venta",
     "legendBuildings": "Edificios",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Límites dibujados por el autor del mapa, que pueden diferir de la tierra realmente cultivada."
     },
     "group": {
-      "base": "Fondo",
       "soil": "Capas de suelo",
       "pf": "Agricultura de precisión",
       "land": "Terrenos",
       "buildings": "Edificios",
-      "transport": "Caminos y lugares",
-      "vehicles": "Vehículos",
+      "icons": "Iconos",
+      "transport": "Caminos",
       "ownership": "Propiedad"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Contorno del suelo trabajado",
       "originalBoundaries": "Límites originales",
-      "building": "Edificio (contorno: propietario)",
-      "pen": "Cercado (color del propietario)",
+      "building": "Edificio",
+      "pen": "Cercado",
       "fence": "Valla decorativa",
       "yard": "Zona: almacén o terreno nivelado",
-      "farmland": "Límite de parcela (color del propietario)"
+      "farmland": "Límite de parcela"
     },
     "aiRoads": {
       "summary": "{{splines}} splines en {{parts}} redes separadas",

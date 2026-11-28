@@ -81,10 +81,42 @@ test('PF layers clip to the fields when Fields is on, else to the farmlands', ()
   assert.equal(r.pfClipTarget(state), 'farmlands');
 });
 
-test('groups keep their panel order and list their layers', () => {
+test('groups follow GROUP_ORDER, unknown groups after them in stacking order', () => {
+  assert.deepEqual(M.GROUP_ORDER, ['land', 'icons', 'soil', 'pf', 'buildings', 'transport']);
   const groups = sample().groups();
-  assert.deepEqual(groups.map(g => g.id), ['base', 'soil', 'land', 'buildings', 'transport', 'vehicles']);
+  assert.deepEqual(groups.map(g => g.id), ['land', 'soil', 'buildings', 'transport', 'base', 'vehicles']);
   assert.deepEqual(groups.find(g => g.id === 'buildings').layers.map(l => l.id), ['buildings', 'pens']);
+});
+
+test('panelOrder orders the panel without touching the stacking order', () => {
+  const r = M.createRegistry();
+  r.register({ id: 'soil-weed', group: 'soil', order: 10, labelKey: 'w' });
+  r.register({ id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, labelKey: 'c' });
+  r.register({ id: 'vehicles', group: 'icons', order: 70, labelKey: 'v' });
+  r.register({ id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, labelKey: 'h' });
+  assert.deepEqual(r.layers().map(l => l.id), ['soil-weed', 'crop-state', 'hotspots', 'vehicles'], 'stacking unchanged');
+  assert.deepEqual(r.groups().map(g => [g.id, g.layers.map(l => l.id)]),
+    [['icons', ['vehicles', 'hotspots']], ['soil', ['crop-state', 'soil-weed']]]);
+});
+
+test('a changed default reaches the layers the player never touched, not the others', () => {
+  const make = () => {
+    const r = M.createRegistry();
+    r.register({ id: 'yards', group: 'buildings', order: 53, defaultOn: true, formerDefaultOn: false, labelKey: 'y' });
+    r.register({ id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'f' });
+    return r;
+  };
+  const r = make();
+  // An entry saved before defaults were recorded: equal to the former default, so untouched.
+  assert.equal(r.loadState(JSON.stringify({ yards: { on: false, opacity: 1 } })).yards.on, true);
+  assert.equal(r.loadState(JSON.stringify({ fields: { on: false, opacity: 1 } })).fields.on, false, 'an old explicit choice stays');
+  // Entries now record the default in force when they were written.
+  const saved = JSON.parse(r.saveState({ yards: { on: true, opacity: 1 }, fields: { on: false, opacity: 1 } }));
+  assert.deepEqual(saved.yards, { on: true, opacity: 1, d: true });
+  assert.deepEqual(saved.fields, { on: false, opacity: 1, d: true });
+  // Written at default: follows a later change of default. Changed by the player: kept.
+  assert.equal(r.loadState(JSON.stringify({ fields: { on: false, opacity: 1, d: false } })).fields.on, true);
+  assert.equal(r.loadState(JSON.stringify({ fields: { on: false, opacity: 1, d: true } })).fields.on, false);
 });
 
 // ── Legend sheet ──────────────────────────────────────────────────────────
@@ -138,15 +170,15 @@ test('a legend entry needs an id that no layer uses', () => {
   assert.throws(() => r.registerLegend({ id: 'fields', order: 1, labelKey: 'x', legend: () => '', when: [] }), /fields/);
 });
 
-// ── Map UI state (fm_mapUi): the legend card fold and the soil scan mode ──
+// ── Map UI state (fm_mapUi): the legend card fold ──
 
 test('UI state: defaults, round trip, and broken or foreign values ignored', () => {
   const d = M.loadUiState(null);
-  assert.deepEqual(d, { legendCollapsed: false, soilScanMode: 'owned' });
-  const s = { legendCollapsed: true, soilScanMode: 'all' };
+  assert.deepEqual(d, { legendCollapsed: false });
+  const s = { legendCollapsed: true };
   assert.deepEqual(M.loadUiState(M.saveUiState(s)), s);
   assert.deepEqual(M.loadUiState('{not json'), d);
-  assert.deepEqual(M.loadUiState(JSON.stringify({ legendCollapsed: 'yes', soilScanMode: 'everything' })), d);
+  assert.deepEqual(M.loadUiState(JSON.stringify({ legendCollapsed: 'yes', soilScanMode: 'all' })), d, 'the soil scan scope is gone');
   // The fields of the former legend sheet are dropped.
   assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: ['a'], sheetOpen: true, sheetAll: true })), d);
 });

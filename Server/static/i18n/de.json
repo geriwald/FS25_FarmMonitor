@@ -385,7 +385,6 @@
     "zoomIn": "Hereinzoomen",
     "zoomOut": "Herauszoomen",
     "center": "Zentrieren",
-    "toggleScanMode": "Umschalten: nur eigene Felder / alle Felder",
     "legendFields": "Felder",
     "legendGrowing": "Wächst",
     "legendHarvestReady": "Erntereif",
@@ -393,9 +392,6 @@
     "legendWithered": "Vertrocknet",
     "legendEmpty": "Leer / Abgeerntet",
     "legendSoilLayers": "Bodenlayer",
-    "scanLabel": "Scan:",
-    "scanOwn": "eigene Felder",
-    "scanAll": "alle Felder",
     "soilWeed": "Unkraut",
     "soilWeedTip": "jung → penalisierend → stark",
     "soilStone": "Steine",
@@ -407,7 +403,6 @@
     "soilLimeTip": "wenig Kalk → kein Kalk",
     "soilMulch": "Mulch fehlt",
     "soilRoller": "Walze nötig",
-    "soilDebugTip": "Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)",
     "sellingStation": "Verkaufsstation",
     "legendBuildings": "Gebäude",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Vom Kartenautor gezeichnete Grenzen, die vom tatsächlich bewirtschafteten Land abweichen können."
     },
     "group": {
-      "base": "Hintergrund",
       "soil": "Bodenlayer",
       "pf": "Precision Farming",
       "land": "Land",
       "buildings": "Gebäude",
-      "transport": "Wege und Orte",
-      "vehicles": "Fahrzeuge",
+      "icons": "Symbole",
+      "transport": "Wege",
       "ownership": "Besitz"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Umriss des bearbeiteten Bodens",
       "originalBoundaries": "Ursprüngliche Grenzen",
-      "building": "Gebäude (Umriss: Besitzer)",
-      "pen": "Tiergehege (Besitzerfarbe)",
+      "building": "Gebäude",
+      "pen": "Tiergehege",
       "fence": "Zierzaun",
       "yard": "Fläche: Lager oder planierter Boden",
-      "farmland": "Grundstücksgrenze (Besitzerfarbe)"
+      "farmland": "Grundstücksgrenze"
     },
     "aiRoads": {
       "summary": "{{splines}} Splines in {{parts}} getrennten Netzen",

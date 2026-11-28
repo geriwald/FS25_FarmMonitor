@@ -385,7 +385,6 @@
     "zoomIn": "Přiblížit",
     "zoomOut": "Oddálit",
     "center": "Vycentrovat",
-    "toggleScanMode": "Přepnout: pouze vlastní pole / všechna pole",
     "legendFields": "Pole",
     "legendGrowing": "Roste",
     "legendHarvestReady": "Připraveno ke sklizni",
@@ -393,9 +392,6 @@
     "legendWithered": "Uvadlé",
     "legendEmpty": "Prázdné / Sklizeno",
     "legendSoilLayers": "Vrstvy půdy",
-    "scanLabel": "Sken:",
-    "scanOwn": "vlastní pole",
-    "scanAll": "všechna pole",
     "soilWeed": "Plevel",
     "soilWeedTip": "mladý → penalizující → silný",
     "soilStone": "Kameny",
@@ -407,7 +403,6 @@
     "soilLimeTip": "málo vápna → bez vápna",
     "soilMulch": "Chybí mulč",
     "soilRoller": "Potřebný válec",
-    "soilDebugTip": "Ladění: změřit posun vrstvy půdy (výsledek v konzoli prohlížeče + značka na mapě)",
     "sellingStation": "Prodejní místo",
     "legendBuildings": "Budovy",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Hranice nakreslené autorem mapy, které se mohou lišit od skutečně obdělávané půdy."
     },
     "group": {
-      "base": "Podklad",
       "soil": "Půdní vrstvy",
       "pf": "Precision Farming",
       "land": "Pozemky",
       "buildings": "Budovy",
-      "transport": "Cesty a místa",
-      "vehicles": "Vozidla",
+      "icons": "Ikony",
+      "transport": "Cesty",
       "ownership": "Vlastnictví"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Obrys obdělané půdy",
       "originalBoundaries": "Původní hranice",
-      "building": "Budova (obrys: vlastník)",
-      "pen": "Výběh (barva vlastníka)",
+      "building": "Budova",
+      "pen": "Výběh",
       "fence": "Ozdobný plot",
       "yard": "Plocha: sklad nebo urovnaný terén",
-      "farmland": "Hranice pozemku (barva vlastníka)"
+      "farmland": "Hranice pozemku"
     },
     "aiRoads": {
       "summary": "{{splines}} splinů v {{parts}} oddělených sítích",

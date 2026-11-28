@@ -385,7 +385,6 @@
     "zoomIn": "拡大",
     "zoomOut": "縮小",
     "center": "中央へ",
-    "toggleScanMode": "切替：自分の畑のみ / 全畑",
     "legendFields": "畑",
     "legendGrowing": "成長中",
     "legendHarvestReady": "収穫可能",
@@ -393,9 +392,6 @@
     "legendWithered": "枯れた",
     "legendEmpty": "空 / 収穫済み",
     "legendSoilLayers": "土壌レイヤー",
-    "scanLabel": "スキャン:",
-    "scanOwn": "自分の畑",
-    "scanAll": "全畑",
     "soilWeed": "雑草",
     "soilWeedTip": "若い → ペナルティ → 強い",
     "soilStone": "石",
@@ -407,7 +403,6 @@
     "soilLimeTip": "石灰少 → 石灰なし",
     "soilMulch": "マルチ不足",
     "soilRoller": "ローラーが必要",
-    "soilDebugTip": "デバッグ: 土壌オーバーレイのずれを測定 (結果はブラウザーのコンソールとマップ上のマーカー)",
     "sellingStation": "販売所",
     "legendBuildings": "建物",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "マップ作者が描いた境界で、実際に耕作されている土地とは異なる場合があります。"
     },
     "group": {
-      "base": "背景",
       "soil": "土壌レイヤー",
       "pf": "精密農業",
       "land": "土地",
       "buildings": "建物",
-      "transport": "道路と場所",
-      "vehicles": "車両",
+      "icons": "アイコン",
+      "transport": "道路",
       "ownership": "所有"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "耕作地の輪郭",
       "originalBoundaries": "元の境界",
-      "building": "建物（輪郭：所有者）",
-      "pen": "動物の囲い（所有者の色）",
+      "building": "建物",
+      "pen": "動物の囲い",
       "fence": "装飾用の柵",
       "yard": "区域：資材置き場または整地",
-      "farmland": "農地区画の境界（所有者の色）"
+      "farmland": "農地区画の境界"
     },
     "aiRoads": {
       "summary": "{{parts}} 個の独立したネットワークに {{splines}} 本のスプライン",

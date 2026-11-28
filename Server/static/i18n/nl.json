@@ -385,7 +385,6 @@
     "zoomIn": "Inzoomen",
     "zoomOut": "Uitzoomen",
     "center": "Centreren",
-    "toggleScanMode": "Schakelen: alleen eigen velden / alle velden",
     "legendFields": "Velden",
     "legendGrowing": "Groeit",
     "legendHarvestReady": "Oogstklaar",
@@ -393,9 +392,6 @@
     "legendWithered": "Verwelkt",
     "legendEmpty": "Leeg / Geoogst",
     "legendSoilLayers": "Bodemlagen",
-    "scanLabel": "Scan:",
-    "scanOwn": "eigen velden",
-    "scanAll": "alle velden",
     "soilWeed": "Onkruid",
     "soilWeedTip": "jong → penaliserend → sterk",
     "soilStone": "Stenen",
@@ -407,7 +403,6 @@
     "soilLimeTip": "weinig kalk → geen kalk",
     "soilMulch": "Mulch ontbreekt",
     "soilRoller": "Rol vereist",
-    "soilDebugTip": "Debug: verschuiving van de bodemlaag meten (resultaat in de browserconsole + markering op de kaart)",
     "sellingStation": "Verkooppunt",
     "legendBuildings": "Gebouwen",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Grenzen getekend door de maker van de kaart, die kunnen afwijken van het werkelijk bewerkte land."
     },
     "group": {
-      "base": "Achtergrond",
       "soil": "Bodemlagen",
       "pf": "Precisielandbouw",
       "land": "Land",
       "buildings": "Gebouwen",
-      "transport": "Wegen en plaatsen",
-      "vehicles": "Voertuigen",
+      "icons": "Pictogrammen",
+      "transport": "Wegen",
       "ownership": "Eigendom"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Omtrek van de bewerkte grond",
       "originalBoundaries": "Oorspronkelijke grenzen",
-      "building": "Gebouw (omtrek: eigenaar)",
-      "pen": "Dierenverblijf (kleur eigenaar)",
+      "building": "Gebouw",
+      "pen": "Dierenverblijf",
       "fence": "Siersomheining",
       "yard": "Terrein: opslag of geëgaliseerde grond",
-      "farmland": "Perceelgrens (kleur eigenaar)"
+      "farmland": "Perceelgrens"
     },
     "aiRoads": {
       "summary": "{{splines}} splines in {{parts}} afzonderlijke netwerken",

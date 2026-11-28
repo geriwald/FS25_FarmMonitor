@@ -385,7 +385,6 @@
     "zoomIn": "Nagyítás",
     "zoomOut": "Kicsinyítés",
     "center": "Középre igazítás",
-    "toggleScanMode": "Váltás: csak saját mezők / összes mező",
     "legendFields": "Mezők",
     "legendGrowing": "Növekszik",
     "legendHarvestReady": "Betakarításra kész",
@@ -393,9 +392,6 @@
     "legendWithered": "Elhervadt",
     "legendEmpty": "Üres / Betakarítva",
     "legendSoilLayers": "Talajtérképrétegek",
-    "scanLabel": "Szkennelés:",
-    "scanOwn": "saját mezők",
-    "scanAll": "összes mező",
     "soilWeed": "Gyomok",
     "soilWeedTip": "fiatal → büntető → erős",
     "soilStone": "Kövek",
@@ -407,7 +403,6 @@
     "soilLimeTip": "kevés mész → nincs mész",
     "soilMulch": "Hiányzó mulcs",
     "soilRoller": "Henger szükséges",
-    "soilDebugTip": "Hibakeresés: a talajréteg eltolásának mérése (eredmény a böngésző konzoljában + jelölő a térképen)",
     "sellingStation": "Eladási pont",
     "legendBuildings": "Épületek",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "A térkép készítője által rajzolt határok, amelyek eltérhetnek a ténylegesen művelt területtől."
     },
     "group": {
-      "base": "Háttér",
       "soil": "Talajrétegek",
       "pf": "Precíziós gazdálkodás",
       "land": "Földterületek",
       "buildings": "Épületek",
-      "transport": "Utak és helyek",
-      "vehicles": "Járművek",
+      "icons": "Ikonok",
+      "transport": "Utak",
       "ownership": "Tulajdon"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "A megművelt talaj körvonala",
       "originalBoundaries": "Eredeti határok",
-      "building": "Épület (körvonal: tulajdonos)",
-      "pen": "Állatkarám (tulajdonos színe)",
+      "building": "Épület",
+      "pen": "Állatkarám",
       "fence": "Díszkerítés",
       "yard": "Terület: tároló vagy egyengetett talaj",
-      "farmland": "Földterület határa (tulajdonos színe)"
+      "farmland": "Földterület határa"
     },
     "aiRoads": {
       "summary": "{{splines}} spline {{parts}} külön hálózatban",

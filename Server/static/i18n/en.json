@@ -385,7 +385,6 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "center": "Center",
-    "toggleScanMode": "Toggle: owned fields only / all fields",
     "legendFields": "Fields",
     "legendGrowing": "Growing",
     "legendHarvestReady": "Harvest ready",
@@ -393,9 +392,6 @@
     "legendWithered": "Withered",
     "legendEmpty": "Empty / Harvested",
     "legendSoilLayers": "Soil layers",
-    "scanLabel": "Scan:",
-    "scanOwn": "own fields",
-    "scanAll": "all fields",
     "soilWeed": "Weeds",
     "soilWeedTip": "young → penalizing → heavy",
     "soilStone": "Stones",
@@ -407,7 +403,6 @@
     "soilLimeTip": "little lime → no lime",
     "soilMulch": "Mulch missing",
     "soilRoller": "Rolling needed",
-    "soilDebugTip": "Debug: measure the soil overlay offset (result in the browser console + marker on the map)",
     "sellingStation": "Selling station",
     "legendBuildings": "Buildings",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Boundaries drawn by the map's author, which can differ from the land actually farmed."
     },
     "group": {
-      "base": "Background",
       "soil": "Soil layers",
       "pf": "Precision Farming",
       "land": "Land",
       "buildings": "Buildings",
-      "transport": "Roads and places",
-      "vehicles": "Vehicles",
+      "icons": "Icons",
+      "transport": "Roads",
       "ownership": "Ownership"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Outline of the worked ground",
       "originalBoundaries": "Original boundaries",
-      "building": "Building (outline: owner)",
-      "pen": "Animal pen (owner colour)",
+      "building": "Building",
+      "pen": "Animal pen",
       "fence": "Decorative fence",
       "yard": "Yard: storage or levelled ground",
-      "farmland": "Farmland boundary (owner colour)"
+      "farmland": "Farmland boundary"
     },
     "aiRoads": {
       "summary": "{{splines}} splines in {{parts}} separate networks",

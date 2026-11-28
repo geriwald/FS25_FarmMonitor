@@ -105,7 +105,7 @@ test('building outlines stay thin at every map zoom', () => {
   assert.ok(m, '#layer-buildings path.building-body rule not found');
   assert.match(m[1], /stroke-width:\s*calc\(\s*0\.8px\s*\/\s*var\(--map-zoom, 1\)\s*\)/);
   const y = html.match(/#layer-buildings path\.building-yards \{([^}]*)\}/);
-  assert.ok(y && /calc\(\s*0\.5px/.test(y[1]), 'yards are drawn with a thinner line');
+  assert.ok(y && /stroke: none/.test(y[1]), 'yards are a light fill without a line');
   assert.match(html, /#layer-buildings:not\(\.show-yards\) path\.building-yards \{ display: none; \}/, 'yards are off by default');
 });
 

@@ -385,7 +385,6 @@
     "zoomIn": "Przybliż",
     "zoomOut": "Oddal",
     "center": "Wyśrodkuj",
-    "toggleScanMode": "Przełącz: tylko własne pola / wszystkie pola",
     "legendFields": "Pola",
     "legendGrowing": "Rośnie",
     "legendHarvestReady": "Gotowe do żniw",
@@ -393,9 +392,6 @@
     "legendWithered": "Zwiędłe",
     "legendEmpty": "Puste / Zebrane",
     "legendSoilLayers": "Warstwy gleby",
-    "scanLabel": "Skan:",
-    "scanOwn": "własne pola",
-    "scanAll": "wszystkie pola",
     "soilWeed": "Chwasty",
     "soilWeedTip": "młode → penalizujące → mocne",
     "soilStone": "Kamienie",
@@ -407,7 +403,6 @@
     "soilLimeTip": "mało wapna → brak wapna",
     "soilMulch": "Brak mulczu",
     "soilRoller": "Potrzebny wałek",
-    "soilDebugTip": "Debug: zmierz przesunięcie warstwy gleby (wynik w konsoli przeglądarki + znacznik na mapie)",
     "sellingStation": "Punkt sprzedaży",
     "legendBuildings": "Budynki",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Granice narysowane przez autora mapy, które mogą różnić się od faktycznie uprawianej ziemi."
     },
     "group": {
-      "base": "Tło",
       "soil": "Warstwy gleby",
       "pf": "Rolnictwo precyzyjne",
       "land": "Grunty",
       "buildings": "Budynki",
-      "transport": "Drogi i miejsca",
-      "vehicles": "Pojazdy",
+      "icons": "Ikony",
+      "transport": "Drogi",
       "ownership": "Własność"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "Obrys uprawianej ziemi",
       "originalBoundaries": "Pierwotne granice",
-      "building": "Budynek (obrys: właściciel)",
-      "pen": "Wybieg (kolor właściciela)",
+      "building": "Budynek",
+      "pen": "Wybieg",
       "fence": "Ogrodzenie ozdobne",
       "yard": "Plac: skład lub zniwelowany teren",
-      "farmland": "Granica działki (kolor właściciela)"
+      "farmland": "Granica działki"
     },
     "aiRoads": {
       "summary": "{{splines}} splajnów w {{parts}} oddzielnych sieciach",

@@ -13,7 +13,7 @@ test('the dashboard loads the crop libraries', () => {
 });
 
 test('Crops is registered at rank 42, off by default', () => {
-  assert.match(src, /id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map\.layer\.crops'/);
+  assert.match(src, /id: 'crops', group: 'icons', order: 42, defaultOn: false, labelKey: 'map\.layer\.crops'/);
 });
 
 test('markers take the game colour and a contrasting pictogram, and keep their screen size', () => {

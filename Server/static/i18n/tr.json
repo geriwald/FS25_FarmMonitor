@@ -385,7 +385,6 @@
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
     "center": "Ortala",
-    "toggleScanMode": "Geçiş: yalnızca kendi tarlaları / tüm tarlalar",
     "legendFields": "Tarlalar",
     "legendGrowing": "Büyüyor",
     "legendHarvestReady": "Hasada hazır",
@@ -393,9 +392,6 @@
     "legendWithered": "Solmuş",
     "legendEmpty": "Boş / Hasat edildi",
     "legendSoilLayers": "Toprak katmanları",
-    "scanLabel": "Tarama:",
-    "scanOwn": "kendi tarlaları",
-    "scanAll": "tüm tarlalar",
     "soilWeed": "Yabani otlar",
     "soilWeedTip": "genç → cezalandırıcı → güçlü",
     "soilStone": "Taşlar",
@@ -407,7 +403,6 @@
     "soilLimeTip": "az kireç → kireç yok",
     "soilMulch": "Örtü eksik",
     "soilRoller": "Silindir gerekiyor",
-    "soilDebugTip": "Hata ayıklama: toprak katmanı kaymasını ölç (sonuç tarayıcı konsolunda + haritada işaret)",
     "sellingStation": "Satış noktası",
     "legendBuildings": "Binalar",
     "buildingOwner": {
@@ -436,13 +431,12 @@
       "fieldPolygonsTip": "Harita yazarının çizdiği sınırlar; gerçekten ekilen araziden farklı olabilir."
     },
     "group": {
-      "base": "Arka plan",
       "soil": "Toprak katmanları",
       "pf": "Hassas tarım",
       "land": "Araziler",
       "buildings": "Binalar",
-      "transport": "Yollar ve yerler",
-      "vehicles": "Araçlar",
+      "icons": "Simgeler",
+      "transport": "Yollar",
       "ownership": "Mülkiyet"
     },
     "vehicles": {
@@ -486,11 +480,11 @@
     "legendItem": {
       "workedOutline": "İşlenmiş toprağın sınırı",
       "originalBoundaries": "Orijinal sınırlar",
-      "building": "Bina (kontur: sahip)",
-      "pen": "Hayvan ağılı (sahip rengi)",
+      "building": "Bina",
+      "pen": "Hayvan ağılı",
       "fence": "Süs çiti",
       "yard": "Alan: depolama veya düzlenmiş zemin",
-      "farmland": "Arazi sınırı (sahip rengi)"
+      "farmland": "Arazi sınırı"
     },
     "aiRoads": {
       "summary": "{{parts}} ayrı ağda {{splines}} spline",
