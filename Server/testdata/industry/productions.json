@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-11-28T19:20:33",
+    "timestamp": "2026-11-28T19:38:53",
     "farmId": 1,
     "savegame": "Ma partie",
     "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
@@ -7,6 +7,7 @@
         {
             "uniqueId": "placeable6677471dc645064480da518381e94bf9",
             "name": "Pompe pour eaux souterraines",
+            "sharedThroughputCapacity": true,
             "inputs": [
                 {
                     "fillType": "GROUNDWATER",
@@ -20,7 +21,7 @@
                 {
                     "fillType": "WATER",
                     "title": "Eau",
-                    "level": 324126,
+                    "level": 325043,
                     "capacity": 1000000,
                     "outputMode": "deliver",
                     "needed": true
@@ -31,7 +32,10 @@
                     "id": "agua",
                     "name": "Eau",
                     "status": "running",
+                    "stopReason": null,
                     "cyclesPerMonth": 240,
+                    "cyclesPerMinute": 0.16666666666667,
+                    "costsPerActiveMinute": 0.041666666666667,
                     "inputs": [
                         {
                             "fillType": "GROUNDWATER",
@@ -43,18 +47,17 @@
                         {
                             "fillType": "WATER",
                             "title": "Eau",
-                            "amountPerCycle": 1000
+                            "amountPerCycle": 1000,
+                            "sellDirectly": null
                         }
-                    ],
-                    "cyclesPerMinute": 0.16666666666667,
-                    "costsPerActiveMinute": 0.041666666666667
+                    ]
                 }
-            ],
-            "sharedThroughputCapacity": true
+            ]
         },
         {
             "uniqueId": "placeable5dfd363d9a39446a5c23012d5c9132cf",
             "name": "Hay Silage Production",
+            "sharedThroughputCapacity": false,
             "inputs": [
                 {
                     "fillType": "GRASS_WINDROW",
@@ -94,7 +97,10 @@
                     "id": "grassHay",
                     "name": "De l'herbe à Foins",
                     "status": "stopped",
+                    "stopReason": "missingInputs",
                     "cyclesPerMonth": 4800,
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667,
                     "inputs": [
                         {
                             "fillType": "GRASS_WINDROW",
@@ -106,18 +112,19 @@
                         {
                             "fillType": "DRYGRASS_WINDROW",
                             "title": "Foin",
-                            "amountPerCycle": 150
+                            "amountPerCycle": 150,
+                            "sellDirectly": null
                         }
-                    ],
-                    "cyclesPerMinute": 3.3333333333333,
-                    "costsPerActiveMinute": 0.016666666666667,
-                    "stopReason": "missingInputs"
+                    ]
                 },
                 {
                     "id": "grassSilage",
                     "name": "De l'herbe à Ensilage",
                     "status": "stopped",
+                    "stopReason": "missingInputs",
                     "cyclesPerMonth": 4800,
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667,
                     "inputs": [
                         {
                             "fillType": "GRASS_WINDROW",
@@ -129,18 +136,19 @@
                         {
                             "fillType": "SILAGE",
                             "title": "Ensilage",
-                            "amountPerCycle": 150
+                            "amountPerCycle": 150,
+                            "sellDirectly": null
                         }
-                    ],
-                    "cyclesPerMinute": 3.3333333333333,
-                    "costsPerActiveMinute": 0.016666666666667,
-                    "stopReason": "missingInputs"
+                    ]
                 },
                 {
                     "id": "chaffSilage",
                     "name": "Paille hachée Ensilage",
                     "status": "inactive",
+                    "stopReason": null,
                     "cyclesPerMonth": 4800,
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667,
                     "inputs": [
                         {
                             "fillType": "CHAFF",
@@ -152,16 +160,233 @@
                         {
                             "fillType": "SILAGE",
                             "title": "Ensilage",
-                            "amountPerCycle": 150
+                            "amountPerCycle": 150,
+                            "sellDirectly": null
                         }
-                    ],
-                    "cyclesPerMinute": 3.3333333333333,
-                    "costsPerActiveMinute": 0.016666666666667
+                    ]
                 }
-            ],
-            "sharedThroughputCapacity": false
+            ]
         }
     ],
-    "_note": "Real export from the Alps savegame (2026-11-28). Fields the mod does not export yet were copied from the runtime diagnostic productionDebug.json of the same session (2026-11-28 20:24): timeAdjustment, sharedThroughputCapacity, cyclesPerMinute, costsPerActiveMinute. stopReason is SYNTHETIC: the snapshot predates that field; the chains were stopped for lack of grass (1 L in stock).",
-    "timeAdjustment": 1
+    "timeAdjustment": 1,
+    "directSellFactor": 0.9,
+    "buyingStations": [
+        {
+            "fillTypes": [
+                {
+                    "fillType": "ELECTRICCHARGE",
+                    "pricePerLiter": 1.0499999821186
+                }
+            ],
+            "name": "Station de recharge électrique"
+        },
+        {
+            "fillTypes": [
+                {
+                    "fillType": "DEF",
+                    "pricePerLiter": 2.0999999046326
+                },
+                {
+                    "fillType": "DIESEL",
+                    "pricePerLiter": 1.5
+                }
+            ],
+            "name": "Station-service"
+        },
+        {
+            "fillTypes": [
+                {
+                    "fillType": "BARLEY",
+                    "pricePerLiter": 0.46949999034405
+                },
+                {
+                    "fillType": "BEETROOT",
+                    "pricePerLiter": 0.18300000205636
+                },
+                {
+                    "fillType": "CANOLA",
+                    "pricePerLiter": 0.90449997782707
+                },
+                {
+                    "fillType": "CARROT",
+                    "pricePerLiter": 0.19799999892712
+                },
+                {
+                    "fillType": "CHAFF",
+                    "pricePerLiter": 0.062999999150634
+                },
+                {
+                    "fillType": "DIGESTATE",
+                    "pricePerLiter": 0.049499999731779
+                },
+                {
+                    "fillType": "FERTILIZER",
+                    "pricePerLiter": 2.4000000357628
+                },
+                {
+                    "fillType": "FORAGE",
+                    "pricePerLiter": 0.18599999696016
+                },
+                {
+                    "fillType": "FORAGE_MIXING",
+                    "pricePerLiter": 0.058500001206994
+                },
+                {
+                    "fillType": "GRAPE",
+                    "pricePerLiter": 0.90449997782707
+                },
+                {
+                    "fillType": "GREENBEAN",
+                    "pricePerLiter": 1.0800000429153
+                },
+                {
+                    "fillType": "HERBICIDE",
+                    "pricePerLiter": 1.8000000715256
+                },
+                {
+                    "fillType": "LIME",
+                    "pricePerLiter": 0.3374999910593
+                },
+                {
+                    "fillType": "LIQUIDFERTILIZER",
+                    "pricePerLiter": 1.8000000715256
+                },
+                {
+                    "fillType": "LIQUIDMANURE",
+                    "pricePerLiter": 0.049499999731779
+                },
+                {
+                    "fillType": "MAIZE",
+                    "pricePerLiter": 0.56999999284744
+                },
+                {
+                    "fillType": "MANURE",
+                    "pricePerLiter": 0.049499999731779
+                },
+                {
+                    "fillType": "MINERAL_FEED",
+                    "pricePerLiter": 1.8000000715256
+                },
+                {
+                    "fillType": "OAT",
+                    "pricePerLiter": 0.79800000786781
+                },
+                {
+                    "fillType": "OLIVE",
+                    "pricePerLiter": 0.90449997782707
+                },
+                {
+                    "fillType": "PARSNIP",
+                    "pricePerLiter": 0.19649999588728
+                },
+                {
+                    "fillType": "PEA",
+                    "pricePerLiter": 1.5599999427795
+                },
+                {
+                    "fillType": "PIGFOOD",
+                    "pricePerLiter": 0.41999999910593
+                },
+                {
+                    "fillType": "POTATO",
+                    "pricePerLiter": 0.33300000429153
+                },
+                {
+                    "fillType": "RICE",
+                    "pricePerLiter": 1.0499999821186
+                },
+                {
+                    "fillType": "RICELONGGRAIN",
+                    "pricePerLiter": 0.79499995708466
+                },
+                {
+                    "fillType": "ROADSALT",
+                    "pricePerLiter": 0
+                },
+                {
+                    "fillType": "SEEDS",
+                    "pricePerLiter": 1.3499999642372
+                },
+                {
+                    "fillType": "SILAGE",
+                    "pricePerLiter": 0.18149999901652
+                },
+                {
+                    "fillType": "SNOW",
+                    "pricePerLiter": 0
+                },
+                {
+                    "fillType": "SORGHUM",
+                    "pricePerLiter": 0.64500001072884
+                },
+                {
+                    "fillType": "SOYBEAN",
+                    "pricePerLiter": 1.1669999957085
+                },
+                {
+                    "fillType": "SPINACH",
+                    "pricePerLiter": 0.32999999821186
+                },
+                {
+                    "fillType": "STONE",
+                    "pricePerLiter": 0.075000001117587
+                },
+                {
+                    "fillType": "STRAW",
+                    "pricePerLiter": 0.061500001698732
+                },
+                {
+                    "fillType": "SUGARBEET",
+                    "pricePerLiter": 0.25800000876188
+                },
+                {
+                    "fillType": "SUGARBEET_CUT",
+                    "pricePerLiter": 0.33300000429153
+                },
+                {
+                    "fillType": "SUGARCANE",
+                    "pricePerLiter": 0.17850000411272
+                },
+                {
+                    "fillType": "SUNFLOWER",
+                    "pricePerLiter": 1.0094999670982
+                },
+                {
+                    "fillType": "WHEAT",
+                    "pricePerLiter": 0.50550001859665
+                },
+                {
+                    "fillType": "WOODCHIPS",
+                    "pricePerLiter": 0.47999998927116
+                }
+            ],
+            "name": "Multifruit Buying Station"
+        },
+        {
+            "fillTypes": [
+                {
+                    "fillType": "FERTILIZER",
+                    "pricePerLiter": 4.3199999499321
+                },
+                {
+                    "fillType": "LIME",
+                    "pricePerLiter": 0.60749996781349
+                }
+            ],
+            "name": "Station de vente d'engrais minéraux et de chaux"
+        },
+        {
+            "fillTypes": [
+                {
+                    "fillType": "DEF",
+                    "pricePerLiter": 2.0999999046326
+                },
+                {
+                    "fillType": "DIESEL",
+                    "pricePerLiter": 1.5
+                }
+            ],
+            "name": "Station-service"
+        }
+    ]
 }
