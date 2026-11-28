@@ -1878,6 +1878,7 @@
   .fleet-identity { display: flex; flex-direction: column; min-width: 0; margin-right: 2px; }
   .vbadge { flex: none; display: inline-flex; line-height: 0; }
   .fleet-cat-btn .vbadge { vertical-align: -3px; margin-right: 5px; }
+  .vbadge.inline { vertical-align: -5px; margin-right: 5px; }
   .fleet-brand-row { display: flex; align-items: center; gap: 5px; }
   .fleet-brand {
     font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
@@ -4656,10 +4657,15 @@ function _strategyBlockHtml(farmlandId) {
   const month = p => new Date(2000, FarmStrategy.periodMonth(p) - 1, 1).toLocaleString(lang, { month: 'long' });
   const need = (label, owned) => label == null ? '—'
     : `${label}${owned === false ? ` <span class="missing">(${t('strategy.notOwned')})</span>` : ''}`;
+  // Badge of the owned tool (known by name); none for a missing or generic need.
+  const toolBadge = (label, owned) => {
+    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, 18) : '';
+    return b ? `<span class="vbadge inline">${b}</span>` : '';
+  };
   const rows = crops.map(c => {
     const e = c.equipment ? FarmStrategy.equipmentLine(c.equipment) : null;
     return `<div class="strategy-crop"><span>${_cropTitle(c.crop)}</span><span><b>${t('strategy.perHa', { v: money(c.marginPerHa) })}</b> · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
-      + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
+      + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
   return `<div class="strategy-block"><div class="pf-block-title">${t('strategy.title')}</div>${rows}<div class="strategy-caveat">${caveats}</div></div>`;
@@ -10352,8 +10358,11 @@ async function renderContracts() {
   const ends = h => t('contracts.endsIn', FarmContracts.splitDays(h));
   const rows = FarmContracts.rows(_contractsReport).map(c => {
     const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
+    const mBadge = !c.machine ? ''
+      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, 20)
+      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, 20);
     const machine = c.machine
-      ? `${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
+      ? `${mBadge ? `<span class="vbadge inline">${mBadge}</span>` : ''}${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
       : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;
     return `<tr class="${c.untimed ? 'untimed' : ''}">
       <td class="num">${c.rank ?? ''}</td>
