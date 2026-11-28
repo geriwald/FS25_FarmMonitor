@@ -75,3 +75,30 @@ test('the Vehicles view filters with family and domain pills, not shop categorie
   assert.match(html, /localStorage\.setItem\(FLEET_FACETS_KEY/, 'selection remembered');
   assert.match(html, /onclick="resetFleetFacets\(\)">\$\{t\('fleet\.filterAll'\)\}/, 'an All button resets the pills');
 });
+
+// A fleet card is a root vehicle with its hitched tools: it matches when one of
+// its vehicles matches both rows (the seeder behind the AXION 960 is Seeding).
+const rigs = [
+  { id: 'axion', members: [{ category: 'TRACTORSL', motorized: true }, { category: 'SEEDERS' }, { category: 'SEEDTANKS' }] },
+  { id: 'arion', members: [{ category: 'TRACTORSS', motorized: true }, { category: 'MOWERS' }] },
+  { id: 'cart', members: [{ category: 'AUGERWAGONS' }] },
+];
+const rigItems = F.facets(rigs, V.classify);
+
+test('a hitched tool makes its whole card match', () => {
+  assert.deepEqual(F.apply(rigItems, { families: [], domains: ['seeding'] }), ['axion']);
+  assert.deepEqual(F.apply(rigItems, { families: ['tool'], domains: [] }), ['axion', 'arion']);
+});
+
+test('both rows must hold for the same vehicle of the card', () => {
+  // the AXION card has a tool (seeder) and a transport vehicle (tractor), but no transport tool
+  assert.deepEqual(F.apply(rigItems, { families: ['tool'], domains: ['transport'] }), []);
+  assert.deepEqual(F.apply(rigItems, { families: ['auto'], domains: ['transport'] }), ['axion', 'arion']);
+});
+
+test('pill counts are cards, a hitched seeder counts for Seeding', () => {
+  const c = F.counts(rigItems, { families: [], domains: [] });
+  assert.equal(c.domains.seeding, 1);
+  assert.equal(c.families.tool, 2);
+  assert.equal(c.families.trailer, 1);
+});

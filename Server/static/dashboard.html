@@ -9770,8 +9770,9 @@ function renderVehicleFleet(appData) {
   });
 
   // Family and domain pills: counted over the other filters, then applied.
+  // A card matches through any of its vehicles (a hitched seeder counts for Seeding).
   const facetItems = FleetFilter.facets(baseRootIds.map(id => ({
-    id, category: metaById[id]?.category, motorized: stateById[id]?.motorized,
+    id, members: groups[id].map(m => ({ category: metaById[m]?.category, motorized: stateById[m]?.motorized })),
   })), VehicleIcons.classify);
   const keep = new Set(FleetFilter.apply(facetItems, ff));
   const filteredRootIds = baseRootIds.filter(id => keep.has(id));

@@ -7,28 +7,35 @@
   const FAMILIES = ['auto', 'trailer', 'tool'];
   const DOMAINS = ['soil', 'seeding', 'care', 'forage', 'harvest', 'transport', 'forest', 'misc'];
 
-  // items: [{id, category, motorized}] → [{id, family, domain}]
+  // A fleet card is a root vehicle with its hitched tools. items: [{id, members:
+  // [{category, motorized}]}] or a single vehicle [{id, category, motorized}]
+  // → [{id, family, domain, vehicles: [{family, domain}]}] (family/domain of the root).
   function facets(items, classify) {
     return items.map(it => {
-      const f = classify(it.category, it.motorized);
-      return { id: it.id, family: f.family, domain: f.domain };
+      const vehicles = (it.members || [it]).map(m => {
+        const f = classify(m.category, m.motorized);
+        return { family: f.family, domain: f.domain };
+      });
+      return { id: it.id, family: vehicles[0].family, domain: vehicles[0].domain, vehicles };
     });
   }
 
   const inRow = (sel, v) => !sel.length || sel.includes(v);
+  // Both rows must hold for the same vehicle of the card.
+  const passes = (v, sel) => inRow(sel.families, v.family) && inRow(sel.domains, v.domain);
 
-  // Ids that pass the selection, in input order.
+  // Ids of the cards with at least one vehicle passing the selection, in input order.
   function apply(items, sel) {
-    return items.filter(i => inRow(sel.families, i.family) && inRow(sel.domains, i.domain)).map(i => i.id);
+    return items.filter(i => i.vehicles.some(v => passes(v, sel))).map(i => i.id);
   }
 
-  // Each pill counts the vehicles it would show, under the other row's selection.
+  // Each pill counts the cards it would show, under the other row's selection.
   function counts(items, sel) {
     const families = Object.fromEntries(FAMILIES.map(f => [f, 0]));
     const domains = Object.fromEntries(DOMAINS.map(d => [d, 0]));
     for (const i of items) {
-      if (inRow(sel.domains, i.domain)) families[i.family]++;
-      if (inRow(sel.families, i.family)) domains[i.domain]++;
+      for (const f of FAMILIES) if (i.vehicles.some(v => v.family === f && inRow(sel.domains, v.domain))) families[f]++;
+      for (const d of DOMAINS) if (i.vehicles.some(v => v.domain === d && inRow(sel.families, v.family))) domains[d]++;
     }
     return { families, domains };
   }
