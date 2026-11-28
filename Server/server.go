@@ -1551,7 +1551,7 @@ func main() {
 	host := flag.String("host", "127.0.0.1", "Listen address (use 0.0.0.0 for LAN access)")
 	data := flag.String("data", "", "Path to the directory containing the JSON data files (default: auto-detect from modSettings)")
 	mods := flag.String("mods", "", "Path to the FS25 mods directory (default: auto-derive from data path)")
-	history := flag.Bool("history", false, "Record a history of the exports (off by default)")
+	history := flag.Bool("history", true, "Record a history of the exports (on by default; -history=false turns it off)")
 	historyDir := flag.String("history-dir", defaultHistoryDir(), "Directory where the history is recorded")
 	animals := flag.Bool("animals", false, "Print the animals report as JSON for the data directory and exit")
 	game := flag.String("game", "", "Path to the FS25 installation folder, needed by base-game maps (default: auto-detect from Steam)")
@@ -1563,9 +1563,7 @@ func main() {
 	explicit := map[string]bool{}
 	flag.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
 	s := loadStartupSettings()
-	if !explicit["history"] && s.History != nil && s.History.Enabled != nil {
-		*history = *s.History.Enabled
-	}
+	*history = resolveHistoryEnabled(explicit["history"], *history, s.History)
 	if s.Server != nil {
 		if !explicit["port"] && s.Server.Port != nil {
 			*port = *s.Server.Port

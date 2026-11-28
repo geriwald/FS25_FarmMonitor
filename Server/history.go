@@ -558,6 +558,19 @@ type historyConfig struct {
 	KeepDays  int
 }
 
+// resolveHistoryEnabled decides whether the recorder runs: an explicit
+// -history flag wins, then history.enabled in settings.json, and the history
+// is on when neither says otherwise.
+func resolveHistoryEnabled(explicit, flagValue bool, s *historySettings) bool {
+	if explicit {
+		return flagValue
+	}
+	if s != nil && s.Enabled != nil {
+		return *s.Enabled
+	}
+	return true
+}
+
 func defaultHistoryDir() string {
 	configDir, err := os.UserConfigDir()
 	if err != nil {

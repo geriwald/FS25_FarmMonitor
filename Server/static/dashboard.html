@@ -5493,7 +5493,7 @@ function renderSettings() {
           <div class="placeable-item-uid">${t('settings.historyHint')}</div>
         </div>
         <div style="flex:1;min-width:0">
-          <input id="cfg-history" type="checkbox" ${globalSettings.history?.enabled ? 'checked' : ''}
+          <input id="cfg-history" type="checkbox" ${globalSettings.history?.enabled !== false ? 'checked' : ''}
             style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
         </div>
       </div>

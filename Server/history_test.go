@@ -508,3 +508,26 @@ func TestHistoryHandler(t *testing.T) {
 		t.Errorf("history off: status %d, want 404", w.Code)
 	}
 }
+
+func TestHistoryEnabledByDefault(t *testing.T) {
+	yes, no := true, false
+	cases := []struct {
+		name      string
+		explicit  bool
+		flagValue bool
+		settings  *historySettings
+		want      bool
+	}{
+		{"no flag, no settings", false, false, nil, true},
+		{"no flag, settings without the key", false, false, &historySettings{}, true},
+		{"no flag, settings on", false, false, &historySettings{Enabled: &yes}, true},
+		{"no flag, settings off", false, false, &historySettings{Enabled: &no}, false},
+		{"-history=false wins over settings", true, false, &historySettings{Enabled: &yes}, false},
+		{"-history wins over settings off", true, true, &historySettings{Enabled: &no}, true},
+	}
+	for _, c := range cases {
+		if got := resolveHistoryEnabled(c.explicit, c.flagValue, c.settings); got != c.want {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
