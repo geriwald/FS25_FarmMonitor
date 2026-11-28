@@ -1,0 +1,150 @@
+{
+    "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+    "animalFood": {
+        "CHICKEN": {
+            "consumptionType": "SERIAL",
+            "groups": [
+                {
+                    "title": "Céréales",
+                    "productionWeight": 1,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "WHEAT",
+                        "BARLEY",
+                        "SORGHUM",
+                        "MAIZE"
+                    ]
+                }
+            ]
+        },
+        "COW": {
+            "consumptionType": "SERIAL",
+            "groups": [
+                {
+                    "title": "Ration totale mélangée",
+                    "productionWeight": 1,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "FORAGE"
+                    ]
+                },
+                {
+                    "title": "Foin",
+                    "productionWeight": 0.8,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "DRYGRASS_WINDROW"
+                    ]
+                },
+                {
+                    "title": "Ensilage",
+                    "productionWeight": 0.8,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "SILAGE"
+                    ]
+                },
+                {
+                    "title": "Herbe",
+                    "productionWeight": 0.4,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "GRASS_WINDROW"
+                    ]
+                }
+            ]
+        },
+        "HORSE": {
+            "consumptionType": "PARALLEL",
+            "groups": [
+                {
+                    "title": "Aliments de base",
+                    "productionWeight": 0.54,
+                    "eatWeight": 0.238095,
+                    "fillTypes": [
+                        "OAT",
+                        "SORGHUM"
+                    ]
+                },
+                {
+                    "title": "Foin",
+                    "productionWeight": 0.33,
+                    "eatWeight": 0.714286,
+                    "fillTypes": [
+                        "DRYGRASS_WINDROW"
+                    ]
+                },
+                {
+                    "title": "Tubercules",
+                    "productionWeight": 0.13,
+                    "eatWeight": 0.047619,
+                    "fillTypes": [
+                        "POTATO",
+                        "CARROT",
+                        "PARSNIP",
+                        "BEETROOT"
+                    ]
+                }
+            ]
+        },
+        "PIG": {
+            "consumptionType": "PARALLEL",
+            "groups": [
+                {
+                    "title": "Aliments de base",
+                    "productionWeight": 0.5,
+                    "eatWeight": 0.45,
+                    "fillTypes": [
+                        "MAIZE",
+                        "SORGHUM"
+                    ]
+                },
+                {
+                    "title": "Céréales",
+                    "productionWeight": 0.25,
+                    "eatWeight": 0.23,
+                    "fillTypes": [
+                        "WHEAT",
+                        "BARLEY"
+                    ]
+                },
+                {
+                    "title": "Protéines",
+                    "productionWeight": 0.2,
+                    "eatWeight": 0.17,
+                    "fillTypes": [
+                        "SOYBEAN",
+                        "CANOLA",
+                        "SUNFLOWER"
+                    ]
+                },
+                {
+                    "title": "Tubercules",
+                    "productionWeight": 0.05,
+                    "eatWeight": 0.15,
+                    "fillTypes": [
+                        "POTATO",
+                        "SUGARBEET",
+                        "CARROT",
+                        "PARSNIP",
+                        "BEETROOT"
+                    ]
+                }
+            ]
+        },
+        "SHEEP": {
+            "consumptionType": "SERIAL",
+            "groups": [
+                {
+                    "title": "Herbe",
+                    "productionWeight": 1,
+                    "eatWeight": 1,
+                    "fillTypes": [
+                        "GRASS_WINDROW",
+                        "DRYGRASS_WINDROW"
+                    ]
+                }
+            ]
+        }
+    }
+}

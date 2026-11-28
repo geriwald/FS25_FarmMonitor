@@ -1542,6 +1542,8 @@ func main() {
 	host := flag.String("host", "127.0.0.1", "Listen address (use 0.0.0.0 for LAN access)")
 	data := flag.String("data", "", "Path to the directory containing the JSON data files (default: auto-detect from modSettings)")
 	mods := flag.String("mods", "", "Path to the FS25 mods directory (default: auto-derive from data path)")
+	history := flag.String("history", "", "Optional history root (history/<savegameId>/husbandries.jsonl) used to measure animal consumption")
+	animals := flag.Bool("animals", false, "Print the animals report as JSON for the data directory and exit")
 	flag.Parse()
 
 	// Apply saved settings for any flag not explicitly set via CLI.
@@ -1568,6 +1570,12 @@ func main() {
 	}
 	if dataDir == "" {
 		log.Fatal("Cannot determine data directory. Use -data to specify it manually.")
+	}
+	if *animals {
+		if err := writeAnimalReport(os.Stdout, dataDir, *history); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 
 	// Slow-changing files: 2s poll interval
@@ -1614,6 +1622,7 @@ func main() {
 	mux.Handle("/i18n/", http.FileServer(http.FS(staticFS)))
 	mux.Handle("/icons/", http.FileServer(http.FS(staticFS)))
 	mux.HandleFunc("/api/data", handleData(dataDir))
+	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *history))
 	mux.HandleFunc("/api/events", handleEvents(b))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/vehicle-events", handleVehicleEvents(vb))
