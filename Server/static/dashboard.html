@@ -3244,6 +3244,10 @@
               <pattern id="pf-hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="3" stroke="rgba(229,231,235,0.55)" stroke-width="0.8"/>
               </pattern>
+              <!-- Nitrogen need: fields without a crop, hatched the other way. -->
+              <pattern id="pf-hatch-nocrop" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(-45)">
+                <line x1="0" y1="0" x2="0" y2="4" stroke="rgba(254,215,170,0.6)" stroke-width="0.8"/>
+              </pattern>
               <clipPath id="pf-field-clip"></clipPath>
               <clipPath id="pf-farmland-clip"></clipPath>
             </defs>
@@ -7055,9 +7059,23 @@ const PF_LAYER_META = {
   pf_ph:       { labelKey: 'map.pfPH',       tooltipKey: 'map.pfPHTip' },
   pf_lime:     { labelKey: 'map.pfLime',     tooltipKey: 'map.pfLimeTip' },
   pf_nitrogen: { labelKey: 'map.pfNitrogen', tooltipKey: 'map.pfNitrogenTip' },
+  pf_n_need: { labelKey: 'map.pfNNeed', tooltipKey: 'map.pfNNeedTip' },
   pf_soil:     { labelKey: 'map.pfSoil',     tooltipKey: null },
 };
 const PF_LIME_COLOR = '#1d4ed8';
+const PF_N_NEED_COLOR = '#c2410c';
+// Nitrogen need: the crop planned on fields without one, empty by default
+// (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md).
+let _pfPlannedCrop = (() => { try { return localStorage.getItem('fm_pfPlannedCrop') || ''; } catch (e) { return ''; } })();
+function _pfCropQuery(name) {
+  return name === 'pf_n_need' && _pfPlannedCrop ? `?crop=${encodeURIComponent(_pfPlannedCrop)}&` : '?';
+}
+function setPFPlannedCrop(crop) {
+  _pfPlannedCrop = crop || '';
+  try { localStorage.setItem('fm_pfPlannedCrop', _pfPlannedCrop); } catch (e) {}
+  if (activePFLayers.has('pf_n_need')) fetchAndRenderPFLayer('pf_n_need');
+  refreshPF();
+}
 const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null };
 const activePFLayers = new Set();
 
@@ -7076,7 +7094,13 @@ function _pfTooltipLine(farmlandId) {
   const pf = PFMap.fieldPF(pfState.fieldsById[farmlandId]);
   if (!pf) return '';
   if (!pf.sampled) return `\n${t('fields.pfNotSampled')}`;
-  return `\npH ${pf.ph} · ${t('fields.pfLime', { l: fmtNum(pf.limeL) })} · ${t('fields.pfN', { kg: pf.nKg })}`;
+  return `\npH ${pf.ph} · ${t('fields.pfLime', { l: fmtNum(pf.limeL) })} · ${t('fields.pfN', { kg: pf.nKg })}`
+    + (pf.nNeed ? ` · ${_pfNNeedText(pf)}` : '');
+}
+
+// The field's nitrogen need for its crop (or the planned one).
+function _pfNNeedText(pf) {
+  return t('fields.pfNNeed', { kgHa: pf.nNeed.kgHa, kg: fmtNum(pf.nNeed.kg) });
 }
 
 function _pfFieldBlockHtml(farmlandId) {
@@ -7085,6 +7109,7 @@ function _pfFieldBlockHtml(farmlandId) {
   const soil = pf.soil.map(([k, pct]) => `${_soilTypeName(k)} ${FarmFormat.formatPercent(pct, getCurrentLang())}`).join(' · ');
   const values = pf.sampled
     ? `<span>pH <b>${pf.ph}</b></span><span>${t('fields.pfLimeLabel')} <b>${fmtNum(pf.limeL)} l</b></span><span>N <b>${pf.nKg} kg/ha</b></span>`
+      + (pf.nNeed ? `<span>${_pfNNeedText(pf)}</span>` : '')
       + (pf.sampledPct < 100 ? `<span>${t('fields.pfSampled', { pct: pf.sampledPct })}</span>` : '')
     : `<span>${t('fields.pfNotSampled')}</span>`;
   return `<div class="pf-block"><div class="pf-block-title">${t('map.pfSection')}</div>
@@ -7102,7 +7127,7 @@ async function refreshPF() {
   _pfRefreshing = true;
   try {
     const [fr, fl, pr, gl] = await Promise.all([
-      fetch(`/api/pf/fields?t=${Date.now()}`).catch(() => null),
+      fetch(`/api/pf/fields?crop=${encodeURIComponent(_pfPlannedCrop)}&t=${Date.now()}`).catch(() => null),
       fetch(`/api/map/layer/farmlands?t=${Date.now()}`).catch(() => null),
       fetch(`/api/fields/player?t=${Date.now()}`).catch(() => null),
       fetch(`/api/map/layer/fields?t=${Date.now()}`).catch(() => null),
@@ -7174,7 +7199,12 @@ function setPFLayerActive(name, on) {
 }
 
 function _pfGroupExtraHtml() {
-  return `<div class="pf-asof" id="pf-asof"></div>`;
+  const crops = (appData?.fruitTypes?.fruitTypes || []).filter(ft => ft.allowsSeeding)
+    .map(ft => [ft.name, ft.title || ft.name]).sort((a, b) => a[1].localeCompare(b[1]));
+  const opts = [['', t('map.pfPlannedNone')], ...crops]
+    .map(([v, l]) => `<option value="${v}"${v === _pfPlannedCrop ? ' selected' : ''}>${l}</option>`).join('');
+  return `<div class="pf-asof" id="pf-asof"></div>`
+    + `<label class="pf-planned"><span>${t('map.pfPlannedCrop')}</span> <select id="pf-planned-crop" onchange="setPFPlannedCrop(this.value)">${opts}</select></label>`;
 }
 
 function _clearPFLayer(name) {
@@ -7183,7 +7213,7 @@ function _clearPFLayer(name) {
 
 async function fetchAndRenderPFLayer(name) {
   try {
-    const res = await fetch(`/api/map/layer/${name}?t=${Date.now()}`);
+    const res = await fetch(`/api/map/layer/${name}${_pfCropQuery(name)}t=${Date.now()}`);
     if (!res.ok) return;
     const data = await res.json();
     if (!activePFLayers.has(name)) return;
@@ -7236,15 +7266,21 @@ function renderPFLayer(name, layer) {
     }
   } else {
     for (const band of PFMap.PF_BANDS[name]) {
-      const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal);
+      const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal, layer.noCropVal);
       const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
-      const color = name === 'pf_lime' ? PF_LIME_COLOR : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
+      const color = name === 'pf_lime' ? PF_LIME_COLOR : name === 'pf_n_need' ? PF_N_NEED_COLOR
+        : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
       _pfPath(name, _loopsToPath(loops), color, band.opacity);
     }
     // Unsampled soil: hatched, without any value (the server sends none).
     const hidden = PFMap.unsampledMask(layer.data, layer.unsampledVal);
     const hLoops = _marchingSquares(hidden, res, 127, true, cellSize, ox, oy, undefined);
     _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)', 1);
+    // Nitrogen need: fields without a crop, their own hatch.
+    if (layer.noCropVal != null) {
+      const none = PFMap.unsampledMask(layer.data, layer.noCropVal);
+      _pfPath(name, _loopsToPath(_marchingSquares(none, res, 127, true, cellSize, ox, oy, undefined)), 'url(#pf-hatch-nocrop)', 1);
+    }
   }
   pfState.layers[name] = { legend: layer.legend, limeLPerHaPerStep: layer.limeLPerHaPerStep };
   // The legend card shows this layer's bands once their colours are known.
@@ -7255,14 +7291,17 @@ function renderPFLayer(name, layer) {
 // in real units (pH, l/ha, kg N/ha) or each soil type by name, then the
 // hatching of unsampled soil.
 const _PF_HATCH = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')`;
+const _PF_HATCH_NOCROP = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 0L4 4%22 stroke=%22%23fed7aa%22/></svg>')`;
 // A PF layer's line: its bands (or soil types) as swatches, the unsampled hatch last.
 function _pfSwatch(name) {
   const cached = pfState.layers[name];
   if (!cached) return '';
   const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep, colorBlindOn());
-  const colors = spec.kind === 'categories' ? spec.items.map(e => e.color) : spec.bands.map(b => b.color || PF_LIME_COLOR);
+  const fixed = name === 'pf_n_need' ? PF_N_NEED_COLOR : PF_LIME_COLOR;
+  const colors = spec.kind === 'categories' ? spec.items.map(e => e.color) : spec.bands.map(b => b.color || fixed);
+  const noCrop = name === 'pf_n_need' ? `<span class="legend-step" style="background:${_PF_HATCH_NOCROP}" title="${t('map.pfNoCrop')}"></span>` : '';
   return `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}`
-    + `<span class="legend-step" style="background:${_PF_HATCH}" title="${t('map.pfUnsampled')}"></span></span>`;
+    + `<span class="legend-step" style="background:${_PF_HATCH}" title="${t('map.pfUnsampled')}"></span>${noCrop}</span>`;
 }
 
 // PF layers are clipped to the fields when the Fields layer is on, and to
