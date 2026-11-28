@@ -3314,6 +3314,7 @@
 <script src="/lib/vehicleicons.js"></script>
 <script src="/lib/landstyle.js"></script>
 <script src="/lib/fieldminimap.js"></script>
+<script src="/lib/mapgesture.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -6345,9 +6346,18 @@ function initMapInteraction() {
     applyMapTransform();
   }, { passive: false });
 
+  // A gesture that moved is a pan: the click it ends with must not reach the
+  // map's objects. One capture-phase guard here covers every click handler
+  // under the container (fields, buildings, vehicles, hotspots…).
+  const _mapGesture = MapGesture.tracker(5);
+  container.addEventListener('click', e => {
+    if (_mapGesture.dragged()) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
   let _clickStartX, _clickStartY;
   container.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
+    _mapGesture.start(e.clientX, e.clientY);
     dragging = true; dragX = e.clientX; dragY = e.clientY;
     _clickStartX = e.clientX; _clickStartY = e.clientY;
     panX0 = mapPanX; panY0 = mapPanY;
@@ -6359,6 +6369,7 @@ function initMapInteraction() {
   });
   window.addEventListener('mousemove', e => {
     if (!dragging) return;
+    _mapGesture.move(e.clientX, e.clientY);
     mapPanX = panX0 + e.clientX - dragX;
     mapPanY = panY0 + e.clientY - dragY;
     applyMapTransform();
@@ -6389,9 +6400,11 @@ function initMapInteraction() {
     e.preventDefault();
     const r = container.getBoundingClientRect();
     if (e.touches.length === 1) {
+      _mapGesture.start(e.touches[0].clientX, e.touches[0].clientY);
       touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
       touchPanX0 = mapPanX; touchPanY0 = mapPanY;
     } else if (e.touches.length === 2) {
+      _mapGesture.multiTouch();
       pinchDist0  = touchDist(e.touches[0], e.touches[1]);
       pinchZoom0  = mapZoom;
       const mid   = touchMid(e.touches[0], e.touches[1], r);
@@ -6404,6 +6417,7 @@ function initMapInteraction() {
     e.preventDefault();
     const r = container.getBoundingClientRect();
     if (e.touches.length === 1) {
+      _mapGesture.move(e.touches[0].clientX, e.touches[0].clientY);
       mapPanX = touchPanX0 + e.touches[0].clientX - touchStartX;
       mapPanY = touchPanY0 + e.touches[0].clientY - touchStartY;
       applyMapTransform();
@@ -6418,6 +6432,8 @@ function initMapInteraction() {
   }, { passive: false });
 
   // Finger losgelassen: bei 2→1 Pan-Referenz auf verbleibenden Finger neu setzen
+  // Capture phase, before the guard below: a swallowed touchend must still
+  // reset the pan reference.
   container.addEventListener('touchend', e => {
     if (e.touches.length === 1) {
       touchStartX = e.touches[0].clientX;
@@ -6425,7 +6441,12 @@ function initMapInteraction() {
       touchPanX0  = mapPanX;
       touchPanY0  = mapPanY;
     }
-  }, { passive: true });
+  }, { capture: true, passive: true });
+  // The touch counterpart of the click guard: addTapListener opens objects
+  // on touchend.
+  container.addEventListener('touchend', e => {
+    if (_mapGesture.dragged()) { e.stopPropagation(); e.preventDefault(); }
+  }, { capture: true, passive: false });
 }
 
 // Tap-safe click: adds both mouse click and touch tap (touchstart/touchend)
