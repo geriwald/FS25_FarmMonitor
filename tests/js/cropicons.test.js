@@ -44,3 +44,18 @@ test('distinct crops get distinct pictograms', () => {
   const glyphs = new Set(BASE.map(n => C.glyph(C.keyFor(n))));
   assert.equal(glyphs.size, BASE.length);
 });
+
+test('glyph details stay at least 2 units wide, so they keep about 1.5 px at M', () => {
+  for (const key of C.KEYS) {
+    const svg = C.glyph(key);
+    for (const m of svg.matchAll(/<rect [^>]*width="([\d.]+)" height="([\d.]+)"/g)) {
+      assert.ok(+m[1] >= 2 && +m[2] >= 2, `${key}: rect ${m[1]}×${m[2]}`);
+    }
+    for (const m of svg.matchAll(/<ellipse [^>]*rx="([\d.]+)" ry="([\d.]+)"/g)) {
+      assert.ok(+m[1] >= 1 && +m[2] >= 1, `${key}: ellipse ${m[1]}×${m[2]}`);
+    }
+    for (const m of svg.matchAll(/<circle [^>]*r="([\d.]+)"/g)) assert.ok(+m[1] >= 1, `${key}: circle r ${m[1]}`);
+    // slits cut in a shape (relative h/v of a thin bar) are no thinner than 1.4
+    for (const m of svg.matchAll(/[hv](0\.\d+|1\.[0-3]\d*)\b/g)) assert.fail(`${key}: slit ${m[0]}`);
+  }
+});

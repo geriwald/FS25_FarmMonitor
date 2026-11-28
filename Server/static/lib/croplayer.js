@@ -43,7 +43,7 @@
       `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
     return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shape(bg, darker(bg), 1.6)
-      + `<g transform="translate(7.6 7.6) scale(0.7)" color="${ink}" fill="currentColor">${glyph}</g>`;
+      + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
   }
 
   // The marker and the field label as one row centred on the label's point:

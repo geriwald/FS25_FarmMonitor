@@ -48,7 +48,7 @@ test('markerMarkup draws the validated rounded diamond (Géraud chose B on 2026-
   assert.match(rects[0], /x="4\.6" y="4\.6" width="22\.8" height="22\.8" rx="4\.5" transform="rotate\(45 16 16\)"/);
   assert.match(rects[0], /fill="none" stroke="#ffffff" stroke-width="3\.4" stroke-opacity="0\.85"/);
   assert.match(rects[1], /fill="#ceab4f" stroke="#715e2b" stroke-width="1\.6"/);
-  assert.match(svg, /<g transform="translate\(7\.6 7\.6\) scale\(0\.7\)" color="#1c1917" fill="currentColor"><path d="M0 0"\/><\/g>/);
+  assert.match(svg, /<g transform="translate\(7 7\) scale\(0\.75\)" color="#1c1917" fill="currentColor"><path d="M0 0"\/><\/g>/);
   // Off the map, no halo.
   assert.equal(C.markerMarkup('#ceab4f', '#1c1917', '', { halo: false }).match(/<rect /g).length, 1);
 });
@@ -60,4 +60,27 @@ test('labelRow centres the marker and the field label as one row', () => {
   assert.equal(r.textDx, 14);
   // Left edge of the marker and right edge of the label are symmetric.
   assert.equal(r.markerDx - 12, -(r.textDx + 20));
+});
+
+test('the crop glyph fills the diamond at 0.75 px per unit at M, like the vehicle glyphs', () => {
+  const m = C.markerMarkup('#22c55e', '#000000', '<circle cx="12" cy="12" r="3"/>');
+  const t = m.match(/<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"/);
+  assert.ok(t, 'glyph group transform');
+  assert.ok(+t[3] >= 0.75, `scale ${t[3]}`);
+  assert.equal(+t[1] + 12 * +t[3], 16, 'glyph centred in the 32-unit box');
+  assert.equal((m.match(/stroke-opacity="0\.85"/g) || []).length, 1, 'one halo, never two');
+});
+
+test('the map snaps crop markers, place pins and field labels to whole pixels', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const fn = html.slice(html.indexOf('function applyMapTransform'), html.indexOf('function centerMap'));
+  for (const sel of ['.crop-marker', '.hotspot-pin']) assert.ok(fn.includes(sel), sel);
+  assert.ok(!/translate3d\(\$\{el\.dataset\.x\}px/.test(fn), 'no unsnapped dataset position');
+  assert.match(fn, /IconScale\.snap\(\+el\.dataset\.x, mapPanX, mapZoom\)/);
+  assert.match(fn, /IconScale\.snap\(\+el\.dataset\.y, mapPanY, mapZoom\)/);
+});
+
+test('the marker offset beside its label is a whole number of pixels', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(html, /inner\.setAttribute\('x', String\(Math\.round\(row\.markerDx - cropMarkerPx\(\) \/ 2\)\)\)/);
 });
