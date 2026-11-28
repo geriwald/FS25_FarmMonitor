@@ -23,3 +23,12 @@ test('an unknown level falls back to M', () => {
   for (const v of ['XL', '', null, undefined]) assert.equal(S.level(v), 'M');
   assert.equal(S.level('L'), 'L');
 });
+
+test('snap moves a map coordinate so the marker lands on a whole screen pixel', () => {
+  for (const [v, pan, zoom] of [[271, -164.38, 2.6], [506.5, 12.7, 1.37], [10.25, 0, 4]]) {
+    const s = S.snap(v, pan, zoom);
+    const screen = pan + s * zoom;
+    assert.ok(Math.abs(screen - Math.round(screen)) < 1e-9, `${v} -> ${screen}`);
+    assert.ok(Math.abs(s - v) <= 0.5 / zoom + 1e-9, 'moves by half a pixel at most');
+  }
+});

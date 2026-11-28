@@ -14,7 +14,14 @@
     return Math.round(BASE[kind] * LEVELS[level(lvl)]);
   }
 
-  const api = { LEVELS, BASE, level, size };
+  // Map coordinate v moved so that pan + v * zoom (its screen position under
+  // #map-inner's translate/scale) is a whole pixel: edges stay crisp instead
+  // of being spread over two half-lit pixels.
+  function snap(v, pan, zoom) {
+    return (Math.round(pan + v * zoom) - pan) / zoom;
+  }
+
+  const api = { LEVELS, BASE, level, size, snap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.IconScale = api;
 })(this);

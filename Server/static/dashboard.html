@@ -6341,13 +6341,13 @@ function applyMapTransform() {
   document.querySelectorAll('.player-label-g').forEach(el => {
     el.style.transform = `scale(${iconS})`;
   });
-  document.querySelectorAll('.hotspot-pin, .field-label').forEach(el => {
-    el.style.transform = `translate3d(${el.dataset.x}px,${el.dataset.y}px,0) scale(${iconS})`;
-  });
+  // Screen-constant markers sit on whole pixels (IconScale.snap): crisp edges.
+  const snapped = el => `translate(${IconScale.snap(+el.dataset.x, mapPanX, mapZoom).toFixed(4)}px,${IconScale.snap(+el.dataset.y, mapPanY, mapZoom).toFixed(4)}px) scale(${iconS})`;
+  document.querySelectorAll('.hotspot-pin, .field-label').forEach(el => { el.style.transform = snapped(el); });
   // Crop markers keep their screen size and hide when their field is smaller.
   const cropPxPerMetre = MAP_PX / ((appData?.mapMeta?.terrainSize || 2048) * 2);
   document.querySelectorAll('.crop-marker').forEach(el => {
-    el.style.transform = `translate3d(${el.dataset.x}px,${el.dataset.y}px,0) scale(${iconS})`;
+    el.style.transform = snapped(el);
     el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, cropMarkerPx()) ? '' : 'none';
   });
 }
@@ -10268,7 +10268,7 @@ function _alignCropLabels() {
       const row = CropLayer.labelRow(text.getComputedTextLength(), cropMarkerPx(), 4);
       el.dataset.x = lg.dataset.x;
       el.dataset.y = lg.dataset.y;
-      inner.setAttribute('x', String(row.markerDx - cropMarkerPx() / 2));
+      inner.setAttribute('x', String(Math.round(row.markerDx - cropMarkerPx() / 2)));   // whole pixels
       text.setAttribute('x', String(row.textDx));
     });
   }
