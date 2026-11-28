@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"math"
 	"net/http"
 	"os"
@@ -540,6 +541,9 @@ type pfSnapshot struct {
 type pfStore struct {
 	dataDir string
 	modsDir string
+	gameDir string // game installation, needed by base-game maps
+
+	warnedBaseMap bool
 
 	mu   sync.Mutex
 	key  string
@@ -598,9 +602,25 @@ func (s *pfStore) get() (*pfSnapshot, error) {
 }
 
 func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
-	raw, err := readMapFarmlandLayer(s.hostPath(meta.OverviewDdsPath))
+	overview := s.hostPath(meta.OverviewDdsPath)
+	raw, err := readMapFarmlandLayer(overview)
 	if err != nil {
-		return nil, err
+		// A base-game map lives in the game installation, not in a mod.
+		mapID, idErr := savegameMapID(save)
+		if idErr != nil || strings.Contains(mapID, ".") {
+			return nil, err
+		}
+		gameDir := s.gameDir
+		if gameDir == "" {
+			gameDir = gameDirFromPath(overview)
+		}
+		if raw, err = readBaseMapFarmlandLayer(gameDir, mapID); err != nil {
+			if !s.warnedBaseMap {
+				log.Printf("[pf] %v", err)
+				s.warnedBaseMap = true
+			}
+			return nil, err
+		}
 	}
 	w, _, farmland, err := decodeGRLE(raw)
 	if err != nil {

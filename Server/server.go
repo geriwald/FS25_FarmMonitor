@@ -1554,6 +1554,7 @@ func main() {
 	history := flag.Bool("history", false, "Record a history of the exports (off by default)")
 	historyDir := flag.String("history-dir", defaultHistoryDir(), "Directory where the history is recorded")
 	animals := flag.Bool("animals", false, "Print the animals report as JSON for the data directory and exit")
+	game := flag.String("game", "", "Path to the FS25 installation folder, needed by base-game maps (default: auto-detect from Steam)")
 	flag.Parse()
 
 	// Apply saved settings for any flag not explicitly set via CLI.
@@ -1650,6 +1651,14 @@ func main() {
 	mux.HandleFunc("/api/map/overview", handleMapOverview(mc))
 	mux.HandleFunc("/api/map/heightmap", handleMapHeightmap(dataDir))
 	pfs := newPFStore(dataDir, resolveModsDir(*mods, dataDir))
+	if home, err := os.UserHomeDir(); err == nil {
+		pfs.gameDir = findGameDir(*game, "", home, runtime.GOOS, envMap())
+	}
+	if pfs.gameDir != "" {
+		log.Printf("[pf] game folder: %s", pfs.gameDir)
+	} else if *game != "" {
+		log.Printf("[pf] -game %s has no data/maps folder, ignored", *game)
+	}
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, pfs))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
