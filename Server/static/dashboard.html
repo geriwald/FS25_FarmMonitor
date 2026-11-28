@@ -9971,7 +9971,7 @@ mapLayers.register({
 });
 mapLayers.register({
   id: 'vehicles-footprint', group: 'vehicles', order: 72, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint', parent: 'vehicles',
-  apply: () => document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility),
+  apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
 });
 mapLayers.register({ id: 'hotspots', group: 'transport', order: 80, defaultOn: true, labelKey: 'map.layer.hotspots' });
 
