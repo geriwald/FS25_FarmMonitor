@@ -1,5 +1,6 @@
 {
   "nav": {
+    "contracts": "Aufträge",
     "mainNav": "Hauptnavigation",
     "mobileNav": "Mobile Navigation",
     "home": "Übersicht",
@@ -139,6 +140,43 @@
     "millionL": "Mio l",
     "thousandL": "Tsd l",
     "liter": "l"
+  },
+  "contracts": {
+    "title": "Aufträge",
+    "subtitle": "Offene Aufträge nach Euro pro Arbeitsstunde",
+    "assumption": "Die Arbeitszeiten setzen eine Flächenleistung von {{pct}} % voraus (Wenden, Überlappung, Nachfüllen). Das ist eine Annahme, kein Spielwert.",
+    "notExported": "Diese Mod-Version exportiert noch keine Aufträge.",
+    "leased": "gemietet",
+    "untimed": "ohne Zeit",
+    "duration": "{{h}} Std. {{min}} Min.",
+    "durationMin": "{{min}} Min.",
+    "endsIn": "{{d}} T. {{h}} Std.",
+    "colType": "Auftrag",
+    "colField": "Feld",
+    "colReward": "Belohnung",
+    "colLease": "Miete",
+    "colMachine": "Maschine",
+    "colTime": "Arbeitszeit",
+    "colEurPerHour": "Netto pro Stunde",
+    "colEndsIn": "Endet in",
+    "types": {
+      "plowMission": "Pflügen",
+      "cultivateMission": "Grubbern",
+      "sowMission": "Säen",
+      "fertilizeMission": "Düngen",
+      "herbicideMission": "Herbizid",
+      "weedMission": "Unkraut striegeln",
+      "hoeMission": "Hacken",
+      "stonePickMission": "Steine sammeln",
+      "mowMission": "Mähen",
+      "baleMission": "Pressen",
+      "harvestMission": "Ernten",
+      "rollerMission": "Walzen",
+      "treeTransportMission": "Baumtransport",
+      "deadwoodMission": "Totholz",
+      "destructibleRockMission": "Felsen",
+      "unknown": "Auftrag"
+    }
   },
   "fields": {
     "soilType1": "Lehmiger Sand",

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "contracts": "Contracts",
     "mainNav": "Main Navigation",
     "mobileNav": "Mobile Navigation",
     "home": "Overview",
@@ -139,6 +140,43 @@
     "millionL": "M l",
     "thousandL": "K l",
     "liter": "l"
+  },
+  "contracts": {
+    "title": "Contracts",
+    "subtitle": "Open contracts ranked by euros per hour of work",
+    "assumption": "Work times assume a field efficiency of {{pct}} % (turns, overlaps, refills). This is an assumption, not a game value.",
+    "notExported": "This mod version does not export contracts yet.",
+    "leased": "leased",
+    "untimed": "not timed",
+    "duration": "{{h}} h {{min}} min",
+    "durationMin": "{{min}} min",
+    "endsIn": "{{d}} d {{h}} h",
+    "colType": "Contract",
+    "colField": "Field",
+    "colReward": "Reward",
+    "colLease": "Lease",
+    "colMachine": "Machine",
+    "colTime": "Work time",
+    "colEurPerHour": "Net per hour",
+    "colEndsIn": "Ends in",
+    "types": {
+      "plowMission": "Ploughing",
+      "cultivateMission": "Cultivating",
+      "sowMission": "Sowing",
+      "fertilizeMission": "Fertilising",
+      "herbicideMission": "Herbicide",
+      "weedMission": "Weeding",
+      "hoeMission": "Hoeing",
+      "stonePickMission": "Stone picking",
+      "mowMission": "Mowing",
+      "baleMission": "Baling",
+      "harvestMission": "Harvesting",
+      "rollerMission": "Rolling",
+      "treeTransportMission": "Tree transport",
+      "deadwoodMission": "Deadwood",
+      "destructibleRockMission": "Rocks",
+      "unknown": "Contract"
+    }
   },
   "fields": {
     "soilType1": "Loamy Sand",

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "contracts": "Contrats",
     "mainNav": "Navigation principale",
     "mobileNav": "Navigation mobile",
     "home": "Aperçu",
@@ -139,6 +140,43 @@
     "millionL": "M l",
     "thousandL": "k l",
     "liter": "l"
+  },
+  "contracts": {
+    "title": "Contrats",
+    "subtitle": "Contrats ouverts classés en euros par heure de travail",
+    "assumption": "Les temps de travail supposent un rendement terrain de {{pct}} % (demi-tours, recouvrements, remplissages). C'est une hypothèse, pas une valeur du jeu.",
+    "notExported": "Cette version du mod n'exporte pas encore les contrats.",
+    "leased": "loué",
+    "untimed": "non chronométré",
+    "duration": "{{h}} h {{min}} min",
+    "durationMin": "{{min}} min",
+    "endsIn": "{{d}} j {{h}} h",
+    "colType": "Contrat",
+    "colField": "Champ",
+    "colReward": "Récompense",
+    "colLease": "Location",
+    "colMachine": "Machine",
+    "colTime": "Temps de travail",
+    "colEurPerHour": "Net par heure",
+    "colEndsIn": "Fin dans",
+    "types": {
+      "plowMission": "Labour",
+      "cultivateMission": "Déchaumage",
+      "sowMission": "Semis",
+      "fertilizeMission": "Fertilisation",
+      "herbicideMission": "Herbicide",
+      "weedMission": "Désherbage",
+      "hoeMission": "Binage",
+      "stonePickMission": "Ramassage de pierres",
+      "mowMission": "Fauche",
+      "baleMission": "Pressage",
+      "harvestMission": "Moisson",
+      "rollerMission": "Roulage",
+      "treeTransportMission": "Transport d'arbres",
+      "deadwoodMission": "Bois mort",
+      "destructibleRockMission": "Rochers",
+      "unknown": "Contrat"
+    }
   },
   "fields": {
     "soilType1": "Sable glaiseux",

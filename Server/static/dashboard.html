@@ -2659,6 +2659,14 @@
   .pf-block-title { font-weight: 600; margin-bottom: 4px; }
   .pf-block-row { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted, #9ca3af); }
   .pf-block-row b { color: var(--text, #e5e7eb); font-weight: 600; }
+  .contracts-note { font-size: 12px; color: var(--muted, #9ca3af); margin: 0 0 10px; }
+  .contracts-table-wrap { overflow-x: auto; }
+  .contracts-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .contracts-table th { text-align: left; font-weight: 600; color: var(--muted, #9ca3af); padding: 6px 10px; border-bottom: 1px solid var(--border, #374151); white-space: nowrap; }
+  .contracts-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+  .contracts-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .contracts-table tr.untimed td { color: var(--muted, #9ca3af); }
+  .contracts-lease { font-size: 11px; color: #f59e0b; margin-left: 6px; }
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
   .layer-toggle {
     display: flex;
@@ -2695,6 +2703,9 @@
       </button>
       <button class="nav-btn" data-view="fields" aria-label="Felder" data-i18n-label="nav.fields" data-i18n-label="nav.fields">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="5" r="1.8"/><path d="M5.5 2.2v.8M5.5 7v.8M2.7 5h.8M7.7 5h.8M3.5 3l.6.6M7.4 3l-.6.6M3.5 7l.6-.6M7.4 7l-.6-.6"/><path d="M1 11 L1 23 L23 23 L23 11"/><path d="M1 11 Q9 12 23 13.5"/><path d="M1 11 Q9 15 23 17"/><path d="M1 11 Q7 18 23 21"/><path d="M1 11 Q5 18 13 23"/><path d="M1 11 Q3 17 6 23"/></svg>
+      </button>
+      <button class="nav-btn" data-view="contracts" aria-label="Contracts" data-i18n-label="nav.contracts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/><path d="M4 7v14h3"/></svg>
       </button>
       <button class="nav-btn" data-view="productions" aria-label="Produktionen" data-i18n-label="nav.productions" data-i18n-label="nav.productions">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 21V10l5 3v-3l5 3V7h7v14"/><path d="M6 17h3M12 17h3M18 17h1"/><path d="M16 7V3h3v4"/></svg>
@@ -2925,6 +2936,21 @@
     </div>
 
     <!-- View: Felder -->
+    <div id="view-contracts" class="view" style="display:none; flex-direction:column; gap:18px;">
+      <section class="section-shell">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="icon-box" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/><path d="M4 7v14h3"/></svg></span>
+            <div>
+              <h2 class="section-title" data-i18n-text="contracts.title">Contracts</h2>
+              <p class="section-subtitle" data-i18n-text="contracts.subtitle">Open contracts ranked by euros per hour of work</p>
+            </div>
+          </div>
+        </div>
+        <div id="contracts-content"></div>
+      </section>
+    </div>
+
     <div id="view-fields" class="view" style="display:none; flex-direction:column; gap:18px;">
       <section class="section-shell">
         <div class="section-head">
@@ -3131,6 +3157,9 @@
   <button class="nav-btn" data-view="fields" aria-label="Felder" data-i18n-label="nav.fields">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6c.6 0 1.5.4 2.5.4S8 6 9 6s2 .4 3 .4S14 6 15 6s2 .4 3 .4S20.4 6 21 6"/><path d="M3 12c.6 0 1.5.4 2.5.4S8 12 9 12s2 .4 3 .4 2-.4 3-.4 2 .4 3 .4 2.4-.4 3-.4"/><path d="M3 18c.6 0 1.5.4 2.5.4S8 18 9 18s2 .4 3 .4 2-.4 3-.4 2 .4 3 .4 2.4-.4 3-.4"/><path d="M3 3v18"/></svg>
   </button>
+  <button class="nav-btn" data-view="contracts" aria-label="Contracts" data-i18n-label="nav.contracts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/><path d="M4 7v14h3"/></svg>
+  </button>
   <button class="nav-btn" data-view="productions" aria-label="Produktionen" data-i18n-label="nav.productions">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 21V10l5 3v-3l5 3V7h7v14"/><path d="M6 17h3M12 17h3M18 17h1"/><path d="M16 7V3h3v4"/></svg>
   </button>
@@ -3155,6 +3184,7 @@
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
 <script src="/lib/pfmap.js"></script>
+<script src="/lib/contracts.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -9377,6 +9407,63 @@ function closeMapDetail() {
   _mdpCurrent = null;
 }
 
+// ═══════════════════════════════════════════════════════════
+// Contracts view (spec: docs/specs/2026-11-28-contracts-module-design.md)
+// ═══════════════════════════════════════════════════════════
+
+let _contractsFetchedAt = 0;
+let _contractsReport = null;
+let _contractsMissing = false;
+
+async function renderContracts() {
+  const el = document.getElementById('contracts-content');
+  if (!el) return;
+  // The report changes with the 10 s exports; do not refetch on every SSE tick.
+  if (Date.now() - _contractsFetchedAt > 5000) {
+    _contractsFetchedAt = Date.now();
+    try {
+      const res = await fetch(`/api/contracts?t=${Date.now()}`);
+      _contractsMissing = res.status === 404;
+      _contractsReport = res.ok ? await res.json() : null;
+    } catch (e) {
+      _contractsReport = null;
+    }
+  }
+  if (currentView !== 'contracts') return;
+  if (_contractsMissing || !_contractsReport) {
+    el.innerHTML = `<div class="state-box"><span>${t('contracts.notExported')}</span></div>`;
+    return;
+  }
+  const lang = i18next.language || undefined;
+  const money = v => (v ?? 0).toLocaleString(lang, { maximumFractionDigits: 0 });
+  const dur = h => { const d = FarmContracts.splitHours(h); return !d ? '—' : t(d.h ? 'contracts.duration' : 'contracts.durationMin', d); };
+  const ends = h => t('contracts.endsIn', FarmContracts.splitDays(h));
+  const rows = FarmContracts.rows(_contractsReport).map(c => {
+    const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
+    const machine = c.machine
+      ? `${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
+      : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;
+    return `<tr class="${c.untimed ? 'untimed' : ''}">
+      <td class="num">${c.rank ?? ''}</td>
+      <td>${t(FarmContracts.typeKey(c.type))}</td>
+      <td>${field}</td>
+      <td class="num">${money(c.reward)} €</td>
+      <td class="num">${c.leaseCost ? '−' + money(c.leaseCost) + ' €' : ''}</td>
+      <td>${machine}</td>
+      <td class="num">${c.timed ? dur(c.workHours) : ''}</td>
+      <td class="num"><b>${c.timed ? money(c.eurPerHour) + ' €/h' : ''}</b></td>
+      <td class="num">${ends(c.endsInHours)}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<p class="contracts-note">${t('contracts.assumption', { pct: FarmContracts.efficiencyPct(_contractsReport) })}</p>
+    <div class="contracts-table-wrap"><table class="contracts-table">
+      <thead><tr><th>#</th><th>${t('contracts.colType')}</th><th>${t('contracts.colField')}</th><th>${t('contracts.colReward')}</th>
+        <th>${t('contracts.colLease')}</th><th>${t('contracts.colMachine')}</th><th>${t('contracts.colTime')}</th>
+        <th>${t('contracts.colEurPerHour')}</th><th>${t('contracts.colEndsIn')}</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
 function rerenderCurrentView() {
   if (!appData) return;
   if (currentView === 'home')        renderHome(appData);
@@ -9385,6 +9472,7 @@ function rerenderCurrentView() {
   if (currentView === 'husbandries') renderHusbandries(appData.husbandries);
   if (currentView === 'goods')       renderGoods(appData.goods);
   if (currentView === 'fields')      renderFields(appData.fields);
+  if (currentView === 'contracts')   renderContracts();
   if (currentView === 'vehicles')    renderVehicleFleet(appData);
   if (currentView === 'alerts')      renderAlerts(appData);
   if (currentView === 'settings')    { loadModConfig().then(renderSettings); }
