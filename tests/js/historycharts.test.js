@@ -128,3 +128,10 @@ test('sinceDays keeps the points of the last days, counted from the newest recor
   assert.deepEqual(H.sinceDays(series, 7)[1].points, []);
   assert.equal(H.sinceDays(series, null), series);
 });
+
+test('lineChartSVG keeps the day labels at the edges inside the chart', () => {
+  const series = [{ key: 'a', points: [{ x: 8, y: 1 }, { x: 8.5, y: 2 }] }];
+  const svg = H.lineChartSVG(series, { width: 600, height: 200, dayLabel: t => `H${t.hour}` });
+  assert.match(svg, /text-anchor="start"[^>]*>H0</);
+  assert.match(svg, /text-anchor="end"[^>]*>H12</);
+});

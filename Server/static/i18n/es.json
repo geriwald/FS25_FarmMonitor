@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Historial",
     "contracts": "Contratos",
     "mainNav": "Navegación principal",
     "mobileNav": "Navegación móvil",
@@ -767,5 +768,26 @@
     "save": "Guardar",
     "saved": "Guardado ✓",
     "securityHint": "La clave se queda en settings.json en este ordenador y nunca se devuelve al navegador. El asistente solo lee los datos de tu granja y solo responde en este ordenador."
+  },
+  "history": {
+    "subtitle": "Un registro por hora de juego, guardado 365 días de juego",
+    "rangeAll": "Todo",
+    "range7": "Últimos 7 días",
+    "range1": "Último día",
+    "moneyTitle": "Dinero de la granja",
+    "stocksTitle": "Existencias por producto",
+    "pricesTitle": "Precios de venta (mejor punto de venta)",
+    "barnsTitle": "Ganadería",
+    "money": "Dinero",
+    "loan": "Préstamo",
+    "food": "Comida",
+    "straw": "Paja",
+    "health": "Salud",
+    "animals": "{{n}} / {{max}} animales",
+    "day": "Día {{day}}",
+    "dayHour": "Día {{day}} {{hour}} h",
+    "notEnough": "Aún no hay suficiente historial",
+    "none": "Aún no hay historial. La grabación se ajusta en Ajustes > General > Registrar historial.",
+    "skipped": "Se omitieron {{n}} registros sin día de juego."
   }
 }

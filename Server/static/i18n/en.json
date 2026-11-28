@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "History",
     "contracts": "Contracts",
     "mainNav": "Main Navigation",
     "mobileNav": "Mobile Navigation",
@@ -767,5 +768,26 @@
     "save": "Save",
     "saved": "Saved ✓",
     "securityHint": "The key stays in settings.json on this computer and is never sent back to the browser. The assistant only reads your farm data and only answers on this computer."
+  },
+  "history": {
+    "subtitle": "One snapshot per game hour, kept 365 game days",
+    "rangeAll": "All",
+    "range7": "Last 7 days",
+    "range1": "Last day",
+    "moneyTitle": "Farm money",
+    "stocksTitle": "Stocks per product",
+    "pricesTitle": "Selling prices (best station)",
+    "barnsTitle": "Livestock",
+    "money": "Money",
+    "loan": "Loan",
+    "food": "Food",
+    "straw": "Straw",
+    "health": "Health",
+    "animals": "{{n}} / {{max}} animals",
+    "day": "Day {{day}}",
+    "dayHour": "Day {{day}} {{hour}}h",
+    "notEnough": "Not enough history yet",
+    "none": "No history yet. Recording is set in Settings > General > Record history.",
+    "skipped": "{{n}} records without a game day were left out."
   }
 }

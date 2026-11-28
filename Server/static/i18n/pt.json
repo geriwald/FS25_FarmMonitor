@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Histórico",
     "contracts": "Contratos",
     "mainNav": "Navegação principal",
     "mobileNav": "Navegação móvel",
@@ -767,5 +768,26 @@
     "save": "Guardar",
     "saved": "Guardado ✓",
     "securityHint": "A chave fica em settings.json neste computador e nunca é devolvida ao navegador. O assistente só lê os dados da tua quinta e só responde neste computador."
+  },
+  "history": {
+    "subtitle": "Um registo por hora de jogo, guardado 365 dias de jogo",
+    "rangeAll": "Tudo",
+    "range7": "Últimos 7 dias",
+    "range1": "Último dia",
+    "moneyTitle": "Dinheiro da quinta",
+    "stocksTitle": "Stock por produto",
+    "pricesTitle": "Preços de venda (melhor ponto de venda)",
+    "barnsTitle": "Pecuária",
+    "money": "Dinheiro",
+    "loan": "Empréstimo",
+    "food": "Comida",
+    "straw": "Palha",
+    "health": "Saúde",
+    "animals": "{{n}} / {{max}} animais",
+    "day": "Dia {{day}}",
+    "dayHour": "Dia {{day}} {{hour}}h",
+    "notEnough": "Ainda não há histórico suficiente",
+    "none": "Ainda não há histórico. A gravação ajusta-se em Definições > Geral > Gravar histórico.",
+    "skipped": "{{n}} registos sem dia de jogo foram omitidos."
   }
 }

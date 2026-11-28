@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Historique",
     "contracts": "Contrats",
     "mainNav": "Navigation principale",
     "mobileNav": "Navigation mobile",
@@ -767,5 +768,26 @@
     "save": "Enregistrer",
     "saved": "Enregistré ✓",
     "securityHint": "La clé reste dans settings.json sur cet ordinateur et n'est jamais renvoyée au navigateur. L'assistant lit seulement les données de votre ferme et ne répond que sur cet ordinateur."
+  },
+  "history": {
+    "subtitle": "Un relevé par heure de jeu, conservé 365 jours de jeu",
+    "rangeAll": "Tout",
+    "range7": "7 derniers jours",
+    "range1": "Dernier jour",
+    "moneyTitle": "Argent de la ferme",
+    "stocksTitle": "Stocks par produit",
+    "pricesTitle": "Prix de vente (meilleur point de vente)",
+    "barnsTitle": "Élevages",
+    "money": "Argent",
+    "loan": "Emprunt",
+    "food": "Nourriture",
+    "straw": "Paille",
+    "health": "Santé",
+    "animals": "{{n}} / {{max}} animaux",
+    "day": "Jour {{day}}",
+    "dayHour": "Jour {{day}} {{hour}}h",
+    "notEnough": "Pas encore assez d’historique",
+    "none": "Pas encore d’historique. L’enregistrement se règle dans Paramètres > Général > Enregistrer l’historique.",
+    "skipped": "{{n}} relevés sans jour de jeu ont été écartés."
   }
 }

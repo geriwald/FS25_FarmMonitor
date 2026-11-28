@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Verlauf",
     "contracts": "Aufträge",
     "mainNav": "Hauptnavigation",
     "mobileNav": "Mobile Navigation",
@@ -767,5 +768,26 @@
     "save": "Speichern",
     "saved": "Gespeichert ✓",
     "securityHint": "Der Schlüssel bleibt in settings.json auf diesem Computer und wird nie an den Browser zurückgeschickt. Der Assistent liest nur deine Hofdaten und antwortet nur auf diesem Computer."
+  },
+  "history": {
+    "subtitle": "Ein Messpunkt pro Spielstunde, 365 Spieltage gespeichert",
+    "rangeAll": "Alles",
+    "range7": "Letzte 7 Tage",
+    "range1": "Letzter Tag",
+    "moneyTitle": "Geld des Hofs",
+    "stocksTitle": "Bestände pro Ware",
+    "pricesTitle": "Verkaufspreise (beste Station)",
+    "barnsTitle": "Tierhaltung",
+    "money": "Geld",
+    "loan": "Kredit",
+    "food": "Futter",
+    "straw": "Stroh",
+    "health": "Gesundheit",
+    "animals": "{{n}} / {{max}} Tiere",
+    "day": "Tag {{day}}",
+    "dayHour": "Tag {{day}} {{hour}} Uhr",
+    "notEnough": "Noch nicht genug Verlauf",
+    "none": "Noch kein Verlauf. Die Aufzeichnung wird unter Einstellungen > Allgemein > Verlauf aufzeichnen eingestellt.",
+    "skipped": "{{n}} Einträge ohne Spieltag wurden ausgelassen."
   }
 }

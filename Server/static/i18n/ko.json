@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "기록",
     "contracts": "계약",
     "mainNav": "메인 내비게이션",
     "mobileNav": "모바일 내비게이션",
@@ -767,5 +768,26 @@
     "save": "저장",
     "saved": "저장됨 ✓",
     "securityHint": "키는 이 컴퓨터의 settings.json에 남으며 브라우저로 다시 전송되지 않습니다. 어시스턴트는 농장 데이터만 읽고 이 컴퓨터에서만 응답합니다."
+  },
+  "history": {
+    "subtitle": "게임 시간 1시간마다 1건, 게임 365일 보관",
+    "rangeAll": "전체",
+    "range7": "최근 7일",
+    "range1": "최근 1일",
+    "moneyTitle": "농장 자금",
+    "stocksTitle": "제품별 재고",
+    "pricesTitle": "판매 가격(최고 판매처)",
+    "barnsTitle": "축산",
+    "money": "자금",
+    "loan": "대출",
+    "food": "사료",
+    "straw": "짚",
+    "health": "건강",
+    "animals": "{{n}} / {{max}} 마리",
+    "day": "{{day}}일차",
+    "dayHour": "{{day}}일차 {{hour}}시",
+    "notEnough": "아직 기록이 충분하지 않습니다",
+    "none": "아직 기록이 없습니다. 기록은 설정 > 일반 > 기록 저장에서 설정합니다.",
+    "skipped": "게임 일자가 없는 기록 {{n}}건을 제외했습니다."
   }
 }

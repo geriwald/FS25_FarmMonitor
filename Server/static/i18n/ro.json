@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Istoric",
     "contracts": "Contracte",
     "mainNav": "Navigare principală",
     "mobileNav": "Navigare mobilă",
@@ -767,5 +768,26 @@
     "save": "Salvează",
     "saved": "Salvat ✓",
     "securityHint": "Cheia rămâne în settings.json pe acest computer și nu este trimisă înapoi browserului. Asistentul doar citește datele fermei și răspunde doar pe acest computer."
+  },
+  "history": {
+    "subtitle": "O înregistrare pe oră de joc, păstrată 365 de zile de joc",
+    "rangeAll": "Tot",
+    "range7": "Ultimele 7 zile",
+    "range1": "Ultima zi",
+    "moneyTitle": "Banii fermei",
+    "stocksTitle": "Stocuri pe produs",
+    "pricesTitle": "Prețuri de vânzare (cel mai bun punct)",
+    "barnsTitle": "Zootehnie",
+    "money": "Bani",
+    "loan": "Împrumut",
+    "food": "Hrană",
+    "straw": "Paie",
+    "health": "Sănătate",
+    "animals": "{{n}} / {{max}} animale",
+    "day": "Ziua {{day}}",
+    "dayHour": "Ziua {{day}} ora {{hour}}",
+    "notEnough": "Încă nu există suficient istoric",
+    "none": "Încă nu există istoric. Înregistrarea se setează în Setări > General > Înregistrează istoricul.",
+    "skipped": "Au fost omise {{n}} înregistrări fără zi de joc."
   }
 }

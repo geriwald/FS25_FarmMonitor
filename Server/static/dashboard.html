@@ -460,6 +460,26 @@
   .state-box svg { width: 48px; height: 48px; opacity: .4; }
   .state-box strong { color: var(--text); font-size: 17px; }
 
+  /* ── History charts ── */
+  .hist-grid { display: flex; flex-direction: column; gap: 18px; }
+  .hist-card { border: 1px solid var(--line-soft); border-radius: 14px; padding: 14px 16px; background: rgba(255,255,255,.02); }
+  .hist-card h3 { margin: 0 0 8px; font-size: 15px; }
+  .hist-card h3 small { color: var(--muted); font-weight: 500; margin-left: 8px; }
+  .hist-barns { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+  .hist-plot { position: relative; width: 100%; overflow: hidden; }
+  .hist-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; min-height: 18px; }
+  .hist-legend span b { color: var(--text); font-weight: 600; margin-left: 4px; }
+  .hist-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .hist-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .hist-chips .filter-btn { padding: 4px 10px; font-size: 12px; }
+  .hist-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .hc-chart { display: block; }
+  .hc-grid { stroke: var(--line-soft); stroke-width: 1; }
+  .hc-axis { fill: var(--muted); font-size: 11px; }
+  .hc-line { stroke-width: 1.8; }
+  .hc-cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .hc-empty { fill: var(--muted); font-size: 13px; }
+
   /* ── Section shell ── */
   .section-shell { padding: 16px; }
 
@@ -2778,6 +2798,9 @@
       <button class="nav-btn" data-view="goods" aria-label="Warenübersicht" data-i18n-label="nav.goods" data-i18n-label="nav.goods">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
       </button>
+      <button class="nav-btn" data-view="history" aria-label="History" data-i18n-label="nav.history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
+      </button>
       <button class="nav-btn" data-view="silos" aria-label="Silos" data-i18n-label="nav.silos" data-i18n-label="nav.silos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 21V8.5c0-3 2-5.5 5-5.5s5 2.5 5 5.5V21"/><path d="M7 9h10M7 13h10M7 17h10"/><path d="M5 21h14"/><path d="M9 5.5h6"/></svg>
       </button>
@@ -3014,6 +3037,26 @@
       </section>
     </div>
 
+    <div id="view-history" class="view" style="display:none; flex-direction:column; gap:18px;">
+      <section class="section-shell">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="26" height="26"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg></span>
+            <div class="section-title-text">
+              <h2 data-i18n-text="nav.history">History</h2>
+              <p data-i18n-text="history.subtitle">One snapshot per game hour</p>
+            </div>
+          </div>
+          <div class="filters" id="history-range">
+            <button class="filter-btn active" data-range="all" data-i18n-text="history.rangeAll" onclick="setHistoryRange('all')">All</button>
+            <button class="filter-btn" data-range="7" data-i18n-text="history.range7" onclick="setHistoryRange('7')">Last 7 days</button>
+            <button class="filter-btn" data-range="1" data-i18n-text="history.range1" onclick="setHistoryRange('1')">Last day</button>
+          </div>
+        </div>
+        <div id="history-content" class="hist-grid"></div>
+      </section>
+    </div>
+
     <div id="view-fields" class="view" style="display:none; flex-direction:column; gap:18px;">
       <section class="section-shell">
         <div class="section-head">
@@ -3210,6 +3253,9 @@
   <button class="nav-btn" data-view="goods" aria-label="Warenübersicht" data-i18n-label="nav.goods">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
   </button>
+  <button class="nav-btn" data-view="history" aria-label="History" data-i18n-label="nav.history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
+  </button>
   <button class="nav-btn" data-view="silos" aria-label="Silos" data-i18n-label="nav.silos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 21V8.5c0-3 2-5.5 5-5.5s5 2.5 5 5.5V21"/><path d="M7 9h10M7 13h10M7 17h10"/><path d="M5 21h14"/></svg>
   </button>
@@ -3232,6 +3278,7 @@
 <script src="/lib/industry.js"></script>
 <script src="/lib/buildings.js"></script>
 <script src="/lib/assistant.js"></script>
+<script src="/lib/historycharts.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -5354,6 +5401,139 @@ function goToStorageLocation(uniqueId) {
     return;
   }
 }
+
+// ── History view ─────────────────────────────────────────────────────────────
+// Charts over /api/history (spec: docs/specs/2026-11-28-history-charts-design.md).
+const HIST_COLORS = ['#9ae33a', '#4dd0e1', '#ffb74d', '#f48fb1', '#b39ddb', '#e57373', '#fff176', '#64b5f6', '#a1887f', '#90a4ae', '#ce93d8', '#81c784'];
+const histState = { range: 'all', data: null, fetchedAt: 0, charts: [] };
+
+function _histLoad(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+
+function setHistoryRange(range) {
+  histState.range = range;
+  document.querySelectorAll('#history-range .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.range === range));
+  _drawHistory();
+}
+
+async function renderHistory() {
+  if (Date.now() - histState.fetchedAt > 60000 || !histState.data) {
+    histState.fetchedAt = Date.now();
+    const get = src => fetch(`/api/history/${src}?t=${Date.now()}`).then(r => (r.ok ? r.json() : null)).then(j => j?.records ?? []).catch(() => []);
+    const [farm, silos, goods, husbandries] = await Promise.all(['farm', 'silos', 'goods', 'husbandries'].map(get));
+    histState.data = { farm, silos, goods, husbandries };
+  }
+  _drawHistory();
+}
+
+function _histDayLabel(tk) {
+  return tk.hour === null ? t('history.day', { day: tk.day }) : t('history.dayHour', { day: tk.day, hour: String(tk.hour).padStart(2, '0') });
+}
+
+function _histCard(id, title, extra = '') {
+  return `<div class="hist-card" id="hist-${id}"><h3>${title}${extra}</h3><div class="hist-legend"></div><div class="hist-plot"></div><div class="hist-chips"></div><div class="hist-note"></div></div>`;
+}
+
+// One chart in its card: series with colours, optional product chips, hover.
+function _histChart(card, series, opts) {
+  const plot = card.querySelector('.hist-plot');
+  const legend = card.querySelector('.hist-legend');
+  const chips = card.querySelector('.hist-chips');
+  const days = histState.range === 'all' ? null : Number(histState.range);
+  series.forEach((s, i) => { s.color = HIST_COLORS[i % HIST_COLORS.length]; });
+  let selected = null;
+  if (opts.selectKey) {
+    selected = new Set(_histLoad(opts.selectKey, null) ?? HistoryCharts.defaultSelection(series, 5));
+    chips.innerHTML = series.map(s => `<button class="filter-btn${selected.has(s.key) ? ' active' : ''}" data-key="${s.key}" style="${selected.has(s.key) ? `border-color:${s.color};color:${s.color}` : ''}">${s.title || s.key}</button>`).join('');
+    chips.onclick = e => {
+      const b = e.target.closest('button[data-key]');
+      if (!b) return;
+      selected.has(b.dataset.key) ? selected.delete(b.dataset.key) : selected.add(b.dataset.key);
+      try { localStorage.setItem(opts.selectKey, JSON.stringify([...selected])); } catch {}
+      _histChart(card, series, opts);
+    };
+  }
+  const shown = HistoryCharts.sinceDays(selected ? series.filter(s => selected.has(s.key)) : series, days);
+  const width = Math.max(280, plot.clientWidth || 600);
+  const height = opts.height || 220;
+  plot.innerHTML = HistoryCharts.lineChartSVG(shown, {
+    width, height, yMin: opts.yMin, yMax: opts.yMax,
+    yLabel: opts.axis, dayLabel: _histDayLabel, emptyText: t('history.notEnough'),
+  });
+  const visible = shown.filter(s => s.points.length >= 2);
+  const showValues = idx => {
+    let when = '';
+    if (idx !== null && visible.length) {
+      const p = visible[0].points[HistoryCharts.nearestIndex(visible[0].points, idx)];
+      const day = Math.floor(p.x);
+      when = `<span><b>${_histDayLabel({ day, hour: String(Math.floor((p.x - day) * 24)) })}</b></span>`;
+    }
+    legend.innerHTML = when + visible.map(s => {
+      const p = idx === null ? s.points[s.points.length - 1] : s.points[HistoryCharts.nearestIndex(s.points, idx)];
+      return `<span><i style="background:${s.color}"></i>${s.label || s.title || s.key}<b>${p ? opts.value(p.y) : '—'}</b></span>`;
+    }).join('');
+  };
+  showValues(null);
+  const svg = plot.querySelector('svg');
+  if (!visible.length || !svg) return;
+  const frame = HistoryCharts.chartFrame(visible, { width, height, yMin: opts.yMin, yMax: opts.yMax });
+  const cursor = svg.querySelector('.hc-cursor');
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * width;
+    const x = frame.invX(px);
+    cursor.setAttribute('x1', px); cursor.setAttribute('x2', px); cursor.setAttribute('visibility', 'visible');
+    showValues(x);
+  };
+  svg.onmouseleave = () => { cursor.setAttribute('visibility', 'hidden'); showValues(null); };
+}
+
+function _drawHistory() {
+  const el = document.getElementById('history-content');
+  const d = histState.data;
+  if (!el || !d) return;
+  if (![d.farm, d.silos, d.goods, d.husbandries].some(a => Array.isArray(a) && a.length)) {
+    el.innerHTML = `<div class="hist-note">${t('history.none')}</div>`;
+    return;
+  }
+  const goodsTitle = {};
+  for (const g of appData?.goods?.goods ?? []) goodsTitle[g.fillType] = g.title;
+  const money = HistoryCharts.moneySeries(d.farm);
+  money.series.forEach(s => { s.label = t(`history.${s.key}`); });
+  const stocks = HistoryCharts.stockSeries(d.silos);
+  const prices = HistoryCharts.priceSeries(d.goods);
+  prices.series.forEach(s => { s.title = goodsTitle[s.key] || s.key; });
+  const barns = HistoryCharts.barnSeries(d.husbandries);
+
+  el.innerHTML = _histCard('money', t('history.moneyTitle'))
+    + _histCard('stocks', t('history.stocksTitle'))
+    + _histCard('prices', t('history.pricesTitle'))
+    + `<h3 style="margin:4px 0 0">${t('history.barnsTitle')}</h3><div class="hist-barns">`
+    + barns.map((b, i) => _histCard(`barn-${i}`, b.name, `<small>${t('history.animals', { n: b.numAnimals ?? 0, max: b.maxAnimals ?? 0 })}</small>`)).join('')
+    + '</div>';
+
+  const money$ = v => v.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ' + _units.currencySymbol;
+  // Axis labels stay short: 4.5 M €, 120 k €.
+  const moneyAxis = v => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toLocaleString(undefined, { maximumFractionDigits: 1 })} M` : Math.abs(v) >= 1e3 ? `${(v / 1e3).toLocaleString(undefined, { maximumFractionDigits: 0 })} k` : `${v}`) + ' ' + _units.currencySymbol;
+  _histChart(el.querySelector('#hist-money'), money.series, { axis: moneyAxis, value: money$ });
+  _histChart(el.querySelector('#hist-stocks'), stocks.series, { axis: v => fmtLiters(v), value: v => fmtLiters(v), selectKey: 'fm_hist_stocks' });
+  _histChart(el.querySelector('#hist-prices'), prices.series, { axis: v => v.toLocaleString(undefined, { maximumFractionDigits: 2 }), value: v => fmtPricePerLiter(v), selectKey: 'fm_hist_prices' });
+  barns.forEach((b, i) => {
+    b.series.forEach(s => { s.label = t(`history.${s.key}`); });
+    _histChart(el.querySelector(`#hist-barn-${i}`), b.series, { axis: v => `${v} %`, value: v => `${Math.round(v)} %`, yMin: 0, yMax: 100, height: 160 });
+  });
+  const skipped = money.skipped;
+  if (skipped) el.querySelector('#hist-money .hist-note').textContent = t('history.skipped', { n: skipped });
+}
+
+let _histResizeTimer = null;
+window.addEventListener('resize', () => {
+  if (currentView !== 'history') return;
+  clearTimeout(_histResizeTimer);
+  _histResizeTimer = setTimeout(_drawHistory, 200);
+});
+setInterval(() => { if (currentView === 'history') renderHistory(); }, 60000);
 
 function renderGoods(data) {
   const kpiEl  = document.getElementById('goods-kpi-bar');
@@ -9928,6 +10108,7 @@ function rerenderCurrentView() {
   if (currentView === 'productions') renderProductions(appData.productions);
   if (currentView === 'husbandries') renderHusbandries(appData.husbandries);
   if (currentView === 'goods')       renderGoods(appData.goods);
+  if (currentView === 'history')     renderHistory();
   if (currentView === 'fields')      renderFields(appData.fields);
   if (currentView === 'contracts')   renderContracts();
   if (currentView === 'vehicles')    renderVehicleFleet(appData);

@@ -170,7 +170,9 @@
       out += `<text class="hc-axis" x="${f.padL - 6}" y="${y}" text-anchor="end" dominant-baseline="middle">${esc(yLabel(v))}</text>`;
     }
     for (const t of dayTicks(f.xmin, f.xmax, Math.max(2, Math.floor(width / 110)))) {
-      out += `<text class="hc-axis" x="${f.sx(t.x).toFixed(1)}" y="${height - 6}" text-anchor="middle">${esc(dayLabel(t))}</text>`;
+      const px = f.sx(t.x);
+      const anchor = px < f.padL + 30 ? 'start' : px > width - f.padR - 30 ? 'end' : 'middle';
+      out += `<text class="hc-axis" x="${px.toFixed(1)}" y="${height - 6}" text-anchor="${anchor}">${esc(dayLabel(t))}</text>`;
     }
     for (const s of visible) {
       const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${f.sx(p.x).toFixed(1)},${f.sy(p.y).toFixed(1)}`).join('');

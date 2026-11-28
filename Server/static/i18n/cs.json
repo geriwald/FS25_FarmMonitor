@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Historie",
     "contracts": "Zakázky",
     "mainNav": "Hlavní navigace",
     "mobileNav": "Mobilní navigace",
@@ -767,5 +768,26 @@
     "save": "Uložit",
     "saved": "Uloženo ✓",
     "securityHint": "Klíč zůstává v settings.json na tomto počítači a nikdy se nevrací do prohlížeče. Asistent jen čte data farmy a odpovídá jen na tomto počítači."
+  },
+  "history": {
+    "subtitle": "Jeden záznam za herní hodinu, uchováno 365 herních dní",
+    "rangeAll": "Vše",
+    "range7": "Posledních 7 dní",
+    "range1": "Poslední den",
+    "moneyTitle": "Peníze farmy",
+    "stocksTitle": "Zásoby podle produktu",
+    "pricesTitle": "Prodejní ceny (nejlepší místo prodeje)",
+    "barnsTitle": "Chov zvířat",
+    "money": "Peníze",
+    "loan": "Půjčka",
+    "food": "Krmivo",
+    "straw": "Sláma",
+    "health": "Zdraví",
+    "animals": "{{n}} / {{max}} zvířat",
+    "day": "Den {{day}}",
+    "dayHour": "Den {{day}} {{hour}} h",
+    "notEnough": "Zatím nedostatek historie",
+    "none": "Zatím žádná historie. Záznam se nastavuje v Nastavení > Obecné > Zaznamenávat historii.",
+    "skipped": "Vynecháno {{n}} záznamů bez herního dne."
   }
 }

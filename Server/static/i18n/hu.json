@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Előzmények",
     "contracts": "Megbízások",
     "mainNav": "Főnavigáció",
     "mobileNav": "Mobil navigáció",
@@ -767,5 +768,26 @@
     "save": "Mentés",
     "saved": "Mentve ✓",
     "securityHint": "A kulcs a settings.json fájlban marad ezen a számítógépen, és soha nem kerül vissza a böngészőbe. Az asszisztens csak olvassa a farm adatait, és csak ezen a számítógépen válaszol."
+  },
+  "history": {
+    "subtitle": "Játékóránként egy mérés, 365 játéknapig megőrizve",
+    "rangeAll": "Mind",
+    "range7": "Utolsó 7 nap",
+    "range1": "Utolsó nap",
+    "moneyTitle": "A farm pénze",
+    "stocksTitle": "Készletek termékenként",
+    "pricesTitle": "Eladási árak (legjobb állomás)",
+    "barnsTitle": "Állattartás",
+    "money": "Pénz",
+    "loan": "Hitel",
+    "food": "Takarmány",
+    "straw": "Szalma",
+    "health": "Egészség",
+    "animals": "{{n}} / {{max}} állat",
+    "day": "{{day}}. nap",
+    "dayHour": "{{day}}. nap {{hour}} óra",
+    "notEnough": "Még nincs elég előzmény",
+    "none": "Még nincs előzmény. A rögzítés a Beállítások > Általános > Előzmények rögzítése menüpontban állítható.",
+    "skipped": "{{n}} játéknap nélküli mérés kimaradt."
   }
 }

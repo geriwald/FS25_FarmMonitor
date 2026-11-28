@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "历史",
     "contracts": "合同",
     "mainNav": "主导航",
     "mobileNav": "移动导航",
@@ -767,5 +768,26 @@
     "save": "保存",
     "saved": "已保存 ✓",
     "securityHint": "密钥保存在这台电脑的 settings.json 中，绝不会发回浏览器。助手只读取你的农场数据，并且只在这台电脑上回答。"
+  },
+  "history": {
+    "subtitle": "每游戏小时记录一次,保留 365 个游戏日",
+    "rangeAll": "全部",
+    "range7": "最近 7 天",
+    "range1": "最近 1 天",
+    "moneyTitle": "农场资金",
+    "stocksTitle": "各产品库存",
+    "pricesTitle": "销售价格(最佳销售点)",
+    "barnsTitle": "畜牧",
+    "money": "资金",
+    "loan": "贷款",
+    "food": "饲料",
+    "straw": "稻草",
+    "health": "健康",
+    "animals": "{{n}} / {{max}} 只动物",
+    "day": "第 {{day}} 天",
+    "dayHour": "第 {{day}} 天 {{hour}} 时",
+    "notEnough": "历史记录尚不足",
+    "none": "尚无历史记录。可在 设置 > 常规 > 记录历史 中设置记录。",
+    "skipped": "已略去 {{n}} 条没有游戏日的记录。"
   }
 }

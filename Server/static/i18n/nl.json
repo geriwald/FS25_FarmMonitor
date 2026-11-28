@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Geschiedenis",
     "contracts": "Opdrachten",
     "mainNav": "Hoofdnavigatie",
     "mobileNav": "Mobiele navigatie",
@@ -767,5 +768,26 @@
     "save": "Opslaan",
     "saved": "Opgeslagen ✓",
     "securityHint": "De sleutel blijft in settings.json op deze computer en wordt nooit naar de browser teruggestuurd. De assistent leest alleen je boerderijgegevens en antwoordt alleen op deze computer."
+  },
+  "history": {
+    "subtitle": "Eén meting per speluur, 365 speldagen bewaard",
+    "rangeAll": "Alles",
+    "range7": "Laatste 7 dagen",
+    "range1": "Laatste dag",
+    "moneyTitle": "Geld van de boerderij",
+    "stocksTitle": "Voorraad per product",
+    "pricesTitle": "Verkoopprijzen (beste verkooppunt)",
+    "barnsTitle": "Veehouderij",
+    "money": "Geld",
+    "loan": "Lening",
+    "food": "Voer",
+    "straw": "Stro",
+    "health": "Gezondheid",
+    "animals": "{{n}} / {{max}} dieren",
+    "day": "Dag {{day}}",
+    "dayHour": "Dag {{day}} {{hour}}u",
+    "notEnough": "Nog niet genoeg geschiedenis",
+    "none": "Nog geen geschiedenis. Opnemen stel je in via Instellingen > Algemeen > Geschiedenis opnemen.",
+    "skipped": "{{n}} metingen zonder speldag zijn weggelaten."
   }
 }

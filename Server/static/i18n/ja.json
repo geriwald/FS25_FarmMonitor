@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "履歴",
     "contracts": "契約",
     "mainNav": "メインナビ",
     "mobileNav": "モバイルナビ",
@@ -767,5 +768,26 @@
     "save": "保存",
     "saved": "保存しました ✓",
     "securityHint": "キーはこのコンピューターの settings.json に保存され、ブラウザーに返されることはありません。アシスタントは農場データを読むだけで、このコンピューターでのみ応答します。"
+  },
+  "history": {
+    "subtitle": "ゲーム内1時間ごとに1件、365ゲーム日保存",
+    "rangeAll": "すべて",
+    "range7": "直近7日",
+    "range1": "直近1日",
+    "moneyTitle": "農場の資金",
+    "stocksTitle": "製品ごとの在庫",
+    "pricesTitle": "販売価格(最高の販売所)",
+    "barnsTitle": "畜産",
+    "money": "資金",
+    "loan": "ローン",
+    "food": "飼料",
+    "straw": "わら",
+    "health": "健康",
+    "animals": "{{n}} / {{max}} 頭",
+    "day": "{{day}}日目",
+    "dayHour": "{{day}}日目 {{hour}}時",
+    "notEnough": "履歴がまだ足りません",
+    "none": "履歴はまだありません。記録は 設定 > 一般 > 履歴を記録 で設定します。",
+    "skipped": "ゲーム日のない記録 {{n}} 件を除外しました。"
   }
 }

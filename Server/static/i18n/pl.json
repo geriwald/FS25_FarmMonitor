@@ -1,5 +1,6 @@
 {
   "nav": {
+    "history": "Historia",
     "contracts": "Zlecenia",
     "mainNav": "Nawigacja główna",
     "mobileNav": "Nawigacja mobilna",
@@ -767,5 +768,26 @@
     "save": "Zapisz",
     "saved": "Zapisano ✓",
     "securityHint": "Klucz zostaje w settings.json na tym komputerze i nigdy nie wraca do przeglądarki. Asystent tylko czyta dane gospodarstwa i odpowiada tylko na tym komputerze."
+  },
+  "history": {
+    "subtitle": "Jeden zapis na godzinę gry, przechowywane 365 dni gry",
+    "rangeAll": "Wszystko",
+    "range7": "Ostatnie 7 dni",
+    "range1": "Ostatni dzień",
+    "moneyTitle": "Pieniądze gospodarstwa",
+    "stocksTitle": "Zapasy według produktu",
+    "pricesTitle": "Ceny sprzedaży (najlepszy punkt)",
+    "barnsTitle": "Hodowla",
+    "money": "Pieniądze",
+    "loan": "Kredyt",
+    "food": "Pasza",
+    "straw": "Słoma",
+    "health": "Zdrowie",
+    "animals": "{{n}} / {{max}} zwierząt",
+    "day": "Dzień {{day}}",
+    "dayHour": "Dzień {{day}} {{hour}}:00",
+    "notEnough": "Za mało historii",
+    "none": "Brak historii. Zapis ustawia się w Ustawienia > Ogólne > Zapisuj historię.",
+    "skipped": "Pominięto {{n}} zapisów bez dnia gry."
   }
 }
