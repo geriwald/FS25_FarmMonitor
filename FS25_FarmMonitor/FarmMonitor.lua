@@ -5176,6 +5176,7 @@ end
 local CROP_GLOBALS = { "saveBitVectorMapToFile", "saveDensityMapToFile", "getDensityMapSize", "getBitVectorMapSize",
     "getTerrainDataPlaneByName", "getDensityMapFilename", "FSDensityMapUtil", "DensityMapModifier" }
 local CROP_MAX_STATES = 32
+local CROP_CELL_PROBES = 100
 
 local function cropMentions(key)
     local k = tostring(key):lower()
@@ -5275,6 +5276,30 @@ function FarmMonitor:collectCropLiveDebug()
             local sum, area, total = m:executeGet()
             d.read.ms = MathUtil.round((getTimeSec() - t0) * 1000)
             d.read.sum, d.read.area, d.read.total = sum, area, total
+        end)
+        -- The cost of the live option: 100 reads of 2 m cells, as a per-cell
+        -- scan of the player's fields would do (Fabian's soil scan pattern).
+        step("cellCost", function()
+            local cx, cz = 0, 0
+            local farmId = mission:getFarmId()
+            for _, farmland in pairs(g_farmlandManager ~= nil and g_farmlandManager.farmlands or {}) do
+                if farmland.farmId == farmId and farmland.field ~= nil then
+                    local x, z = farmland.field:getCenterOfFieldWorldPosition()
+                    if x ~= nil then cx, cz = x, z; break end
+                end
+            end
+            local m = DensityMapModifier.new(first.terrainDataPlaneId, first.startStateChannel or 0, first.numStateChannels or 4, g_terrainNode)
+            local n, step2 = CROP_CELL_PROBES, 2
+            local t0 = getTimeSec()
+            for i = 0, n - 1 do
+                local x, z = cx + (i % 10) * step2, cz + math.floor(i / 10) * step2
+                m:setParallelogramWorldCoords(x, z, x + step2, z, x, z + step2, DensityCoordType.POINT_POINT_POINT)
+                m:executeGet()
+            end
+            local ms = (getTimeSec() - t0) * 1000
+            d.read.cellProbes, d.read.cellMsTotal = n, MathUtil.round(ms * 100) / 100
+            d.read.cellUs = MathUtil.round(ms * 1000 / n)
+            d.read.cellAt = { cx, cz }
         end)
     end
     return d

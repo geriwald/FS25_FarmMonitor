@@ -23,7 +23,7 @@ function wheat:getIsWithered(s) return s == 6 end
 function wheat:getIsCut(s) return s == 7 end
 function wheat:getIsPreparable() return false end
 g_fruitTypeManager = { fruitTypes = { wheat } }
-g_currentMission = { terrainSize = 2048, missionInfo = { mapXMLFilename = "maps/map.xml" }, terrainDetailId = 5, fruitDensityThing = 9 }
+g_currentMission = { getFarmId = function() return 1 end, terrainSize = 2048, missionInfo = { mapXMLFilename = "maps/map.xml" }, terrainDetailId = 5, fruitDensityThing = 9 }
 saveBitVectorMapToFile = function() error("must not be called on a data plane") end
 getName = function(id) return id == 77 and "wheat" or "?" end
 getDensityMapFilename = function(id) return "maps/data/densityMap_fruits.gdm" end
@@ -37,6 +37,8 @@ end }
 local clock = 10
 getTimeSec = function() clock = clock + 0.25; return clock end
 MathUtil = MathUtil or { round = function(v) return math.floor(v + 0.5) end }
+local field55 = { getCenterOfFieldWorldPosition = function() return 120, -800 end }
+g_farmlandManager = { farmlands = { { farmId = 2, field = {} }, { farmId = 1, field = field55 } } }
 
 local d = FarmMonitor:collectCropLiveDebug()
 eq(d.globals.saveBitVectorMapToFile, "function", "save function seen")
@@ -60,6 +62,10 @@ eq(modifierArgs[3], 3, "with the fruit's state channels")
 eq(d.read.sum, 1234, "read sum")
 eq(d.read.total, 4096, "read total")
 eq(d.read.ms, 250, "read timed")
+eq(d.read.cellProbes, 100, "100 cell reads")
+eq(d.read.cellMsTotal, 250, "cell reads timed together")
+eq(d.read.cellUs, 2500, "cost per cell in microseconds")
+eq(d.read.cellAt[1], 120, "probed at the player's field")
 eq(next(d.errors), nil, "no step failed")
 
 -- A failing step is recorded and the dump still comes back.
