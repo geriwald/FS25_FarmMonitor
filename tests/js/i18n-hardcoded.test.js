@@ -37,6 +37,8 @@ const GERMAN_WORDS = [
   'Einstellungen', 'Anzeigen', 'anzeigen', 'Ausblenden', 'Bitte', 'Wähle', 'Keine', 'Kein',
   'Entfernen', 'beliebig', 'Stopp', 'Schaden', 'Lackabnutzung', 'Einsteigen', 'Verkaufsstation',
   'Stk', 'Ergebnisse', 'Mitte', 'auf', 'Links', 'Rechts', 'Hinten', 'Vorne',
+  // German unit abbreviations (Betriebsstunden, Monate, Stunden)
+  'Bh', 'Mon', 'Std',
 ];
 const GERMAN_RE = new RegExp(
   `(?<![\\p{L}\\p{N}_.-])(?:${GERMAN_WORDS.join('|')})(?![\\p{L}\\p{N}_-])|[äöüÄÖÜß]`, 'u');
@@ -176,6 +178,15 @@ function scanJs(html) {
   }
   return findings;
 }
+
+test('the German detector catches unit abbreviations next to a value', () => {
+  for (const text of ['6220 Bh.', '2 Mon.', '3 Std.', '4 Stk.']) {
+    assert.ok(GERMAN_RE.test(text), `${text} should be flagged`);
+  }
+  for (const text of ['6.2 h', '2 mo.', 'Monitor', 'Month']) {
+    assert.ok(!GERMAN_RE.test(text), `${text} should not be flagged`);
+  }
+});
 
 test('static HTML text and attributes are covered by data-i18n-*', () => {
   const f = scanHtml(src);

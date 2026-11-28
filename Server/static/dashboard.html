@@ -9500,8 +9500,8 @@ function renderVehicleFleet(appData) {
 
     // Footer
     const footerParts = [];
-    if (fss.showHours && meta.opHours > 0) footerParts.push(`${meta.opHours} Bh.`);
-    if (fss.showAge   && meta.age > 0)     footerParts.push(`${meta.age} Mon.`);
+    if (fss.showHours && meta.opHours > 0) footerParts.push(`${meta.opHours} ${t('fleet.opHoursUnit')}`);
+    if (fss.showAge   && meta.age > 0)     footerParts.push(`${meta.age} ${t('fleet.ageUnit')}`);
 
     // AD/CP status is shown in the dedicated status pill row — not repeated here
     // Location only on root vehicle — attached implements are at the same spot
