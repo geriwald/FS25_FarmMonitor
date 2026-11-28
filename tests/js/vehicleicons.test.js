@@ -136,7 +136,7 @@ test('the dashboard loads the badge module before its main script', () => {
 });
 
 test('the hitch line and tool badges are drawn under the vehicle badge', () => {
-  const m = html.match(/bg\.appendChild\(hitch\);\s*bg\.appendChild\(badgeSvg\(fn, VehicleIcons\.BADGE_PX, 'own'\)\);/);
+  const m = html.match(/bg\.appendChild\(hitch\);\s*bg\.appendChild\(badgeSvg\(fn, IconScale\.size\('vehicle', mapIconLevel\(\)\), 'own'\)\);/);
   assert.ok(m, 'hitch group must come before the own badge');
   const fn = html.match(/function refreshHitches\([\s\S]*?\n\}/)[0];
   assert.ok(fn.indexOf("'polyline'") < fn.indexOf("badgeSvg("), 'line before tool badges');
@@ -300,4 +300,20 @@ test('UI badges use sizes that scale the 32-unit viewBox cleanly', () => {
   const sizes = [...html.matchAll(/VehicleIcons\.vehicleBadge\(\{[^}]*\}, (\d+)\)/g)].map(m => +m[1]);
   assert.ok(sizes.length >= 3);
   for (const s of sizes) assert.equal(s % 8, 0, `badge size ${s} is not a multiple of 8`);
+});
+
+test('hitchOffsets follows the badge sizes of the icon scale', () => {
+  const small = V.hitchOffsets(0, 1, 24, 18)[0].y;
+  const large = V.hitchOffsets(0, 1, 40, 30)[0].y;
+  assert.ok(large > small);
+  assert.equal(V.hitchOffsets(0, 1, 32, 24)[0].y, 32 / 2 + 24 * 0.65);
+});
+
+test('map markers take their size from IconScale and the S / M / L level', () => {
+  assert.ok(html.indexOf('<script src="/lib/iconscale.js"></script>') > 0);
+  assert.match(html, /function mapIconLevel\(\)/);
+  assert.match(html, /function setMapIconLevel\(level\)/);
+  assert.match(html, /IconScale\.size\('vehicle', mapIconLevel\(\)\)/);
+  assert.match(html, /IconScale\.size\('tool', mapIconLevel\(\)\)/);
+  assert.match(html, /IconScale\.size\('poi', mapIconLevel\(\)\)/);
 });

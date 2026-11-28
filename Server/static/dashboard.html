@@ -3320,6 +3320,7 @@
 <script src="/lib/cropicons.js"></script>
 <script src="/lib/mapgesture.js"></script>
 <script src="/lib/poiicons.js"></script>
+<script src="/lib/iconscale.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -7384,14 +7385,13 @@ function poiPin(type, size) {
   return PoiIcons.pinSvg(type, size, poiPicto(type, PoiIcons.inkOf(type)));
 }
 
-const POI_PIN_PX = 26;
-
 function renderHotspotPins(hotspotsData, terrainSize) {
   const layer = document.getElementById('layer-hotspots');
   layer.innerHTML = '';
   const hsClickable = new Set(['PRODUCTION_POINT','SELLING_STATION',
     'COW','PIG','SHEEP','CHICKEN','HORSE','GOOSE','RABBIT','BEE']);
-  const tip = PoiIcons.tipOffset(POI_PIN_PX);   // the pin's tip lands on the place
+  const pinPx = IconScale.size('poi', mapIconLevel());
+  const tip = PoiIcons.tipOffset(pinPx);   // the pin's tip lands on the place
   (hotspotsData?.hotspots || []).forEach((hs, hsIdx) => {
     if (hs.type === 'MISC') return;
     const p = worldToMap(hs.x, hs.z, terrainSize);
@@ -7404,7 +7404,7 @@ function renderHotspotPins(hotspotsData, terrainSize) {
       g.style.cursor = 'pointer';
       addTapListener(g, () => openMapDetail('hotspot', hsIdx));
     }
-    g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(hs.type, POI_PIN_PX)}</g>`;
+    g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(hs.type, pinPx)}</g>`;
     const t = document.createElementNS('http://www.w3.org/2000/svg','title');
     t.textContent = `${hs.name} (${hs.type})`;
     g.appendChild(t);
@@ -7447,6 +7447,18 @@ function buildFootprint(size, color, svgPxPerM) {
   return g;
 }
 
+// Map icon size setting (S / M / L), shared by badges, pins and crop markers.
+const MAP_ICON_LEVEL_KEY = 'farmmonitor_map_icon_size';
+function mapIconLevel() {
+  try { return IconScale.level(localStorage.getItem(MAP_ICON_LEVEL_KEY)); } catch (_) { return 'M'; }
+}
+function setMapIconLevel(level) {
+  try { localStorage.setItem(MAP_ICON_LEVEL_KEY, IconScale.level(level)); } catch (_) { /* private mode */ }
+  const T = appData?.mapMeta?.terrainSize || 2048;
+  if (appData?.vehicles) updateVehicles(appData.vehicles, T);        // the level is in the pin signature
+  if (appData?.hotspots) renderHotspotPins(appData.hotspots, T);
+}
+
 // A function badge of `px` screen pixels centred on (x, y) of its group.
 function badgeSvg(fn, px, role, x = 0, y = 0) {
   const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -7475,8 +7487,9 @@ function refreshHitches(vehicles, catById) {
     const root = byId[id];
     const dist = t => (t.x - root.x) ** 2 + (t.z - root.z) ** 2;
     const tools = (toolsOf[id] || []).sort((a, b) => dist(a) - dist(b));
-    const offs = VehicleIcons.hitchOffsets(root.rot || 0, tools.length);
-    const sig = tools.map(t => `${t.id}:${catById[String(t.id)] || ''}:${!!t.motorized}`).join(',');
+    const badgePx = IconScale.size('vehicle', mapIconLevel()), toolPx = IconScale.size('tool', mapIconLevel());
+    const offs = VehicleIcons.hitchOffsets(root.rot || 0, tools.length, badgePx, toolPx);
+    const sig = tools.map(t => `${t.id}:${catById[String(t.id)] || ''}:${!!t.motorized}`).join(',') + '|' + toolPx;
     if (hitch.dataset.sig !== sig) {
       hitch.dataset.sig = sig;
       hitch.replaceChildren();
@@ -7488,7 +7501,7 @@ function refreshHitches(vehicles, catById) {
       line.setAttribute('stroke-opacity', '0.85');
       hitch.appendChild(line);
       tools.forEach(t => {
-        const b = badgeSvg(VehicleIcons.classify(catById[String(t.id)], t.motorized), VehicleIcons.TOOL_PX, 'tool');
+        const b = badgeSvg(VehicleIcons.classify(catById[String(t.id)], t.motorized), toolPx, 'tool');
         b.dataset.toolId = String(t.id);
         hitch.appendChild(b);
       });
@@ -7497,8 +7510,8 @@ function refreshHitches(vehicles, catById) {
     hitch.querySelector('polyline').setAttribute('points',
       ['0,0', ...offs.map(o => `${o.x.toFixed(2)},${o.y.toFixed(2)}`)].join(' '));
     hitch.querySelectorAll('svg').forEach((b, i) => {
-      b.setAttribute('x', (offs[i].x - VehicleIcons.TOOL_PX / 2).toFixed(2));
-      b.setAttribute('y', (offs[i].y - VehicleIcons.TOOL_PX / 2).toFixed(2));
+      b.setAttribute('x', (offs[i].x - toolPx / 2).toFixed(2));
+      b.setAttribute('y', (offs[i].y - toolPx / 2).toFixed(2));
     });
   });
 }
@@ -7557,7 +7570,7 @@ function updateVehicles(vehiclesData, terrainSize) {
     const ty  = p.y.toFixed(1);
     const size = v.type === 'PLAYER' ? null : sizeById[String(v.id)];
     const fpSig = Footprint.sizeSignature(size);
-    const sig = `${fpSig}|${catById[String(v.id)] || ''}|${!!v.motorized}`;
+    const sig = `${fpSig}|${catById[String(v.id)] || ''}|${!!v.motorized}|${mapIconLevel()}`;
 
     let el = document.getElementById('vm-' + v.id);
     // A size or category that arrives (or changes) after the pin was built rebuilds it.
@@ -7628,7 +7641,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         const hitch = document.createElementNS('http://www.w3.org/2000/svg','g');
         hitch.classList.add('vehicle-hitch');
         bg.appendChild(hitch);
-        bg.appendChild(badgeSvg(fn, VehicleIcons.BADGE_PX, 'own'));
+        bg.appendChild(badgeSvg(fn, IconScale.size('vehicle', mapIconLevel()), 'own'));
         // Own pin in the badge layer, so badges draw over every footprint.
         const bp = document.createElementNS('http://www.w3.org/2000/svg','g');
         bp.id = 'vb-' + v.id;

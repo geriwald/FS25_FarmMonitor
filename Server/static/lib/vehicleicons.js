@@ -198,11 +198,11 @@
 
   // Screen-pixel centres of n attached tools behind a vehicle heading `rot`
   // (map convention: rot 0 points north, -y). First tool nearest.
-  function hitchOffsets(rot, n) {
+  function hitchOffsets(rot, n, badgePx = BADGE_PX, toolPx = TOOL_PX) {
     const bx = -Math.sin(rot), by = Math.cos(rot);
     const out = [];
     for (let i = 1; i <= n; i++) {
-      const d = BADGE_PX / 2 + TOOL_PX * (i - 0.35);
+      const d = badgePx / 2 + toolPx * (i - 0.35);
       out.push({ x: bx * d, y: by * d });
     }
     return out;
