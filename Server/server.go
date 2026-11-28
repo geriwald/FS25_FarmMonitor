@@ -1734,7 +1734,7 @@ func main() {
 
 	addr := fmt.Sprintf("%s:%d", *host, *port)
 	log.Printf("Settings: %s", settingsPath())
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, withGzip(mux)); err != nil {
 		log.Fatal(err)
 	}
 }
