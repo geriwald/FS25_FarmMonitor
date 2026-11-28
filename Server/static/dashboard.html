@@ -7055,6 +7055,8 @@ function _updatePFFieldClip(fieldsData, terrainSize) {
 function _wireFieldClick(path, farmlandId) {
   const target = PFMap.resolveFieldClick(farmlandId, appData?.fields, pfState.playerFields);
   if (!target) return;
+  // The map SVG ignores pointer events unless an element opts in.
+  path.style.pointerEvents = 'all';
   path.style.cursor = 'pointer';
   addTapListener(path, () => openMapDetail(target.kind === 'map' ? 'field' : 'playerField', target.id));
 }
