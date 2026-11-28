@@ -218,6 +218,9 @@ type pfFieldSummary struct {
 	// SoilShares are the exact shares of soil types 1-4, for computations
 	// that rounded percentages would shift.
 	SoilShares []float64 `json:"soilShares"`
+	// NNeed is the nitrogen the field's crop lacks (pf_nneed.go), set per
+	// request.
+	NNeed *fieldNitrogenNeed `json:"nNeed,omitempty"`
 }
 
 // summarizePFFields rasterises each field polygon onto the PF maps. pH, lime
@@ -549,6 +552,12 @@ type pfSnapshot struct {
 	players     []playerFieldRow
 	legend      pfLegend
 	owners      map[string]string
+	// Kept for the nitrogen need, computed on request (pf_nneed.go).
+	own   pfInput
+	res   int
+	types []byte
+	gSize int
+	reqs  map[string][4]pfRequirement
 }
 
 type pfStore struct {
@@ -731,6 +740,9 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 			m := &modFS{dir: "FS25_precisionFarming.zip", zip: zr}
 			if raw, err := m.read("PrecisionFarming.xml"); err == nil {
 				snap.legend, _ = parsePFLegend(raw)
+				if d, err := parsePFStrategy(raw); err == nil {
+					snap.reqs = d.Requirements
+				}
 			}
 			m.close()
 		}
@@ -760,6 +772,7 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	own := in
 	own.Farmland = maskForeignFarmlands(farmland, owners, myFarm.FarmID)
 	snap.layers = buildPFLayers(own, res)
+	snap.own, snap.res = own, res
 	snap.layers["farmlands"] = outlines["farmlands"]
 	fl := snap.layers["farmlands"]
 	fl.Outlines = outlinesJSON(buildFarmlandOutlines(farmland, w, meta.TerrainSize, func(id int) bool {
@@ -774,6 +787,7 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	if raw, err := os.ReadFile(filepath.Join(save, "densityMap_ground.gdm")); err == nil {
 		if g, err := decodeGDM(raw); err == nil && g.Size%w == 0 {
 			types, gSize, snap.hasGround = groundTypes(g), g.Size, true
+			snap.types, snap.gSize = types, gSize
 			l := buildFieldLayer(types, gSize, farmland, w, res)
 			l.Outlines = outlinesJSON(buildFieldOutlines(types, gSize, farmland, w, meta.TerrainSize))
 			snap.layers["fields"] = l
@@ -820,7 +834,7 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 
 func isPFLayer(name string) bool {
 	switch name {
-	case "pf_ph", "pf_lime", "pf_nitrogen", "pf_soil", "farmlands", "fields":
+	case "pf_ph", "pf_lime", "pf_nitrogen", "pf_n_need", "pf_soil", "farmlands", "fields":
 		return true
 	}
 	return false
@@ -856,6 +870,9 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 			return
 		}
 		l := snap.layers[name]
+		if name == "pf_n_need" {
+			l = buildNitrogenNeedLayer(snap.own, snap.res, store.nitrogenCrops(snap, r.URL.Query().Get("crop")))
+		}
 		resp := map[string]any{
 			"savegameId": snap.savegameID, "layer": name,
 			"noDataVal": pfNoData, "unsampledVal": pfUnsampled,
@@ -891,6 +908,8 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 			resp["legend"] = snap.legend.Nitrogen
 		case "pf_lime":
 			resp["limeLPerHaPerStep"] = pfLimeLPerStep
+		case "pf_n_need":
+			resp["noCropVal"] = pfNoCrop
 		}
 		writeJSON(w, resp)
 	}
@@ -903,11 +922,22 @@ func handlePFFields(store *pfStore) http.HandlerFunc {
 			http.Error(w, "Precision Farming data not available", http.StatusNotFound)
 			return
 		}
+		fields := snap.fields
+		if snap.hasGround {
+			needs := fieldNitrogenNeeds(snap.own, snap.types, snap.gSize, snap.terrainSize, store.nitrogenCrops(snap, r.URL.Query().Get("crop")))
+			fields = make([]pfFieldSummary, len(snap.fields))
+			for i, f := range snap.fields {
+				if n, ok := needs[f.FarmlandID]; ok {
+					f.NNeed = &n
+				}
+				fields[i] = f
+			}
+		}
 		writeJSON(w, map[string]any{
 			"savegameId": snap.savegameID,
 			"savedAt":    snap.savedAt.Format(time.RFC3339),
 			"live":       store.isLive(snap),
-			"fields":     snap.fields,
+			"fields":     fields,
 		})
 	}
 }

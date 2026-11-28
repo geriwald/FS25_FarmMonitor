@@ -6,6 +6,8 @@ package main
 import (
 	"encoding/json"
 	"math"
+	"os"
+	"path/filepath"
 )
 
 const (
@@ -134,4 +136,14 @@ func fieldNitrogenNeeds(in pfInput, types []byte, gSize int, terrainSize float64
 		out[id] = fieldNitrogenNeed{KgHa: math.Round(mean), Kg: math.Round(mean*float64(ground[id])*pxHa*100) / 100}
 	}
 	return out
+}
+
+// nitrogenCrops reads the crops of the player's fields now (fields.json
+// changes without the maps changing).
+func (s *pfStore) nitrogenCrops(snap *pfSnapshot, planned string) map[int][4]pfRequirement {
+	raw, err := os.ReadFile(filepath.Join(s.dataDir, "fields.json"))
+	if err != nil {
+		return map[int][4]pfRequirement{}
+	}
+	return nitrogenNeedCrops(raw, snap.players, snap.reqs, planned)
 }
