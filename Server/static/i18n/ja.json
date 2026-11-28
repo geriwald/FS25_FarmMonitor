@@ -414,10 +414,10 @@
     "pfNitrogen": "窒素",
     "pfNitrogenTip": "120 未満 → 80 未満 → 40 未満 kg/ha",
     "pfSoil": "土壌タイプ",
-    "pfUnsampled": "斜線: 未サンプリング",
+    "pfUnsampled": "未サンプリング",
     "pfNNeed": "窒素の不足量",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha 超の不足",
-    "pfNoCrop": "逆向きの斜線：作物なし",
+    "pfNoCrop": "作物なし",
     "farmlandNum": "農地 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "拡大",
@@ -513,6 +513,8 @@
       "forSale": "売り出し中"
     },
     "legendItem": {
+      "trailerOrTool": "トレーラーまたは作業機",
+      "buildingsAndPens": "建物と囲い",
       "cropSown": "播種済み",
       "cropPlanned": "予定",
       "workedOutline": "畑",

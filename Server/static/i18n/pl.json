@@ -414,10 +414,10 @@
     "pfNitrogen": "Azot",
     "pfNitrogenTip": "poniżej 120 → poniżej 80 → poniżej 40 kg/ha",
     "pfSoil": "Typ gleby",
-    "pfUnsampled": "kreskowane: bez próbek",
+    "pfUnsampled": "Bez próbkowania",
     "pfNNeed": "Zapotrzebowanie na azot",
     "pfNNeedTip": "ponad 0 → 40 → 80 kg N/ha brakuje",
-    "pfNoCrop": "kreskowane odwrotnie: brak uprawy",
+    "pfNoCrop": "Brak uprawy",
     "farmlandNum": "Działka {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Przybliż",
@@ -513,6 +513,8 @@
       "forSale": "Na sprzedaż"
     },
     "legendItem": {
+      "trailerOrTool": "Przyczepa lub narzędzie",
+      "buildingsAndPens": "Budynki i wybiegi",
       "cropSown": "Zasiane",
       "cropPlanned": "Planowane",
       "workedOutline": "Pole",

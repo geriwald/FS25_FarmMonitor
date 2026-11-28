@@ -3,7 +3,7 @@
 // chooses; a card on the right reads the legends of the visible layers.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 
 const html = readFileSync('Server/static/dashboard.html', 'utf8');
 const fn = name => {
@@ -107,7 +107,7 @@ test('Land: Farmland, Field, Original boundaries; no line for the background', (
 });
 
 test('Buildings: one line, a building inside its dashed fence, named Buildings', () => {
-  assert.match(reg('buildings'), /legend: \(\) => \[\[_symBuilding\(\), _layerName\('buildings'\)\]\]/);
+  assert.match(reg('buildings'), /legend: \(\) => \[\[_symBuilding\(\), t\('map\.legendItem\.buildingsAndPens'\)\]\]/);
   assert.match(fn('_symBuilding'), /stroke-dasharray/);
 });
 
@@ -165,7 +165,6 @@ test('Land symbols are rectangles in the map style; Buildings a filled block wit
 
 test('every legend value starts with a capital, whatever the language', () => {
   assert.match(fn('_soilLegend'), /\.map\(x => x\.trim\(\)\)\.map\(_capital\)/);
-  assert.match(html, /const _capital = s => s\.charAt\(0\)\.toLocaleUpperCase\(getCurrentLang\(\)\) \+ s\.slice\(1\);/);
 });
 
 test('Crops lists a sown and a planned diamond under its name', () => {
@@ -177,4 +176,37 @@ test('Crops lists a sown and a planned diamond under its name', () => {
     const li = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).map.legendItem;
     assert.ok(li.cropSown && li.cropPlanned, f);
   }
+});
+
+// Géraud via the Lead, 2026-11-29: a legend line says what a symbol MEANS,
+// never what it looks like (the symbol is drawn beside it).
+test('no legend value describes a colour, a pattern or a shape, in any language', () => {
+  const bad = /hachur|pointill|couleur|hatch|dotted|dashed|colou?r|stripe|schraff|gestrichelt|farbe/i;
+  for (const f of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const m = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).map;
+    const values = [m.pfUnsampled, m.pfNoCrop, ...Object.values(m.legendItem), ...Object.values(m.owner), ...Object.values(m.pfLegend),
+      m.legendGrowing, m.legendHarvestReady, m.legendPreparation, m.legendWithered, m.legendEmpty,
+      m.soilWeedTip, m.soilStoneTip, m.soilSprayTip, m.soilLimeTip];
+    for (const v of values) assert.doesNotMatch(v, bad, `${f}: ${v}`);
+  }
+});
+
+test('every symbol sits centred in a fixed box, scaled to fit, the text starting at the same x', () => {
+  assert.match(html, /\.ls-sym \{[^}]*width: 26px;[^}]*height: 18px;[^}]*align-items: center;[^}]*justify-content: center;/);
+  assert.match(html, /\.ls-sym > svg \{ height: 16px; width: auto; max-width: 22px; \}/);
+});
+
+test('every Icons layer has a subtitle and its values; the buildings line names pens too', () => {
+  for (const id of ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots']) assert.match(reg(id), new RegExp(`sub: _layerName\\('${id}'\\)`), id);
+  assert.match(reg('hotspots'), /PLACE_KIND_KEYS/);
+  assert.match(reg('vehicles-footprint'), /t\('map\.legendItem\.trailerOrTool'\)/);
+  assert.match(reg('buildings'), /t\('map\.legendItem\.buildingsAndPens'\)/);
+});
+
+test('every legend value starts with a capital, unless its first word is a unit like pH', () => {
+  assert.match(fn('_legendLinesHtml'), /_capital\(label\)/);
+  const cap = new Function('getCurrentLang', html.match(/const _capital = [^\n]*/)[0] + '; return _capital;')(() => 'fr');
+  assert.equal(cap('à partir de 0 kg N/ha'), 'À partir de 0 kg N/ha');
+  assert.equal(cap('pH sous 6,5'), 'pH sous 6,5');
+  assert.equal(cap('young'), 'Young');
 });

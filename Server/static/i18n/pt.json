@@ -414,10 +414,10 @@
     "pfNitrogen": "Azoto",
     "pfNitrogenTip": "abaixo de 120 → abaixo de 80 → abaixo de 40 kg/ha",
     "pfSoil": "Tipo de solo",
-    "pfUnsampled": "tracejado: não amostrado",
+    "pfUnsampled": "Sem amostragem",
     "pfNNeed": "Necessidade de azoto",
     "pfNNeedTip": "mais de 0 → 40 → 80 kg N/ha em falta",
-    "pfNoCrop": "tracejado ao contrário: sem cultura",
+    "pfNoCrop": "Sem cultura",
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Aproximar",
@@ -513,6 +513,8 @@
       "forSale": "À venda"
     },
     "legendItem": {
+      "trailerOrTool": "Reboque ou implemento",
+      "buildingsAndPens": "Edifícios e cercados",
       "cropSown": "Semeado",
       "cropPlanned": "Prevista",
       "workedOutline": "Campo",

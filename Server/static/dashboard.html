@@ -2816,7 +2816,9 @@
   .ls-item { display: flex; flex-direction: column; gap: 3px; }
   .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
   .ls-empty { color: #9ca3af; margin: 0; }
-  .ls-sym { display: inline-flex; width: 26px; justify-content: center; align-items: center; flex: none; }
+  /* Every symbol centred in the same box and scaled to fit it, so the names start at one x. */
+  .ls-sym { display: inline-flex; width: 26px; height: 18px; align-items: center; justify-content: center; flex: none; }
+  .ls-sym > svg { height: 16px; width: auto; max-width: 22px; }
   .ls-sub { color: rgba(255,255,255,.8); font-weight: 600; margin-top: 2px; }
   .ls-values { display: flex; flex-direction: column; gap: 3px; padding-left: 8px; }
   .layer-row { display: flex; align-items: center; gap: 6px; }
@@ -7288,7 +7290,7 @@ function _pfLegend(name) {
 }
 
 // A legend value starts with a capital (the tooltips they come from do not).
-const _capital = s => s.charAt(0).toLocaleUpperCase(getCurrentLang()) + s.slice(1);
+const _capital = s => /^\p{Ll}+(?![\p{L}])/u.test(s) ? s.charAt(0).toLocaleUpperCase(getCurrentLang()) + s.slice(1) : s;
 
 // A soil layer: one line per band, labelled from its tooltip ("young → penalizing → heavy").
 function _soilLegend(name) {
@@ -10451,7 +10453,7 @@ mapLayers.register({
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
   // Fill = building, outline = owner (see the Ownership section).
-  legend: () => [[_symBuilding(), _layerName('buildings')]],
+  legend: () => [[_symBuilding(), t('map.legendItem.buildingsAndPens')]],
   render: (g, data, ctx) => { if (Buildings.signature(data.buildings) !== _buildingsSig) renderBuildings(data.buildings, ctx.terrainSize); },
 });
 // Yards: the clear and level areas around a building that has indoor areas
@@ -10463,19 +10465,19 @@ mapLayers.register({
 mapLayers.register({
   id: 'vehicles-footprint', group: 'icons', order: 72, panelOrder: 71, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint',
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
-  legend: () => [['<svg width="22" height="12" viewBox="0 0 22 12">'
-    // Self-propelled: filled chevron; trailer or tool: outline only.
-    + '<rect x="0.5" y="1" width="10" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
-    + '<polygon points="2.5,6 6.5,3.5 6.5,8.5" fill="#000" fill-opacity="0.55"/>'
-    + '<rect x="11.5" y="1" width="10" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
-    + '<polygon points="3,6 7,3.5 7,8.5" fill="none" stroke="#000" stroke-width="0.8" transform="translate(11 0)"/></svg>', _layerName('vehicles-footprint')]],
+  legend: () => {
+    const outline = hollow => '<svg width="22" height="12" viewBox="0 0 22 12">'
+      + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
+      + (hollow ? '<polygon points="4,6 8,3.5 8,8.5" fill="none" stroke="#000" stroke-width="0.8"/>' : '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/>') + '</svg>';
+    return { sub: _layerName('vehicles-footprint'), lines: [[outline(false), t('map.vehicles.familyAuto')], [outline(true), t('map.legendItem.trailerOrTool')]] };
+  },
 });
 mapLayers.register({
   id: 'vehicles-icons', group: 'icons', order: 73, panelOrder: 70, defaultOn: true, labelKey: 'fleet.legendSection',
   // Badges stay the fallback when this is off (see badgesAlways): refresh, never hide the layer.
   apply: () => refreshVehicleMarkers(),
-  legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
-    .map(([f, label]) => [VehicleIcons.legendShape(f), label]),
+  legend: () => ({ sub: _layerName('vehicles-icons'), lines: [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
+    .map(([f, label]) => [VehicleIcons.legendShape(f), label]) }),
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
 // One marker per field with a crop: the game's map colour of the crop, the
@@ -10603,7 +10605,8 @@ mapLayers.register({
 mapLayers.register({
   id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, defaultOn: true, labelKey: 'map.layer.hotspots',
   // The same pin as on the map: colour by kind of place, pictogram by type.
-  legend: () => [[poiPin('SELLING_STATION', ICON_PX.nav), _layerName('hotspots')]],
+  legend: () => ({ sub: _layerName('hotspots'), lines: [['sell', 'SELLING_STATION'], ['prod', 'PRODUCTION_POINT'], ['farm', 'COW'], ['other', 'FUEL']]
+    .map(([kind, type]) => [poiPin(type, ICON_PX.nav, false), t(PLACE_KIND_KEYS[kind])]) }),
 });
 
 const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -10618,7 +10621,7 @@ function toggleMapLegend() {
 // A legend: [symbol, name] lines, or { sub, lines } for a layer with several values.
 function _legendLinesHtml(legend) {
   const lines = (Array.isArray(legend) ? legend : legend.lines)
-    .map(([sym, label]) => `<div class="legend-item"><span class="ls-sym">${sym}</span><span>${label}</span></div>`).join('');
+    .map(([sym, label]) => `<div class="legend-item"><span class="ls-sym">${sym}</span><span>${_capital(label)}</span></div>`).join('');
   return Array.isArray(legend) ? lines : `<div class="ls-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
 }
 

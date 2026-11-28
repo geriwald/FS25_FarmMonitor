@@ -117,5 +117,5 @@ test('the map and the legend draw the hollow chevron for non self-propelled vehi
   assert.match(html, /if \(!Footprint\.chevronFilled\(family\)\) chevron\.classList\.add\('hollow'\);/);
   assert.match(html, /\.vehicle-footprint polygon\.hollow \{ fill: none;[^}]*stroke: #000;/);
   assert.match(html, /buildFootprint\(size, color, svgPxPerM, fn\?\.family\)/);
-  assert.match(html, /<polygon points="3,6 7,3\.5 7,8\.5" fill="none" stroke="#000"/, 'legend: the hollow chevron beside the filled one');
+  assert.match(html, /<polygon points="4,6 8,3\.5 8,8\.5" fill="none" stroke="#000"/, 'legend: the hollow chevron beside the filled one');
 });

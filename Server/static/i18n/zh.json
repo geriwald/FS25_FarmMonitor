@@ -414,10 +414,10 @@
     "pfNitrogen": "氮",
     "pfNitrogenTip": "低于 120 → 低于 80 → 低于 40 kg/ha",
     "pfSoil": "土壤类型",
-    "pfUnsampled": "斜线：未采样",
+    "pfUnsampled": "未采样",
     "pfNNeed": "氮需求",
     "pfNNeedTip": "缺少超过 0 → 40 → 80 kg N/ha",
-    "pfNoCrop": "反向斜线：无作物",
+    "pfNoCrop": "无作物",
     "farmlandNum": "地块 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "放大",
@@ -513,6 +513,8 @@
       "forSale": "出售中"
     },
     "legendItem": {
+      "trailerOrTool": "拖车或农具",
+      "buildingsAndPens": "建筑与围栏",
       "cropSown": "已播种",
       "cropPlanned": "计划中",
       "workedOutline": "田地",

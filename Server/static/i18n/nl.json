@@ -414,10 +414,10 @@
     "pfNitrogen": "Stikstof",
     "pfNitrogenTip": "onder 120 → onder 80 → onder 40 kg/ha",
     "pfSoil": "Grondsoort",
-    "pfUnsampled": "gearceerd: niet bemonsterd",
+    "pfUnsampled": "Niet bemonsterd",
     "pfNNeed": "Stikstofbehoefte",
     "pfNNeedTip": "meer dan 0 → 40 → 80 kg N/ha tekort",
-    "pfNoCrop": "andersom gearceerd: geen gewas",
+    "pfNoCrop": "Geen gewas",
     "farmlandNum": "Perceel {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Inzoomen",
@@ -513,6 +513,8 @@
       "forSale": "Te koop"
     },
     "legendItem": {
+      "trailerOrTool": "Aanhanger of werktuig",
+      "buildingsAndPens": "Gebouwen en verblijven",
       "cropSown": "Gezaaid",
       "cropPlanned": "Gepland",
       "workedOutline": "Veld",

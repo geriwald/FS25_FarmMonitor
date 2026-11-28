@@ -414,10 +414,10 @@
     "pfNitrogen": "Nitrogén",
     "pfNitrogenTip": "120 alatt → 80 alatt → 40 alatt kg/ha",
     "pfSoil": "Talajtípus",
-    "pfUnsampled": "sraffozott: nincs mintavétel",
+    "pfUnsampled": "Nincs mintázva",
     "pfNNeed": "Nitrogénigény",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha feletti hiány",
-    "pfNoCrop": "fordítva sraffozva: nincs növény",
+    "pfNoCrop": "Nincs növény",
     "farmlandNum": "{{id}}. földterület",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Nagyítás",
@@ -513,6 +513,8 @@
       "forSale": "Eladó"
     },
     "legendItem": {
+      "trailerOrTool": "Pótkocsi vagy munkagép",
+      "buildingsAndPens": "Épületek és karámok",
       "cropSown": "Elvetve",
       "cropPlanned": "Tervezett",
       "workedOutline": "Szántó",

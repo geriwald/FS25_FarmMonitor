@@ -414,10 +414,10 @@
     "pfNitrogen": "Nitrógeno",
     "pfNitrogenTip": "menos de 120 → menos de 80 → menos de 40 kg/ha",
     "pfSoil": "Tipo de suelo",
-    "pfUnsampled": "rayado: sin muestrear",
+    "pfUnsampled": "Sin muestrear",
     "pfNNeed": "Necesidad de nitrógeno",
     "pfNNeedTip": "más de 0 → 40 → 80 kg N/ha que faltan",
-    "pfNoCrop": "rayado al revés: sin cultivo",
+    "pfNoCrop": "Sin cultivo",
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Acercar",
@@ -513,6 +513,8 @@
       "forSale": "En venta"
     },
     "legendItem": {
+      "trailerOrTool": "Remolque o apero",
+      "buildingsAndPens": "Edificios y cercados",
       "cropSown": "Sembrado",
       "cropPlanned": "Prevista",
       "workedOutline": "Campo",

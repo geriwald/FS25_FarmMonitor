@@ -414,10 +414,10 @@
     "pfNitrogen": "질소",
     "pfNitrogenTip": "120 미만 → 80 미만 → 40 미만 kg/ha",
     "pfSoil": "토양 유형",
-    "pfUnsampled": "빗금: 샘플링 안 됨",
+    "pfUnsampled": "샘플 없음",
     "pfNNeed": "질소 필요량",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha 초과 부족",
-    "pfNoCrop": "반대 방향 빗금: 작물 없음",
+    "pfNoCrop": "작물 없음",
     "farmlandNum": "농지 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "확대",
@@ -513,6 +513,8 @@
       "forSale": "판매 중"
     },
     "legendItem": {
+      "trailerOrTool": "트레일러 또는 작업기",
+      "buildingsAndPens": "건물과 우리",
       "cropSown": "파종됨",
       "cropPlanned": "예정",
       "workedOutline": "밭",

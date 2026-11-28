@@ -414,10 +414,10 @@
     "pfNitrogen": "Dusík",
     "pfNitrogenTip": "pod 120 → pod 80 → pod 40 kg/ha",
     "pfSoil": "Typ půdy",
-    "pfUnsampled": "šrafováno: neodebráno",
+    "pfUnsampled": "Bez odběru vzorků",
     "pfNNeed": "Potřeba dusíku",
     "pfNNeedTip": "přes 0 → 40 → 80 kg N/ha chybí",
-    "pfNoCrop": "šrafováno opačně: bez plodiny",
+    "pfNoCrop": "Bez plodiny",
     "farmlandNum": "Pozemek {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Přiblížit",
@@ -513,6 +513,8 @@
       "forSale": "Na prodej"
     },
     "legendItem": {
+      "trailerOrTool": "Přívěs nebo nářadí",
+      "buildingsAndPens": "Budovy a výběhy",
       "cropSown": "Zaseto",
       "cropPlanned": "Plánováno",
       "workedOutline": "Pole",

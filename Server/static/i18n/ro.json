@@ -414,10 +414,10 @@
     "pfNitrogen": "Azot",
     "pfNitrogenTip": "sub 120 → sub 80 → sub 40 kg/ha",
     "pfSoil": "Tip de sol",
-    "pfUnsampled": "hașurat: neeșantionat",
+    "pfUnsampled": "Neeșantionat",
     "pfNNeed": "Necesar de azot",
     "pfNNeedTip": "peste 0 → 40 → 80 kg N/ha lipsă",
-    "pfNoCrop": "hașurat invers: fără cultură",
+    "pfNoCrop": "Fără cultură",
     "farmlandNum": "Teren {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Mărire",
@@ -513,6 +513,8 @@
       "forSale": "De vânzare"
     },
     "legendItem": {
+      "trailerOrTool": "Remorcă sau utilaj",
+      "buildingsAndPens": "Clădiri și țarcuri",
       "cropSown": "Semănat",
       "cropPlanned": "Planificat",
       "workedOutline": "Câmp",

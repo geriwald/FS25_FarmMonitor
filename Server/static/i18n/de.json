@@ -414,10 +414,10 @@
     "pfNitrogen": "Stickstoff",
     "pfNitrogenTip": "unter 120 → unter 80 → unter 40 kg/ha",
     "pfSoil": "Bodenart",
-    "pfUnsampled": "schraffiert: keine Bodenprobe",
+    "pfUnsampled": "Keine Bodenprobe",
     "pfNNeed": "Stickstoffbedarf",
     "pfNNeedTip": "über 0 → 40 → 80 kg N/ha fehlend",
-    "pfNoCrop": "andersherum schraffiert: keine Kultur",
+    "pfNoCrop": "Keine Kultur",
     "farmlandNum": "Grundstück {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Hereinzoomen",
@@ -513,6 +513,8 @@
       "forSale": "Zu verkaufen"
     },
     "legendItem": {
+      "trailerOrTool": "Anhänger oder Gerät",
+      "buildingsAndPens": "Gebäude und Gehege",
       "cropSown": "Gesät",
       "cropPlanned": "Geplant",
       "workedOutline": "Feld",
