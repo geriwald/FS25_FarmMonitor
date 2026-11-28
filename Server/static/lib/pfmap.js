@@ -13,13 +13,14 @@
 
   const OWNER_COLORS = { own: '#4ade80', other: '#f59e0b', forSale: '#9ca3af' };
 
-  // farmland.id is the number shown everywhere; the word says whether the
-  // plot holds a field. A map that names its farmlands exports the name as
-  // the field id, which is then shown after the number.
-  function plotLabel(farmlandId, field) {
-    if (!field) return { kind: 'farmland', number: farmlandId, name: null };
-    const name = field.id != null && String(field.id) !== String(farmlandId) ? String(field.id) : null;
-    return { kind: 'field', number: farmlandId, name };
+  // farmland.id is the number shown everywhere. The word names the outline
+  // that is drawn, not what it holds (corrected by Géraud on 2026-11-28): a
+  // field polygon is a "field", a farmland outline is a "farmland", even when
+  // it holds a field. A map that names its farmlands exports the name as the
+  // field id, which is then shown after the number.
+  function plotLabel(mode, farmlandId, field) {
+    const name = field && field.id != null && String(field.id) !== String(farmlandId) ? String(field.id) : null;
+    return { kind: mode === 'farmlands' ? 'farmland' : 'field', number: farmlandId, name };
   }
 
   // Replace the no-data and unsampled sentinels by a value that lies outside

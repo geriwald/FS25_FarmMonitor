@@ -5,11 +5,14 @@ const P = require('../../Server/static/lib/pfmap.js');
 
 const NO = 255, UN = 254;
 
-test('plotLabel names a farmland with a field "field" and one without "farmland"', () => {
-  assert.deepEqual(P.plotLabel(51, { id: '51', farmlandId: 51 }), { kind: 'field', number: 51, name: null });
-  assert.deepEqual(P.plotLabel(50, undefined), { kind: 'farmland', number: 50, name: null });
+test('plotLabel names the drawn outline, not what it holds (corrected by Géraud on 2026-11-28)', () => {
+  // Fields mode: every field polygon is a "field".
+  assert.deepEqual(P.plotLabel('fields', 51, { id: '51', farmlandId: 51 }), { kind: 'field', number: 51, name: null });
+  // Farmlands mode: every outline is a "farmland", with or without a field.
+  assert.deepEqual(P.plotLabel('farmlands', 51, { id: '51', farmlandId: 51 }), { kind: 'farmland', number: 51, name: null });
+  assert.deepEqual(P.plotLabel('farmlands', 50, undefined), { kind: 'farmland', number: 50, name: null });
   // A map that names its farmlands: the name follows the number.
-  assert.deepEqual(P.plotLabel(7, { id: 'North slope', farmlandId: 7 }), { kind: 'field', number: 7, name: 'North slope' });
+  assert.deepEqual(P.plotLabel('fields', 7, { id: 'North slope', farmlandId: 7 }), { kind: 'field', number: 7, name: 'North slope' });
 });
 
 test('maskSentinels removes no-data and unsampled cells from the band input', () => {

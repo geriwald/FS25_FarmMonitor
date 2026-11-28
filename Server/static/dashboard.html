@@ -6428,7 +6428,7 @@ function _lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 function _plotTitle(f) {
   const n = f.farmlandId ?? f.id;
-  const lbl = PFMap.plotLabel(n, f);
+  const lbl = PFMap.plotLabel('fields', n, f);
   return t('fields.fieldNum', { id: n }) + (lbl.name ? ` · ${lbl.name}` : '');
 }
 
@@ -6670,10 +6670,10 @@ function renderFarmlandOutlines() {
     path.setAttribute('stroke-width', owner === 'own' ? '1.5' : '1');
     const cells = crop.grid.reduce((n, v) => n + (v ? 1 : 0), 0);
     const field = fieldByFarmland[id];
-    const lbl = PFMap.plotLabel(id, field);
-    const text = lbl.kind === 'field' ? _plotTitle(field) : t('map.farmlandNum', { id });
+    const lbl = PFMap.plotLabel('farmlands', id, field);
+    const text = t('map.farmlandNum', { id }) + (lbl.name ? ` · ${lbl.name}` : '');
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = `${text} – ${t('map.areaApprox', { ha: (cells * cellHa).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${lbl.kind === 'field' ? _pfTooltipLine(id) : ''}`;
+    title.textContent = `${text} – ${t('map.areaApprox', { ha: (cells * cellHa).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${field ? _pfTooltipLine(id) : ''}`;
     path.appendChild(title);
     if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
     g.appendChild(path);
