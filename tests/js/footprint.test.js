@@ -103,3 +103,19 @@ test('updateVehicles stacks the pins with paintOrder', () => {
   assert.match(fn, /applyPaintOrder\(layer, sizeById\)/);
   assert.match(html, /function applyPaintOrder\(layer, sizeById\) \{[\s\S]*?Footprint\.paintOrder\(/);
 });
+
+// Géraud via the Lead, 2026-11-29: the heading chevron is filled for a
+// self-propelled vehicle, an outline only for a trailer or a tool.
+test('chevronFilled: filled for self-propelled vehicles, outline for trailers and tools', () => {
+  assert.equal(F.chevronFilled('auto'), true);
+  assert.equal(F.chevronFilled('trailer'), false);
+  assert.equal(F.chevronFilled('tool'), false);
+});
+
+test('the map and the legend draw the hollow chevron for non self-propelled vehicles', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(html, /if \(!Footprint\.chevronFilled\(family\)\) chevron\.classList\.add\('hollow'\);/);
+  assert.match(html, /\.vehicle-footprint polygon\.hollow \{ fill: none;[^}]*stroke: #000;/);
+  assert.match(html, /buildFootprint\(size, color, svgPxPerM, fn\?\.family\)/);
+  assert.match(html, /<polygon points="3,6 7,3\.5 7,8\.5" fill="none" stroke="#000"/, 'legend: the hollow chevron beside the filled one');
+});

@@ -50,7 +50,13 @@
       .map(p => p.id);
   }
 
-  const api = { FOOTPRINT_MIN_PX, footprintRect, showFootprint, chevronPoints, sizeSignature, paintOrder };
+  // The heading chevron: filled for a self-propelled vehicle, an outline for a
+  // trailer or a tool (families of lib/vehicleicons.js).
+  function chevronFilled(family) {
+    return family === 'auto';
+  }
+
+  const api = { FOOTPRINT_MIN_PX, footprintRect, showFootprint, chevronPoints, chevronFilled, sizeSignature, paintOrder };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Footprint = api;
 })(this);

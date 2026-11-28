@@ -1815,6 +1815,7 @@
   .vehicle-badge { pointer-events: all; will-change: transform; }
   .vehicle-footprint rect { fill-opacity: 0.85; stroke: #000; stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   .vehicle-footprint polygon { fill: #000; fill-opacity: 0.55; stroke: none; }
+  .vehicle-footprint polygon.hollow { fill: none; stroke: #000; stroke-opacity: 0.7; stroke-width: calc(1px / var(--map-zoom, 1)); stroke-linejoin: round; }
   /* Thin outlines that keep their screen width at every zoom level. The map
      zooms with a CSS transform on #map-inner, so the width divides by the zoom
      that applyMapTransform publishes; CSS overrides the stroke-width
@@ -7768,7 +7769,7 @@ function applyFootprintVisibility(fp) {
   if (icon) icon.style.display = show ? 'none' : '';
 }
 
-function buildFootprint(size, color, svgPxPerM) {
+function buildFootprint(size, color, svgPxPerM, family) {
   const r = Footprint.footprintRect(size, svgPxPerM);
   const g = document.createElementNS('http://www.w3.org/2000/svg','g');
   g.classList.add('vehicle-footprint');
@@ -7781,6 +7782,7 @@ function buildFootprint(size, color, svgPxPerM) {
   rect.setAttribute('fill', color);
   const chevron = document.createElementNS('http://www.w3.org/2000/svg','polygon');
   chevron.setAttribute('points', Footprint.chevronPoints(r));
+  if (!Footprint.chevronFilled(family)) chevron.classList.add('hollow');
   g.appendChild(rect);
   g.appendChild(chevron);
   return g;
@@ -7968,7 +7970,7 @@ function updateVehicles(vehiclesData, terrainSize) {
       rot.appendChild(inner);
 
       if (fpSig) {
-        const fp = buildFootprint(size, color, svgPxPerM);
+        const fp = buildFootprint(size, color, svgPxPerM, fn?.family);
         rot.insertBefore(fp, inner);
         applyFootprintVisibility(fp);
       }
@@ -10491,8 +10493,11 @@ mapLayers.register({
   id: 'vehicles-footprint', group: 'icons', order: 72, panelOrder: 71, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint',
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
   legend: () => [['<svg width="22" height="12" viewBox="0 0 22 12">'
-    + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
-    + '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/></svg>', _layerName('vehicles-footprint')]],
+    // Self-propelled: filled chevron; trailer or tool: outline only.
+    + '<rect x="0.5" y="1" width="10" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
+    + '<polygon points="2.5,6 6.5,3.5 6.5,8.5" fill="#000" fill-opacity="0.55"/>'
+    + '<rect x="11.5" y="1" width="10" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
+    + '<polygon points="3,6 7,3.5 7,8.5" fill="none" stroke="#000" stroke-width="0.8" transform="translate(11 0)"/></svg>', _layerName('vehicles-footprint')]],
 });
 mapLayers.register({
   id: 'vehicles-icons', group: 'icons', order: 73, panelOrder: 70, defaultOn: true, labelKey: 'fleet.legendSection',
