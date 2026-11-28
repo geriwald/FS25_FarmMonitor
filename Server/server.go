@@ -1712,6 +1712,7 @@ func main() {
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
 	mux.HandleFunc("/api/ad-icons-preview", handleADIconsPreview(adIcons))
 	mux.HandleFunc("/api/mod-config", handleModConfig(dataDir))
+	mux.HandleFunc("/api/mods/third-party", handleThirdPartyMods(func() string { return resolveModsDir(*mods, dataDir) }))
 	mux.HandleFunc("/api/perf-export", handlePerfExport(dataDir))
 
 	fmt.Print(`
