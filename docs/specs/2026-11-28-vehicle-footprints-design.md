@@ -39,6 +39,17 @@ meshes may replace the rectangles later, depending on a separate feasibility stu
    (UMD, testable with `node --test`); the Lua size extraction is a pure function
    `FarmMonitor.vehicleSize(vehicle)`.
 
+6. **Stacking (painter's algorithm).** Vehicle pins are ordered by footprint
+   area, largest first (drawn underneath), stable on equal areas; vehicles
+   without a size count as area 0 and go on top. A cutter therefore draws over
+   its cutter trailer, a pallet over its flatbed, a machine over its low loader,
+   without knowing the transport relation. Pairs that do not overlap are
+   unaffected visually. `vehicles.json` exports no carrier → carried relation
+   today (the cutter and its trailer are two independent roots; `rootId` only
+   links towed tools), so area alone decides; such a relation, if exported one
+   day, would take precedence. The player stays at the bottom; swap bodies and
+   containers keep their own top layer.
+
 ## Acceptance criteria
 
 - A1. `FarmMonitor.vehicleSize` returns `{width, length, widthOffset, lengthOffset}`
@@ -54,6 +65,8 @@ meshes may replace the rectangles later, depending on a separate feasibility stu
   rectangle, zooming out brings the icon back, and a vehicle whose meta arrives
   after its pin gains its rectangle on the next tick.
 - A6. Rectangle outlines keep their screen width at every zoom.
+- A7. `paintOrder` puts the larger footprint first: cutter after its trailer,
+  pallet after its flatbed; equal areas keep their input order.
 
 ## Scope
 
