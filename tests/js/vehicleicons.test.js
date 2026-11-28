@@ -317,3 +317,13 @@ test('map markers take their size from IconScale and the S / M / L level', () =>
   assert.match(html, /IconScale\.size\('tool', mapIconLevel\(\)\)/);
   assert.match(html, /IconScale\.size\('poi', mapIconLevel\(\)\)/);
 });
+
+test('swatch: a domain colour in the shape of a family, or a neutral rounded square', () => {
+  const c = V.DOMAINS.harvest.color;
+  assert.match(V.swatch('auto', c, 14), /<circle[^>]*fill="#ea580c"/);
+  assert.match(V.swatch('trailer', c, 14), /<rect[^>]*rx="6.5"[^>]*fill="#ea580c"/);
+  assert.match(V.swatch('tool', c, 14), /<polygon[^>]*fill="#ea580c"/);
+  assert.match(V.swatch('neutral', c, 14), /<rect[^>]*rx="10"[^>]*fill="#ea580c"/);
+  assert.match(V.swatch('neutral', c, 14), /^<svg width="14" height="14"/);
+  assert.ok(!/<style|class=/.test(V.swatch('tool', c, 14)));
+});

@@ -191,6 +191,15 @@
     return onWhite >= onDark ? '#ffffff' : INK_DARK;
   }
 
+  // A domain colour in the shape of a family (fleet filter pills), or a more
+  // rounded neutral square when no single family is selected.
+  function swatch(shape, color, size) {
+    const body = shape === 'neutral'
+      ? `<rect x="2.2" y="2.2" width="27.6" height="27.6" rx="10" fill="${color}" stroke="${darker(color)}" stroke-width="1.6"/>`
+      : shapeMarkup(shape, color, darker(color), 1.6);
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="geometricPrecision" aria-hidden="true">${body}</svg>`;
+  }
+
   // The family shape alone (neutral grey), for the map legend.
   function legendShape(family) {
     return `<svg width="14" height="14" viewBox="0 0 32 32">${shapeMarkup(family, '#9ca3af', '#4b5563', 2)}</svg>`;
@@ -235,7 +244,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, inkOn, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, inkOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
