@@ -19,3 +19,6 @@ farmmonitor.exe
 # Claude Code local config
 .claude/settings.local.json
 .claude/worktrees/
+
+# Test fixtures are real exports and must be tracked despite the rules above
+!Server/testdata/**

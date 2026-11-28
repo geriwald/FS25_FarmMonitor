@@ -1,0 +1,94 @@
+{
+    "timestamp": "2026-11-28T17:18:11",
+    "farmId": 1,
+    "savegame": "Ma partie",
+    "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+    "husbandries": [
+        {
+            "animalType": "COW",
+            "food": [
+                {
+                    "capacity": 60000,
+                    "title": "Ration totale mélangée (100%)",
+                    "value": 6854
+                },
+                {
+                    "capacity": 60000,
+                    "title": "Foin (80%)",
+                    "value": 0
+                },
+                {
+                    "capacity": 60000,
+                    "title": "Ensilage (80%)",
+                    "value": 0
+                },
+                {
+                    "capacity": 60000,
+                    "title": "Herbe (40%)",
+                    "value": 0
+                }
+            ],
+            "foodTotal": {
+                "capacity": 60000,
+                "ratio": 0.11,
+                "value": 6854
+            },
+            "health": 100,
+            "maxAnimals": 105,
+            "name": "Grange à vaches avec robot d'alimentation (GEA)",
+            "numAnimals": 20,
+            "outputs": [
+                {
+                    "capacity": 60000,
+                    "fillType": "MILK",
+                    "level": 5295,
+                    "title": "Lait"
+                },
+                {
+                    "capacity": 60000,
+                    "fillType": "BUFFALOMILK",
+                    "level": 0,
+                    "title": "Lait de bufflonne"
+                },
+                {
+                    "capacity": 4e+06,
+                    "fillType": "MANURE",
+                    "level": 7667,
+                    "title": "Fumier"
+                },
+                {
+                    "capacity": 600000,
+                    "fillType": "LIQUIDMANURE",
+                    "level": 7708,
+                    "title": "Lisier"
+                }
+            ],
+            "straw": {
+                "capacity": 38000,
+                "value": 17530
+            },
+            "uniqueId": "placeable8678c0933d50278f19d3d55758f4a3ae"
+        },
+        {
+            "animalType": "CHICKEN",
+            "food": [
+                {
+                    "capacity": 9000,
+                    "title": "Céréales (100%)",
+                    "value": 6884
+                }
+            ],
+            "foodTotal": {
+                "capacity": 9000,
+                "ratio": 0.76,
+                "value": 6884
+            },
+            "health": 90,
+            "maxAnimals": 514,
+            "name": "Poulailler",
+            "numAnimals": 201,
+            "outputs": [],
+            "uniqueId": "placeable3cc8155bad733ceb90c403f141bda299"
+        }
+    ]
+}
