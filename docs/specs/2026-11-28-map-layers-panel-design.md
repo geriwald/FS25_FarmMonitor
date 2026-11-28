@@ -25,6 +25,8 @@ The Map view mixes fixed content (the raster background, an exclusive "Fields | 
 7. **PF clipping follows the layers.** The Precision Farming layers are clipped to the fields when the Fields layer is on, and to the player's farmlands otherwise (`MapLayers.pfClipTarget(state)`).
 8. **One panel replaces the legend.** Its groups follow the stacking order, each group placed at the rank of its lowest layer: Background, Soil layers (Fabian's, unchanged in behaviour), Precision Farming (pH, lime, nitrogen, soil type), Land (Farmlands, Fields), Buildings (Pens, Fences), Transport (AI roads, points of interest) and Vehicles (player names). Each row has its checkbox, a fold-out compact legend, and an opacity slider where `opacity` is set.
 
+9. **A legend sheet assembled from the layers.** A "Legend" button in the panel opens one sheet that reads at a glance. It lists, grouped and in stacking order, the `legend(t)` of every visible layer (or of every layer, with "Show all"). A legend that belongs to no single layer, such as the ownership palette shared by farmlands and buildings, registers with `MapLayers.registerLegend({ id, order, labelKey, legend, when })` and shows when one of the layers in `when` is visible. Each layer's `legend` is the only source of its legend: the fold-out row and the sheet show the same HTML.
+
 ## Branches and dependencies
 
 The registry and the panel live on `feat/map-layers-panel`, started from `upstream/main`, with the layers upstream already has: background, fields, points of interest, vehicles and soil layers. The Precision Farming, farmland and worked-ground layers register from `feat/map-pf-layers` (Docs), buildings, pens and fences from `feat/map-buildings`, AI roads from `feat/map-ai-roads`, and the "Real size" option of the Vehicles layer from `feat/vehicle-footprints`. A future upstream PR of the panel goes before those, which then only add their `register` call.
@@ -36,6 +38,7 @@ The registry and the panel live on `feat/map-layers-panel`, started from `upstre
 - Saved state: round trip, missing id takes its default, unknown id ignored, broken JSON gives the defaults.
 - A sub-layer is effective only when its parent is on.
 - `pfClipTarget` gives `fields` when Fields is on and `farmlands` otherwise.
+- The legend sheet lists the visible layers that have a legend, in rank order, grouped; a hidden layer, a layer under a hidden parent and a layer without a legend are left out; a legend entry shows when one of its layers is visible; "show all" lists everything.
 - Groups come back in the rank of their lowest layer, each with its layers.
 
 ## Acceptance criteria

@@ -86,3 +86,54 @@ test('groups keep their panel order and list their layers', () => {
   assert.deepEqual(groups.map(g => g.id), ['base', 'soil', 'land', 'buildings', 'transport', 'vehicles']);
   assert.deepEqual(groups.find(g => g.id === 'buildings').layers.map(l => l.id), ['buildings', 'pens']);
 });
+
+// ── Legend sheet ──────────────────────────────────────────────────────────
+
+function withLegends() {
+  const r = M.createRegistry();
+  const L = id => () => `<${id}>`;
+  r.register({ id: 'vehicles', group: 'vehicles', order: 70, defaultOn: true, labelKey: 'v', legend: L('vehicles') });
+  r.register({ id: 'background', group: 'base', order: 0, defaultOn: true, labelKey: 'b' });
+  r.register({ id: 'farmlands', group: 'land', order: 30, defaultOn: false, labelKey: 'fl', legend: L('farmlands') });
+  r.register({ id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'f', legend: L('fields') });
+  r.register({ id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'bu', legend: L('buildings') });
+  r.register({ id: 'pens', group: 'buildings', order: 51, defaultOn: true, labelKey: 'p', parent: 'buildings', legend: L('pens') });
+  r.registerLegend({ id: 'ownership', order: 29, labelKey: 'o', legend: L('ownership'), when: ['farmlands', 'buildings'] });
+  return r;
+}
+const ids = sheet => sheet.flatMap(g => g.items.map(i => i.id));
+
+test('the legend sheet lists the visible layers with a legend, in stacking order', () => {
+  const r = withLegends();
+  const sheet = r.legendSheet(r.defaults());
+  assert.deepEqual(ids(sheet), ['ownership', 'fields', 'buildings', 'pens', 'vehicles']);
+  assert.deepEqual(sheet.map(g => g.id), ['ownership', 'land', 'buildings', 'vehicles']);
+  assert.equal(sheet[1].items[0].legend(), '<fields>');
+});
+
+test('a layer without a legend, or hidden, or under a hidden parent, is left out', () => {
+  const r = withLegends();
+  const state = r.defaults();
+  state.buildings.on = false;
+  assert.deepEqual(ids(r.legendSheet(state)), ['fields', 'vehicles']);
+});
+
+test('a legend entry shows when one of its layers is visible', () => {
+  const r = withLegends();
+  const state = r.defaults();
+  state.buildings.on = false;
+  state.farmlands.on = true;
+  assert.deepEqual(ids(r.legendSheet(state)), ['ownership', 'farmlands', 'fields', 'vehicles']);
+});
+
+test('show all lists every legend whatever the state', () => {
+  const r = withLegends();
+  const state = r.defaults();
+  for (const id of Object.keys(state)) state[id].on = false;
+  assert.deepEqual(ids(r.legendSheet(state, { all: true })), ['ownership', 'farmlands', 'fields', 'buildings', 'pens', 'vehicles']);
+});
+
+test('a legend entry needs an id that no layer uses', () => {
+  const r = withLegends();
+  assert.throws(() => r.registerLegend({ id: 'fields', order: 1, labelKey: 'x', legend: () => '', when: [] }), /fields/);
+});

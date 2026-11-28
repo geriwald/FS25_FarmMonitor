@@ -3,13 +3,14 @@
 (function (root) {
   function createRegistry() {
     const byId = new Map();
+    const legendEntries = [];
 
     function register(layer) {
       if (!layer || typeof layer.id !== 'string' || !layer.id) throw new Error('map layer: missing id');
       if (typeof layer.order !== 'number') throw new Error(`map layer ${layer.id}: missing order`);
       if (!layer.group) throw new Error(`map layer ${layer.id}: missing group`);
       if (!layer.labelKey) throw new Error(`map layer ${layer.id}: missing labelKey`);
-      if (byId.has(layer.id)) throw new Error(`map layer ${layer.id}: already registered`);
+      if (byId.has(layer.id) || legendEntries.some(e => e.id === layer.id)) throw new Error(`map layer ${layer.id}: already registered`);
       byId.set(layer.id, { defaultOn: false, opacity: false, ...layer });
       return byId.get(layer.id);
     }
@@ -66,7 +67,29 @@
       return out; // groups follow the rank of their lowest layer
     }
 
-    return { register, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
+    // A legend that belongs to no single layer (the ownership palette): shown
+    // in the legend sheet when one of the layers in `when` is visible.
+    function registerLegend(entry) {
+      if (byId.has(entry.id) || legendEntries.some(e => e.id === entry.id)) throw new Error(`map legend ${entry.id}: already registered`);
+      legendEntries.push({ group: entry.id, ...entry });
+    }
+
+    // The legend sheet: every legend to show, grouped, in stacking order.
+    function legendSheet(state, opts) {
+      const all = !!(opts && opts.all);
+      const items = layers().filter(l => l.legend && (all || isVisible(state, l.id)))
+        .concat(legendEntries.filter(e => all || e.when.some(id => isVisible(state, id))))
+        .sort((a, b) => a.order - b.order);
+      const out = [];
+      for (const item of items) {
+        let g = out.find(x => x.id === item.group);
+        if (!g) out.push(g = { id: item.group, items: [] });
+        g.items.push(item);
+      }
+      return out;
+    }
+
+    return { register, registerLegend, legendSheet, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
   const api = { createRegistry };
