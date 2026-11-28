@@ -1,0 +1,89 @@
+package main
+
+// Equipment a crop needs, and whether the farm owns it. The game lists, in
+// data/maps/maps_fruitTypes.xml, which crops each sowing and harvesting
+// category handles. Whether the farm can sow or harvest a crop comes from
+// its own tools (vehicleMeta.json sowFruits / harvestFruits, read in game
+// from the tools' specialisations), which also covers harvesters that name
+// their crops one by one (beet, potato, sugarcane).
+
+import (
+	"encoding/xml"
+	"strings"
+)
+
+// Which fruit type categories are about sowing and which about harvesting.
+var (
+	sowCategories     = map[string]bool{"SOWINGMACHINE": true, "PLANTER": true, "PLANTER_SMALL": true, "SUGARCANE_PLANTER": true}
+	harvestCategories = map[string]bool{"GRAINHEADER": true, "MAIZEHEADER": true, "MAIZECUTTER": true, "DIRECTCUTTER": true, "TOPLIFTINGHARVESTER": true, "COMBINE_MOWER": true}
+)
+
+// parseFruitCategories maps each crop to its categories, in file order.
+func parseFruitCategories(raw []byte) (map[string][]string, error) {
+	var doc struct {
+		Categories []struct {
+			Name   string `xml:"name,attr"`
+			Fruits string `xml:",chardata"`
+		} `xml:"fruitTypes>fruitTypeCategories>fruitTypeCategory"`
+	}
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	out := map[string][]string{}
+	for _, c := range doc.Categories {
+		for _, f := range strings.Fields(c.Fruits) {
+			out[f] = append(out[f], c.Name)
+		}
+	}
+	return out, nil
+}
+
+type strategyTool struct {
+	Name          string   `json:"name"`
+	SowFruits     []string `json:"sowFruits"`
+	HarvestFruits []string `json:"harvestFruits"`
+}
+
+type equipmentNeed struct {
+	Categories []string `json:"categories"`
+	Owned      *bool    `json:"owned"` // nil when the fleet's capabilities are unknown
+	By         string   `json:"by,omitempty"`
+}
+
+type cropEquipmentNeeds struct {
+	Sow             equipmentNeed `json:"sow"`
+	Harvest         equipmentNeed `json:"harvest"`
+	WithMyEquipment bool          `json:"withMyEquipment"`
+}
+
+func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, fleetKnown bool) cropEquipmentNeeds {
+	var n cropEquipmentNeeds
+	for _, c := range cats[crop] {
+		if sowCategories[c] {
+			n.Sow.Categories = append(n.Sow.Categories, c)
+		}
+		if harvestCategories[c] {
+			n.Harvest.Categories = append(n.Harvest.Categories, c)
+		}
+	}
+	if !fleetKnown {
+		n.WithMyEquipment = true
+		return n
+	}
+	find := func(list func(strategyTool) []string) (bool, string) {
+		for _, t := range fleet {
+			for _, f := range list(t) {
+				if f == crop {
+					return true, t.Name
+				}
+			}
+		}
+		return false, ""
+	}
+	sow, sowBy := find(func(t strategyTool) []string { return t.SowFruits })
+	harvest, harvestBy := find(func(t strategyTool) []string { return t.HarvestFruits })
+	n.Sow.Owned, n.Sow.By = &sow, sowBy
+	n.Harvest.Owned, n.Harvest.By = &harvest, harvestBy
+	n.WithMyEquipment = sow && harvest
+	return n
+}
