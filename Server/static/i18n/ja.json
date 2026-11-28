@@ -26,6 +26,7 @@
     "on": "オン"
   },
   "settings": {
+    "alertSellNow": "「今すぐ売却」アラート（商品）",
     "autonomy": "残りの供給日数",
     "autonomyHint": "動物レポートによる飼料・水・わら",
     "daysWarnBelow": "黄色: 以下 (日)",
@@ -113,6 +114,7 @@
     "host": "ホスト"
   },
   "home": {
+    "badgeSell": "売却",
     "weatherAria": "天気",
     "kpisAria": "概要",
     "alertsAria": "アラート",
@@ -591,6 +593,8 @@
     "showInProductions": "生産で表示"
   },
   "alerts": {
+    "sellNowSingle": "今すぐ売却：{{station}}、{{price}}",
+    "sellNow": "今すぐ売却：{{station}}、{{price}}（次より{{gain}}高い）",
     "title": "アラート",
     "subtitle": "すべてのアクティブな通知と危険状態",
     "loading": "アラートを読み込み中 …",

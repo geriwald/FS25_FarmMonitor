@@ -26,6 +26,7 @@
     "on": "LIGADA"
   },
   "settings": {
+    "alertSellNow": "Alertas «Vender agora» (Mercadorias)",
     "autonomy": "Dias de abastecimento restantes",
     "autonomyHint": "Alimento, água e palha, segundo o relatório dos animais",
     "daysWarnBelow": "Amarelo abaixo de (dias)",
@@ -113,6 +114,7 @@
     "host": "Host"
   },
   "home": {
+    "badgeSell": "Vender",
     "weatherAria": "Clima",
     "kpisAria": "Visão geral",
     "alertsAria": "Alertas",
@@ -591,6 +593,8 @@
     "showInProductions": "Mostrar em Produções"
   },
   "alerts": {
+    "sellNowSingle": "Vender agora em {{station}}: {{price}}",
+    "sellNow": "Vender agora em {{station}}: {{price}}, {{gain}} a mais que no seguinte",
     "title": "Alertas",
     "subtitle": "Todas as notificações ativas e estados críticos",
     "loading": "Carregando alertas …",

@@ -26,6 +26,7 @@
     "on": "AÇIK"
   },
   "settings": {
+    "alertSellNow": "“Şimdi sat” uyarıları (Mallar)",
     "autonomy": "Kalan tedarik günü",
     "autonomyHint": "Hayvan raporuna göre yem, su ve saman",
     "daysWarnBelow": "Sarı eşiği (gün)",
@@ -113,6 +114,7 @@
     "host": "Ana makine"
   },
   "home": {
+    "badgeSell": "Sat",
     "weatherAria": "Hava durumu",
     "kpisAria": "Genel bakış",
     "alertsAria": "Uyarılar",
@@ -591,6 +593,8 @@
     "showInProductions": "Üretimlerde göster"
   },
   "alerts": {
+    "sellNowSingle": "Şimdi sat: {{station}}: {{price}}",
+    "sellNow": "Şimdi sat: {{station}}: {{price}}, sonrakinden {{gain}} fazla",
     "title": "Uyarılar",
     "subtitle": "Tüm aktif bildirimler ve kritik durumlar",
     "loading": "Uyarılar yükleniyor …",

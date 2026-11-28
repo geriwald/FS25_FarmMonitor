@@ -26,6 +26,7 @@
     "on": "ZAP"
   },
   "settings": {
+    "alertSellNow": "Upozornění „Prodat nyní“ (Zboží)",
     "autonomy": "Zbývající dny zásob",
     "autonomyHint": "Krmivo, voda a sláma podle hlášení o zvířatech",
     "daysWarnBelow": "Žlutá pod (dny)",
@@ -113,6 +114,7 @@
     "host": "Hostitel"
   },
   "home": {
+    "badgeSell": "Prodat",
     "weatherAria": "Počasí",
     "kpisAria": "Přehled",
     "alertsAria": "Upozornění",
@@ -591,6 +593,8 @@
     "showInProductions": "Zobrazit ve Výrobách"
   },
   "alerts": {
+    "sellNowSingle": "Prodat nyní v {{station}}: {{price}}",
+    "sellNow": "Prodat nyní v {{station}}: {{price}}, o {{gain}} více než v dalším",
     "title": "Upozornění",
     "subtitle": "Všechna aktivní oznámení a kritické stavy",
     "loading": "Načítání upozornění …",

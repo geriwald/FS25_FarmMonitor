@@ -26,6 +26,7 @@
     "on": "ACTIVÉE"
   },
   "settings": {
+    "alertSellNow": "Alertes « vendre maintenant » (Marchandises)",
     "autonomy": "Jours de stock restants",
     "autonomyHint": "Nourriture, eau et paille, d’après le rapport animaux",
     "daysWarnBelow": "Jaune sous (jours)",
@@ -113,6 +114,7 @@
     "host": "Hôte"
   },
   "home": {
+    "badgeSell": "Vendre",
     "weatherAria": "Météo",
     "kpisAria": "Aperçu",
     "alertsAria": "Alertes",
@@ -591,6 +593,8 @@
     "showInProductions": "Afficher dans Productions"
   },
   "alerts": {
+    "sellNowSingle": "Vendre maintenant à {{station}} : {{price}}",
+    "sellNow": "Vendre maintenant à {{station}} : {{price}}, {{gain}} de plus qu’à la suivante",
     "title": "Alertes",
     "subtitle": "Toutes les notifications actives et états critiques",
     "loading": "Chargement des alertes …",

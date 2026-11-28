@@ -26,6 +26,7 @@
     "on": "BE"
   },
   "settings": {
+    "alertSellNow": "„Add el most” riasztások (Áruk)",
     "autonomy": "Hátralévő ellátási napok",
     "autonomyHint": "Takarmány, víz és szalma az állatjelentés alapján",
     "daysWarnBelow": "Sárga ez alatt (nap)",
@@ -113,6 +114,7 @@
     "host": "Gazda"
   },
   "home": {
+    "badgeSell": "Eladás",
     "weatherAria": "Időjárás",
     "kpisAria": "Áttekintés",
     "alertsAria": "Figyelmeztetések",
@@ -591,6 +593,8 @@
     "showInProductions": "Megjelenítés a Termelésekben"
   },
   "alerts": {
+    "sellNowSingle": "Add el most itt: {{station}}: {{price}}",
+    "sellNow": "Add el most itt: {{station}}: {{price}}, {{gain}} többel, mint a következőnél",
     "title": "Figyelmeztetések",
     "subtitle": "Összes aktív értesítés és kritikus állapot",
     "loading": "Figyelmeztetések betöltése …",

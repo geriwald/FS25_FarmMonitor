@@ -26,6 +26,7 @@
     "on": "WŁ."
   },
   "settings": {
+    "alertSellNow": "Alerty „Sprzedaj teraz” (Towary)",
     "autonomy": "Pozostałe dni zapasów",
     "autonomyHint": "Pasza, woda i słoma według raportu zwierząt",
     "daysWarnBelow": "Żółty poniżej (dni)",
@@ -113,6 +114,7 @@
     "host": "Host"
   },
   "home": {
+    "badgeSell": "Sprzedaj",
     "weatherAria": "Pogoda",
     "kpisAria": "Przegląd",
     "alertsAria": "Alerty",
@@ -591,6 +593,8 @@
     "showInProductions": "Pokaż w Produkcjach"
   },
   "alerts": {
+    "sellNowSingle": "Sprzedaj teraz w {{station}}: {{price}}",
+    "sellNow": "Sprzedaj teraz w {{station}}: {{price}}, o {{gain}} więcej niż w następnym",
     "title": "Alerty",
     "subtitle": "Wszystkie aktywne powiadomienia i stany krytyczne",
     "loading": "Ładowanie alertów …",

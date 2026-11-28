@@ -26,6 +26,7 @@
     "on": "AAN"
   },
   "settings": {
+    "alertSellNow": "Meldingen „Nu verkopen” (Goederen)",
     "autonomy": "Resterende voorraaddagen",
     "autonomyHint": "Voer, water en stro, uit het dierenrapport",
     "daysWarnBelow": "Geel onder (dagen)",
@@ -113,6 +114,7 @@
     "host": "Host"
   },
   "home": {
+    "badgeSell": "Verkopen",
     "weatherAria": "Weer",
     "kpisAria": "Overzicht",
     "alertsAria": "Waarschuwingen",
@@ -591,6 +593,8 @@
     "showInProductions": "Tonen in Productie"
   },
   "alerts": {
+    "sellNowSingle": "Nu verkopen bij {{station}}: {{price}}",
+    "sellNow": "Nu verkopen bij {{station}}: {{price}}, {{gain}} meer dan bij de volgende",
     "title": "Waarschuwingen",
     "subtitle": "Alle actieve meldingen en kritieke statussen",
     "loading": "Waarschuwingen laden …",

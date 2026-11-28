@@ -26,6 +26,7 @@
     "on": "开"
   },
   "settings": {
+    "alertSellNow": "“立即出售”提醒（商品）",
     "autonomy": "剩余供应天数",
     "autonomyHint": "来自动物报告的饲料、水和稻草",
     "daysWarnBelow": "低于此值显示黄色（天）",
@@ -113,6 +114,7 @@
     "host": "主机"
   },
   "home": {
+    "badgeSell": "出售",
     "weatherAria": "天气",
     "kpisAria": "概览",
     "alertsAria": "提醒",
@@ -591,6 +593,8 @@
     "showInProductions": "在生产中显示"
   },
   "alerts": {
+    "sellNowSingle": "立即出售：{{station}}，{{price}}",
+    "sellNow": "立即出售：{{station}}，{{price}}，比下一个高 {{gain}}",
     "title": "提醒",
     "subtitle": "所有活跃通知和危险状态",
     "loading": "正在加载提醒 …",

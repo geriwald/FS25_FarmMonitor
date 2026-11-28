@@ -26,6 +26,7 @@
     "on": "켜짐"
   },
   "settings": {
+    "alertSellNow": "\"지금 판매\" 알림 (상품)",
     "autonomy": "남은 공급 일수",
     "autonomyHint": "동물 보고서 기준 사료, 물, 짚",
     "daysWarnBelow": "노란색 기준 미만 (일)",
@@ -113,6 +114,7 @@
     "host": "호스트"
   },
   "home": {
+    "badgeSell": "판매",
     "weatherAria": "날씨",
     "kpisAria": "개요",
     "alertsAria": "알림",
@@ -591,6 +593,8 @@
     "showInProductions": "생산에서 보기"
   },
   "alerts": {
+    "sellNowSingle": "지금 판매: {{station}}, {{price}}",
+    "sellNow": "지금 판매: {{station}}, {{price}} (다음보다 {{gain}} 높음)",
     "title": "알림",
     "subtitle": "모든 활성 알림 및 위험 상태",
     "loading": "알림 불러오는 중 …",

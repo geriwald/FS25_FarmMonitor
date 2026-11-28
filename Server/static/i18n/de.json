@@ -26,6 +26,7 @@
     "on": "EIN"
   },
   "settings": {
+    "alertSellNow": "Warnungen „Jetzt verkaufen“ (Waren)",
     "autonomy": "Verbleibende Vorratstage",
     "autonomyHint": "Futter, Wasser und Stroh laut Tierbericht",
     "daysWarnBelow": "Gelb unter (Tage)",
@@ -113,6 +114,7 @@
     "host": "Host"
   },
   "home": {
+    "badgeSell": "Verkaufen",
     "weatherAria": "Wetter",
     "kpisAria": "Übersicht",
     "alertsAria": "Warnungen",
@@ -591,6 +593,8 @@
     "showInProductions": "In Produktionen anzeigen"
   },
   "alerts": {
+    "sellNowSingle": "Jetzt verkaufen bei {{station}}: {{price}}",
+    "sellNow": "Jetzt verkaufen bei {{station}}: {{price}}, {{gain}} mehr als beim nächsten",
     "title": "Warnungen",
     "subtitle": "Alle aktiven Hinweise und kritischen Zustände",
     "loading": "Lade Warnungen …",

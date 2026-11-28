@@ -26,6 +26,7 @@
     "on": "PORNIT"
   },
   "settings": {
+    "alertSellNow": "Alerte „Vinde acum” (Mărfuri)",
     "autonomy": "Zile de aprovizionare rămase",
     "autonomyHint": "Hrană, apă și paie, din raportul animalelor",
     "daysWarnBelow": "Galben sub (zile)",
@@ -113,6 +114,7 @@
     "host": "Gazdă"
   },
   "home": {
+    "badgeSell": "Vinde",
     "weatherAria": "Vreme",
     "kpisAria": "Prezentare generală",
     "alertsAria": "Alerte",
@@ -591,6 +593,8 @@
     "showInProductions": "Arată în Producții"
   },
   "alerts": {
+    "sellNowSingle": "Vinde acum la {{station}}: {{price}}",
+    "sellNow": "Vinde acum la {{station}}: {{price}}, cu {{gain}} mai mult decât la următorul",
     "title": "Alerte",
     "subtitle": "Toate notificările active și stările critice",
     "loading": "Se încarcă alertele …",
