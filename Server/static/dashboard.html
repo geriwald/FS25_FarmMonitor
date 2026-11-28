@@ -1764,7 +1764,13 @@
     pointer-events: all;
     will-change: transform;            /* zoom updates this instantly (no transition) */
   }
+  /* Thin outlines that keep their screen width at every zoom level. The map
+     zooms with a CSS transform on #map-inner, so the width divides by the zoom
+     that applyMapTransform publishes; CSS overrides the stroke-width
+     attribute set by renderFieldPolygons. */
   #layer-fields polygon { pointer-events: all; }
+  #layer-fields polygon[stroke-width="1.5"] { stroke-width: calc(1px / var(--map-zoom, 1)); }
+  #layer-fields polygon[stroke-width="1"] { stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   #layer-hotspots .hotspot-pin { pointer-events: all; }
 
   /* ── Fleet (Fahrzeuge) view ── */
@@ -6015,8 +6021,9 @@ function worldToMap(wx, wz, terrainSize) {
 }
 
 function applyMapTransform() {
-  document.getElementById('map-inner').style.transform =
-    `translate(${mapPanX}px,${mapPanY}px) scale(${mapZoom})`;
+  const inner = document.getElementById('map-inner');
+  inner.style.transform = `translate(${mapPanX}px,${mapPanY}px) scale(${mapZoom})`;
+  inner.style.setProperty('--map-zoom', String(mapZoom));
   const iconS = (1 / mapZoom).toFixed(4);
   document.querySelectorAll('.vehicle-scale').forEach(el => {
     const realPx = parseFloat(el.dataset.realPx);
