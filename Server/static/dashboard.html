@@ -97,7 +97,9 @@
     flex-direction: column;
     align-items: center;
     padding: 16px 8px;
-    z-index: 2;
+    /* Above the map overlays (legend and controls at 10, detail panel at 25):
+       the nav tooltips are drawn inside this stacking context. */
+    z-index: 30;
   }
 
   .nav {
