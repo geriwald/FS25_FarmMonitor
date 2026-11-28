@@ -1,0 +1,75 @@
+// Layer registry of the Map view (spec: docs/specs/2026-11-28-map-layers-panel-design.md).
+// Pure functions, unit-tested with node (tests/js/) and loaded as-is by the dashboard.
+(function (root) {
+  function createRegistry() {
+    const byId = new Map();
+
+    function register(layer) {
+      if (!layer || typeof layer.id !== 'string' || !layer.id) throw new Error('map layer: missing id');
+      if (typeof layer.order !== 'number') throw new Error(`map layer ${layer.id}: missing order`);
+      if (!layer.group) throw new Error(`map layer ${layer.id}: missing group`);
+      if (!layer.labelKey) throw new Error(`map layer ${layer.id}: missing labelKey`);
+      if (byId.has(layer.id)) throw new Error(`map layer ${layer.id}: already registered`);
+      byId.set(layer.id, { defaultOn: false, opacity: false, ...layer });
+      return byId.get(layer.id);
+    }
+
+    function layers() {
+      return [...byId.values()].sort((a, b) => a.order - b.order);
+    }
+
+    function get(id) { return byId.get(id); }
+
+    function defaults() {
+      const s = {};
+      for (const l of layers()) s[l.id] = { on: !!l.defaultOn, opacity: 1 };
+      return s;
+    }
+
+    function loadState(raw) {
+      const s = defaults();
+      let saved;
+      try { saved = JSON.parse(raw); } catch (_) { return s; }
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return s;
+      for (const id of Object.keys(s)) {
+        const e = saved[id];
+        if (!e || typeof e !== 'object') continue;
+        if (typeof e.on === 'boolean') s[id].on = e.on;
+        if (typeof e.opacity === 'number' && e.opacity >= 0 && e.opacity <= 1) s[id].opacity = e.opacity;
+      }
+      return s;
+    }
+
+    function saveState(state) {
+      const out = {};
+      for (const l of layers()) if (state[l.id]) out[l.id] = { on: !!state[l.id].on, opacity: state[l.id].opacity ?? 1 };
+      return JSON.stringify(out);
+    }
+
+    function isVisible(state, id) {
+      const l = byId.get(id);
+      if (!l || !state[id] || !state[id].on) return false;
+      return l.parent ? isVisible(state, l.parent) : true;
+    }
+
+    function pfClipTarget(state) {
+      return isVisible(state, 'fields') ? 'fields' : 'farmlands';
+    }
+
+    function groups() {
+      const out = [];
+      for (const l of layers()) {
+        let g = out.find(x => x.id === l.group);
+        if (!g) out.push(g = { id: l.group, layers: [] });
+        g.layers.push(l);
+      }
+      return out; // groups follow the rank of their lowest layer
+    }
+
+    return { register, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
+  }
+
+  const api = { createRegistry };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MapLayers = api;
+})(this);

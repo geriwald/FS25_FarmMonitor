@@ -1,0 +1,51 @@
+# Map view: one layers panel — design
+
+Date: 2026-11-28. Status: decided by the session on Géraud's request, pending his review.
+
+## Problem
+
+The Map view mixes fixed content (the raster background, an exclusive "Fields | Farmlands" toggle) with layers that have their own checkboxes, spread over a legend that grows with every feature (soil layers, Precision Farming, buildings, and soon AI roads and vehicle footprints). Géraud wants a map made only of data layers: everything drawn is a layer that can be turned on or off on its own and stacked over the others.
+
+## Decisions
+
+1. **Everything is a layer.** The raster background (`overview.dds`) is a layer like the others; when it is off, the map shows the theme's neutral surface colour. "Fields" and "Farmlands" become two independent layers; the exclusive toggle goes.
+2. **A registry, as pure functions.** `Server/static/lib/maplayers.js` holds the layer registry: registration, stacking order, defaults, saved state and the rules between layers. It has no DOM code, so node tests cover it. The dashboard asks it what to draw and in which order.
+3. **The layer contract.** A feature adds its layer with `MapLayers.register({ id, group, order, defaultOn, labelKey, legend, opacity, render })`:
+   - `id`: a stable string, also the saved-state key and the SVG group id (`layer-<id>`).
+   - `group`: the panel section (`base`, `land`, `buildings`, `transport`, `vehicles`, `soil`, `pf`).
+   - `order`: the stacking rank; lower is drawn first.
+   - `defaultOn`: the state before the player chooses.
+   - `labelKey`: the i18n key of its name; `legend(t)`: optional compact legend HTML, folded by default.
+   - `opacity`: true when the panel offers an opacity slider.
+   - `render(g, data, ctx)`: draws into its own `<g>`; `ctx` gives `toMap`, `terrainSize` and the other layers' state.
+   A layer can also declare `parent` (a sub-layer, such as Pens under Buildings), shown indented and only effective when the parent is on.
+4. **Fixed stacking order**, by rank: background 0 < soil layers 10 < PF 20 < farmlands 30 < fields 40 (worked-ground outlines 41) < buildings 50 (pens 51, fences 52) < AI roads 60 < vehicle footprints 65 < vehicles 70 < points of interest 80.
+5. **Defaults:** background, fields, buildings (with pens and fences), vehicles and points of interest on; everything else off.
+6. **Saved state.** One `localStorage` entry, `fm_mapLayers`: `{ "<id>": { "on": bool, "opacity": number } }`. A layer missing from it takes its default, an unknown id is ignored, and a broken entry falls back to the defaults. Older per-layer keys (`fm_buildingsLayer`) are not migrated.
+7. **PF clipping follows the layers.** The Precision Farming layers are clipped to the fields when the Fields layer is on, and to the player's farmlands otherwise (`MapLayers.pfClipTarget(state)`).
+8. **One panel replaces the legend.** Its groups follow the stacking order, each group placed at the rank of its lowest layer: Background, Soil layers (Fabian's, unchanged in behaviour), Precision Farming (pH, lime, nitrogen, soil type), Land (Farmlands, Fields), Buildings (Pens, Fences), Transport (AI roads, points of interest) and Vehicles. Each row has its checkbox, a fold-out compact legend, and an opacity slider where `opacity` is set.
+
+## Branches and dependencies
+
+The registry and the panel live on `feat/map-layers-panel`, started from `upstream/main`, with the layers upstream already has: background, fields, vehicles, points of interest and soil layers. The Precision Farming, farmland and worked-ground layers register from `feat/map-pf-layers` (Docs), buildings, pens and fences from `feat/map-buildings`, AI roads from `feat/map-ai-roads`, and footprints from the Vehicles session's branch. A future upstream PR of the panel goes before those, which then only add their `register` call.
+
+## Test oracles (node, `tests/js/maplayers.test.js`)
+
+- Layers come back in rank order whatever the registration order, and a duplicate id is refused.
+- Defaults match decision 5.
+- Saved state: round trip, missing id takes its default, unknown id ignored, broken JSON gives the defaults.
+- A sub-layer is effective only when its parent is on.
+- `pfClipTarget` gives `fields` when Fields is on and `farmlands` otherwise.
+- Groups come back in the rank of their lowest layer, each with its layers.
+
+## Acceptance criteria
+
+- `tests/run-all.sh` passes.
+- Every map element on screen belongs to one layer of the panel, and turning a layer off removes only its drawing.
+- With the background off, the map shows a neutral colour and the other layers stay in place.
+- Fields and Farmlands can be on together, and over the PF layers.
+- The panel state survives a page reload.
+
+## Out of scope
+
+New layers themselves (AI roads, footprints), per-savegame layer state, and layer reordering by the player.
