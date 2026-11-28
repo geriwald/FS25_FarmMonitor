@@ -401,7 +401,9 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
       "aiTraffic": "Doprava",
-      "fieldPolygons": "Obrysy plánované mapou"
+      "fieldPolygons": "Obrysy plánované mapou",
+      "crops": "Plodiny",
+      "cropsColorBlind": "Barvy pro barvoslepé"
     },
     "group": {
       "base": "Podklad",

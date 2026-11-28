@@ -401,7 +401,9 @@
       "vehiclesIcons": "Ícones",
       "aiRoads": "Caminhos dos ajudantes IA",
       "aiTraffic": "Tráfego",
-      "fieldPolygons": "Contornos previstos pelo mapa"
+      "fieldPolygons": "Contornos previstos pelo mapa",
+      "crops": "Culturas",
+      "cropsColorBlind": "Cores para daltónicos"
     },
     "group": {
       "base": "Fundo",

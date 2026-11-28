@@ -401,7 +401,9 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
       "aiTraffic": "Ruch",
-      "fieldPolygons": "Obrysy przewidziane przez mapę"
+      "fieldPolygons": "Obrysy przewidziane przez mapę",
+      "crops": "Uprawy",
+      "cropsColorBlind": "Kolory dla daltonistów"
     },
     "group": {
       "base": "Tło",

@@ -401,7 +401,9 @@
       "vehiclesIcons": "아이콘",
       "aiRoads": "AI 일꾼 도로",
       "aiTraffic": "교통",
-      "fieldPolygons": "맵에서 계획한 윤곽"
+      "fieldPolygons": "맵에서 계획한 윤곽",
+      "crops": "작물",
+      "cropsColorBlind": "색각 보정 색상"
     },
     "group": {
       "base": "배경",

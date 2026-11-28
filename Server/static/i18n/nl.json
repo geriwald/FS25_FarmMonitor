@@ -401,7 +401,9 @@
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
       "aiTraffic": "Verkeer",
-      "fieldPolygons": "Door de kaart voorziene omtrekken"
+      "fieldPolygons": "Door de kaart voorziene omtrekken",
+      "crops": "Gewassen",
+      "cropsColorBlind": "Kleurenblinde kleuren"
     },
     "group": {
       "base": "Achtergrond",

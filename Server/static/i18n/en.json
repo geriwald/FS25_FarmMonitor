@@ -401,7 +401,9 @@
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
       "aiTraffic": "Traffic",
-      "fieldPolygons": "Map's planned outlines"
+      "fieldPolygons": "Map's planned outlines",
+      "crops": "Crops",
+      "cropsColorBlind": "Colour-blind colours"
     },
     "group": {
       "base": "Background",

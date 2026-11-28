@@ -3314,6 +3314,8 @@
 <script src="/lib/vehicleicons.js"></script>
 <script src="/lib/landstyle.js"></script>
 <script src="/lib/fieldminimap.js"></script>
+<script src="/lib/croplayer.js"></script>
+<script src="/lib/cropicons.js"></script>
 <script src="/lib/mapgesture.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
@@ -6315,6 +6317,12 @@ function applyMapTransform() {
   });
   document.querySelectorAll('.hotspot-pin, .field-label').forEach(el => {
     el.style.transform = `translate3d(${el.dataset.x}px,${el.dataset.y}px,0) scale(${iconS})`;
+  });
+  // Crop markers keep their screen size and hide when their field is smaller.
+  const cropPxPerMetre = MAP_PX / ((appData?.mapMeta?.terrainSize || 2048) * 2);
+  document.querySelectorAll('.crop-marker').forEach(el => {
+    el.style.transform = `translate3d(${el.dataset.x}px,${el.dataset.y}px,0) scale(${iconS})`;
+    el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, CROP_MARKER_PX) ? '' : 'none';
   });
 }
 
@@ -10085,6 +10093,14 @@ mapLayers.register({
     + _legendBar('#ef4444', 'map.legendWithered') + _legendBar('#6b7280', 'map.legendEmpty'),
 });
 mapLayers.register({
+  id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
+  render: (g, data, ctx) => renderCrops(g, ctx),
+});
+mapLayers.register({
+  id: 'crops-colorblind', group: 'land', order: 42.1, defaultOn: false, labelKey: 'map.layer.cropsColorBlind', parent: 'crops',
+  onToggle: () => { cropState.sig = null; if (mapLayerVisible('crops') && appData) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData)); },
+});
+mapLayers.register({
   id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields',
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
@@ -10152,6 +10168,54 @@ mapLayers.register({
     + `<svg x="0" y="0" width="16" height="16" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'auto', domain: 'transport', glyph: 'tractor' })}</svg>`
     + `</svg><span>${t('map.vehicles.hitch')}</span></div>`,
 });
+// ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
+// One marker per field with a crop: the game's map colour of the crop, a
+// rounded diamond (round badges are the self-propelled vehicles') and our
+// pictogram in a contrasting ink. The fields' fill keeps the growth state.
+const CROP_MARKER_PX = 22;
+const CROP_STATE_KEYS = { growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
+const cropState = { colors: null, loading: false, sig: null };
+
+async function refreshCropColors() {
+  if (cropState.loading) return;
+  cropState.loading = true;
+  const res = await fetch('/api/crops/colors').catch(() => null);
+  cropState.colors = res && res.ok ? (await res.json()).crops : {};
+  cropState.sig = null;
+  if (mapLayerVisible('crops') && appData) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
+}
+
+function renderCrops(g, ctx) {
+  if (cropState.colors === null) { refreshCropColors(); return; }
+  const markers = CropLayer.cropMarkers(appData?.fields);
+  const blind = mapLayerVisible('crops-colorblind');
+  const sig = `${JSON.stringify(markers)}|${blind}|${ctx.terrainSize}`;
+  if (sig === cropState.sig) return;
+  cropState.sig = sig;
+  g.innerHTML = '';
+  for (const m of markers) {
+    const colors = cropState.colors[m.crop];
+    const bg = (colors && (blind ? colors.colorBlind : colors.default)) || '#9ca3af';
+    const ink = VehicleIcons.inkOn(bg);
+    const p = ctx.toMap(m.x, m.z);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.classList.add('crop-marker');
+    el.dataset.x = p.x.toFixed(2);
+    el.dataset.y = p.y.toFixed(2);
+    el.dataset.area = String(m.areaHa || 0);
+    const h = CROP_MARKER_PX / 2;
+    el.innerHTML = `<svg x="${-h}" y="${-h}" width="${CROP_MARKER_PX}" height="${CROP_MARKER_PX}" viewBox="0 0 24 24" overflow="visible">`
+      + `<rect x="5" y="5" width="14" height="14" rx="2.5" transform="rotate(45 12 12)" fill="${bg}" stroke="#000" stroke-opacity="0.45" stroke-width="1"/>`
+      + `<svg x="4.8" y="4.8" width="14.4" height="14.4" viewBox="0 0 24 24" style="color:${ink}" fill="currentColor">${CropIcons.glyph(CropIcons.keyFor(m.crop))}</svg></svg>`;
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = `${m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
+    el.appendChild(title);
+    _wireFieldClick(el, m.farmlandId);
+    g.appendChild(el);
+  }
+  applyMapTransform();
+}
+
 // ── AI worker roads (spec: docs/specs/2026-11-28-map-ai-roads-design.md) ──
 const aiRoadsState = { data: null, sig: null };
 

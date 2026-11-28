@@ -401,7 +401,9 @@
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
       "aiTraffic": "Trafik",
-      "fieldPolygons": "Haritanın öngördüğü sınırlar"
+      "fieldPolygons": "Haritanın öngördüğü sınırlar",
+      "crops": "Ekinler",
+      "cropsColorBlind": "Renk körü renkleri"
     },
     "group": {
       "base": "Arka plan",

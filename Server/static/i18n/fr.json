@@ -401,7 +401,9 @@
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers IA",
       "aiTraffic": "Trafic",
-      "fieldPolygons": "Contours prévus par la carte"
+      "fieldPolygons": "Contours prévus par la carte",
+      "crops": "Cultures",
+      "cropsColorBlind": "Couleurs daltonien"
     },
     "group": {
       "base": "Fond",
