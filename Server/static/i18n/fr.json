@@ -410,7 +410,7 @@
     "sellingStation": "Point de vente",
     "legendBuildings": "Bâtiments",
     "buildingOwner": {
-      "own": "À vous",
+      "own": "Votre ferme",
       "other": "Autre ferme",
       "map": "Carte"
     },
@@ -474,9 +474,8 @@
       "bee": "Ruches"
     },
     "owner": {
-      "own": "À vous",
+      "own": "Votre ferme",
       "other": "Autre ferme",
-      "map": "De la carte",
       "forSale": "À vendre"
     },
     "legendItem": {

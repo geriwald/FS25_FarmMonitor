@@ -410,7 +410,7 @@
     "sellingStation": "Verkooppunt",
     "legendBuildings": "Gebouwen",
     "buildingOwner": {
-      "own": "Eigen",
+      "own": "Jouw boerderij",
       "other": "Andere boerderij",
       "map": "Kaart"
     },
@@ -474,9 +474,8 @@
       "bee": "Bijenkasten"
     },
     "owner": {
-      "own": "Van jou",
+      "own": "Jouw boerderij",
       "other": "Andere boerderij",
-      "map": "Van de kaart",
       "forSale": "Te koop"
     },
     "legendItem": {

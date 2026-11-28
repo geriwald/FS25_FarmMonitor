@@ -410,7 +410,7 @@
     "sellingStation": "Selling station",
     "legendBuildings": "Buildings",
     "buildingOwner": {
-      "own": "Yours",
+      "own": "Your farm",
       "other": "Other farm",
       "map": "Map"
     },
@@ -474,9 +474,8 @@
       "bee": "Beehives"
     },
     "owner": {
-      "own": "Yours",
+      "own": "Your farm",
       "other": "Another farm",
-      "map": "The map's",
       "forSale": "For sale"
     },
     "legendItem": {

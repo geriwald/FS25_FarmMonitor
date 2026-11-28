@@ -410,7 +410,7 @@
     "sellingStation": "Verkaufsstation",
     "legendBuildings": "Gebäude",
     "buildingOwner": {
-      "own": "Eigene",
+      "own": "Dein Hof",
       "other": "Andere Farm",
       "map": "Karte"
     },
@@ -474,9 +474,8 @@
       "bee": "Bienenstöcke"
     },
     "owner": {
-      "own": "Eigene",
+      "own": "Dein Hof",
       "other": "Andere Farm",
-      "map": "Karte",
       "forSale": "Zu verkaufen"
     },
     "legendItem": {

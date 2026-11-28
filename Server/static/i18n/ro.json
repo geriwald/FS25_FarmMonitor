@@ -410,7 +410,7 @@
     "sellingStation": "Punct de vânzare",
     "legendBuildings": "Clădiri",
     "buildingOwner": {
-      "own": "Ale tale",
+      "own": "Ferma ta",
       "other": "Altă fermă",
       "map": "Hartă"
     },
@@ -474,9 +474,8 @@
       "bee": "Stupi"
     },
     "owner": {
-      "own": "Al tău",
+      "own": "Ferma ta",
       "other": "Altă fermă",
-      "map": "Al hărții",
       "forSale": "De vânzare"
     },
     "legendItem": {

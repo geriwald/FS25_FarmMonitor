@@ -410,7 +410,7 @@
     "sellingStation": "Satış noktası",
     "legendBuildings": "Binalar",
     "buildingOwner": {
-      "own": "Sizin",
+      "own": "Senin çiftliğin",
       "other": "Diğer çiftlik",
       "map": "Harita"
     },
@@ -474,9 +474,8 @@
       "bee": "Kovanlar"
     },
     "owner": {
-      "own": "Sizin",
+      "own": "Senin çiftliğin",
       "other": "Diğer çiftlik",
-      "map": "Haritanın",
       "forSale": "Satılık"
     },
     "legendItem": {

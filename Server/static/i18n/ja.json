@@ -410,7 +410,7 @@
     "sellingStation": "販売所",
     "legendBuildings": "建物",
     "buildingOwner": {
-      "own": "自分の",
+      "own": "あなたの農場",
       "other": "他の農場",
       "map": "マップ"
     },
@@ -474,9 +474,8 @@
       "bee": "巣箱"
     },
     "owner": {
-      "own": "自分",
+      "own": "あなたの農場",
       "other": "他の農場",
-      "map": "マップ",
       "forSale": "売り出し中"
     },
     "legendItem": {

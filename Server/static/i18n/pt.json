@@ -410,7 +410,7 @@
     "sellingStation": "Ponto de venda",
     "legendBuildings": "Edifícios",
     "buildingOwner": {
-      "own": "Seus",
+      "own": "A tua quinta",
       "other": "Outra quinta",
       "map": "Mapa"
     },
@@ -474,9 +474,8 @@
       "bee": "Colmeias"
     },
     "owner": {
-      "own": "Seu",
+      "own": "A tua quinta",
       "other": "Outra quinta",
-      "map": "Do mapa",
       "forSale": "À venda"
     },
     "legendItem": {

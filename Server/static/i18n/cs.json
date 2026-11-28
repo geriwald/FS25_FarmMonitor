@@ -410,7 +410,7 @@
     "sellingStation": "Prodejní místo",
     "legendBuildings": "Budovy",
     "buildingOwner": {
-      "own": "Vaše",
+      "own": "Tvoje farma",
       "other": "Jiná farma",
       "map": "Mapa"
     },
@@ -474,9 +474,8 @@
       "bee": "Úly"
     },
     "owner": {
-      "own": "Vaše",
+      "own": "Tvoje farma",
       "other": "Jiná farma",
-      "map": "Mapy",
       "forSale": "Na prodej"
     },
     "legendItem": {

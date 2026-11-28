@@ -10558,7 +10558,7 @@ function refreshMapLegend() {
 // Ownership: the shared palette of farmlands, buildings and pens.
 mapLayers.registerLegend({
   id: 'ownership', order: 29, labelKey: 'map.group.ownership', when: ['farmlands', 'buildings'],
-  legend: () => [['own', 'map.owner.own'], ['other', 'map.owner.other'], ['map', 'map.owner.map'], ['forSale', 'map.owner.forSale']]
+  legend: () => Ownership.LEGEND.map(k => [k, 'map.owner.' + k])
     .map(([k, key]) => [_symLine(`2px solid ${Ownership.OWNERSHIP_COLORS[k]}`), t(key)]),
 });
 

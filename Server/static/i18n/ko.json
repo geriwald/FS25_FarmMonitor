@@ -410,7 +410,7 @@
     "sellingStation": "판매소",
     "legendBuildings": "건물",
     "buildingOwner": {
-      "own": "내 건물",
+      "own": "내 농장",
       "other": "다른 농장",
       "map": "맵"
     },
@@ -474,9 +474,8 @@
       "bee": "벌통"
     },
     "owner": {
-      "own": "내 것",
+      "own": "내 농장",
       "other": "다른 농장",
-      "map": "맵 소유",
       "forSale": "판매 중"
     },
     "legendItem": {

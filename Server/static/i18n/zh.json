@@ -410,7 +410,7 @@
     "sellingStation": "销售点",
     "legendBuildings": "建筑",
     "buildingOwner": {
-      "own": "自有",
+      "own": "你的农场",
       "other": "其他农场",
       "map": "地图"
     },
@@ -474,9 +474,8 @@
       "bee": "蜂箱"
     },
     "owner": {
-      "own": "你的",
+      "own": "你的农场",
       "other": "其他农场",
-      "map": "地图所有",
       "forSale": "出售中"
     },
     "legendItem": {

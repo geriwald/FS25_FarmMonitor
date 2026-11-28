@@ -410,7 +410,7 @@
     "sellingStation": "Punkt sprzedaży",
     "legendBuildings": "Budynki",
     "buildingOwner": {
-      "own": "Twoje",
+      "own": "Twoje gospodarstwo",
       "other": "Inne gospodarstwo",
       "map": "Mapa"
     },
@@ -474,9 +474,8 @@
       "bee": "Ule"
     },
     "owner": {
-      "own": "Twoje",
+      "own": "Twoje gospodarstwo",
       "other": "Inne gospodarstwo",
-      "map": "Mapy",
       "forSale": "Na sprzedaż"
     },
     "legendItem": {

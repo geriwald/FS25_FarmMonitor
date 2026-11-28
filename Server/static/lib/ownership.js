@@ -8,7 +8,10 @@
     map: '#94a3b8',     // the map's own (farm 0): slate
     forSale: '#9ca3af', // nobody's, for sale: grey
   };
-  const api = { OWNERSHIP_COLORS };
+  // Lines of the Ownership legend. The map's own things (farm 0) keep their
+  // colour on the map but have no line: they are the scenery.
+  const LEGEND = ['own', 'other', 'forSale'];
+  const api = { OWNERSHIP_COLORS, LEGEND };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ownership = api;
 })(this);
