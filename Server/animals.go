@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -129,31 +128,29 @@ func (r historyRow) minute() int {
 	return (*r.GameTime.MonotonicDay*24+r.GameTime.Hour)*60 + r.GameTime.Minute
 }
 
-// readHusbandryHistory is the only place that reads recorded history, so it can
-// later be swapped for the server's own history API. A missing file is no
-// history, not an error.
+// readHusbandryHistory reads the recorded husbandry history through the
+// server's history reader (history.go), which sorts it by game time and drops
+// duplicates. A missing file or savegame is no history, not an error.
 func readHusbandryHistory(historyDir, savegameID string) ([]historyRow, error) {
-	if historyDir == "" {
+	if historyDir == "" || !safeHistoryName(savegameID) {
 		return nil, nil
 	}
-	f, err := os.Open(filepath.Join(historyDir, savegameID, "husbandries.jsonl"))
-	if os.IsNotExist(err) {
-		return nil, nil
-	}
+	records, err := readHistory(historyDir, savegameID, "husbandries", nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
 	var rows []historyRow
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1<<20), 16<<20)
-	for sc.Scan() {
+	for _, rec := range records {
+		raw, err := json.Marshal(rec)
+		if err != nil {
+			return nil, err
+		}
 		var r historyRow
-		if json.Unmarshal(sc.Bytes(), &r) == nil && r.GameTime.MonotonicDay != nil {
+		if json.Unmarshal(raw, &r) == nil && r.GameTime.MonotonicDay != nil {
 			rows = append(rows, r)
 		}
 	}
-	return rows, sc.Err()
+	return rows, nil
 }
 
 const (
