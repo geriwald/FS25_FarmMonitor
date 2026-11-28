@@ -33,6 +33,7 @@ FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.pfLiveDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
+FarmMonitor.aiRoadsExported     = false
 FarmMonitor.fieldMetaExported   = false
 FarmMonitor.hotspotsExported          = false
 FarmMonitor.buildingsSignature        = nil    -- sorted uniqueIds of the last buildings.json export
@@ -297,6 +298,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.mapMeta      = outputDir .. "mapMeta.json"
     FarmMonitor.paths.hotspots     = outputDir .. "hotspots.json"
     FarmMonitor.paths.buildings    = outputDir .. "buildings.json"
+    FarmMonitor.paths.aiRoads      = outputDir .. "aiRoads.json"
     FarmMonitor.paths.vehicles     = outputDir .. "vehicles.json"
     FarmMonitor.paths.vehicleMeta       = outputDir .. "vehicleMeta.json"
     FarmMonitor.paths.vehicleCategories = outputDir .. "vehicleCategories.json"
@@ -447,6 +449,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.pfLiveDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
+        FarmMonitor.aiRoadsExported    = false
         FarmMonitor.fieldMetaExported  = false
         FarmMonitor.hotspotsExported          = false
         FarmMonitor.buildingsSignature        = nil
@@ -542,6 +545,10 @@ function FarmMonitor:update(dt)
     if not FarmMonitor.mapMetaExported then
         FarmMonitor:exportMapMeta()
         FarmMonitor.mapMetaExported = true
+    end
+
+    if not FarmMonitor.aiRoadsExported then
+        FarmMonitor:exportAIRoads()
     end
 
     if not FarmMonitor.fieldMetaExported then
@@ -5929,6 +5936,83 @@ function FarmMonitor:placeableName(placeable)
         return placeable:getName() or "?"
     end
     return "?"
+end
+
+-- ---------------------------------------------------------------------------
+-- AI roads (aiRoads.json, spec: docs/specs/2026-11-28-map-ai-roads-design.md)
+-- Every spline of aiSystem.roadSplines, written once per session: the map's
+-- AI splines, the ones placeables add, and the traffic splines the AI system
+-- also registers. Points every 2 m, as "x,z x,z ..." to keep the file small.
+-- ---------------------------------------------------------------------------
+local AI_ROADS_STEP_M = 2
+
+local function roundTenth(v)
+    return math.floor(v * 10 + 0.5) / 10
+end
+
+-- The scene path of a node and the set of its ancestors.
+local function aiRoadAncestry(node)
+    local names, ancestors = {}, {}
+    local n = node
+    for _ = 1, 16 do
+        if n == nil or n == 0 then break end
+        table.insert(names, 1, getName(n))
+        ancestors[n] = true
+        n = getParent(n)
+    end
+    return table.concat(names, "/"), ancestors
+end
+
+local function aiRoadPoints(node, length)
+    local steps = math.max(1, math.ceil(length / AI_ROADS_STEP_M))
+    local parts = {}
+    for i = 0, steps do
+        local x, _, z = getSplinePosition(node, i / steps)
+        parts[#parts + 1] = string.format("%g,%g", roundTenth(x), roundTenth(z))
+    end
+    return table.concat(parts, " ")
+end
+
+function FarmMonitor:collectAIRoads()
+    local mission = g_currentMission
+    local trafficRoot = mission.trafficSystem ~= nil and mission.trafficSystem.rootNodeId or nil
+    local placeableRoots = {}
+    for _, p in ipairs(mission.placeableSystem ~= nil and mission.placeableSystem.placeables or {}) do
+        if p.rootNode ~= nil then placeableRoots[p.rootNode] = true end
+    end
+    local splines = FarmMonitor.arr()
+    for _, node in ipairs(mission.aiSystem.roadSplines) do
+        local ok, entry = pcall(function()
+            local path, ancestors = aiRoadAncestry(node)
+            local kind = "map"
+            if trafficRoot ~= nil and ancestors[trafficRoot] then
+                kind = "traffic"
+            else
+                for root in pairs(placeableRoots) do
+                    if ancestors[root] then kind = "placeable" break end
+                end
+            end
+            local length = getSplineLength(node)
+            return FarmMonitor.obj(
+                "id", #splines + 1, "name", getName(node), "kind", kind, "path", path,
+                "length", roundTenth(length), "points", aiRoadPoints(node, length))
+        end)
+        if ok then table.insert(splines, entry) end
+    end
+    return FarmMonitor.obj(
+        "savegameId", FarmMonitor.savegameId,
+        "mapId", mission.missionInfo ~= nil and mission.missionInfo.mapId or nil,
+        "splines", splines)
+end
+
+function FarmMonitor:exportAIRoads()
+    local ai = g_currentMission.aiSystem
+    if ai == nil or ai.roadSplines == nil or #ai.roadSplines == 0 then return end
+    FarmMonitor.aiRoadsExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.aiRoads, FarmMonitor:collectAIRoads())
+    end)
+    if not ok then print("[FarmMonitor] AI roads export failed: " .. tostring(err)) end
 end
 
 -- ---------------------------------------------------------------------------
