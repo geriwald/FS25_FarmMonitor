@@ -1,26 +1,41 @@
-# Vehicle icons on the Map view
+# Vehicle and place icons
 
 Specs: `docs/specs/2026-11-28-vehicle-function-icons-design.md` (badges) and
-`docs/specs/2026-11-28-vehicle-footprints-design.md` (real-size rectangles).
+`docs/specs/2026-11-28-vehicle-footprints-design.md` (footprints, stacking).
 
 This system replaces the per-type top-down icons (`Server/static/icons/*.svg`,
 `loadVehicleIcons()`, `trailerIconFor()`), which only covered tractors, trucks and
-trailers and left every other vehicle as a dot.
+trailers and left every other vehicle as a dot, and the square point-of-interest
+tiles (`HOTSPOT_COLORS`).
 
-## Two representations, chosen per vehicle and per zoom
+## On the map: badge and footprint
 
-| Zoom | What is drawn | Where |
-|---|---|---|
-| Far | **Function badge**, fixed 20 px on screen; attached tools as 15 px badges behind their root vehicle | `.vehicle-badge` (upright, outside the rotation group) |
-| Near | **Footprint**: rectangle at real scale from `vehicleMeta.size`, rotated, with a heading chevron | `.vehicle-footprint` (inside `.vehicle-rot`) |
+Two sub-layers of the Vehicles layer, both on by default:
 
-A vehicle switches to its footprint when the narrow side of its rectangle
-reaches `Footprint.FOOTPRINT_MIN_PX` (5 px) and the "Footprint" sub-layer is on.
-`VehicleIcons.markerVisibility()` decides the badges from which footprints show:
-a root vehicle carries its tools until it shows its own footprint, then each tool
-stands alone (its footprint, or its own badge at its position).
+- **Icons** (`vehicles-icons`): the function badge, fixed 20 px on screen;
+  attached tools as 15 px badges chained behind their root vehicle.
+- **Footprint** (`vehicles-footprint`, "Encombrement"): a rectangle at real scale
+  from `vehicleMeta.size`, rotated, with a heading chevron. Drawn once the narrow
+  side of the rectangle reaches `Footprint.FOOTPRINT_MIN_PX` (5 px).
 
-The player marker (dot + arrow + name label) is unchanged.
+| Icons | Footprint | Far zoom | Near zoom |
+|---|---|---|---|
+| on | on | badges + hitch | rectangles with their badge on top |
+| on | off | badges + hitch | badges + hitch |
+| off | on | badges + hitch (fallback) | rectangles only |
+| off | off | badges + hitch | badges + hitch (a vehicle is never hidden) |
+
+`VehicleIcons.badgesAlways(icons, footprint)` = `icons || !footprint`, and
+`VehicleIcons.markerVisibility(pins, always)` decides each badge from which
+footprints are drawn: a root vehicle carries its tools (hitch) until its own
+footprint is drawn, then each tool shows its own footprint and/or badge.
+
+Stacking: footprints and badges follow the painter's algorithm
+(`Footprint.paintOrder`, larger area underneath), so a cutter draws over its
+cutter trailer. Badges live in their own layer `#layer-vehicle-badges`
+(`data-layer-of="vehicles"`), above every footprint. Inside a badge pin: hitch
+line < tool badges < vehicle badge. The player marker (dot, arrow, name label) is
+unchanged.
 
 ## Badge = family × domain × function
 
@@ -44,31 +59,64 @@ All in `Server/static/lib/vehicleicons.js` (pure, tested in `tests/js/vehicleico
   Pictogram contrast stays at or above 4.9. The colours are deep and saturated so
   they never read as the pale AD/CP badge colours or the building outlines.
 - **Pictogram = function** (`GLYPHS`): 24×24 primitives (`rect`, `circle`,
-  `path` filled; `ring`, `line` stroked), rendered by `badgeMarkup()`.
+  `path` filled; `ring`, `line` stroked, never thinner than 2 units).
 - **Mapping**: `classify(category, motorized)` maps the shop category
   (`vehicleMeta.category`) to `{family, domain, glyph}`. Every category of the game
   is covered (fixture `tests/js/fixtures/vehicle-categories.json`, taken from
   `vehicleCategories.json`); unknown ones fall back to a misc tool with the gear
-  glyph. Specialised harvesters are self-propelled only when `motorized`.
+  glyph. Specialised harvesters are self-propelled only when `motorized`. This is
+  the single source of truth for families and domains (map, fleet filters…).
 
 To add a category: one `put(...)` line in `vehicleicons.js`, then refresh the
 fixture from a live `vehicleCategories.json` and run the tests.
+
+## Everywhere else: the same badge
+
+- `vehicleBadge(vehicle, size)`: the badge of `{category, motorized}` as an inline
+  SVG, without the white halo (on dark cards it only adds a grey fringe),
+  `shape-rendering="geometricPrecision"`.
+- `vehicleBadgeByName(name, vehicleMeta, size)`: for machines known only by name
+  (contracts, strategy).
+- `groupBadge(categories, size)`: a badge only when all categories share one.
+- Sizes are multiples of 8 so the 32-unit viewBox scales cleanly: fleet cards 24,
+  hitched tools in the detail 32, detail header 48, inline text 16 or 24. A test
+  checks it. The map keeps 20/15 px (scaled by the map zoom anyway) and its halo.
+
+Used in: map, fleet cards and filters, vehicle detail and its hitched tools,
+contracts (machine), strategy (owned tool), legend.
+
+## Places: the pin
+
+`Server/static/lib/poiicons.js` (tested in `tests/js/poiicons.test.js`): a pin
+whose tip marks the place (`tipOffset(size)`), colour by kind of place
+(`kindOf(type)`): selling `#0e7490`, production `#7c3aed`, husbandry (all
+animals and bees) `#db2777`, other `#f1f5f9` with a dark pictogram. In
+`dashboard.html`, `poiPin(type, size)` adds the pictogram (sell card, production,
+animal silhouettes) and is used by the map pins, the points-of-interest legend
+and the husbandry card icon.
+
+## Contrast
+
+`VehicleIcons.inkOn(background)` returns white or `#1c1917`, whichever contrasts
+more (WCAG relative luminance); every pictogram on a coloured shape uses it, so
+the contrast stays at or above 4.5.
 
 ## Critical: inline fills only, no `<style>` and no `class` in icon markup
 
 SVG `<style>` rules are document-global, not scoped to one `<svg>`. Injected
 icons with class-based styles (`.cls-1{fill:…}`, the Illustrator default) collide
-across icons and the last definition wins. Every badge element therefore carries
-its own `fill` / `stroke`; a test enforces it for every glyph × family × domain.
+across icons and the last definition wins. Every badge and pin element therefore
+carries its own `fill` / `stroke`; tests enforce it. `crispEdges` and
+`optimizeSpeed` are forbidden by a test as well.
 
 ## Code hooks in `dashboard.html`
 
-- `updateVehicles()` builds each pin: translate group `.vehicle-pos` >
-  `.vehicle-rot` (footprint, player marker) + `.vehicle-badge` (hitch group, own
-  badge). A pin is rebuilt when its size, category or `motorized` changes.
+- `updateVehicles()` builds each vehicle pin (`.vehicle-pos` > `.vehicle-rot`
+  with footprint or player marker) and its badge pin `vb-<id>` in the badge layer
+  (`.vehicle-badge`: hitch group, own badge). Both are rebuilt when size,
+  category or `motorized` change, then stacked by `applyPaintOrder()`.
 - `refreshHitches()` chains the attached tools (`rootId`) behind their root with
-  `VehicleIcons.hitchOffsets()`; stacking order: hitch line < tool badges <
-  vehicle badge.
-- `refreshVehicleMarkers()` applies `markerVisibility()`; it runs after every
-  update, every zoom (`applyMapTransform()`) and every toggle of the
-  "Footprint" sub-layer.
+  `VehicleIcons.hitchOffsets()`.
+- `refreshVehicleMarkers()` applies `markerVisibility()` with
+  `vehicleBadgesAlways()`; it runs after every update, every zoom
+  (`applyMapTransform()`) and every toggle of the Icons or Footprint sub-layer.
