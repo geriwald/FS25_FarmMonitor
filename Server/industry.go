@@ -47,6 +47,16 @@ type productionPoint struct {
 	Productions              list[productionChain] `json:"productions"`
 }
 
+type buyPrice struct {
+	FillType      string  `json:"fillType"`
+	PricePerLiter float64 `json:"pricePerLiter"`
+}
+
+type buyingStation struct {
+	Name      string         `json:"name"`
+	FillTypes list[buyPrice] `json:"fillTypes"`
+}
+
 type industryInputs struct {
 	SavegameID           string
 	DaysPerPeriod        int
@@ -55,6 +65,7 @@ type industryInputs struct {
 	DirectSellFactor     *float64
 	Points               []productionPoint
 	Goods                []good
+	BuyingStations       []buyingStation
 }
 
 type bottleneck struct {
@@ -86,6 +97,7 @@ type inputReport struct {
 	Level         float64  `json:"level"`
 	Days          *float64 `json:"days"`
 	ValuePerLiter float64  `json:"valuePerLiter"`
+	PriceSource   string   `json:"priceSource"` // buy | opportunity | none
 }
 
 type industryOutput struct {
@@ -115,6 +127,27 @@ type industryReport struct {
 	DaysPerPeriod          int           `json:"daysPerPeriod"`
 	DaysPerPeriodAssumed   bool          `json:"daysPerPeriodAssumed"`
 	ProductionPoints       []pointReport `json:"productionPoints"`
+}
+
+// inputValue is what one litre of an input costs the player: the cheapest
+// buying station when one sells it, else the best price the player could
+// sell it at instead (its opportunity cost).
+func inputValue(in industryInputs, fillType string) (float64, string) {
+	buy := math.Inf(1)
+	for _, st := range in.BuyingStations {
+		for _, b := range st.FillTypes {
+			if b.FillType == fillType && b.PricePerLiter < buy {
+				buy = b.PricePerLiter
+			}
+		}
+	}
+	if !math.IsInf(buy, 1) {
+		return buy, "buy"
+	}
+	if price, _ := bestPrice(in.Goods, fillType); price > 0 {
+		return price, "opportunity"
+	}
+	return 0, "none"
 }
 
 // outputValue is what the player gets for one litre of an output: the direct
@@ -168,11 +201,11 @@ func buildPointReport(in industryInputs, pp productionPoint) pointReport {
 		}
 	}
 
-	inputDays, inputValue := map[string]*float64{}, map[string]float64{}
+	inputDays, inValue := map[string]*float64{}, map[string]float64{}
 	for _, i := range pp.Inputs {
-		price, _ := bestPrice(in.Goods, i.FillType)
-		r := inputReport{FillType: i.FillType, Level: i.Level, Days: daysLeft(i.Level, inFlow[i.FillType]), ValuePerLiter: price}
-		inputDays[i.FillType], inputValue[i.FillType] = r.Days, price
+		price, source := inputValue(in, i.FillType)
+		r := inputReport{FillType: i.FillType, Level: i.Level, Days: daysLeft(i.Level, inFlow[i.FillType]), ValuePerLiter: price, PriceSource: source}
+		inputDays[i.FillType], inValue[i.FillType] = r.Days, price
 		rep.Inputs = append(rep.Inputs, r)
 	}
 	headroom, outValue := map[string]*float64{}, map[string]float64{}
@@ -206,9 +239,9 @@ func buildPointReport(in industryInputs, pp productionPoint) pointReport {
 			}
 		}
 		for _, a := range c.Inputs {
-			perCycle -= a.AmountPerCycle * inputValue[a.FillType]
+			perCycle -= a.AmountPerCycle * inValue[a.FillType]
 			inputLiters += a.AmountPerCycle
-			if inputValue[a.FillType] == 0 && a.AmountPerCycle > 0 {
+			if inValue[a.FillType] == 0 && a.AmountPerCycle > 0 {
 				cr.UnpricedInputs = append(cr.UnpricedInputs, a.FillType)
 			}
 		}
@@ -290,13 +323,14 @@ func loadIndustryInputs(dataDir string) (industryInputs, error) {
 		TimeAdjustment   *float64              `json:"timeAdjustment"`
 		DirectSellFactor *float64              `json:"directSellFactor"`
 		Productions      list[productionPoint] `json:"productions"`
+		BuyingStations   list[buyingStation]   `json:"buyingStations"`
 	}
 	if err := readJSONFile(filepath.Join(dataDir, "productions.json"), &prod); err != nil {
 		return industryInputs{}, err
 	}
 	in := industryInputs{
 		SavegameID: prod.SavegameID, TimeAdjustment: prod.TimeAdjustment, DirectSellFactor: prod.DirectSellFactor,
-		Points: prod.Productions, DaysPerPeriod: 1, DaysPerPeriodAssumed: true,
+		Points: prod.Productions, BuyingStations: prod.BuyingStations, DaysPerPeriod: 1, DaysPerPeriodAssumed: true,
 	}
 	var goods struct {
 		Goods list[good] `json:"goods"`

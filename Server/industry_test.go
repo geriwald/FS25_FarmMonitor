@@ -230,3 +230,32 @@ func TestIndustryFlagPrintsSameJSONAsEndpoint(t *testing.T) {
 		t.Error("CLI output differs from report JSON")
 	}
 }
+
+func TestIndustryInputsAtBuyPriceWhenSold(t *testing.T) {
+	// Milk sells at 2 €/L but a buying station sells it at 1.5 €/L: the chain
+	// pays the cheaper buy price; butter has no buying station.
+	in := industryInputs{
+		DaysPerPeriod: 1, TimeAdjustment: f(1),
+		Points: []productionPoint{{
+			Name:    "Dairy",
+			Inputs:  []prodLevel{{FillType: "MILK", Level: 100}},
+			Outputs: []prodLevel{{FillType: "BUTTER", OutputMode: "deliver"}},
+			Productions: []productionChain{{ID: "c", Name: "c", Status: "running", CyclesPerMinute: f(1.0 / 1440),
+				Inputs:  []chainAmount{{FillType: "MILK", AmountPerCycle: 10}},
+				Outputs: []chainAmount{{FillType: "BUTTER", AmountPerCycle: 5}}}},
+		}},
+		Goods: []good{
+			{FillType: "MILK", SellingStations: []sellingStation{{Name: "Dairy", Price: 2}}},
+			{FillType: "BUTTER", SellingStations: []sellingStation{{Name: "Shop", Price: 10}}},
+		},
+		BuyingStations: []buyingStation{
+			{Name: "Multifruit", FillTypes: []buyPrice{{FillType: "MILK", PricePerLiter: 1.8}}},
+			{Name: "Market", FillTypes: []buyPrice{{FillType: "MILK", PricePerLiter: 1.5}}},
+		},
+	}
+	p := buildIndustryReport(in).ProductionPoints[0]
+	if p.Inputs[0].ValuePerLiter != 1.5 || p.Inputs[0].PriceSource != "buy" {
+		t.Errorf("milk value %v from %q, want 1.5 from buy", p.Inputs[0].ValuePerLiter, p.Inputs[0].PriceSource)
+	}
+	near(t, "value added per litre", *p.Chains[0].ValueAddedPerInputLiter, (5*10-10*1.5)/10.0, 1e-12)
+}
