@@ -828,7 +828,9 @@
     "adHelperStart": "Spuštění pomocníka",
     "adChaseSides": ["AUTO","Vlevo","Vzadu","Vpravo"],
     "nearFieldCenter": "Střed pole {{id}}",
-    "nearOnField": "{{dir}} část pole {{id}}"
+    "nearOnField": "{{dir}} část pole {{id}}",
+    "adHelperLabel": "Pomocník",
+    "adHelperGame": "Pracovník"
   },
   "assistant": {
     "open": "Asistent",

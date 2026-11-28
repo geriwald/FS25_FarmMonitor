@@ -8974,7 +8974,7 @@ function _renderAdPanel(id) {
     })() : ''}
     ${(() => {
       const vid = id, nid = state.netId||'';
-      const helperLabels = {1:'CP', 2:'AIVE', 3:'AI', 5:'–'};
+      const helperLabels = {1:'CP', 2:'AIVE', 3:t('fleet.adHelperGame'), 5:'–'};   // 3: the game's own helper (« ouvrier »)
       const toggles = [
         state.adLoadByFillLevel  != null ? {cmd:'autodrive.toggleLoadByFill',  on:state.adLoadByFillLevel,  label:t('fleet.adLoadByFillLevel')} : null,
         state.adAutoUnloadTarget != null ? {cmd:'autodrive.toggleAutoUnload',   on:state.adAutoUnloadTarget, label:t('fleet.adAutoUnload')} : null,
@@ -8986,7 +8986,7 @@ function _renderAdPanel(id) {
         `<button class="vd-ad-toggle-btn${t.on?' on':''}" title="${t.label} ${t.on?i18next.t('fleet.adDeactivate'):i18next.t('fleet.adActivate')}" onclick="_adCmd('${vid}','${nid}','${t.cmd}')">${t.label}</button>`
       ).join('');
       const helperBtn = state.adUsedHelper != null
-        ? `<button class="vd-ad-toggle-btn cycle" onclick="_adCmd('${vid}','${nid}','autodrive.toggleUsedHelper')" title="${t('fleet.adChangeHelper')}">Helper: ${helperLabels[state.adUsedHelper]??state.adUsedHelper}</button>`
+        ? `<button class="vd-ad-toggle-btn cycle" onclick="_adCmd('${vid}','${nid}','autodrive.toggleUsedHelper')" title="${t('fleet.adChangeHelper')}">${t('fleet.adHelperLabel')}${t('common.labelSep')}${helperLabels[state.adUsedHelper]??state.adUsedHelper}</button>`
         : '';
       return `
     <div style="display:none">
@@ -9514,7 +9514,7 @@ function _renderVehicleDetail(id) {
   const betriebRows = []; // DEF + Air → slim, 2-col
   if (rootMeta.fuelCap > 0 && rootState.fuelPct != null) {
     const fc = rootState.fuelPct < 20 ? 'low' : rootState.fuelPct < 40 ? 'warn' : '';
-    const fl = FLEET_FUEL_LABELS[rootMeta.fuelType] || 'Kraftstoff';
+    const fl = t(FLEET_FUEL_LABELS[rootMeta.fuelType] || 'fleet.fuelDefault');
     const fuelLabel = rootState.fuelLiter != null ? FarmFormat.withUnit(`${rootState.fuelLiter} / ${rootMeta.fuelCap}`, 'L') : FarmFormat.formatPercent(rootState.fuelPct, getCurrentLang());
     tankRows.push(`<div class="vd-tank">
       <div class="vd-tank-label-row">

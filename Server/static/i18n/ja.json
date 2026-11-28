@@ -828,7 +828,9 @@
     "adHelperStart": "ヘルパー開始",
     "adChaseSides": ["自動","左","後ろ","右"],
     "nearFieldCenter": "畑 {{id}} の中央",
-    "nearOnField": "畑 {{id}} の{{dir}}側"
+    "nearOnField": "畑 {{id}} の{{dir}}側",
+    "adHelperLabel": "ヘルパー",
+    "adHelperGame": "作業員"
   },
   "assistant": {
     "open": "アシスタント",

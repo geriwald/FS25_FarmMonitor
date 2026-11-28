@@ -828,7 +828,9 @@
     "adHelperStart": "Helper-start",
     "adChaseSides": ["AUTO","Links","Achter","Rechts"],
     "nearFieldCenter": "Midden van veld {{id}}",
-    "nearOnField": "{{dir}}-deel van veld {{id}}"
+    "nearOnField": "{{dir}}-deel van veld {{id}}",
+    "adHelperLabel": "Helper",
+    "adHelperGame": "Medewerker"
   },
   "assistant": {
     "open": "Assistent",

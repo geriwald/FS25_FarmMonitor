@@ -432,7 +432,7 @@
       "vehiclesFootprint": "Encombrement",
       "yards": "Aires",
       "vehiclesIcons": "Icônes",
-      "aiRoads": "Routes des ouvriers IA",
+      "aiRoads": "Routes des ouvriers",
       "aiTraffic": "Trafic",
       "fieldPolygons": "Limites d’origine des champs",
       "crops": "Cultures",
@@ -657,7 +657,7 @@
     "fuelElectric": "Batterie",
     "fuelGas": "Méthane",
     "fuelDefault": "Carburant",
-    "statusAIActive": "IA active",
+    "statusAIActive": "Ouvrier actif",
     "statusInOperation": "En service",
     "statusMotorRunning": "Moteur en marche",
     "statusIdle": "Garé",
@@ -828,7 +828,9 @@
     "adHelperStart": "Démarrage de l’ouvrier",
     "adChaseSides": ["AUTO","Gauche","Derrière","Droite"],
     "nearFieldCenter": "Centre du champ {{id}}",
-    "nearOnField": "Partie {{dir}} du champ {{id}}"
+    "nearOnField": "Partie {{dir}} du champ {{id}}",
+    "adHelperLabel": "Aide",
+    "adHelperGame": "Ouvrier"
   },
   "assistant": {
     "open": "Assistant",

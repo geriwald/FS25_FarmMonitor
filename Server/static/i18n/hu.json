@@ -828,7 +828,9 @@
     "adHelperStart": "Segítő indítása",
     "adChaseSides": ["AUTO","Bal","Hátul","Jobb"],
     "nearFieldCenter": "{{id}}. tábla közepe",
-    "nearOnField": "{{id}}. tábla {{dir}} része"
+    "nearOnField": "{{id}}. tábla {{dir}} része",
+    "adHelperLabel": "Segítő",
+    "adHelperGame": "Munkás"
   },
   "assistant": {
     "open": "Asszisztens",

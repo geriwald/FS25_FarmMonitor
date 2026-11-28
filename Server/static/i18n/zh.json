@@ -828,7 +828,9 @@
     "adHelperStart": "助手启动",
     "adChaseSides": ["自动","左侧","后方","右侧"],
     "nearFieldCenter": "田地 {{id}} 中央",
-    "nearOnField": "田地 {{id}} {{dir}}部"
+    "nearOnField": "田地 {{id}} {{dir}}部",
+    "adHelperLabel": "助手",
+    "adHelperGame": "工人"
   },
   "assistant": {
     "open": "助手",

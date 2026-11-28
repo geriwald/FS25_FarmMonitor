@@ -828,7 +828,9 @@
     "adHelperStart": "도우미 시작",
     "adChaseSides": ["자동","왼쪽","뒤쪽","오른쪽"],
     "nearFieldCenter": "밭 {{id}} 중앙",
-    "nearOnField": "밭 {{id}} {{dir}}쪽"
+    "nearOnField": "밭 {{id}} {{dir}}쪽",
+    "adHelperLabel": "도우미",
+    "adHelperGame": "일꾼"
   },
   "assistant": {
     "open": "어시스턴트",

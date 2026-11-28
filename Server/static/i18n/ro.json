@@ -828,7 +828,9 @@
     "adHelperStart": "Pornire ajutor",
     "adChaseSides": ["AUTO","Stânga","În spate","Dreapta"],
     "nearFieldCenter": "Centrul câmpului {{id}}",
-    "nearOnField": "Partea {{dir}} a câmpului {{id}}"
+    "nearOnField": "Partea {{dir}} a câmpului {{id}}",
+    "adHelperLabel": "Ajutor",
+    "adHelperGame": "Muncitor"
   },
   "assistant": {
     "open": "Asistent",

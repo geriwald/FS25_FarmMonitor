@@ -828,7 +828,9 @@
     "adHelperStart": "Início do ajudante",
     "adChaseSides": ["AUTO","Esquerda","Atrás","Direita"],
     "nearFieldCenter": "Centro do campo {{id}}",
-    "nearOnField": "Zona {{dir}} do campo {{id}}"
+    "nearOnField": "Zona {{dir}} do campo {{id}}",
+    "adHelperLabel": "Ajudante",
+    "adHelperGame": "Trabalhador"
   },
   "assistant": {
     "open": "Assistente",

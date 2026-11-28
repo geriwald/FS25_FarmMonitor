@@ -221,3 +221,13 @@ test('all i18n files are valid JSON with the same key set as de', () => {
     assert.deepEqual(missing, [], `${file} misses ${missing.length} keys present in de.json:\n${missing.slice(0, 50).join('\n')}`);
   }
 });
+
+test('maps of translation keys are always read through t(), never shown raw', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const maps = [...html.matchAll(/const ([A-Z_]+) *= *\{[^}]*:'[a-z]+\.[a-zA-Z]+'/g)].map(m => m[1]);
+  assert.ok(maps.includes('FLEET_FUEL_LABELS'));
+  for (const name of maps) {
+    for (const m of html.matchAll(new RegExp(`(.{0,3})${name}\\[`, 'g'))) assert.ok(m[1].endsWith('t('), `${name}[…] used without t(): «${m[0]}»`);
+  }
+  assert.ok(!html.includes("'Kraftstoff'"), 'no German fallback label');
+});

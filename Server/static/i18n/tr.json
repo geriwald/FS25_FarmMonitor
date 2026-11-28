@@ -828,7 +828,9 @@
     "adHelperStart": "Yardımcı başlatma",
     "adChaseSides": ["AUTO","Sol","Arka","Sağ"],
     "nearFieldCenter": "Tarla {{id}} ortası",
-    "nearOnField": "Tarla {{id}}, {{dir}} kısmı"
+    "nearOnField": "Tarla {{id}}, {{dir}} kısmı",
+    "adHelperLabel": "Yardımcı",
+    "adHelperGame": "İşçi"
   },
   "assistant": {
     "open": "Asistan",
