@@ -4087,6 +4087,11 @@ function FarmMonitor:collectFeedingRobotDebug(placeables)
                 name     = FarmMonitor:placeableName(placeable),
                 robot    = FarmMonitor:dumpValue(robot, 3),
             }
+            -- The mixing recipe sits too deep for the main dump; its
+            -- ingredient shares are needed for days of stock per product.
+            if type(robot.robot) == "table" and robot.robot.recipe ~= nil then
+                row.recipe = FarmMonitor:dumpValue(robot.robot.recipe, 4)
+            end
             local infoTable = {}
             local ok, err = pcall(function() robot:updateInfo(infoTable) end)
             if ok then

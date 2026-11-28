@@ -35,6 +35,9 @@ local robot = setmetatable({
     storage = { fillLevels = { [7] = 12000, [9] = 3500 }, deep = { deeper = { deepest = 1 } } },
 }, RobotClass)
 robot.owner = robot
+robot.robot = { recipe = { fillType = 116, ingredients = {
+    { fillTypes = { [31] = true }, minPercentage = 0.4, maxPercentage = 0.6, ratio = { value = 0.5 } },
+} } }
 
 local d = FarmMonitor:dumpValue(robot, 3)
 eq(d.isActive, true, "boolean kept")
@@ -77,6 +80,10 @@ eq(#rows[1].info, 2, "info rows")
 eq(rows[1].info[1].title, "Silage", "info title")
 eq(rows[1].info[1].text, "12 000 l", "info text")
 eq(type(rows[2].infoError), "string", "updateInfo error captured")
+eq(rows[1].recipe.fillType, 116, "recipe dumped")
+eq(rows[1].recipe.ingredients["1"].minPercentage, 0.4, "ingredient fields dumped")
+eq(rows[1].recipe.ingredients["1"].ratio.value, 0.5, "recipe dumped four levels deep")
+eq(rows[2].recipe, nil, "no recipe when robot has none")
 
 -- The export writes once per session, and waits until placeables are loaded.
 local written = {}
