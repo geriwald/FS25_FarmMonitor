@@ -100,3 +100,18 @@ test('fieldAreaById gives the worked area of each field, for every farmland', ()
   assert.equal(byId[55], 2.92);
   assert.equal(byId[1], undefined);
 });
+
+test('outlineLoops turns the server rings into map points, largest first', () => {
+  const toMap = (x, z) => ({ x: x + 100, y: z + 100 });
+  const rings = [
+    [0, 0, 1, 0, 1, 1],                // area 0.5
+    [0, 0, 10, 0, 10, 10, 0, 10],      // area 100
+  ];
+  const loops = P.outlineLoops(rings, toMap);
+  assert.equal(loops.length, 2);
+  assert.deepEqual(loops[0][0], { x: 100, y: 100 });
+  assert.deepEqual(loops[0][2], { x: 110, y: 110 });
+  assert.equal(loops[0].length, 4);
+  assert.equal(loops[1].length, 3);
+  assert.deepEqual(P.outlineLoops(undefined, toMap), []);
+});

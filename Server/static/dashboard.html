@@ -6794,14 +6794,13 @@ function renderGroundFields() {
   g.innerHTML = '';
   const clip = document.getElementById('pf-field-clip');
   if (clip) clip.innerHTML = '';
-  const res = layer.res;
-  const { cellSize, ox, oy } = _pfGeometry(res);
+  const terrainSize = appData?.mapMeta?.terrainSize || 2048;
+  const toMap = (x, z) => worldToMap(x, z, terrainSize);
   const fieldById = {};
   for (const f of (appData?.fields?.fields || [])) fieldById[f.farmlandId] = f;
-  for (const [key, bb] of Object.entries(layer.bbox || {})) {
+  for (const [key, rings] of Object.entries(layer.outlines || {})) {
     const id = Number(key);
-    const crop = PFMap.categoryCrop(layer.data, res, id, bb);
-    const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
+    const loops = PFMap.outlineLoops(rings, toMap);
     if (!loops.length) continue;
     const d = _loopsToPath(loops);
     const owner = layer.owners?.[key];
@@ -6811,7 +6810,7 @@ function renderGroundFields() {
     path.setAttribute('fill', owner === 'own' ? 'rgba(134,239,172,0.10)' : 'none');
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
-    path.setAttribute('stroke-width', owner === 'own' ? '1.5' : '1');
+    path.classList.toggle('own', owner === 'own');
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${t('fields.fieldNum', { id })}${pfState.workedArea[id] != null ? ' – ' + fmtArea(pfState.workedArea[id]) : ''}${owner === 'own' ? _pfTooltipLine(id) : ''}`;
     path.appendChild(title);
@@ -6824,7 +6823,7 @@ function renderGroundFields() {
       cp.setAttribute('clip-rule', 'evenodd');
       clip.appendChild(cp);
     }
-    const largest = loops.reduce((a, b) => (b.length > a.length ? b : a));
+    const largest = loops[0];
     const pole = polylabel([largest.map(p => [p.x, p.y])], 1.0);
     const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     lg.classList.add('field-label');
@@ -6849,16 +6848,15 @@ function renderFarmlandOutlines() {
   _farmlandSig = sig;
   g.innerHTML = '';
   const res = layer.res;
-  const { cellSize, ox, oy } = _pfGeometry(res);
   const terrainSize = appData?.mapMeta?.terrainSize || 2048;
+  const toMap = (x, z) => worldToMap(x, z, terrainSize);
   const cellHa = (terrainSize / res) ** 2 / 10000;
   const fieldByFarmland = {};
   for (const f of (appData?.fields?.fields || [])) fieldByFarmland[f.farmlandId] = f;
 
-  for (const [key, bb] of Object.entries(layer.bbox || {})) {
+  for (const [key, rings] of Object.entries(layer.outlines || {})) {
     const id = Number(key);
-    const crop = PFMap.categoryCrop(layer.data, res, id, bb);
-    const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
+    const loops = PFMap.outlineLoops(rings, toMap);
     if (!loops.length) continue;
     const owner = layer.owners?.[key];
     const color = PFMap.ownerColor(owner);
@@ -6868,8 +6866,10 @@ function renderFarmlandOutlines() {
     path.setAttribute('fill-opacity', owner === 'own' ? '0.12' : '0.04');
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
-    path.setAttribute('stroke-width', owner === 'own' ? '1.5' : '1');
-    const cells = crop.grid.reduce((n, v) => n + (v ? 1 : 0), 0);
+    path.classList.toggle('own', owner === 'own');
+    // The area stays the raster's, not the drawn outline's.
+    const bb = layer.bbox?.[key];
+    const cells = bb ? PFMap.categoryCrop(layer.data, res, id, bb).grid.reduce((n, v) => n + (v ? 1 : 0), 0) : 0;
     const field = fieldByFarmland[id];
     const lbl = PFMap.plotLabel('farmlands', id, field);
     const text = t('map.farmlandNum', { id }) + (lbl.name ? ` · ${lbl.name}` : '');
@@ -6879,7 +6879,7 @@ function renderFarmlandOutlines() {
     if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
     g.appendChild(path);
 
-    const largest = loops.reduce((a, b) => (b.length > a.length ? b : a));
+    const largest = loops[0];
     const pole = polylabel([largest.map(p => [p.x, p.y])], 1.0);
     const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     lg.classList.add('field-label');

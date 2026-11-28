@@ -109,7 +109,19 @@
     return byId;
   }
 
-  const api = { PF_BANDS, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode, playerOnlyFields, fieldAreaById };
+  // The server's smooth outline rings ([x0, z0, x1, z1, …] in world
+  // coordinates) as map-point loops, largest area first so that the label
+  // goes in the main block.
+  function outlineLoops(rings, toMap) {
+    const area = l => Math.abs(l.reduce((a, p, i) => { const q = l[(i + 1) % l.length]; return a + p.x * q.y - q.x * p.y; }, 0));
+    return (rings || []).map(r => {
+      const loop = [];
+      for (let i = 0; i + 1 < r.length; i += 2) loop.push(toMap(r[i], r[i + 1]));
+      return loop;
+    }).sort((a, b) => area(b) - area(a));
+  }
+
+  const api = { PF_BANDS, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);
