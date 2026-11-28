@@ -31,6 +31,7 @@ FarmMonitor.contractDebugExported = false
 FarmMonitor.strategyDebugExported = false
 FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.pfLiveDebugExported = false
+FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.aiRoadsExported     = false
@@ -291,6 +292,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
     FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
     FarmMonitor.paths.pfLiveDebug = outputDir .. "pfLiveDebug.json"
+    FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -447,6 +449,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.strategyDebugExported = false
         FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.pfLiveDebugExported = false
+        FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.aiRoadsExported    = false
@@ -540,6 +543,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.pfLiveDebugExported then
         FarmMonitor:exportPFLiveDebug()
+    end
+    if not FarmMonitor.storeCatalogDebugExported then
+        FarmMonitor:exportStoreCatalogDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -5152,6 +5158,48 @@ function FarmMonitor:exportPFLiveDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.pfLiveDebug, FarmMonitor:collectPFLiveDebug())
     end)
     if not ok then print("[FarmMonitor] PF live debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic of the shop catalogue (storeCatalogDebug.json): item
+-- counts per category and three samples of every sowing or harvesting
+-- category, each with its store item and its loaded specs, so that the
+-- strategy's equipment-cost export reads fields seen in game (spec:
+-- docs/specs/2026-11-28-strategy-equipment-cost-design.md).
+local STORE_DEBUG_SAMPLES = 3
+
+local function storeDebugWanted(category)
+    local c = tostring(category or ""):upper()
+    return c:find("SEEDER", 1, true) or c:find("PLANTER", 1, true) or c:find("HARVESTER", 1, true)
+        or c:find("CUTTER", 1, true) or c:find("MOWER", 1, true)
+end
+
+function FarmMonitor:collectStoreCatalogDebug()
+    local items = g_storeManager ~= nil and g_storeManager:getItems() or {}
+    local d = { itemCount = #items, countsByCategory = {}, samples = {} }
+    for _, item in ipairs(items) do
+        local cat = tostring(item.categoryName or "?")
+        d.countsByCategory[cat] = (d.countsByCategory[cat] or 0) + 1
+        if storeDebugWanted(cat) then
+            d.samples[cat] = d.samples[cat] or FarmMonitor.arr()
+            if #d.samples[cat] < STORE_DEBUG_SAMPLES then
+                if item.specs == nil and StoreItemUtil ~= nil and type(StoreItemUtil.loadSpecsFromXML) == "function" then
+                    pcall(StoreItemUtil.loadSpecsFromXML, item)
+                end
+                table.insert(d.samples[cat], { item = FarmMonitor:dumpValue(item, 2), specs = FarmMonitor:dumpValue(item.specs, 3) })
+            end
+        end
+    end
+    return d
+end
+
+function FarmMonitor:exportStoreCatalogDebug()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.storeCatalogDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.storeCatalogDebug, FarmMonitor:collectStoreCatalogDebug())
+    end)
+    if not ok then print("[FarmMonitor] store catalogue debug failed: " .. tostring(err)) end
 end
 
 -- Fill type names from a robot table, which holds either a list of indices
