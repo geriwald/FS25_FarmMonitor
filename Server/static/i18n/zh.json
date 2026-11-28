@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ 端口和主机需要重启服务器。",
     "history": "记录历史",
     "historyHint": "每游戏小时保存一次快照，保留365个游戏日。重启服务器后生效。",
+    "colorBlind": "色盲配色",
+    "colorBlindHint": "作物和 Precision Farming 使用游戏的色盲配色。立即生效。",
     "alertSilosTitle": "提醒阈值 – 仓库",
     "alertSilosLabel": "Quicknav 点 – 仓库",
     "alertSilosHint": "仓库填充量",
@@ -413,7 +415,6 @@
       "aiTraffic": "交通",
       "fieldPolygons": "原始田地边界",
       "crops": "作物",
-      "cropsColorBlind": "色盲配色",
       "cropState": "作物状态",
       "fieldPolygonsTip": "由地图作者绘制的边界，可能与实际耕种的土地不同。"
     },

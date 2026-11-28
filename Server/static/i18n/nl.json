@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Poort en host vereisen herstart van de server.",
     "history": "Geschiedenis opnemen",
     "historyHint": "Eén momentopname per speluur, 365 speldagen bewaard. Werkt na een herstart van de server.",
+    "colorBlind": "Kleurenblinde kleuren",
+    "colorBlindHint": "Gebruikt de kleurenblinde paletten van het spel voor gewassen en Precision Farming. Geldt meteen.",
     "alertSilosTitle": "Waarschuwingsdrempels – Silo's",
     "alertSilosLabel": "Quicknav-punt – Silo's",
     "alertSilosHint": "Vulniveau van de silo",
@@ -413,7 +415,6 @@
       "aiTraffic": "Verkeer",
       "fieldPolygons": "Oorspronkelijke veldgrenzen",
       "crops": "Gewassen",
-      "cropsColorBlind": "Kleurenblinde kleuren",
       "cropState": "Gewasstatus",
       "fieldPolygonsTip": "Grenzen getekend door de maker van de kaart, die kunnen afwijken van het werkelijk bewerkte land."
     },

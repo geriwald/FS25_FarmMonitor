@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port a hostitel vyžadují restart serveru.",
     "history": "Zaznamenávat historii",
     "historyHint": "Jeden snímek za herní hodinu, uchováváno 365 herních dní. Projeví se po restartu serveru.",
+    "colorBlind": "Barvy pro barvoslepé",
+    "colorBlindHint": "Použije herní palety pro barvoslepé u plodin a Precision Farming. Platí okamžitě.",
     "alertSilosTitle": "Prahové hodnoty upozornění – Sila",
     "alertSilosLabel": "Bod Quicknav – Sila",
     "alertSilosHint": "Úroveň naplnění sila",
@@ -413,7 +415,6 @@
       "aiTraffic": "Doprava",
       "fieldPolygons": "Původní hranice polí",
       "crops": "Plodiny",
-      "cropsColorBlind": "Barvy pro barvoslepé",
       "cropState": "Stav plodin",
       "fieldPolygonsTip": "Hranice nakreslené autorem mapy, které se mohou lišit od skutečně obdělávané půdy."
     },

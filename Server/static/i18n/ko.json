@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ 포트와 호스트를 변경하려면 서버를 재시작해야 합니다.",
     "history": "기록 저장",
     "historyHint": "게임 시간 1시간마다 스냅샷 1개, 게임 일수 365일 보관. 서버 재시작 후 적용됩니다.",
+    "colorBlind": "색각 보정 색상",
+    "colorBlindHint": "작물과 Precision Farming에 게임의 색각 보정 팔레트를 사용합니다. 즉시 적용됩니다.",
     "alertSilosTitle": "알림 임계값 – 창고",
     "alertSilosLabel": "Quicknav 지점 – 창고",
     "alertSilosHint": "창고 충전 수준",
@@ -413,7 +415,6 @@
       "aiTraffic": "교통",
       "fieldPolygons": "원래 밭 경계",
       "crops": "작물",
-      "cropsColorBlind": "색각 보정 색상",
       "cropState": "작물 상태",
       "fieldPolygonsTip": "맵 제작자가 그린 경계로, 실제로 경작되는 땅과 다를 수 있습니다."
     },

@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port and Host require a server restart.",
     "history": "Record history",
     "historyHint": "One snapshot per game hour, kept 365 game days. Takes effect after a server restart.",
+    "colorBlind": "Colour-blind colours",
+    "colorBlindHint": "Uses the game's colour-blind palettes for crops and Precision Farming. Applies at once.",
     "alertSilosTitle": "Alert Thresholds – Silos",
     "alertSilosLabel": "Quicknav dot – Silos",
     "alertSilosHint": "Silo fill level",
@@ -413,7 +415,6 @@
       "aiTraffic": "Traffic",
       "fieldPolygons": "Original field boundaries",
       "crops": "Crops",
-      "cropsColorBlind": "Colour-blind colours",
       "cropState": "Crop state",
       "fieldPolygonsTip": "Boundaries drawn by the map's author, which can differ from the land actually farmed."
     },

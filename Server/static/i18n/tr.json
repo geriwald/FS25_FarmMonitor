@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port ve ana bilgisayar sunucu yeniden başlatması gerektirir.",
     "history": "Geçmişi kaydet",
     "historyHint": "Oyun saati başına bir anlık görüntü, 365 oyun günü saklanır. Sunucu yeniden başlatıldıktan sonra etkin olur.",
+    "colorBlind": "Renk körü renkleri",
+    "colorBlindHint": "Ekinler ve Precision Farming için oyunun renk körü paletlerini kullanır. Hemen uygulanır.",
     "alertSilosTitle": "Uyarı eşikleri – Silolar",
     "alertSilosLabel": "Quicknav noktası – Silolar",
     "alertSilosHint": "Siloların dolum seviyesi",
@@ -413,7 +415,6 @@
       "aiTraffic": "Trafik",
       "fieldPolygons": "Tarlaların özgün sınırları",
       "crops": "Ekinler",
-      "cropsColorBlind": "Renk körü renkleri",
       "cropState": "Ekin durumu",
       "fieldPolygonsTip": "Harita yazarının çizdiği sınırlar; gerçekten ekilen araziden farklı olabilir."
     },

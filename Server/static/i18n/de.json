@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port und Host erfordern einen Serverneustart.",
     "history": "Verlauf aufzeichnen",
     "historyHint": "Ein Schnappschuss pro Spielstunde, 365 Spieltage aufbewahrt. Wirkt nach einem Server-Neustart.",
+    "colorBlind": "Farbenblind-Farben",
+    "colorBlindHint": "Nutzt die Farbenblind-Paletten des Spiels für Kulturen und Precision Farming. Gilt sofort.",
     "alertSilosTitle": "Warnstufen Silos",
     "alertSilosLabel": "Quicknav-Dot Silos",
     "alertSilosHint": "Füllstand des Silos",
@@ -413,7 +415,6 @@
       "aiTraffic": "Verkehr",
       "fieldPolygons": "Ursprüngliche Feldgrenzen",
       "crops": "Kulturen",
-      "cropsColorBlind": "Farbenblind-Farben",
       "cropState": "Zustand der Kulturen",
       "fieldPolygonsTip": "Vom Kartenautor gezeichnete Grenzen, die vom tatsächlich bewirtschafteten Land abweichen können."
     },

@@ -24,7 +24,8 @@ function dashboardRegistry() {
 test('the panel settings named by Géraud are all registry layers', () => {
   const ids = dashboardRegistry().layers().map(l => l.id);
   for (const id of ['vehicles-icons', 'vehicles-footprint', 'player-labels', 'ai-traffic', 'yards', 'field-polygons',
-    'crops-colorblind', 'hotspots', 'background', 'soil-weed', 'pf_ph']) assert.ok(ids.includes(id), id);
+    // crops-colorblind became the global colour-blind setting (Géraud, 2026-11-28).
+    'hotspots', 'background', 'soil-weed', 'pf_ph']) assert.ok(ids.includes(id), id);
 });
 
 test('every layer, sub-layer and opacity survives a save and a reload', () => {

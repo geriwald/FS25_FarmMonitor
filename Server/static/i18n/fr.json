@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port et hôte nécessitent un redémarrage du serveur.",
     "history": "Enregistrer l'historique",
     "historyHint": "Un instantané par heure de jeu, conservé 365 jours de jeu. Prend effet après un redémarrage du serveur.",
+    "colorBlind": "Couleurs daltonien",
+    "colorBlindHint": "Utilise les palettes daltoniennes du jeu pour les cultures et Precision Farming. S'applique tout de suite.",
     "alertSilosTitle": "Seuils d'alerte – Silos",
     "alertSilosLabel": "Point Quicknav – Silos",
     "alertSilosHint": "Niveau de remplissage du silo",
@@ -413,7 +415,6 @@
       "aiTraffic": "Trafic",
       "fieldPolygons": "Limites d'origine des champs",
       "crops": "Cultures",
-      "cropsColorBlind": "Couleurs daltonien",
       "cropState": "État des cultures",
       "fieldPolygonsTip": "Limites dessinées par l'auteur de la carte, qui peuvent différer de la terre réellement cultivée."
     },

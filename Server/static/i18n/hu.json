@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ A port és a hoszt szerver-újraindítást igényel.",
     "history": "Előzmények rögzítése",
     "historyHint": "Játékóránként egy pillanatkép, 365 játéknapig megőrizve. A szerver újraindítása után lép életbe.",
+    "colorBlind": "Színtévesztő színek",
+    "colorBlindHint": "A játék színtévesztő palettáit használja a növényekhez és a Precision Farminghoz. Azonnal érvényes.",
     "alertSilosTitle": "Riasztási küszöbök – Silók",
     "alertSilosLabel": "Quicknav pont – Silók",
     "alertSilosHint": "A siló töltöttségi szintje",
@@ -413,7 +415,6 @@
       "aiTraffic": "Forgalom",
       "fieldPolygons": "Eredeti táblahatárok",
       "crops": "Növények",
-      "cropsColorBlind": "Színtévesztő színek",
       "cropState": "Növények állapota",
       "fieldPolygonsTip": "A térkép készítője által rajzolt határok, amelyek eltérhetnek a ténylegesen művelt területtől."
     },

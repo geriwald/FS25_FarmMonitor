@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ ポートとホストの変更にはサーバー再起動が必要です。",
     "history": "履歴を記録",
     "historyHint": "ゲーム内1時間ごとに1回保存し、365ゲーム日保持します。サーバー再起動後に有効になります。",
+    "colorBlind": "色覚サポート配色",
+    "colorBlindHint": "作物とPrecision Farmingにゲームの色覚サポート配色を使います。すぐに反映されます。",
     "alertSilosTitle": "アラートしきい値 – サイロ",
     "alertSilosLabel": "Quicknavポイント – サイロ",
     "alertSilosHint": "サイロの充填レベル",
@@ -413,7 +415,6 @@
       "aiTraffic": "交通",
       "fieldPolygons": "元の畑の境界",
       "crops": "作物",
-      "cropsColorBlind": "色覚サポート配色",
       "cropState": "作物の状態",
       "fieldPolygonsTip": "マップ作者が描いた境界で、実際に耕作されている土地とは異なる場合があります。"
     },

@@ -57,6 +57,8 @@
     "serverRestartHint": "⚠ Port i host wymagają restartu serwera.",
     "history": "Zapisuj historię",
     "historyHint": "Jedna migawka na godzinę gry, przechowywana 365 dni gry. Działa po ponownym uruchomieniu serwera.",
+    "colorBlind": "Kolory dla daltonistów",
+    "colorBlindHint": "Używa palet gry dla daltonistów dla upraw i Precision Farming. Działa od razu.",
     "alertSilosTitle": "Progi alertów – Silosy",
     "alertSilosLabel": "Punkt Quicknav – Silosy",
     "alertSilosHint": "Poziom napełnienia silosu",
@@ -413,7 +415,6 @@
       "aiTraffic": "Ruch",
       "fieldPolygons": "Pierwotne granice pól",
       "crops": "Uprawy",
-      "cropsColorBlind": "Kolory dla daltonistów",
       "cropState": "Stan upraw",
       "fieldPolygonsTip": "Granice narysowane przez autora mapy, które mogą różnić się od faktycznie uprawianej ziemi."
     },
