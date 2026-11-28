@@ -601,6 +601,9 @@ function FarmMonitor:update(dt)
         heavyFrame = true
     end
 
+    -- Live PF maps, only while a browser shows PF data.
+    FarmMonitor:tickPFLive(dt)
+
     FarmMonitor.vehicleTimer = FarmMonitor.vehicleTimer + dt
     if FarmMonitor.vehicleTimer >= FarmMonitor.vehicleInterval then
         FarmMonitor.vehicleTimer = 0
@@ -5328,10 +5331,17 @@ function FarmMonitor:cmdSoilScanSetLayers(cmd)
     }
     local newSet = {}
     local listStr = cmd.layers or ""
+    local pfLive = false
     for name in string.gmatch(listStr, "[^,]+") do
         name = name:gsub("%s", "")
         if valid[name] then newSet[name] = true end
+        if name == "pfLive" then pfLive = true end
     end
+    -- pfLive rides on the same presence union: a browser shows PF data.
+    if pfLive and not FarmMonitor.pfLiveActive then
+        FarmMonitor.pfLiveTimer = FarmMonitor.pfLiveInterval -- export at the next tick
+    end
+    FarmMonitor.pfLiveActive = pfLive
 
     -- Vergleich mit aktuellem Set — nur bei Änderung neu starten
     local current = FarmMonitor.soilActiveLayers or {}
@@ -5349,6 +5359,75 @@ function FarmMonitor:cmdSoilScanSetLayers(cmd)
     local names = {}
     for k in pairs(newSet) do names[#names + 1] = k end
     print("[FarmMonitor] Soil-Scan Layer gesetzt: " .. (next(newSet) and table.concat(names, ",") or "(keine)"))
+end
+
+-- ---------------------------------------------------------------------------
+-- Live Precision Farming maps. The PF mod's maps are reachable through its
+-- mod environment (pfLiveDebug.json, 2026-11-28); the engine writes each one
+-- as a GRLE, under the savegame's file names, which the server reads like
+-- the savegame's own. Only while a browser shows PF data (presence token
+-- pfLive), timed, and spaced out when an export costs more than 20 ms.
+-- ---------------------------------------------------------------------------
+FarmMonitor.PF_LIVE_DEFAULT_MS = 60000
+FarmMonitor.PF_LIVE_MAX_MS     = 600000
+FarmMonitor.PF_LIVE_BUDGET_MS  = 20
+FarmMonitor.pfLiveActive   = false
+FarmMonitor.pfLiveInterval = FarmMonitor.PF_LIVE_DEFAULT_MS
+FarmMonitor.pfLiveTimer    = 0
+
+local PF_LIVE_MAPS = {
+    { key = "soilMap",     file = "precisionFarming_soilMap.grle" },
+    { key = "pHMap",       file = "precisionFarming_phMap.grle" },
+    { key = "nitrogenMap", file = "precisionFarming_nitrogenMap.grle" },
+}
+
+local function pfLiveObject()
+    local ok, env = pcall(function() return _G["FS25_precisionFarming"] end)
+    if not ok or type(env) ~= "table" then return nil end
+    return type(env.g_precisionFarming) == "table" and env.g_precisionFarming or nil
+end
+
+function FarmMonitor:exportPFLive()
+    local dir = FarmMonitor.paths.outputDir .. "pfLive/"
+    local pf = pfLiveObject()
+    local status = { found = pf ~= nil, maps = {}, intervalMs = FarmMonitor.pfLiveInterval, backedOff = false }
+    if pf ~= nil then
+        createFolder(dir)
+        local total = 0
+        for _, m in ipairs(PF_LIVE_MAPS) do
+            local map = pf[m.key]
+            local handle = type(map) == "table" and map.bitVectorMap or nil
+            local row = { ok = false }
+            if type(handle) ~= "number" then
+                row.error = "no bitVectorMap"
+            elseif saveBitVectorMapToFile == nil then
+                row.error = "saveBitVectorMapToFile missing"
+            else
+                local t0 = getTimeSec()
+                local ok, err = pcall(saveBitVectorMapToFile, handle, dir .. m.file)
+                row.ms = MathUtil.round((getTimeSec() - t0) * 1000)
+                total = total + row.ms
+                row.ok = ok and err ~= false
+                if not ok then row.error = tostring(err) end
+            end
+            status.maps[m.key] = row
+        end
+        status.totalMs = total
+        if total > FarmMonitor.PF_LIVE_BUDGET_MS then
+            FarmMonitor.pfLiveInterval = math.min(FarmMonitor.pfLiveInterval * 2, FarmMonitor.PF_LIVE_MAX_MS)
+            status.backedOff = true
+        end
+    end
+    pcall(function() FarmMonitor:writeJSON(dir .. "status.json", status) end)
+end
+
+function FarmMonitor:tickPFLive(dt)
+    if not FarmMonitor.pfLiveActive then return end
+    FarmMonitor.pfLiveTimer = FarmMonitor.pfLiveTimer + dt
+    if FarmMonitor.pfLiveTimer >= FarmMonitor.pfLiveInterval then
+        FarmMonitor.pfLiveTimer = 0
+        FarmMonitor:exportPFLive()
+    end
 end
 
 function FarmMonitor:cmdSetProductionOutputMode(cmd)
