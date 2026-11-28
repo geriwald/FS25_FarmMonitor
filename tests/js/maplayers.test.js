@@ -7,7 +7,7 @@ const M = require('../../Server/static/lib/maplayers.js');
 function sample() {
   const r = M.createRegistry();
   // Registered out of order on purpose.
-  r.register({ id: 'hotspots', group: 'transport', order: 80, defaultOn: true, labelKey: 'map.layer.hotspots' });
+  r.register({ id: 'hotspots', group: 'transport', order: 66, defaultOn: true, labelKey: 'map.layer.hotspots' });
   r.register({ id: 'background', group: 'base', order: 0, defaultOn: true, labelKey: 'map.layer.background' });
   r.register({ id: 'soil-weed', group: 'soil', order: 10, defaultOn: false, labelKey: 'map.layer.weed', opacity: true });
   r.register({ id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.layer.fields' });
@@ -20,7 +20,7 @@ function sample() {
 
 test('layers come back in stacking order, whatever the registration order', () => {
   assert.deepEqual(sample().layers().map(l => l.id),
-    ['background', 'soil-weed', 'farmlands', 'fields', 'buildings', 'pens', 'vehicles', 'hotspots']);
+    ['background', 'soil-weed', 'farmlands', 'fields', 'buildings', 'pens', 'hotspots', 'vehicles']);
 });
 
 test('a duplicate id is refused', () => {
@@ -83,6 +83,6 @@ test('PF layers clip to the fields when Fields is on, else to the farmlands', ()
 
 test('groups keep their panel order and list their layers', () => {
   const groups = sample().groups();
-  assert.deepEqual(groups.map(g => g.id), ['base', 'soil', 'land', 'buildings', 'vehicles', 'transport']);
+  assert.deepEqual(groups.map(g => g.id), ['base', 'soil', 'land', 'buildings', 'transport', 'vehicles']);
   assert.deepEqual(groups.find(g => g.id === 'buildings').layers.map(l => l.id), ['buildings', 'pens']);
 });
