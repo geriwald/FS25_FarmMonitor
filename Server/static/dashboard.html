@@ -27,6 +27,8 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
+    color-scheme: dark;
+    --scrollbar:     rgba(255,255,255,.18);
     --bg:            #090b09;
     --panel:         #111411;
     --panel-2:       #171b17;
@@ -51,6 +53,11 @@
     --card:          var(--panel-2);
   }
 
+  /* Scroll bars: thin and discreet in the dark theme, one rule for every panel. */
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 4px; }
   body {
     margin: 0;
     min-height: 100vh;
