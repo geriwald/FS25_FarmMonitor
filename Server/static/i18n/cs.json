@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "půdorys neznámý",
     "layersTitle": "Vrstvy",
-    "layerLegend": "Legenda",
     "layerOpacity": "Krytí",
     "layer": {
       "background": "Podklad mapy",
@@ -450,8 +449,8 @@
       "footprint": "Rozměry vozidla"
     },
     "legendSheet": "Legenda",
-    "legendShowAll": "Zobrazit všechny vrstvy",
     "legendNothing": "Žádná viditelná vrstva nemá legendu.",
+    "legendCollapse": "Sbalit nebo rozbalit legendu",
     "poi": {
       "sellingStation": "Prodejní místo",
       "productionPoint": "Výroba",

@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "taban alanı bilinmiyor",
     "layersTitle": "Katmanlar",
-    "layerLegend": "Lejant",
     "layerOpacity": "Opaklık",
     "layer": {
       "background": "Harita arka planı",
@@ -450,8 +449,8 @@
       "footprint": "Aracın kapladığı alan"
     },
     "legendSheet": "Lejant",
-    "legendShowAll": "Tüm katmanları göster",
     "legendNothing": "Görünür hiçbir katmanın lejantı yok.",
+    "legendCollapse": "Lejantı daralt veya genişlet",
     "poi": {
       "sellingStation": "Satış noktası",
       "productionPoint": "Üretim",

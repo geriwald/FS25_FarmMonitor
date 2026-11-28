@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "nieznany obrys",
     "layersTitle": "Warstwy",
-    "layerLegend": "Legenda",
     "layerOpacity": "Krycie",
     "layer": {
       "background": "Tło mapy",
@@ -450,8 +449,8 @@
       "footprint": "Gabaryty pojazdu"
     },
     "legendSheet": "Legenda",
-    "legendShowAll": "Pokaż wszystkie warstwy",
     "legendNothing": "Żadna widoczna warstwa nie ma legendy.",
+    "legendCollapse": "Zwiń lub rozwiń legendę",
     "poi": {
       "sellingStation": "Punkt sprzedaży",
       "productionPoint": "Produkcja",

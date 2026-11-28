@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "ismeretlen alapterület",
     "layersTitle": "Rétegek",
-    "layerLegend": "Jelmagyarázat",
     "layerOpacity": "Átlátszatlanság",
     "layer": {
       "background": "Térképháttér",
@@ -450,8 +449,8 @@
       "footprint": "A jármű helyigénye"
     },
     "legendSheet": "Jelmagyarázat",
-    "legendShowAll": "Minden réteg megjelenítése",
     "legendNothing": "Egyik látható rétegnek sincs jelmagyarázata.",
+    "legendCollapse": "Jelmagyarázat összecsukása vagy kibontása",
     "poi": {
       "sellingStation": "Eladási pont",
       "productionPoint": "Termelés",

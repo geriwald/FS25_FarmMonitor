@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "emprise inconnue",
     "layersTitle": "Calques",
-    "layerLegend": "Légende",
     "layerOpacity": "Opacité",
     "layer": {
       "background": "Fond de carte",
@@ -450,8 +449,8 @@
       "footprint": "Encombrement du véhicule"
     },
     "legendSheet": "Légende",
-    "legendShowAll": "Afficher toutes les couches",
     "legendNothing": "Aucune couche visible n'a de légende.",
+    "legendCollapse": "Replier ou déplier la légende",
     "poi": {
       "sellingStation": "Point de vente",
       "productionPoint": "Production",

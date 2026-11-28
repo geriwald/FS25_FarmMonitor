@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "amprentă necunoscută",
     "layersTitle": "Straturi",
-    "layerLegend": "Legendă",
     "layerOpacity": "Opacitate",
     "layer": {
       "background": "Fundal hartă",
@@ -450,8 +449,8 @@
       "footprint": "Gabaritul vehiculului"
     },
     "legendSheet": "Legendă",
-    "legendShowAll": "Afișează toate straturile",
     "legendNothing": "Niciun strat vizibil nu are legendă.",
+    "legendCollapse": "Restrânge sau extinde legenda",
     "poi": {
       "sellingStation": "Punct de vânzare",
       "productionPoint": "Producție",

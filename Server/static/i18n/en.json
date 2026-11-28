@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "no known footprint",
     "layersTitle": "Layers",
-    "layerLegend": "Legend",
     "layerOpacity": "Opacity",
     "layer": {
       "background": "Map background",
@@ -450,8 +449,8 @@
       "footprint": "Vehicle footprint"
     },
     "legendSheet": "Legend",
-    "legendShowAll": "Show all layers",
     "legendNothing": "No visible layer has a legend.",
+    "legendCollapse": "Collapse or expand the legend",
     "poi": {
       "sellingStation": "Selling point",
       "productionPoint": "Production",

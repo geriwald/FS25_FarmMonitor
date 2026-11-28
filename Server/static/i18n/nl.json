@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "geen bekende plattegrond",
     "layersTitle": "Lagen",
-    "layerLegend": "Legenda",
     "layerOpacity": "Dekking",
     "layer": {
       "background": "Kaartachtergrond",
@@ -450,8 +449,8 @@
       "footprint": "Afmetingen van het voertuig"
     },
     "legendSheet": "Legenda",
-    "legendShowAll": "Alle lagen tonen",
     "legendNothing": "Geen zichtbare laag heeft een legenda.",
+    "legendCollapse": "Legenda in- of uitklappen",
     "poi": {
       "sellingStation": "Verkooppunt",
       "productionPoint": "Productie",

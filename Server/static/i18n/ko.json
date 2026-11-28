@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "부지 정보 없음",
     "layersTitle": "레이어",
-    "layerLegend": "범례",
     "layerOpacity": "불투명도",
     "layer": {
       "background": "지도 배경",
@@ -450,8 +449,8 @@
       "footprint": "차량 차지 면적"
     },
     "legendSheet": "범례",
-    "legendShowAll": "모든 레이어 표시",
     "legendNothing": "표시된 레이어에 범례가 없습니다.",
+    "legendCollapse": "범례 접기/펼치기",
     "poi": {
       "sellingStation": "판매소",
       "productionPoint": "생산",

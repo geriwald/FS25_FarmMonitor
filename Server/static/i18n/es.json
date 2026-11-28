@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "huella desconocida",
     "layersTitle": "Capas",
-    "layerLegend": "Leyenda",
     "layerOpacity": "Opacidad",
     "layer": {
       "background": "Fondo del mapa",
@@ -450,8 +449,8 @@
       "footprint": "Dimensiones del vehículo"
     },
     "legendSheet": "Leyenda",
-    "legendShowAll": "Mostrar todas las capas",
     "legendNothing": "Ninguna capa visible tiene leyenda.",
+    "legendCollapse": "Plegar o desplegar la leyenda",
     "poi": {
       "sellingStation": "Punto de venta",
       "productionPoint": "Producción",

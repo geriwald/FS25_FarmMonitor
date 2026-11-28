@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "keine Grundfläche bekannt",
     "layersTitle": "Ebenen",
-    "layerLegend": "Legende",
     "layerOpacity": "Deckkraft",
     "layer": {
       "background": "Kartenhintergrund",
@@ -450,8 +449,8 @@
       "footprint": "Fahrzeugabmessungen"
     },
     "legendSheet": "Legende",
-    "legendShowAll": "Alle Ebenen zeigen",
     "legendNothing": "Keine sichtbare Ebene hat eine Legende.",
+    "legendCollapse": "Legende ein- oder ausklappen",
     "poi": {
       "sellingStation": "Verkaufsstelle",
       "productionPoint": "Produktion",

@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "敷地不明",
     "layersTitle": "レイヤー",
-    "layerLegend": "凡例",
     "layerOpacity": "不透明度",
     "layer": {
       "background": "マップ背景",
@@ -450,8 +449,8 @@
       "footprint": "車両の占有サイズ"
     },
     "legendSheet": "凡例",
-    "legendShowAll": "すべてのレイヤーを表示",
     "legendNothing": "表示中のレイヤーに凡例はありません。",
+    "legendCollapse": "凡例を折りたたむ／展開する",
     "poi": {
       "sellingStation": "販売所",
       "productionPoint": "生産",

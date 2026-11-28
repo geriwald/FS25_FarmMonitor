@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "占地未知",
     "layersTitle": "图层",
-    "layerLegend": "图例",
     "layerOpacity": "不透明度",
     "layer": {
       "background": "地图背景",
@@ -450,8 +449,8 @@
       "footprint": "车辆占地尺寸"
     },
     "legendSheet": "图例",
-    "legendShowAll": "显示所有图层",
     "legendNothing": "没有可见图层带有图例。",
+    "legendCollapse": "折叠或展开图例",
     "poi": {
       "sellingStation": "销售点",
       "productionPoint": "生产",

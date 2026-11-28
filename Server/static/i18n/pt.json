@@ -402,7 +402,6 @@
     },
     "buildingNoFootprint": "área desconhecida",
     "layersTitle": "Camadas",
-    "layerLegend": "Legenda",
     "layerOpacity": "Opacidade",
     "layer": {
       "background": "Fundo do mapa",
@@ -450,8 +449,8 @@
       "footprint": "Dimensões do veículo"
     },
     "legendSheet": "Legenda",
-    "legendShowAll": "Mostrar todas as camadas",
     "legendNothing": "Nenhuma camada visível tem legenda.",
+    "legendCollapse": "Recolher ou expandir a legenda",
     "poi": {
       "sellingStation": "Ponto de venda",
       "productionPoint": "Produção",
