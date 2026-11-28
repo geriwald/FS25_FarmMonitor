@@ -2756,7 +2756,7 @@
   #layer-buildings path.building-yards { fill: none; stroke-opacity: 0.6; stroke-width: calc(0.5px / var(--map-zoom, 1)); stroke-dasharray: calc(2px / var(--map-zoom, 1)) calc(2px / var(--map-zoom, 1)); }
   #layer-buildings:not(.show-yards) path.building-yards { display: none; }
   /* Animal pens in their building's colour, decorative fences in quiet grey. */
-  #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; stroke-width: calc(1px / var(--map-zoom, 1)); }
+  #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; }
   #layer-buildings path.deco-fence { fill: none; stroke: rgba(203,213,225,0.45); stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   #layer-buildings .building-fallback path.building-body { fill-opacity: 0.3; stroke-dasharray: 1.5,1.5; }
   .layer-toggle {
@@ -7364,6 +7364,20 @@ function renderBuildings(data, terrainSize) {
   const layer = document.getElementById('layer-buildings');
   layer.innerHTML = '';
   const toMap = (x, z) => worldToMap(x, z, terrainSize);
+  const SVG = 'http://www.w3.org/2000/svg';
+  // Pens lie under every building, and the building fill being
+  // semi-transparent, a mask of the building footprints cuts them out there.
+  const mask = document.createElementNS(SVG, 'mask');
+  mask.id = 'pens-mask';
+  mask.setAttribute('maskUnits', 'userSpaceOnUse');
+  for (const [k, v] of [['x', -MAP_PX], ['y', -MAP_PX], ['width', 3 * MAP_PX], ['height', 3 * MAP_PX]]) mask.setAttribute(k, v);
+  const all = document.createElementNS(SVG, 'rect');
+  for (const [k, v] of [['x', -MAP_PX], ['y', -MAP_PX], ['width', 3 * MAP_PX], ['height', 3 * MAP_PX], ['fill', '#fff']]) all.setAttribute(k, v);
+  mask.appendChild(all);
+  const pensG = document.createElementNS(SVG, 'g');
+  pensG.setAttribute('mask', 'url(#pens-mask)');
+  layer.appendChild(mask);
+  layer.appendChild(pensG);
   for (const b of data?.buildings || []) {
     const owner = Buildings.ownerOf(b, data.playerFarmId);
     const color = Buildings.OWNER_COLORS[owner];
@@ -7389,13 +7403,20 @@ function renderBuildings(data, terrainSize) {
       el.setAttribute('stroke', color);
       el.classList.add('building-body');
       g.appendChild(el);
+      const hole = document.createElementNS(SVG, 'path');
+      hole.setAttribute('d', body);
+      hole.setAttribute('fill-rule', 'evenodd');
+      hole.setAttribute('fill', '#000');
+      mask.appendChild(hole);
     }
     if (b.fence?.length) {
-      const pen = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const pen = document.createElementNS(SVG, 'path');
       pen.setAttribute('d', Buildings.fencePath(b.fence, toMap));
       pen.setAttribute('stroke', color);
+      pen.style.strokeWidth = LandStyle.mapWidth(LandStyle.LAND_STYLE.pen.widthPx);
+      pen.style.strokeDasharray = LandStyle.mapDash(LandStyle.LAND_STYLE.pen.dash);
       pen.classList.add('building-pen');
-      g.appendChild(pen);
+      pensG.appendChild(pen);
     }
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = Buildings.tooltip(b, owner, t);
