@@ -39,6 +39,8 @@
     "modsDir": "Složka módů",
     "autoDeriveFromData": "(prázdné = automaticky odvozeno z cesty k datům)",
     "serverRestartHint": "⚠ Port a hostitel vyžadují restart serveru.",
+    "history": "Zaznamenávat historii",
+    "historyHint": "Jeden snímek za herní hodinu, uchováváno 365 herních dní. Projeví se po restartu serveru.",
     "alertSilosTitle": "Prahové hodnoty upozornění – Sila",
     "alertSilosLabel": "Bod Quicknav – Sila",
     "alertSilosHint": "Úroveň naplnění sila",

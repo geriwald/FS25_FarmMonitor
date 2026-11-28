@@ -39,6 +39,8 @@
     "modsDir": "Modフォルダ",
     "autoDeriveFromData": "（空欄 = データパスから自動導出）",
     "serverRestartHint": "⚠ ポートとホストの変更にはサーバー再起動が必要です。",
+    "history": "履歴を記録",
+    "historyHint": "ゲーム内1時間ごとに1回保存し、365ゲーム日保持します。サーバー再起動後に有効になります。",
     "alertSilosTitle": "アラートしきい値 – サイロ",
     "alertSilosLabel": "Quicknavポイント – サイロ",
     "alertSilosHint": "サイロの充填レベル",

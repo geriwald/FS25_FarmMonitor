@@ -5340,6 +5340,16 @@ function renderSettings() {
             style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:14px;width:100%;box-sizing:border-box">
         </div>
       </div>
+      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
+        <div class="placeable-item-info" style="flex:1;min-width:150px">
+          <div class="placeable-item-name">${t('settings.history')}</div>
+          <div class="placeable-item-uid">${t('settings.historyHint')}</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <input id="cfg-history" type="checkbox" ${globalSettings.history?.enabled ? 'checked' : ''}
+            style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
+        </div>
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
         <span style="font-size:12px;color:var(--muted)">${t('settings.serverRestartHint')}</span>
         <button onclick="saveServerSettings()" class="edit-mode-btn active" style="padding:7px 18px">${t('settings.save')}</button>
@@ -5728,7 +5738,9 @@ async function saveServerSettings() {
   const mods = document.getElementById('cfg-mods').value.trim();
   if (!port || port < 1 || port > 65535) return;
   if (!host) return;
-  globalSettings = { ...globalSettings, server: { port, host, ...(data ? { data } : {}), ...(mods ? { mods } : {}) } };
+  const historyEnabled = document.getElementById('cfg-history').checked;
+  globalSettings = { ...globalSettings, server: { port, host, ...(data ? { data } : {}), ...(mods ? { mods } : {}) },
+    history: { ...globalSettings.history, enabled: historyEnabled } };
   await saveGlobalSettings();
   const msg = document.getElementById('cfg-saved');
   if (msg) { msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 2000); }

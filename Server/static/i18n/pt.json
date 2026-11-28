@@ -39,6 +39,8 @@
     "modsDir": "Pasta de mods",
     "autoDeriveFromData": "(vazio = derivado automaticamente do caminho dos dados)",
     "serverRestartHint": "⚠ Porta e host requerem reinicialização do servidor.",
+    "history": "Registar histórico",
+    "historyHint": "Um instantâneo por hora de jogo, guardado 365 dias de jogo. Aplica-se após reiniciar o servidor.",
     "alertSilosTitle": "Limites de alerta – Silos",
     "alertSilosLabel": "Ponto Quicknav – Silos",
     "alertSilosHint": "Nível de preenchimento do silo",

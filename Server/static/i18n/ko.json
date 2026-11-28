@@ -39,6 +39,8 @@
     "modsDir": "Mod 폴더",
     "autoDeriveFromData": "（빈칸 = 데이터 경로에서 자동 유도）",
     "serverRestartHint": "⚠ 포트와 호스트를 변경하려면 서버를 재시작해야 합니다.",
+    "history": "기록 저장",
+    "historyHint": "게임 시간 1시간마다 스냅샷 1개, 게임 일수 365일 보관. 서버 재시작 후 적용됩니다.",
     "alertSilosTitle": "알림 임계값 – 창고",
     "alertSilosLabel": "Quicknav 지점 – 창고",
     "alertSilosHint": "창고 충전 수준",

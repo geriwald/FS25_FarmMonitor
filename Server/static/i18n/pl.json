@@ -39,6 +39,8 @@
     "modsDir": "Folder modów",
     "autoDeriveFromData": "(puste = automatyczne wyprowadzenie ze ścieżki danych)",
     "serverRestartHint": "⚠ Port i host wymagają restartu serwera.",
+    "history": "Zapisuj historię",
+    "historyHint": "Jedna migawka na godzinę gry, przechowywana 365 dni gry. Działa po ponownym uruchomieniu serwera.",
     "alertSilosTitle": "Progi alertów – Silosy",
     "alertSilosLabel": "Punkt Quicknav – Silosy",
     "alertSilosHint": "Poziom napełnienia silosu",

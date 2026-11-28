@@ -39,6 +39,8 @@
     "modsDir": "Carpeta de mods",
     "autoDeriveFromData": "(vacío = derivar automáticamente de la ruta de datos)",
     "serverRestartHint": "⚠ Puerto y host requieren reiniciar el servidor.",
+    "history": "Registrar historial",
+    "historyHint": "Una instantánea por hora de juego, conservada 365 días de juego. Se aplica tras reiniciar el servidor.",
     "alertSilosTitle": "Umbrales de alerta – Silos",
     "alertSilosLabel": "Punto Quicknav – Silos",
     "alertSilosHint": "Nivel de llenado del silo",

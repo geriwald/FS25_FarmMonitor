@@ -39,6 +39,8 @@
     "modsDir": "Modsmap",
     "autoDeriveFromData": "(leeg = automatisch afgeleid van gegevenspad)",
     "serverRestartHint": "⚠ Poort en host vereisen herstart van de server.",
+    "history": "Geschiedenis opnemen",
+    "historyHint": "Eén momentopname per speluur, 365 speldagen bewaard. Werkt na een herstart van de server.",
     "alertSilosTitle": "Waarschuwingsdrempels – Silo's",
     "alertSilosLabel": "Quicknav-punt – Silo's",
     "alertSilosHint": "Vulniveau van de silo",

@@ -39,6 +39,8 @@
     "modsDir": "Modok mappája",
     "autoDeriveFromData": "(üres = automatikusan levezetett az adatútvonalból)",
     "serverRestartHint": "⚠ A port és a hoszt szerver-újraindítást igényel.",
+    "history": "Előzmények rögzítése",
+    "historyHint": "Játékóránként egy pillanatkép, 365 játéknapig megőrizve. A szerver újraindítása után lép életbe.",
     "alertSilosTitle": "Riasztási küszöbök – Silók",
     "alertSilosLabel": "Quicknav pont – Silók",
     "alertSilosHint": "A siló töltöttségi szintje",

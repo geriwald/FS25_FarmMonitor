@@ -39,6 +39,8 @@
     "modsDir": "Mod 文件夹",
     "autoDeriveFromData": "（空白 = 从数据路径自动推导）",
     "serverRestartHint": "⚠ 端口和主机需要重启服务器。",
+    "history": "记录历史",
+    "historyHint": "每游戏小时保存一次快照，保留365个游戏日。重启服务器后生效。",
     "alertSilosTitle": "提醒阈值 – 仓库",
     "alertSilosLabel": "Quicknav 点 – 仓库",
     "alertSilosHint": "仓库填充量",
