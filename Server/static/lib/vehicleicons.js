@@ -234,7 +234,20 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, inkOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  // A colour as text on a dark background: unchanged when it already reads at
+  // 4.5:1 (WCAG AA), else mixed with white just enough to get there.
+  function readableOn(color, bg) {
+    const ratio = c => (Math.max(luminance(c), luminance(bg)) + 0.05) / (Math.min(luminance(c), luminance(bg)) + 0.05);
+    if (ratio(color) >= 4.5) return color;
+    const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+    for (let t = 0.05; t <= 1; t += 0.05) {
+      const out = '#' + rgb.map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
+      if (ratio(out) >= 4.5) return out;
+    }
+    return '#ffffff';
+  }
+
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, inkOn, luminance, readableOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);

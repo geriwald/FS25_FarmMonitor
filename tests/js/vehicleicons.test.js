@@ -329,3 +329,21 @@ test('player names: plain text with a dark halo, no coloured box', () => {
   assert.match(block, /setAttribute\('paint-order', 'stroke'\)/);
   assert.match(block, /setAttribute\('stroke', '#0b0f0b'\)/);
 });
+
+// A player's name takes its farm colour, lightened just enough to read on the dark halo.
+test('readableOn keeps a light colour and lightens a dark one to 4.5:1 on the halo', () => {
+  const ratio = (a, b) => { const [x, y] = [V.luminance(a), V.luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  assert.equal(V.readableOn('#fbbf24', '#0b0f0b'), '#fbbf24', 'already readable: unchanged');
+  for (const c of ['#1d4ed8', '#7c3aed', '#000000', '#334155']) {
+    const out = V.readableOn(c, '#0b0f0b');
+    assert.match(out, /^#[0-9a-f]{6}$/);
+    assert.ok(ratio(out, '#0b0f0b') >= 4.5, `${c} → ${out}`);
+    assert.ok(ratio(out, '#0b0f0b') < 7, `${c} → ${out} stays close to its colour`);
+  }
+});
+
+test('the player name on the map is drawn in its farm colour, made readable', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(html, /txt\.setAttribute\('fill', VehicleIcons\.readableOn\(color, '#0b0f0b'\)\);/);
+  assert.match(html, /txt\.setAttribute\('stroke', '#0b0f0b'\);/);
+});
