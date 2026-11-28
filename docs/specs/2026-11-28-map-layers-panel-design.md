@@ -18,8 +18,8 @@ The Map view mixes fixed content (the raster background, an exclusive "Fields | 
    - `labelKey`: the i18n key of its name; `legend(t)`: optional compact legend HTML, folded by default.
    - `opacity`: true when the panel offers an opacity slider.
    - `render(g, data, ctx)`: draws into its own `<g>`; `ctx` gives `toMap`, `terrainSize` and the other layers' state.
-   A layer can also declare `parent` (a sub-layer, such as Pens under Buildings), shown indented and only effective when the parent is on.
-4. **Fixed stacking order**, by rank: background 0 < soil layers 10 < PF 20 < farmlands 30 < fields 40 (worked-ground outlines 41) < buildings 50 (pens 51, fences 52) < AI roads 60 < vehicle footprints 65 < vehicles 70 < points of interest 80.
+   A layer can also declare `parent` (a sub-layer, such as Pens under Buildings), shown indented and only effective when the parent is on. A sub-layer may have no `render` of its own: it is then an option its parent reads from `ctx`, as "Real size" (`vehicles-footprint`, on by default) under Vehicles, which draws each vehicle's footprint inside its own pin, sharing its movement and heading, instead of the icon at high zoom.
+4. **Fixed stacking order**, by rank: background 0 < soil layers 10 < PF 20 < farmlands 30 < fields 40 (worked-ground outlines 41) < buildings 50 (pens 51, fences 52) < AI roads 60 < vehicles 70 < points of interest 80.
 5. **Defaults:** background, fields, buildings (with pens and fences), vehicles and points of interest on; everything else off.
 6. **Saved state.** One `localStorage` entry, `fm_mapLayers`: `{ "<id>": { "on": bool, "opacity": number } }`. A layer missing from it takes its default, an unknown id is ignored, and a broken entry falls back to the defaults. Older per-layer keys (`fm_buildingsLayer`) are not migrated.
 7. **PF clipping follows the layers.** The Precision Farming layers are clipped to the fields when the Fields layer is on, and to the player's farmlands otherwise (`MapLayers.pfClipTarget(state)`).
@@ -27,7 +27,7 @@ The Map view mixes fixed content (the raster background, an exclusive "Fields | 
 
 ## Branches and dependencies
 
-The registry and the panel live on `feat/map-layers-panel`, started from `upstream/main`, with the layers upstream already has: background, fields, vehicles, points of interest and soil layers. The Precision Farming, farmland and worked-ground layers register from `feat/map-pf-layers` (Docs), buildings, pens and fences from `feat/map-buildings`, AI roads from `feat/map-ai-roads`, and footprints from the Vehicles session's branch. A future upstream PR of the panel goes before those, which then only add their `register` call.
+The registry and the panel live on `feat/map-layers-panel`, started from `upstream/main`, with the layers upstream already has: background, fields, vehicles, points of interest and soil layers. The Precision Farming, farmland and worked-ground layers register from `feat/map-pf-layers` (Docs), buildings, pens and fences from `feat/map-buildings`, AI roads from `feat/map-ai-roads`, and the "Real size" option of the Vehicles layer from `feat/vehicle-footprints`. A future upstream PR of the panel goes before those, which then only add their `register` call.
 
 ## Test oracles (node, `tests/js/maplayers.test.js`)
 
@@ -48,4 +48,4 @@ The registry and the panel live on `feat/map-layers-panel`, started from `upstre
 
 ## Out of scope
 
-New layers themselves (AI roads, footprints), per-savegame layer state, and layer reordering by the player.
+New layers themselves (AI roads, vehicle footprints), per-savegame layer state, and layer reordering by the player.
