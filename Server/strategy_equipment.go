@@ -8,7 +8,9 @@ package main
 // their crops one by one (beet, potato, sugarcane).
 
 import (
+	"bytes"
 	"encoding/xml"
+	"io"
 	"strings"
 )
 
@@ -18,24 +20,35 @@ var (
 	harvestCategories = map[string]bool{"GRAINHEADER": true, "MAIZEHEADER": true, "MAIZECUTTER": true, "DIRECTCUTTER": true, "TOPLIFTINGHARVESTER": true, "COMBINE_MOWER": true}
 )
 
-// parseFruitCategories maps each crop to its categories, in file order.
+// parseFruitCategories maps each crop to its categories, in file order. The
+// <fruitTypeCategory> elements are read wherever they are: in
+// maps_fruitTypes.xml they sit in <fruitTypeCategories> next to <fruitTypes>.
 func parseFruitCategories(raw []byte) (map[string][]string, error) {
-	var doc struct {
-		Categories []struct {
+	out := map[string][]string{}
+	dec := xml.NewDecoder(bytes.NewReader(raw))
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			return out, nil
+		}
+		if err != nil {
+			return out, err
+		}
+		se, ok := tok.(xml.StartElement)
+		if !ok || se.Name.Local != "fruitTypeCategory" {
+			continue
+		}
+		var c struct {
 			Name   string `xml:"name,attr"`
 			Fruits string `xml:",chardata"`
-		} `xml:"fruitTypes>fruitTypeCategories>fruitTypeCategory"`
-	}
-	if err := xml.Unmarshal(raw, &doc); err != nil {
-		return nil, err
-	}
-	out := map[string][]string{}
-	for _, c := range doc.Categories {
+		}
+		if err := dec.DecodeElement(&c, &se); err != nil {
+			return out, err
+		}
 		for _, f := range strings.Fields(c.Fruits) {
 			out[f] = append(out[f], c.Name)
 		}
 	}
-	return out, nil
 }
 
 type strategyTool struct {
