@@ -2744,11 +2744,13 @@
   .contracts-lease { font-size: 11px; color: #f59e0b; margin-left: 6px; }
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
   /* One screen-pixel-ish outline at any zoom (--map-zoom comes from applyMapTransform). */
-  #layer-buildings polygon { fill-opacity: 0.35; stroke-opacity: 0.9; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
+  #layer-buildings path.building-body { fill-opacity: 0.85; stroke-opacity: 0.95; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
+  #layer-buildings path.building-yards { fill: none; stroke-opacity: 0.6; stroke-width: calc(0.5px / var(--map-zoom, 1)); stroke-dasharray: calc(2px / var(--map-zoom, 1)) calc(2px / var(--map-zoom, 1)); }
+  #layer-buildings:not(.show-yards) path.building-yards { display: none; }
   /* Animal pens in their building's colour, decorative fences in quiet grey. */
   #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; stroke-width: calc(1px / var(--map-zoom, 1)); }
   #layer-buildings path.deco-fence { fill: none; stroke: rgba(203,213,225,0.45); stroke-width: calc(0.6px / var(--map-zoom, 1)); }
-  #layer-buildings .building-fallback polygon { fill-opacity: 0.15; stroke-dasharray: 1.5,1.5; }
+  #layer-buildings .building-fallback path.building-body { fill-opacity: 0.3; stroke-dasharray: 1.5,1.5; }
   .layer-toggle {
     display: flex;
     align-items: center;
@@ -7269,11 +7271,24 @@ function renderBuildings(data, terrainSize) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('building', `building-${owner}`);
     if (!(b.areas || []).length) g.classList.add('building-fallback');
-    for (const pts of Buildings.shapes(b, toMap)) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      el.setAttribute('points', pts);
-      el.setAttribute('fill', color);
+    // Yards first, so the building is drawn over them; the merged body is
+    // filled in the neutral building colour and outlined in the owner's.
+    const yards = Buildings.yardsPath(b, toMap);
+    if (yards) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', yards);
       el.setAttribute('stroke', color);
+      el.classList.add('building-yards');
+      g.appendChild(el);
+    }
+    const body = Buildings.outlinePath(b, toMap);
+    if (body) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', body);
+      el.setAttribute('fill', Buildings.BUILDING_FILL);
+      el.setAttribute('fill-rule', 'evenodd');
+      el.setAttribute('stroke', color);
+      el.classList.add('building-body');
       g.appendChild(el);
     }
     if (b.fence?.length) {

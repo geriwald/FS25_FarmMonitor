@@ -10,47 +10,78 @@ test('ownerOf tells the player, the map and other farms apart', () => {
   assert.equal(B.ownerOf({ farmId: 3 }, 1), 'other');
 });
 
-test('each owner has its colour', () => {
-  assert.equal(B.OWNER_COLORS.own, '#4ade80');
-  assert.equal(B.OWNER_COLORS.other, '#f59e0b');
-  assert.equal(B.OWNER_COLORS.map, '#94a3b8');
+test('owner colours come from the shared ownership palette; the fill is neutral', () => {
+  const { OWNERSHIP_COLORS } = require('../../Server/static/lib/ownership.js');
+  assert.equal(B.OWNER_COLORS.own, OWNERSHIP_COLORS.own);
+  assert.equal(B.OWNER_COLORS.other, OWNERSHIP_COLORS.other);
+  assert.equal(B.OWNER_COLORS.map, OWNERSHIP_COLORS.map);
+  assert.ok(!/4ade80/i.test(Object.values(B.OWNER_COLORS).join()), 'green is kept for fields');
+  assert.equal(B.BUILDING_FILL, '#8a7a66');
 });
 
-test('shapes draws one convex hull per building, in map coordinates', () => {
+const quad = (x0, z0, x1, z1) => [x0, z0, x1, z0, x1, z1, x0, z1];
+const ringArea = ring => { let a = 0; for (let i = 0; i < ring.length; i += 2) { const j = (i + 2) % ring.length; a += ring[i] * ring[j + 1] - ring[j] * ring[i + 1]; } return Math.abs(a) / 2; };
+
+test('unionOutline merges overlapping quads into their real outline, not a hull', () => {
+  const rings = B.unionOutline([quad(0, 0, 20, 10), quad(0, 0, 10, 30)]);
+  assert.equal(rings.length, 1);
+  const a = ringArea(rings[0]);
+  assert.ok(Math.abs(a - 400) < 8, `L-shaped area ${a}; a convex hull would be about 500`);
+});
+
+test('unionOutline keeps separate bodies apart and a courtyard as a hole', () => {
+  assert.equal(B.unionOutline([quad(0, 0, 10, 10), quad(30, 0, 40, 10)]).length, 2);
+  const court = B.unionOutline([quad(0, 0, 30, 5), quad(0, 25, 30, 30), quad(0, 0, 5, 30), quad(25, 0, 30, 30)]);
+  assert.equal(court.length, 2, 'outer outline + courtyard hole');
+});
+
+test('unionOutline simplifies a rotated rectangle to a few corners', () => {
+  const c = Math.cos(0.5), s = Math.sin(0.5);
+  const rot = (x, z) => [x * c - z * s, x * s + z * c];
+  const rings = B.unionOutline([[...rot(0, 0), ...rot(30, 0), ...rot(30, 12), ...rot(0, 12)]]);
+  assert.equal(rings.length, 1);
+  assert.ok(rings[0].length / 2 <= 8, `${rings[0].length / 2} corners`);
+  assert.ok(Math.abs(ringArea(rings[0]) - 360) < 15);
+  assert.deepEqual(B.unionOutline([]), []);
+});
+
+test('a round silo made of radial quads draws as one filled disc', () => {
+  const rim = k => [10 * Math.cos(k * Math.PI / 4), 10 * Math.sin(k * Math.PI / 4)];
+  const quads = [];
+  for (let k = 0; k < 8; k++) quads.push([0, 0, ...rim(k), ...rim(k + 1), 0, 0]);
+  const rings = B.unionOutline(quads);
+  assert.equal(rings.length, 1, 'one outline, no star and no hole');
+});
+
+// Oracle (cow barn GEA): two covered bodies side by side under one roof line
+// plus a canopy from a paint area; the merged outline must contain both bodies.
+test('the cow barn oracle: the merged outline contains both main bodies', () => {
+  const bodies = [quad(0, 0, 70, 30), quad(0, 34, 70, 64)];
+  const canopy = quad(70, 0, 76, 64);
+  const rings = B.unionOutline([...bodies, canopy]);
+  const inside = (ring, x, z) => { let ins = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < (ring[j] - ring[i]) * (z - ring[i + 1]) / (ring[j + 1] - ring[i + 1]) + ring[i]) ins = !ins; } return ins; };
+  const covered = (x, z) => rings.filter(r => inside(r, x, z)).length % 2 === 1;
+  for (const [x, z] of [[35, 15], [35, 49], [2, 2], [68, 62]]) assert.ok(covered(x, z), `point ${x},${z} of a body is inside`);
+  assert.ok(!covered(35, 32), 'the gap between the two bodies stays open');
+});
+
+test('outlinePath draws the merged outline as one even-odd path in map coordinates', () => {
   const toMap = (x, z) => ({ x: x / 2, y: z / 2 });
-  const shapes = B.shapes({ areas: [[0, 0, 10, 0, 10, 4, 0, 4], [20, 20, 22, 20, 22, 22, 20, 22]] }, toMap);
-  assert.equal(shapes.length, 1);
-  assert.equal(shapes[0], '0.0,0.0 5.0,0.0 11.0,10.0 11.0,11.0 10.0,11.0 0.0,2.0');
-});
-
-test('convexHull turns an L of two quads into its outline', () => {
-  // A 10x2 bar and a 2x8 bar sharing the corner (0,0).
-  const hull = B.convexHull([[0, 0], [10, 0], [10, 2], [0, 2], [0, 0], [2, 0], [2, 8], [0, 8]]);
-  assert.deepEqual(hull, [[0, 0], [10, 0], [10, 2], [2, 8], [0, 8]]);
-});
-
-test('convexHull turns a round silo made of radial quads into one octagon', () => {
-  // Eight thin quads from the centre to the rim: drawn one by one they make a star.
-  const rim = k => [Math.round(10 * Math.cos(k * Math.PI / 4) * 1000) / 1000, Math.round(10 * Math.sin(k * Math.PI / 4) * 1000) / 1000];
-  const pts = [];
-  for (let k = 0; k < 8; k++) pts.push([0, 0], rim(k), rim(k + 1), [0, 0]);
-  const hull = B.convexHull(pts);
-  assert.equal(hull.length, 8);
-  assert.ok(!hull.some(([x, z]) => x === 0 && z === 0), 'the centre is not on the outline');
-});
-
-test('convexHull of identical quads is that quad, and degenerate input is safe', () => {
-  const q = [[0, 0], [4, 0], [4, 3], [0, 3]];
-  assert.deepEqual(B.convexHull([...q, ...q, ...q]), q);
-  assert.deepEqual(B.convexHull([[1, 1]]), [[1, 1]]);
-  assert.deepEqual(B.convexHull([]), []);
+  const d = B.outlinePath({ areas: [quad(0, 0, 20, 10)] }, toMap);
+  assert.match(d, /^M[\d.]+,[\d.]+(L[\d.]+,[\d.]+){3}Z$/);
 });
 
 test('a building without areas gets a fallback square around its position', () => {
   const toMap = (x, z) => ({ x, y: z });
-  assert.deepEqual(B.shapes({ areas: [], x: 100, z: 50 }, toMap, 4),
-    ['96.0,46.0 104.0,46.0 104.0,54.0 96.0,54.0']);
-  assert.deepEqual(B.shapes({ areas: [] }, toMap), []);
+  assert.equal(B.outlinePath({ areas: [], x: 100, z: 50 }, toMap, 4), 'M96.0,46.0L104.0,46.0L104.0,54.0L96.0,54.0Z');
+  assert.equal(B.outlinePath({ areas: [] }, toMap), '');
+});
+
+test('yardsPath draws the yards, merged, or nothing', () => {
+  const toMap = (x, z) => ({ x, y: z });
+  assert.match(B.yardsPath({ yards: [quad(0, 0, 10, 10), quad(5, 0, 15, 10)] }, toMap), /^M.*Z$/);
+  assert.equal(B.yardsPath({ yards: [] }, toMap), '');
+  assert.equal(B.yardsPath({}, toMap), '');
 });
 
 test('tooltip names the building and its owner, and flags a missing footprint', () => {
@@ -70,9 +101,12 @@ test('signature changes only when the drawn content changes', () => {
 
 test('building outlines stay thin at every map zoom', () => {
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
-  const m = html.match(/#layer-buildings polygon \{([^}]*)\}/);
-  assert.ok(m, '#layer-buildings polygon rule not found');
+  const m = html.match(/#layer-buildings path\.building-body \{([^}]*)\}/);
+  assert.ok(m, '#layer-buildings path.building-body rule not found');
   assert.match(m[1], /stroke-width:\s*calc\(\s*0\.8px\s*\/\s*var\(--map-zoom, 1\)\s*\)/);
+  const y = html.match(/#layer-buildings path\.building-yards \{([^}]*)\}/);
+  assert.ok(y && /calc\(\s*0\.5px/.test(y[1]), 'yards are drawn with a thinner line');
+  assert.match(html, /#layer-buildings:not\(\.show-yards\) path\.building-yards \{ display: none; \}/, 'yards are off by default');
 });
 
 test('fencePath draws segments as one SVG path in map coordinates', () => {

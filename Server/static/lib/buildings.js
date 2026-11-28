@@ -2,7 +2,12 @@
 // (spec: docs/specs/2026-11-28-map-buildings-design.md). Pure functions,
 // unit-tested with node (tests/js/) and loaded as-is by the dashboard.
 (function (root) {
-  const OWNER_COLORS = { own: '#4ade80', other: '#f59e0b', map: '#94a3b8' };
+  // Owner colours come from the shared ownership palette (green is kept for
+  // fields); every building has the same neutral warm grey-brown fill.
+  const { OWNERSHIP_COLORS } = typeof module !== 'undefined' && module.exports
+    ? require('./ownership.js') : root.Ownership;
+  const OWNER_COLORS = { own: OWNERSHIP_COLORS.own, other: OWNERSHIP_COLORS.other, map: OWNERSHIP_COLORS.map };
+  const BUILDING_FILL = '#8a7a66';
 
   // Farm 0 owns the map's own buildings (preplaced selling points, plants…).
   function ownerOf(building, playerFarmId) {
@@ -13,39 +18,133 @@
 
   const pt = p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 
-  // Convex hull of [x, z] points (monotone chain), without duplicate or
-  // collinear points, starting from the lowest x then z.
-  function convexHull(points) {
-    const pts = [...new Map(points.map(p => [`${p[0]},${p[1]}`, p])).values()]
-      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    if (pts.length < 3) return pts;
-    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-    const half = list => {
-      const out = [];
-      for (const p of list) {
-        while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
-        out.push(p);
+  // Union of footprint quads [x1, z1, …, x4, z4] into outlines: rasterise at
+  // `cell` metres, trace the boundary of the covered cells (holes included),
+  // simplify with Douglas-Peucker. Returns flat world rings [x, z, …].
+  function insideQuad(q, x, z) {
+    let sign = 0;
+    for (let i = 0; i < 8; i += 2) {
+      const j = (i + 2) % 8;
+      const c = (q[j] - q[i]) * (z - q[i + 1]) - (q[j + 1] - q[i + 1]) * (x - q[i]);
+      if (c !== 0) {
+        if (sign === 0) sign = Math.sign(c);
+        else if (Math.sign(c) !== sign) return false;
       }
-      out.pop();
-      return out;
-    };
-    return [...half(pts), ...half([...pts].reverse())];
+    }
+    return true;
   }
 
-  // One SVG points string per building: the convex hull of all its footprint
-  // quads, so overlapping clear/level areas and the radial quads of a round
-  // silo draw as one outline. A building without areas gets a square of
-  // 2*half metres around its position, if it has one.
-  function shapes(building, toMap, half = 5) {
-    const areas = building.areas || [];
-    if (areas.length > 0) {
-      const corners = areas.flatMap(q => [0, 2, 4, 6].map(i => [q[i], q[i + 1]]));
-      return [convexHull(corners).map(([x, z]) => pt(toMap(x, z))).join(' ')];
+  function simplify(points, tol) { // open polyline [[x, z], …], keeps ends
+    if (points.length < 3) return points;
+    const [ax, az] = points[0], [bx, bz] = points[points.length - 1];
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz) || 1;
+    let best = -1, at = 0;
+    for (let i = 1; i < points.length - 1; i++) {
+      const d = Math.abs(dz * points[i][0] - dx * points[i][1] + bx * az - bz * ax) / len;
+      if (d > best) { best = d; at = i; }
     }
-    if (building.x == null || building.z == null) return [];
+    if (best <= tol) return [points[0], points[points.length - 1]];
+    const left = simplify(points.slice(0, at + 1), tol);
+    return [...left.slice(0, -1), ...simplify(points.slice(at), tol)];
+  }
+
+  function simplifyRing(ring, tol) {
+    // Split the closed ring at its farthest point from the first one.
+    const n = ring.length;
+    let far = 0, best = -1;
+    for (let i = 1; i < n; i++) {
+      const d = Math.hypot(ring[i][0] - ring[0][0], ring[i][1] - ring[0][1]);
+      if (d > best) { best = d; far = i; }
+    }
+    const a = simplify(ring.slice(0, far + 1), tol);
+    const b = simplify([...ring.slice(far), ring[0]], tol);
+    return [...a.slice(0, -1), ...b.slice(0, -1)];
+  }
+
+  function unionOutline(quads, { cell = 0.25, tolerance = 0.35 } = {}) {
+    if (!quads || !quads.length) return [];
+    let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+    for (const q of quads) for (let i = 0; i < 8; i += 2) {
+      minX = Math.min(minX, q[i]); maxX = Math.max(maxX, q[i]);
+      minZ = Math.min(minZ, q[i + 1]); maxZ = Math.max(maxZ, q[i + 1]);
+    }
+    const nx = Math.ceil((maxX - minX) / cell) + 2, nz = Math.ceil((maxZ - minZ) / cell) + 2;
+    const x0 = minX - cell, z0 = minZ - cell;
+    const grid = new Uint8Array(nx * nz);
+    for (const q of quads) {
+      let qx0 = Infinity, qx1 = -Infinity, qz0 = Infinity, qz1 = -Infinity;
+      for (let i = 0; i < 8; i += 2) { qx0 = Math.min(qx0, q[i]); qx1 = Math.max(qx1, q[i]); qz0 = Math.min(qz0, q[i + 1]); qz1 = Math.max(qz1, q[i + 1]); }
+      const i0 = Math.max(0, Math.floor((qx0 - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((qx1 - x0) / cell));
+      const k0 = Math.max(0, Math.floor((qz0 - z0) / cell)), k1 = Math.min(nz - 1, Math.ceil((qz1 - z0) / cell));
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
+        if (!grid[k * nx + i] && insideQuad(q, x0 + (i + 0.5) * cell, z0 + (k + 0.5) * cell)) grid[k * nx + i] = 1;
+      }
+    }
+    const on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && grid[k * nx + i] === 1;
+    // Directed boundary edges between grid corners, filled cell on the left.
+    const out = new Map(); // "i,k" -> [[i2, k2], …]
+    const add = (a, b) => { const key = a.join(','); (out.get(key) || out.set(key, []).get(key)).push(b); };
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
+      if (!on(i, k)) continue;
+      if (!on(i, k - 1)) add([i + 1, k], [i, k]);
+      if (!on(i, k + 1)) add([i, k + 1], [i + 1, k + 1]);
+      if (!on(i - 1, k)) add([i, k], [i, k + 1]);
+      if (!on(i + 1, k)) add([i + 1, k + 1], [i + 1, k]);
+    }
+    const rings = [];
+    for (const [startKey] of out) {
+      while (out.get(startKey)?.length) {
+        const pts = [];
+        let cur = startKey.split(',').map(Number), prev = null;
+        for (;;) {
+          const key = cur.join(',');
+          const nexts = out.get(key);
+          if (!nexts || !nexts.length) break;
+          // At a corner shared by two diagonal cells, take the sharpest left turn.
+          let pick = 0;
+          if (nexts.length > 1 && prev) {
+            const din = [cur[0] - prev[0], cur[1] - prev[1]];
+            pick = nexts.findIndex(n => (din[0] * (n[1] - cur[1]) - din[1] * (n[0] - cur[0])) < 0);
+            if (pick < 0) pick = 0;
+          }
+          const next = nexts.splice(pick, 1)[0];
+          pts.push([x0 + cur[0] * cell, z0 + cur[1] * cell]);
+          prev = cur; cur = next;
+          if (cur.join(',') === startKey && !(out.get(startKey) || []).length) break;
+          if (cur.join(',') === startKey) break;
+        }
+        if (pts.length >= 4) {
+          const simple = simplifyRing(pts, tolerance);
+          if (simple.length >= 3) rings.push(simple.flatMap(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]));
+        }
+      }
+    }
+    return rings;
+  }
+
+
+  function ringsPath(rings, toMap) {
+    return rings.map(r => {
+      let d = '';
+      for (let i = 0; i < r.length; i += 2) d += `${i ? 'L' : 'M'}${pt(toMap(r[i], r[i + 1]))}`;
+      return d + 'Z';
+    }).join('');
+  }
+
+  // The merged footprint of a building as one even-odd SVG path. A building
+  // without areas gets a square of 2*half metres around its position.
+  function outlinePath(building, toMap, half = 5) {
+    const areas = building.areas || [];
+    if (areas.length > 0) return ringsPath(unionOutline(areas), toMap);
+    if (building.x == null || building.z == null) return '';
     const { x, z } = building;
-    return [[[x - half, z - half], [x + half, z - half], [x + half, z + half], [x - half, z + half]]
-      .map(([cx, cz]) => pt(toMap(cx, cz))).join(' ')];
+    return ringsPath([[x - half, z - half, x + half, z - half, x + half, z + half, x - half, z + half]], toMap);
+  }
+
+  // The yards (material stores, levelled ground) around a building, merged.
+  function yardsPath(building, toMap) {
+    const yards = building.yards || [];
+    return yards.length ? ringsPath(unionOutline(yards), toMap) : '';
   }
 
   // Fence segments [x1, z1, x2, z2] as one SVG path ("M x,y L x,y" per segment).
@@ -64,11 +163,11 @@
   function signature(data) {
     if (!data) return '';
     return `${data.playerFarmId}|` + (data.buildings || [])
-      .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${b.x},${b.z}:${JSON.stringify(b.fence || null)}`).join('|')
+      .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${JSON.stringify(b.yards || null)}:${b.x},${b.z}:${JSON.stringify(b.fence || null)}`).join('|')
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { OWNER_COLORS, ownerOf, convexHull, shapes, fencePath, tooltip, signature };
+  const api = { OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, outlinePath, yardsPath, fencePath, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);
