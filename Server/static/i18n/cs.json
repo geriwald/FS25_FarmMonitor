@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH pod {{v}}",
+      "limeFrom": "od {{l}} l/ha",
+      "nitrogenBelow": "pod {{kg}} kg N/ha",
+      "nNeedFrom": "od {{kg}} kg N/ha"
+    },
     "iconSize": "Velikost",
     "pfSection": "Precision Farming",
     "pfAsOf": "stav k poslednímu uložení, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Chybí hnojivo",
     "soilSprayTip": "napůl hnojené → bez hnojiva",
     "soilLime": "Chybí vápno",
-    "soilLimeTip": "málo vápna → bez vápna",
+    "soilLimeTip": "neúplně vápněno → málo vápna → bez vápna",
     "soilMulch": "Chybí mulč",
     "soilRoller": "Potřebný válec",
     "sellingStation": "Prodejní místo",

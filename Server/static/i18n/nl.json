@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH onder {{v}}",
+      "limeFrom": "vanaf {{l}} l/ha",
+      "nitrogenBelow": "onder {{kg}} kg N/ha",
+      "nNeedFrom": "vanaf {{kg}} kg N/ha"
+    },
     "iconSize": "Grootte",
     "pfSection": "Precision Farming",
     "pfAsOf": "per laatste opslag, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Bemesting ontbreekt",
     "soilSprayTip": "half bemest → geen bemesting",
     "soilLime": "Kalk ontbreekt",
-    "soilLimeTip": "weinig kalk → geen kalk",
+    "soilLimeTip": "niet volledig gekalkt → weinig kalk → geen kalk",
     "soilMulch": "Mulch ontbreekt",
     "soilRoller": "Rol vereist",
     "sellingStation": "Verkooppunt",

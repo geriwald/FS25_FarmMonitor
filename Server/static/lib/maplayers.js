@@ -117,7 +117,7 @@
   }
 
   // Order of the groups in the layer panel (spec map-layers-panel, decision 13).
-  const GROUP_ORDER = ['land', 'icons', 'soil', 'pf', 'buildings', 'transport'];
+  const GROUP_ORDER = ['land', 'soil', 'pf', 'icons', 'buildings', 'transport'];
 
   // UI state of the map (localStorage fm_mapUi): whether the legend card is
   // collapsed. Bad values fall back.

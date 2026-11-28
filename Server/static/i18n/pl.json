@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH poniżej {{v}}",
+      "limeFrom": "od {{l}} l/ha",
+      "nitrogenBelow": "poniżej {{kg}} kg N/ha",
+      "nNeedFrom": "od {{kg}} kg N/ha"
+    },
     "iconSize": "Rozmiar",
     "pfSection": "Precision Farming",
     "pfAsOf": "według ostatniego zapisu, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Brak nawozu",
     "soilSprayTip": "w połowie nawożone → brak nawozu",
     "soilLime": "Brak wapna",
-    "soilLimeTip": "mało wapna → brak wapna",
+    "soilLimeTip": "niepełne wapnowanie → mało wapna → brak wapna",
     "soilMulch": "Brak mulczu",
     "soilRoller": "Potrzebny wałek",
     "sellingStation": "Punkt sprzedaży",

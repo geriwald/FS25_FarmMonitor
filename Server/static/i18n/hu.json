@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH {{v}} alatt",
+      "limeFrom": "{{l}} l/ha-tól",
+      "nitrogenBelow": "{{kg}} kg N/ha alatt",
+      "nNeedFrom": "{{kg}} kg N/ha-tól"
+    },
     "iconSize": "Méret",
     "pfSection": "Precision Farming",
     "pfAsOf": "az utolsó mentés szerint, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Hiányzó műtrágya",
     "soilSprayTip": "félig trágyázott → nincs műtrágya",
     "soilLime": "Hiányzó mész",
-    "soilLimeTip": "kevés mész → nincs mész",
+    "soilLimeTip": "nem teljesen meszezett → kevés mész → nincs mész",
     "soilMulch": "Hiányzó mulcs",
     "soilRoller": "Henger szükséges",
     "sellingStation": "Eladási pont",

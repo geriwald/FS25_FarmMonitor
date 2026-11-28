@@ -77,7 +77,7 @@ test('the card reads legendCard: groups as headings, one line per layer', () => 
   assert.match(card, /mapLayers\.legendCard\(_mapLayerStateNow\(\)\)/);
   assert.match(card, /available/);
   assert.match(card, /<h4>\$\{t\('map\.group\.' \+ g\.id\)\}<\/h4>/);
-  assert.match(card, /\.legend\(\)\.map\(\(\[sym, label\]\) => `<div class="legend-item">\$\{sym\}<span>\$\{label\}<\/span><\/div>`\)/);
+  assert.match(card, /_legendLinesHtml\(item\.legend\(\)\)/);
   assert.doesNotMatch(card, /ls-label|ls-item/, 'no layer title above its lines');
   assert.match(card, /map\.legendNothing/);
   assert.match(html, /\.mlc-body h4 \{[^}]*text-transform: uppercase;/);
@@ -91,12 +91,12 @@ test('every legend returns [symbol, name] lines; the name is its layer name or a
     if (!legend) continue;
     assert.doesNotMatch(legend, /legend-item|<div/, 'lines, not markup: ' + block.slice(0, 60));
     for (const [, key] of legend.matchAll(/t\('([\w.]+)'/g))
-      assert.ok(/^map\.(legendItem|owner|vehicles\.family)/.test(key), `legend text ${key} in ${block.slice(0, 60)}`);
+      assert.ok(/^map\.(legendItem|owner|vehicles\.family|pfLegend|pfUnsampled|legend(Growing|HarvestReady|Preparation|Withered|Empty))/.test(key), `legend text ${key} in ${block.slice(0, 60)}`);
   }
 });
 
 test('Land: Farmland, Field, Original boundaries; no line for the background', () => {
-  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symSquare\(`1px dashed \$\{Ownership\.OWNERSHIP_COLORS\.own\}`, 'transparent'\), t\('map\.legendItem\.farmland'\)\]\]/);
+  assert.match(reg('farmlands'), /t\('map\.legendItem\.farmland'\)\]\]/);
   assert.match(reg('fields'), /t\('map\.legendItem\.workedOutline'\)\]\]/);
   assert.match(reg('field-polygons'), /t\('map\.legendItem\.originalBoundaries'\)\]\]/);
   assert.doesNotMatch(reg('background'), /legend:/);
@@ -118,8 +118,47 @@ test('Icons: the vehicle families, one line per layer, no domain, hitch or playe
   assert.doesNotMatch(reg('player-labels'), /legend:/);
 });
 
-test('Soil and PF: one line per layer, its gradient or swatches and its name once', () => {
-  assert.match(html, /legend: \(\) => \[\[soilLayerSwatch\(name\), _layerName\('soil-' \+ name\)\]\]/);
-  assert.match(html, /legend: \(\) => \[\[_pfSwatch\(name\), _layerName\(name\)\]\]/);
-  assert.match(fn('_pfSwatch'), /_PF_HATCH/, 'the unsampled hatch is the last swatch');
+
+// Géraud via the Lead, 2026-11-29: a layer with several values shows its name
+// as a subtitle, then one line per value; the symbols sit in one column.
+test('the card renders lines and subtitled lists through one line builder', () => {
+  const card = fn('refreshMapLegend');
+  assert.match(card, /_legendLinesHtml\(item\.legend\(\)\)/);
+  const b = fn('_legendLinesHtml');
+  assert.match(b, /<div class="ls-sub">\$\{legend\.sub\}<\/div>/);
+  assert.match(b, /<span class="ls-sym">\$\{sym\}<\/span>/);
+  assert.match(html, /\.ls-sym \{[^}]*width: 26px;[^}]*justify-content: center;/);
+});
+
+test('crop state, soil and PF layers list their values under their name', () => {
+  assert.match(reg('crop-state'), /legend: \(\) => \(\{ sub: _layerName\('crop-state'\), lines: \[/);
+  for (const k of ['legendGrowing', 'legendHarvestReady', 'legendPreparation', 'legendWithered', 'legendEmpty']) assert.match(reg('crop-state'), new RegExp(k));
+  assert.match(html, /legend: \(\) => _soilLegend\(name\),/);
+  assert.match(fn('_soilLegend'), /SOIL_LAYER_BANDS\[name\]/);
+  assert.match(fn('_soilLegend'), /split\('→'\)/);
+  assert.match(html, /legend: \(\) => _pfLegend\(name\),/);
+  const pf = fn('_pfLegend');
+  assert.match(pf, /map\.pfLegend\./);
+  assert.match(pf, /\[_symBar\(_PF_HATCH\), t\('map\.pfUnsampled'\)\]\]/, 'the hatch is the last line');
+});
+
+test('every multi-band soil layer has one label per band in every language', () => {
+  const bands = { weed: 3, stone: 3, spray: 2, lime: 3 };
+  for (const f of require('node:fs').readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const m = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).map;
+    for (const [k, n] of Object.entries(bands)) {
+      const tip = m['soil' + k[0].toUpperCase() + k.slice(1) + 'Tip'];
+      assert.equal(tip.split('→').length, n, `${f} ${k}: ${tip}`);
+    }
+    for (const k of ['phBelow', 'limeFrom', 'nitrogenBelow']) assert.ok(m.pfLegend?.[k], `${f} pfLegend.${k}`);
+  }
+});
+
+test('Land symbols are rectangles in the map style; Buildings a filled block with a dashed pen beside it', () => {
+  assert.match(reg('farmlands'), /_symRect\(`1px dashed /);
+  assert.match(reg('fields'), /_symRect\(`1\.5px solid \$\{LandStyle\.LAND_STYLE\.field\.stroke\}`, LandStyle\.LAND_STYLE\.field\.fill\)/);
+  assert.match(reg('field-polygons'), /_symRect\('1px dashed rgba\(180,180,180,\.8\)', 'transparent'\)/);
+  const b = fn('_symBuilding');
+  assert.match(b, /<rect x="0\.5" y="1\.5" width="11" height="9"[^>]*fill="\$\{Buildings\.BUILDING_FILL\}"/);
+  assert.match(b, /<rect x="11\.5" y="2\.5" width="10" height="7"[^>]*fill="none"[^>]*stroke-dasharray/);
 });

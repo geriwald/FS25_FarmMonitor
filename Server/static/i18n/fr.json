@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH sous {{v}}",
+      "limeFrom": "à partir de {{l}} l/ha",
+      "nitrogenBelow": "sous {{kg}} kg N/ha",
+      "nNeedFrom": "à partir de {{kg}} kg N/ha"
+    },
     "iconSize": "Taille",
     "pfSection": "Precision Farming",
     "pfAsOf": "à la dernière sauvegarde, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Engrais manquant",
     "soilSprayTip": "à moitié fertilisé → pas d’engrais",
     "soilLime": "Chaulage nécessaire",
-    "soilLimeTip": "peu de chaux → pas de chaux",
+    "soilLimeTip": "chaulage incomplet → peu de chaux → pas de chaux",
     "soilMulch": "Broyage nécessaire",
     "soilRoller": "Roulage nécessaire",
     "sellingStation": "Point de vente",

@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH abaixo de {{v}}",
+      "limeFrom": "a partir de {{l}} l/ha",
+      "nitrogenBelow": "abaixo de {{kg}} kg N/ha",
+      "nNeedFrom": "a partir de {{kg}} kg N/ha"
+    },
     "iconSize": "Tamanho",
     "pfSection": "Precision Farming",
     "pfAsOf": "segundo a última gravação, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Adubo faltando",
     "soilSprayTip": "meio adubado → sem adubo",
     "soilLime": "Cal faltando",
-    "soilLimeTip": "pouca cal → sem cal",
+    "soilLimeTip": "calagem incompleta → pouco calcário → sem calcário",
     "soilMulch": "Cobertura morta faltando",
     "soilRoller": "Rolo necessário",
     "sellingStation": "Ponto de venda",

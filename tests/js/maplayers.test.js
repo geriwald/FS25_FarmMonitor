@@ -82,7 +82,7 @@ test('PF layers clip to the fields when Fields is on, else to the farmlands', ()
 });
 
 test('groups follow GROUP_ORDER, unknown groups after them in stacking order', () => {
-  assert.deepEqual(M.GROUP_ORDER, ['land', 'icons', 'soil', 'pf', 'buildings', 'transport']);
+  assert.deepEqual(M.GROUP_ORDER, ['land', 'soil', 'pf', 'icons', 'buildings', 'transport']);
   const groups = sample().groups();
   assert.deepEqual(groups.map(g => g.id), ['land', 'soil', 'buildings', 'transport', 'base', 'vehicles']);
   assert.deepEqual(groups.find(g => g.id === 'buildings').layers.map(l => l.id), ['buildings', 'pens']);
@@ -96,7 +96,7 @@ test('panelOrder orders the panel without touching the stacking order', () => {
   r.register({ id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, labelKey: 'h' });
   assert.deepEqual(r.layers().map(l => l.id), ['soil-weed', 'crop-state', 'hotspots', 'vehicles'], 'stacking unchanged');
   assert.deepEqual(r.groups().map(g => [g.id, g.layers.map(l => l.id)]),
-    [['icons', ['vehicles', 'hotspots']], ['soil', ['crop-state', 'soil-weed']]]);
+    [['soil', ['crop-state', 'soil-weed']], ['icons', ['vehicles', 'hotspots']]]);
 });
 
 test('a changed default reaches the layers the player never touched, not the others', () => {
@@ -208,6 +208,6 @@ test('the legend card lists Ownership first, then the panel groups, layers in pa
   r.registerLegend({ id: 'ownership', order: 29, labelKey: 'o', legend: L, when: ['farmlands', 'buildings'] });
   const card = r.legendCard(r.defaults());
   assert.deepEqual(card.map(g => [g.id, g.items.map(i => i.id)]), [
-    ['ownership', ['ownership']], ['land', ['farmlands', 'fields']], ['icons', ['vehicles']],
-    ['soil', ['crop-state', 'soil-weed']], ['buildings', ['buildings']]]);
+    ['ownership', ['ownership']], ['land', ['farmlands', 'fields']], ['soil', ['crop-state', 'soil-weed']],
+    ['icons', ['vehicles']], ['buildings', ['buildings']]]);
 });

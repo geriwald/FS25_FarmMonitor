@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH {{v}} altında",
+      "limeFrom": "{{l}} l/ha ve üzeri",
+      "nitrogenBelow": "{{kg}} kg N/ha altında",
+      "nNeedFrom": "{{kg}} kg N/ha ve üzeri"
+    },
     "iconSize": "Boyut",
     "pfSection": "Precision Farming",
     "pfAsOf": "son kayda göre, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Gübre eksik",
     "soilSprayTip": "yarı gübrelenmiş → gübre yok",
     "soilLime": "Kireç eksik",
-    "soilLimeTip": "az kireç → kireç yok",
+    "soilLimeTip": "tam kireçlenmemiş → az kireç → kireç yok",
     "soilMulch": "Örtü eksik",
     "soilRoller": "Silindir gerekiyor",
     "sellingStation": "Satış noktası",

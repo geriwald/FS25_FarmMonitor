@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH sub {{v}}",
+      "limeFrom": "de la {{l}} l/ha",
+      "nitrogenBelow": "sub {{kg}} kg N/ha",
+      "nNeedFrom": "de la {{kg}} kg N/ha"
+    },
     "iconSize": "Mărime",
     "pfSection": "Precision Farming",
     "pfAsOf": "conform ultimei salvări, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Îngrășământ lipsă",
     "soilSprayTip": "pe jumătate fertilizat → fără îngrășământ",
     "soilLime": "Var lipsă",
-    "soilLimeTip": "puțin var → fără var",
+    "soilLimeTip": "amendare incompletă → puțin var → fără var",
     "soilMulch": "Mulci lipsă",
     "soilRoller": "Tăvălug necesar",
     "sellingStation": "Punct de vânzare",

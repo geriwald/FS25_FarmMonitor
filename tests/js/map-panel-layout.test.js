@@ -34,12 +34,12 @@ function panel() {
 
 test('Land comes first, with the background, farmlands, fields and original boundaries', () => {
   const groups = panel();
-  assert.deepEqual(groups.map(g => g[0]), ['land', 'icons', 'soil', 'pf', 'buildings', 'transport']);
+  assert.deepEqual(groups.map(g => g[0]), ['land', 'soil', 'pf', 'icons', 'buildings', 'transport']);
   assert.deepEqual(groups[0][1], ['background', 'farmlands', 'fields', 'field-polygons']);
 });
 
 test('Icons, flat and in this order: size, crops, vehicles, vehicle outlines, places, player names', () => {
-  assert.deepEqual(panel()[1][1], ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels']);
+  assert.deepEqual(panel()[3][1], ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels']);
   assert.match(fn('buildMapLayersPanel'), /icons: _iconSizeHtml/);
   assert.match(fn('_iconSizeHtml'), /setMapIconLevel/);
   for (const id of ['vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels', 'crops'])
@@ -58,7 +58,7 @@ test('Vehicles and outlines show alone or together; with both off no vehicle is 
   assert.match(f, /document\.getElementById\('layer-vehicle-badges'\)\.style\.display = anyOn \? '' : 'none';/);
 });
 test('Crop state comes first in the soil group', () => {
-  assert.deepEqual(panel()[2][1], ['crop-state', 'soil-weed']);
+  assert.deepEqual(panel()[1][1], ['crop-state', 'soil-weed']);
 });
 
 test('the original boundaries and the vehicle options sit at the level of their parent', () => {
@@ -86,8 +86,8 @@ test('the soil scan scope button is gone, the scan stays on the owned fields', (
 });
 
 test('the farmland legend is a small dashed square', () => {
-  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symSquare\(`1px dashed /);
-  assert.match(html, /const _symSquare = /);
+  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symRect\(`1px dashed /);
+  assert.match(html, /const _symRect = /);
 });
 
 test('legend entries carry no owner colour in brackets, in any language', () => {

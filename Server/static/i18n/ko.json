@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH {{v}} 미만",
+      "limeFrom": "{{l}} l/ha 이상",
+      "nitrogenBelow": "{{kg}} kg N/ha 미만",
+      "nNeedFrom": "{{kg}} kg N/ha 이상"
+    },
     "iconSize": "크기",
     "pfSection": "Precision Farming",
     "pfAsOf": "마지막 저장 기준, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "비료 부족",
     "soilSprayTip": "절반 시비 → 무비료",
     "soilLime": "석회 부족",
-    "soilLimeTip": "석회 적음 → 석회 없음",
+    "soilLimeTip": "석회 일부만 → 석회 적음 → 석회 없음",
     "soilMulch": "멀칭 부족",
     "soilRoller": "롤러 필요",
     "sellingStation": "판매소",

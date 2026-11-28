@@ -2815,6 +2815,9 @@
   .ls-item { display: flex; flex-direction: column; gap: 3px; }
   .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
   .ls-empty { color: #9ca3af; margin: 0; }
+  .ls-sym { display: inline-flex; width: 26px; justify-content: center; align-items: center; flex: none; }
+  .ls-sub { color: rgba(255,255,255,.8); font-weight: 600; margin-top: 2px; }
+  .ls-values { display: flex; flex-direction: column; gap: 3px; padding-left: 8px; }
   .layer-row { display: flex; align-items: center; gap: 6px; }
   .layer-row .layer-toggle { flex: 1; }
   .layer-row.sub { padding-left: 16px; }
@@ -7319,16 +7322,37 @@ function renderPFLayer(name, layer) {
 // hatching of unsampled soil.
 const _PF_HATCH = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')`;
 const _PF_HATCH_NOCROP = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 0L4 4%22 stroke=%22%23fed7aa%22/></svg>')`;
-// A PF layer's line: its bands (or soil types) as swatches, the unsampled hatch last.
-function _pfSwatch(name) {
+// A PF layer: its name, then one line per class (or soil type), the unsampled hatch last.
+function _pfLegend(name) {
   const cached = pfState.layers[name];
-  if (!cached) return '';
+  if (!cached) return [['', _layerName(name)]];
   const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep, colorBlindOn());
   const fixed = name === 'pf_n_need' ? PF_N_NEED_COLOR : PF_LIME_COLOR;
-  const colors = spec.kind === 'categories' ? spec.items.map(e => e.color) : spec.bands.map(b => b.color || fixed);
-  const noCrop = name === 'pf_n_need' ? `<span class="legend-step" style="background:${_PF_HATCH_NOCROP}" title="${t('map.pfNoCrop')}"></span>` : '';
-  return `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}`
-    + `<span class="legend-step" style="background:${_PF_HATCH}" title="${t('map.pfUnsampled')}"></span>${noCrop}</span>`;
+  const fmt = v => v.toLocaleString(i18next.language || undefined, { maximumFractionDigits: 2 });
+  const label = {
+    pf_ph: b => t('map.pfLegend.phBelow', { v: fmt(b.bound) }),
+    pf_lime: b => t('map.pfLegend.limeFrom', { l: fmt(b.bound) }),
+    pf_nitrogen: b => t('map.pfLegend.nitrogenBelow', { kg: fmt(b.bound) }),
+    pf_n_need: b => t('map.pfLegend.nNeedFrom', { kg: fmt(b.bound) }),
+  }[name];
+  const lines = spec.kind === 'categories'
+    ? spec.items.map(e => [_symBar(e.color), _soilTypeName(e.value)])
+    : spec.bands.map(b => [_symBar(b.color || fixed), label(b)]);
+  if (name === 'pf_n_need') lines.push([_symBar(_PF_HATCH_NOCROP), t('map.pfNoCrop')]);
+  return { sub: _layerName(name), lines: [...lines, [_symBar(_PF_HATCH), t('map.pfUnsampled')]] };
+}
+
+// A soil layer: one line per band, labelled from its tooltip ("young → penalizing → heavy").
+function _soilLegend(name) {
+  const bands = SOIL_LAYER_BANDS[name] || [];
+  const tipKey = SOIL_LAYER_META[name].tooltipKey;
+  if (bands.length < 2 || !tipKey) return [[soilLayerSwatch(name), _layerName('soil-' + name)]];
+  const labels = t(tipKey).split('→').map(x => x.trim());
+  const hex = SOIL_LAYER_COLORS[name] || '#ffffff';
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
+  let rest = 1;
+  const lines = bands.map((b, i) => { rest *= (1 - b.opacity); return [_symBar(`rgba(${rgb},${+(1 - rest).toFixed(2)})`), labels[i] || '']; });
+  return { sub: _layerName('soil-' + name), lines };
 }
 
 // PF layers are clipped to the fields when the Fields layer is on, and to
@@ -10353,13 +10377,16 @@ function initMapLayers() {
 // Legend card symbols (spec map-legend-card, decision 8): a legend returns
 // [symbol, name] lines; the name is the layer's own unless a short item says more.
 const _layerName = id => t(mapLayers.get(id).labelKey);
-const _symSquare = (border, fill) => `<span style="display:inline-block;width:12px;height:12px;box-sizing:border-box;border:${border};background:${fill};flex:none"></span>`;
-const _symLine = stroke => `<span style="display:inline-block;width:18px;height:0;border-top:${stroke};flex:none"></span>`;
+// Every symbol fits the card's symbol column (.ls-sym, 26 px): rectangles and lines 22 px wide.
+const _symRect = (border, fill) => `<span style="display:inline-block;width:22px;height:12px;box-sizing:border-box;border:${border};background:${fill};flex:none"></span>`;
+const _symLine = stroke => `<span style="display:inline-block;width:22px;height:0;border-top:${stroke};flex:none"></span>`;
+const _symBar = bg => `<span style="display:inline-block;width:22px;height:8px;border-radius:2px;background:${bg};flex:none"></span>`;
 // A building inside its fence: the neutral building fill, a dashed fence around it.
 function _symBuilding() {
-  return `<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">`
-    + `<rect x="0.5" y="0.5" width="17" height="13" rx="1" fill="none" stroke="rgba(203,213,225,0.75)" stroke-width="1" stroke-dasharray="2 1.5"/>`
-    + `<rect x="4" y="3.5" width="10" height="7" fill="${Buildings.BUILDING_FILL}" stroke="#57534e" stroke-width="0.8"/></svg>`;
+  // The building, a filled block, with its pen as a dashed rectangle beside it.
+  return `<svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">`
+    + `<rect x="0.5" y="1.5" width="11" height="9" fill="${Buildings.BUILDING_FILL}" stroke="#57534e" stroke-width="0.8"/>`
+    + `<rect x="11.5" y="2.5" width="10" height="7" fill="none" stroke="rgba(203,213,225,0.75)" stroke-width="1" stroke-dasharray="2 1.5"/></svg>`;
 }
 const _symSteps = colors => `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}</span>`;
 
@@ -10368,20 +10395,20 @@ Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
   id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true,
   labelKey: SOIL_LAYER_META[name].labelKey,
   tipKey: SOIL_LAYER_META[name].tooltipKey,
-  legend: () => [[soilLayerSwatch(name), _layerName('soil-' + name)]],
+  legend: () => _soilLegend(name),
   onToggle: on => setSoilLayerActive(name, on),
 }));
 Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
   id: name, group: 'pf', order: 20 + i / 10, defaultOn: false, opacity: true,
   labelKey: PF_LAYER_META[name].labelKey,
   available: () => pfState.available,
-  legend: () => [[_pfSwatch(name), _layerName(name)]],
+  legend: () => _pfLegend(name),
   tipKey: PF_LAYER_META[name].tooltipKey,
   onToggle: on => setPFLayerActive(name, on && pfState.available),
 }));
 mapLayers.register({
   id: 'farmlands', group: 'land', order: 30, defaultOn: false, labelKey: 'map.layer.farmlands',
-  legend: () => [[_symSquare(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'transparent'), t('map.legendItem.farmland')]],
+  legend: () => [[_symRect(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'transparent'), t('map.legendItem.farmland')]],
   available: () => !!pfState.farmlands,
   onToggle: on => { if (on) { _farmlandSig = null; renderFarmlandOutlines(); } },
 });
@@ -10424,12 +10451,14 @@ function renderCropStateFill(g, ctx) {
 mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropStateFill(g, ctx),
-  legend: () => [[_symSteps(['hsl(110,65%,28%)', 'hsl(52,85%,44%)', '#f59e0b', '#f97316', '#ef4444', '#6b7280']), _layerName('crop-state')]],
+  legend: () => ({ sub: _layerName('crop-state'), lines: [
+    [_symBar('linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))'), t('map.legendGrowing')], [_symBar('#f59e0b'), t('map.legendHarvestReady')],
+    [_symBar('#f97316'), t('map.legendPreparation')], [_symBar('#ef4444'), t('map.legendWithered')], [_symBar('#6b7280'), t('map.legendEmpty')]] }),
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
   apply: () => _applyFarmlandLabels(),
-  legend: () => [[_symSquare(`1.5px solid ${LandStyle.LAND_STYLE.field.stroke}`, 'transparent'), t('map.legendItem.workedOutline')]],
+  legend: () => [[_symRect(`1.5px solid ${LandStyle.LAND_STYLE.field.stroke}`, LandStyle.LAND_STYLE.field.fill), t('map.legendItem.workedOutline')]],
 });
 mapLayers.register({
   id: 'crops', group: 'icons', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
@@ -10444,7 +10473,7 @@ mapLayers.register({
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
   apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
-  legend: () => [[_symLine('2px dashed rgba(180,180,180,.8)'), t('map.legendItem.originalBoundaries')]],
+  legend: () => [[_symRect('1px dashed rgba(180,180,180,.8)', 'transparent'), t('map.legendItem.originalBoundaries')]],
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
@@ -10610,6 +10639,13 @@ function toggleMapLegend() {
   refreshMapLegend();
 }
 
+// A legend: [symbol, name] lines, or { sub, lines } for a layer with several values.
+function _legendLinesHtml(legend) {
+  const lines = (Array.isArray(legend) ? legend : legend.lines)
+    .map(([sym, label]) => `<div class="legend-item"><span class="ls-sym">${sym}</span><span>${label}</span></div>`).join('');
+  return Array.isArray(legend) ? lines : `<div class="ls-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
+}
+
 function refreshMapLegend() {
   const card = document.getElementById('map-legend-card');
   if (!card) return;
@@ -10617,7 +10653,7 @@ function refreshMapLegend() {
     .map(g => ({ ...g, items: g.items.filter(item => !item.available || item.available()) }))
     .filter(g => g.items.length);
   const body = groups.map(g => `<section class="ls-group"><h4>${t('map.group.' + g.id)}</h4>`
-    + g.items.flatMap(item => item.legend().map(([sym, label]) => `<div class="legend-item">${sym}<span>${label}</span></div>`)).join('')
+    + g.items.map(item => _legendLinesHtml(item.legend())).join('')
     + '</section>').join('');
   const collapsed = _mapUi.legendCollapsed;
   card.classList.toggle('collapsed', collapsed);

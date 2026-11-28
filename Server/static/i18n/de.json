@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH unter {{v}}",
+      "limeFrom": "ab {{l}} l/ha",
+      "nitrogenBelow": "unter {{kg}} kg N/ha",
+      "nNeedFrom": "ab {{kg}} kg N/ha"
+    },
     "iconSize": "Größe",
     "pfSection": "Precision Farming",
     "pfAsOf": "Stand letzte Speicherung, {{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "Dünger fehlt",
     "soilSprayTip": "halb gedüngt → kein Dünger",
     "soilLime": "Kalk fehlt",
-    "soilLimeTip": "wenig Kalk → kein Kalk",
+    "soilLimeTip": "nicht voll gekalkt → wenig Kalk → kein Kalk",
     "soilMulch": "Mulch fehlt",
     "soilRoller": "Walze nötig",
     "sellingStation": "Verkaufsstation",

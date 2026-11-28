@@ -377,6 +377,12 @@
     }
   },
   "map": {
+    "pfLegend": {
+      "phBelow": "pH 低于 {{v}}",
+      "limeFrom": "{{l}} l/ha 起",
+      "nitrogenBelow": "低于 {{kg}} kg N/ha",
+      "nNeedFrom": "{{kg}} kg N/ha 起"
+    },
     "iconSize": "大小",
     "pfSection": "Precision Farming",
     "pfAsOf": "截至上次存档，{{time}}",
@@ -413,7 +419,7 @@
     "soilSpray": "肥料不足",
     "soilSprayTip": "半施肥 → 未施肥",
     "soilLime": "石灰不足",
-    "soilLimeTip": "石灰少 → 无石灰",
+    "soilLimeTip": "未完全施石灰 → 石灰少 → 无石灰",
     "soilMulch": "覆草不足",
     "soilRoller": "需要压辊",
     "sellingStation": "销售点",
