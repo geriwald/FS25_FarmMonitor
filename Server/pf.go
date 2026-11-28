@@ -693,7 +693,9 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	snap.layers = buildPFLayers(own, res)
 	snap.layers["farmlands"] = outlines["farmlands"]
 	fl := snap.layers["farmlands"]
-	fl.Outlines = outlinesJSON(buildFarmlandOutlines(farmland, w, meta.TerrainSize))
+	fl.Outlines = outlinesJSON(buildFarmlandOutlines(farmland, w, meta.TerrainSize, func(id int) bool {
+		return myFarm.FarmID != 0 && owners[id] == myFarm.FarmID
+	}))
 	snap.layers["farmlands"] = fl
 
 	// Player fields: the worked ground of each farmland (densityMap_ground.gdm).

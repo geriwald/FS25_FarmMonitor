@@ -205,7 +205,7 @@ func selfIntersects(r []point2) bool {
 // coordinates (metres, map centre at 0). Rings smaller than one cell of
 // the former 8 m grid (64 m²) are dropped, as the grid dropped them: specks
 // of worked ground and pinholes draw nothing useful.
-func outlinesByID(ids []int, size int, terrainSize, tol float64) map[int][][]point2 {
+func outlinesByID(ids []int, size int, terrainSize float64, tol func(id int) float64) map[int][][]point2 {
 	type box struct{ x0, y0, x1, y1 int }
 	boxes := map[int]*box{}
 	for p, id := range ids {
@@ -239,7 +239,7 @@ func outlinesByID(ids []int, size int, terrainSize, tol float64) map[int][][]poi
 				kept = append(kept, r)
 			}
 		}
-		rings := smoothRings(kept, tol, 2)
+		rings := smoothRings(kept, tol(id), 2)
 		for _, r := range rings {
 			for i, p := range r {
 				r[i] = point2{(float64(b.x0)+p.X)*m - terrainSize/2, (float64(b.y0)+p.Y)*m - terrainSize/2}
@@ -265,19 +265,25 @@ func buildFieldOutlines(types []byte, gSize int, farmland []byte, fSize int, ter
 			ids[p] = int(id)
 		}
 	}
-	return outlinesByID(ids, gSize, terrainSize, 1)
+	return outlinesByID(ids, gSize, terrainSize, func(int) float64 { return 1 })
 }
 
 // buildFarmlandOutlines outlines every farmland at the farmland map's
-// resolution.
-func buildFarmlandOutlines(farmland []byte, fSize int, terrainSize float64) map[int][][]point2 {
+// resolution. Only precise farmlands (the player's own) keep a 0.75 px
+// tolerance; the others take 1.5 px, which halves the response.
+func buildFarmlandOutlines(farmland []byte, fSize int, terrainSize float64, precise func(id int) bool) map[int][][]point2 {
 	ids := make([]int, len(farmland))
 	for p, id := range farmland {
 		if pfHasFarmland(id) {
 			ids[p] = int(id)
 		}
 	}
-	return outlinesByID(ids, fSize, terrainSize, 0.75)
+	return outlinesByID(ids, fSize, terrainSize, func(id int) float64 {
+		if precise(id) {
+			return 0.75
+		}
+		return 1.5
+	})
 }
 
 // outlinesJSON flattens the rings for the layer response, rounded to 0.1 m.

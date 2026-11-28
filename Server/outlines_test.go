@@ -125,7 +125,7 @@ func TestSmoothFieldOutlinesOfSavegame2(t *testing.T) {
 
 	start := time.Now()
 	fields := buildFieldOutlines(types, g.Size, farmland, 1024, 2048)
-	farmlands := buildFarmlandOutlines(farmland, 1024, 2048)
+	farmlands := buildFarmlandOutlines(farmland, 1024, 2048, func(id int) bool { return id == 55 })
 	if d := time.Since(start); d > time.Second {
 		t.Errorf("outline build took %v, want under 1 s", d)
 	}
@@ -175,8 +175,34 @@ func TestOutlinesDropSpecksUnder64SquareMetres(t *testing.T) {
 	}
 	set(1, 2, 2, 15)   // 56 m²
 	set(2, 30, 30, 17) // 72 m²
-	o := outlinesByID(ids, size, 32, 1)
+	o := outlinesByID(ids, size, 32, func(int) float64 { return 1 })
 	if len(o[1]) != 0 || len(o[2]) != 1 {
 		t.Errorf("outlines: speck %d rings, field %d rings", len(o[1]), len(o[2]))
+	}
+}
+
+// Other farms' farmlands are drawn coarser (1.5 px) to keep the response
+// light; the player's own keep the precise tolerance.
+func TestFarmlandOutlinesCoarserForOthers(t *testing.T) {
+	m, w, _, _ := disk(60)
+	farmland := make([]byte, len(m))
+	for i, in := range m {
+		if in {
+			farmland[i] = 1
+		}
+	}
+	// Same disk twice: id 1 (own) on the left half of a 2w map, id 2 on the right.
+	size := 2 * w
+	both := make([]byte, size*size)
+	for y := 0; y < w; y++ {
+		for x := 0; x < w; x++ {
+			both[y*size+x] = farmland[y*w+x]
+			both[y*size+w+x] = farmland[y*w+x] * 2
+		}
+	}
+	o := buildFarmlandOutlines(both, size, float64(size)*2, func(id int) bool { return id == 1 })
+	own, other := len(o[1][0]), len(o[2][0])
+	if other*3 > own*2 {
+		t.Errorf("points: own %d, other %d — other farms' farmlands should be coarser", own, other)
 	}
 }
