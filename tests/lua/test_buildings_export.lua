@@ -58,6 +58,27 @@ eq(#areas, 2, "clear and level merged without duplicates")
 eq(quadStr(areas[1]), "0,0,10,0,10,5,0,5", "first clear/level quad")
 eq(quadStr(areas[2]), "20,0,24,0,24,3,20,3", "second level quad")
 
+-- Indoor (covered) areas describe the building itself: they win, and the
+-- clear and level areas become its yards (material stores, levelled ground).
+local barn = {
+    spec_indoorAreas = { areas = {
+        { start = node(0, 0), width = node(30, 0), height = node(0, 12) },
+        { start = node(40, 0), width = node(60, 0), height = node(40, 12) },
+    } },
+    spec_clearAreas = { areas = { { start = node(-5, -5), width = node(65, -5), height = node(-5, 30) } } },
+    spec_leveling = { levelAreas = { { start = node(-5, -5), width = node(65, -5), height = node(-5, 30) } } },
+}
+local yards
+areas, source, yards = FarmMonitor:placeableAreas(barn)
+eq(source, "indoor", "indoor source")
+eq(#areas, 2, "both covered bodies")
+eq(quadStr(areas[2]), "40,0,60,0,60,12,40,12", "second covered body")
+eq(#yards, 1, "clear and level yard, without duplicate")
+eq(quadStr(yards[1]), "-5,-5,65,-5,65,30,-5,30", "yard quad")
+areas, source, yards = FarmMonitor:placeableAreas(yard)
+eq(source, "clearLevel", "without indoor, clear+level is the footprint")
+eq(#yards, 0, "no yards when clear+level is the footprint")
+
 -- Without clear or level areas, the test areas are used.
 local shed = { spec_placement = { testAreas = {
     { startNode = node(100, 200), endNode = { lx = 8, ly = 0, lz = 6 } },
@@ -112,6 +133,7 @@ eq(list[1].source, "test", "source exported")
 eq(list[2].name, "Name b_yard", "name exported")
 eq(list[2].preplaced, false, "player-placed flag")
 eq(#list[2].areas, 2, "areas exported")
+eq(#list[2].yards, 0, "yards exported (empty)")
 eq(list[2].x, 1, "position from root node x")
 eq(list[2].z, 2, "position from root node z")
 eq(list[3].type, "SELLING_STATION", "type like hotspots.json")

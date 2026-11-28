@@ -1529,28 +1529,36 @@ local function startEndQuads(areas, out)
     end
 end
 
--- Footprint of a placeable: clear and level areas, else test areas, else
--- tip-occlusion areas. Returns the list of quads and its source.
+-- Footprint of a placeable. The indoor (covered) areas describe the building
+-- itself; its clear and level areas are then its yards (material stores,
+-- levelled ground). Without indoor areas the footprint is clear and level,
+-- else test areas, else tip-occlusion areas.
+-- Returns the footprint quads, their source and the yard quads.
 function FarmMonitor:placeableAreas(placeable)
     local quads, seen = FarmMonitor.arr(), {}
+    local clearLevel, seenCL = FarmMonitor.arr(), {}
     if placeable.spec_clearAreas ~= nil then
-        startWidthHeightQuads(placeable.spec_clearAreas.areas, quads, seen)
+        startWidthHeightQuads(placeable.spec_clearAreas.areas, clearLevel, seenCL)
     end
     if placeable.spec_leveling ~= nil then
-        startWidthHeightQuads(placeable.spec_leveling.levelAreas, quads, seen)
+        startWidthHeightQuads(placeable.spec_leveling.levelAreas, clearLevel, seenCL)
     end
-    if #quads > 0 then return quads, "clearLevel" end
+    if placeable.spec_indoorAreas ~= nil then
+        startWidthHeightQuads(placeable.spec_indoorAreas.areas, quads, seen)
+    end
+    if #quads > 0 then return quads, "indoor", clearLevel end
+    if #clearLevel > 0 then return clearLevel, "clearLevel", FarmMonitor.arr() end
 
     if placeable.spec_placement ~= nil then
         startEndQuads(placeable.spec_placement.testAreas, quads)
     end
-    if #quads > 0 then return quads, "test" end
+    if #quads > 0 then return quads, "test", FarmMonitor.arr() end
 
     if placeable.spec_tipOcclusionAreas ~= nil then
         startEndQuads(placeable.spec_tipOcclusionAreas.areas, quads)
     end
-    if #quads > 0 then return quads, "tipOcclusion" end
-    return quads, "none"
+    if #quads > 0 then return quads, "tipOcclusion", FarmMonitor.arr() end
+    return quads, "none", FarmMonitor.arr()
 end
 
 -- Segments of a Fence object (spec_husbandryFence, spec_newFence and
@@ -1622,8 +1630,8 @@ function FarmMonitor:collectBuildings()
         -- Fences are no buildings: FS25 has both PlaceableFence and
         -- PlaceableNewFence (spec_newFence), the latter used by placed fences.
         if not isFence(placeable) then
-            local ok, areas, source = pcall(FarmMonitor.placeableAreas, FarmMonitor, placeable)
-            if not ok then areas, source = FarmMonitor.arr(), "none" end
+            local ok, areas, source, yards = pcall(FarmMonitor.placeableAreas, FarmMonitor, placeable)
+            if not ok then areas, source, yards = FarmMonitor.arr(), "none", FarmMonitor.arr() end
 
             local x, z
             if source == "none" and placeable.spec_hotspots ~= nil then
@@ -1649,6 +1657,7 @@ function FarmMonitor:collectBuildings()
                 "x",         x and r1(x) or nil,
                 "z",         z and r1(z) or nil,
                 "areas",     areas,
+                "yards",     yards,
                 "fence",     penSegments(placeable)
             )
             end
