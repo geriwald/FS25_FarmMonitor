@@ -149,3 +149,12 @@ test('UI state: defaults, round trip, and broken or foreign values ignored', () 
   assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: 'x', sheetOpen: 'yes', soilScanMode: 'everything' })), d);
   assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: ['a', 3] })).legendOpen, ['a']);
 });
+
+// ── One label per plot (decision 12) ──────────────────────────────────────
+
+test('a farmland label hides when Fields shows a field there, and only then', () => {
+  assert.equal(M.farmlandLabelShown(true, true), false, 'Fields on, farmland with a field: only "Field N"');
+  assert.equal(M.farmlandLabelShown(true, false), true, 'Fields on, farmland without a field (50): "Farmland N"');
+  assert.equal(M.farmlandLabelShown(false, true), true, 'Fields off: "Farmland N"');
+  assert.equal(M.farmlandLabelShown(false, false), true, 'Fields off, no field: "Farmland N"');
+});

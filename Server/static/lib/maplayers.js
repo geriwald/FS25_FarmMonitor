@@ -113,7 +113,13 @@
     return JSON.stringify({ legendOpen: s.legendOpen, sheetOpen: s.sheetOpen, sheetAll: s.sheetAll, soilScanMode: s.soilScanMode });
   }
 
-  const api = { createRegistry, loadUiState, saveUiState };
+  // A field and its farmland share their number: with Fields on, a farmland
+  // that holds a field leaves the label to "Field N" (decision 12).
+  function farmlandLabelShown(fieldsVisible, hasField) {
+    return !(fieldsVisible && hasField);
+  }
+
+  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapLayers = api;
 })(this);
