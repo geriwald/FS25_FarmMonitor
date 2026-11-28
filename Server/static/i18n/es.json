@@ -358,7 +358,14 @@
     "soilMulch": "Mantillo faltante",
     "soilRoller": "Rodillo necesario",
     "soilDebugTip": "Depuración: medir el desfase de la capa de suelo (resultado en la consola del navegador + marcador en el mapa)",
-    "sellingStation": "Punto de venta"
+    "sellingStation": "Punto de venta",
+    "legendBuildings": "Edificios",
+    "buildingOwner": {
+      "own": "Tuyos",
+      "other": "Otra granja",
+      "map": "Mapa"
+    },
+    "buildingNoFootprint": "huella desconocida"
   },
   "goods": {
     "subtitle": "Inventario, precios de venta y recomendaciones",

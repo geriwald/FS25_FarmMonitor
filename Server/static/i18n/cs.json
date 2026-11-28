@@ -358,7 +358,14 @@
     "soilMulch": "Chybí mulč",
     "soilRoller": "Potřebný válec",
     "soilDebugTip": "Ladění: změřit posun vrstvy půdy (výsledek v konzoli prohlížeče + značka na mapě)",
-    "sellingStation": "Prodejní místo"
+    "sellingStation": "Prodejní místo",
+    "legendBuildings": "Budovy",
+    "buildingOwner": {
+      "own": "Vaše",
+      "other": "Jiná farma",
+      "map": "Mapa"
+    },
+    "buildingNoFootprint": "půdorys neznámý"
   },
   "goods": {
     "subtitle": "Zásoby, prodejní ceny a doporučení",

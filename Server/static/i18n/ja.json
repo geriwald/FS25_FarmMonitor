@@ -358,7 +358,14 @@
     "soilMulch": "マルチ不足",
     "soilRoller": "ローラーが必要",
     "soilDebugTip": "デバッグ: 土壌オーバーレイのずれを測定 (結果はブラウザーのコンソールとマップ上のマーカー)",
-    "sellingStation": "販売所"
+    "sellingStation": "販売所",
+    "legendBuildings": "建物",
+    "buildingOwner": {
+      "own": "自分の",
+      "other": "他の農場",
+      "map": "マップ"
+    },
+    "buildingNoFootprint": "敷地不明"
   },
   "goods": {
     "subtitle": "在庫、販売価格、推奨事項",

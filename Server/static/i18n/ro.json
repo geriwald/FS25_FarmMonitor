@@ -358,7 +358,14 @@
     "soilMulch": "Mulci lipsă",
     "soilRoller": "Tăvălug necesar",
     "soilDebugTip": "Depanare: măsoară decalajul stratului de sol (rezultat în consola browserului + marcaj pe hartă)",
-    "sellingStation": "Punct de vânzare"
+    "sellingStation": "Punct de vânzare",
+    "legendBuildings": "Clădiri",
+    "buildingOwner": {
+      "own": "Ale tale",
+      "other": "Altă fermă",
+      "map": "Hartă"
+    },
+    "buildingNoFootprint": "amprentă necunoscută"
   },
   "goods": {
     "subtitle": "Stocuri, prețuri de vânzare și recomandări",

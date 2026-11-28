@@ -358,7 +358,14 @@
     "soilMulch": "Hiányzó mulcs",
     "soilRoller": "Henger szükséges",
     "soilDebugTip": "Hibakeresés: a talajréteg eltolásának mérése (eredmény a böngésző konzoljában + jelölő a térképen)",
-    "sellingStation": "Eladási pont"
+    "sellingStation": "Eladási pont",
+    "legendBuildings": "Épületek",
+    "buildingOwner": {
+      "own": "Sajátok",
+      "other": "Másik farm",
+      "map": "Térkép"
+    },
+    "buildingNoFootprint": "ismeretlen alapterület"
   },
   "goods": {
     "subtitle": "Készletek, eladási árak és ajánlások",

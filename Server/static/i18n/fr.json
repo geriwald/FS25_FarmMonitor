@@ -358,7 +358,14 @@
     "soilMulch": "Paillis manquant",
     "soilRoller": "Rouleau nécessaire",
     "soilDebugTip": "Debug : mesurer le décalage de la couche de sol (résultat dans la console du navigateur + repère sur la carte)",
-    "sellingStation": "Point de vente"
+    "sellingStation": "Point de vente",
+    "legendBuildings": "Bâtiments",
+    "buildingOwner": {
+      "own": "À vous",
+      "other": "Autre ferme",
+      "map": "Carte"
+    },
+    "buildingNoFootprint": "emprise inconnue"
   },
   "goods": {
     "subtitle": "Stocks, prix de vente et recommandations",

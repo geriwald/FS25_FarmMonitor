@@ -358,7 +358,14 @@
     "soilMulch": "Brak mulczu",
     "soilRoller": "Potrzebny wałek",
     "soilDebugTip": "Debug: zmierz przesunięcie warstwy gleby (wynik w konsoli przeglądarki + znacznik na mapie)",
-    "sellingStation": "Punkt sprzedaży"
+    "sellingStation": "Punkt sprzedaży",
+    "legendBuildings": "Budynki",
+    "buildingOwner": {
+      "own": "Twoje",
+      "other": "Inne gospodarstwo",
+      "map": "Mapa"
+    },
+    "buildingNoFootprint": "nieznany obrys"
   },
   "goods": {
     "subtitle": "Zapasy, ceny sprzedaży i rekomendacje",

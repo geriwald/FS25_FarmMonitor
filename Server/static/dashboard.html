@@ -2680,6 +2680,8 @@
   .contracts-table tr.untimed td { color: var(--muted, #9ca3af); }
   .contracts-lease { font-size: 11px; color: #f59e0b; margin-left: 6px; }
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
+  #layer-buildings polygon { fill-opacity: 0.35; stroke-opacity: 0.9; stroke-width: 0.6; }
+  #layer-buildings .building-fallback polygon { fill-opacity: 0.15; stroke-dasharray: 1.5,1.5; }
   .layer-toggle {
     display: flex;
     align-items: center;
@@ -3096,6 +3098,7 @@
             </defs>
             <g id="layer-soil"></g>
             <g id="layer-pf"></g>
+            <g id="layer-buildings"></g>
             <g id="layer-fields"></g>
             <g id="layer-groundfields"></g>
             <g id="layer-farmlands" style="display:none"></g>
@@ -3125,6 +3128,11 @@
         <div class="legend-item"><span class="legend-bar" style="background:#f97316"></span><span data-i18n-text="map.legendPreparation">Vorbereitung nötig</span></div>
         <div class="legend-item"><span class="legend-bar" style="background:#ef4444"></span><span data-i18n-text="map.legendWithered">Vertrocknet</span></div>
         <div class="legend-item"><span class="legend-bar" style="background:#6b7280"></span><span data-i18n-text="map.legendEmpty">Leer / Abgeerntet</span></div>
+        <div class="legend-divider"></div>
+        <label class="legend-section-title"><input type="checkbox" id="toggle-buildings" checked onchange="setBuildingsLayerVisible(this.checked)"> <span data-i18n-text="map.legendBuildings">Gebäude</span></label>
+        <div class="legend-item"><span class="legend-dot" style="background:#4ade80;border-radius:2px"></span><span data-i18n-text="map.buildingOwner.own">Eigene</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;border-radius:2px"></span><span data-i18n-text="map.buildingOwner.other">Andere Farm</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#94a3b8;border-radius:2px"></span><span data-i18n-text="map.buildingOwner.map">Karte</span></div>
         <div class="legend-divider"></div>
         <div class="legend-section-title" data-i18n-text="fleet.legendSection">Fahrzeuge</div>
         <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span><span data-i18n-text="fleet.legendTractor">Traktor</span></div>
@@ -3199,6 +3207,7 @@
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/contracts.js"></script>
 <script src="/lib/industry.js"></script>
+<script src="/lib/buildings.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -6880,6 +6889,44 @@ function sendCommand(body) {
     .catch(e => console.warn('sendCommand failed:', e));
 }
 
+// Buildings layer (spec: docs/specs/2026-11-28-map-buildings-design.md)
+let _buildingsSig = null;
+
+function renderBuildings(data, terrainSize) {
+  _buildingsSig = Buildings.signature(data);
+  const layer = document.getElementById('layer-buildings');
+  layer.innerHTML = '';
+  const toMap = (x, z) => worldToMap(x, z, terrainSize);
+  for (const b of data?.buildings || []) {
+    const owner = Buildings.ownerOf(b, data.playerFarmId);
+    const color = Buildings.OWNER_COLORS[owner];
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.classList.add('building', `building-${owner}`);
+    if (!(b.areas || []).length) g.classList.add('building-fallback');
+    for (const pts of Buildings.shapes(b, toMap)) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      el.setAttribute('points', pts);
+      el.setAttribute('fill', color);
+      el.setAttribute('stroke', color);
+      g.appendChild(el);
+    }
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = Buildings.tooltip(b, owner, t);
+    g.appendChild(title);
+    layer.appendChild(g);
+  }
+  let visible = true;
+  try { visible = localStorage.getItem('fm_buildingsLayer') !== 'false'; } catch (e) {}
+  layer.style.display = visible ? '' : 'none';
+  const cb = document.getElementById('toggle-buildings');
+  if (cb) cb.checked = visible;
+}
+
+function setBuildingsLayerVisible(on) {
+  document.getElementById('layer-buildings').style.display = on ? '' : 'none';
+  try { localStorage.setItem('fm_buildingsLayer', on); } catch (e) {}
+}
+
 function renderHotspotPins(hotspotsData, terrainSize) {
   const layer = document.getElementById('layer-hotspots');
   layer.innerHTML = '';
@@ -9423,6 +9470,7 @@ function renderMap(data) {
     initMapInteraction();
     renderFieldPolygons(data.fields, terrainSize);
     renderHotspotPins(data.hotspots, terrainSize);
+    renderBuildings(data.buildings, terrainSize);
     centerMap();
     buildSoilLayerLegend();
     setOutlineMode(PFMap.outlineMode(_lsGet('fm_outlineMode')), false);
@@ -9433,6 +9481,7 @@ function renderMap(data) {
     // signature so we only rebuild (incl. per-field polylabel) when needed.
     const sig = _fieldsSignature(data.fields);
     if (sig !== _fieldPolySig) renderFieldPolygons(data.fields, terrainSize);
+    if (Buildings.signature(data.buildings) !== _buildingsSig) renderBuildings(data.buildings, terrainSize);
   }
 
   updateVehicles(data.vehicles, terrainSize);

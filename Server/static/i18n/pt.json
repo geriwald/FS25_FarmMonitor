@@ -358,7 +358,14 @@
     "soilMulch": "Cobertura morta faltando",
     "soilRoller": "Rolo necessário",
     "soilDebugTip": "Depuração: medir o desvio da camada de solo (resultado na consola do navegador + marcador no mapa)",
-    "sellingStation": "Ponto de venda"
+    "sellingStation": "Ponto de venda",
+    "legendBuildings": "Edifícios",
+    "buildingOwner": {
+      "own": "Seus",
+      "other": "Outra quinta",
+      "map": "Mapa"
+    },
+    "buildingNoFootprint": "área desconhecida"
   },
   "goods": {
     "subtitle": "Estoques, preços de venda e recomendações",

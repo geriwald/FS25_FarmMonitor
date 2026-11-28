@@ -358,7 +358,14 @@
     "soilMulch": "Mulch ontbreekt",
     "soilRoller": "Rol vereist",
     "soilDebugTip": "Debug: verschuiving van de bodemlaag meten (resultaat in de browserconsole + markering op de kaart)",
-    "sellingStation": "Verkooppunt"
+    "sellingStation": "Verkooppunt",
+    "legendBuildings": "Gebouwen",
+    "buildingOwner": {
+      "own": "Eigen",
+      "other": "Andere boerderij",
+      "map": "Kaart"
+    },
+    "buildingNoFootprint": "geen bekende plattegrond"
   },
   "goods": {
     "subtitle": "Voorraden, verkoopprijzen en aanbevelingen",

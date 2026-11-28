@@ -358,7 +358,14 @@
     "soilMulch": "Mulch missing",
     "soilRoller": "Rolling needed",
     "soilDebugTip": "Debug: measure the soil overlay offset (result in the browser console + marker on the map)",
-    "sellingStation": "Selling station"
+    "sellingStation": "Selling station",
+    "legendBuildings": "Buildings",
+    "buildingOwner": {
+      "own": "Yours",
+      "other": "Other farm",
+      "map": "Map"
+    },
+    "buildingNoFootprint": "no known footprint"
   },
   "goods": {
     "subtitle": "Inventory, selling prices and recommendations",

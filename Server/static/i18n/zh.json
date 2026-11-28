@@ -358,7 +358,14 @@
     "soilMulch": "覆草不足",
     "soilRoller": "需要压辊",
     "soilDebugTip": "调试：测量土壤图层偏移（结果见浏览器控制台 + 地图标记）",
-    "sellingStation": "销售点"
+    "sellingStation": "销售点",
+    "legendBuildings": "建筑",
+    "buildingOwner": {
+      "own": "自有",
+      "other": "其他农场",
+      "map": "地图"
+    },
+    "buildingNoFootprint": "占地未知"
   },
   "goods": {
     "subtitle": "库存、销售价格和建议",

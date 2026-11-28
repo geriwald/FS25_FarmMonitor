@@ -358,7 +358,14 @@
     "soilMulch": "Mulch fehlt",
     "soilRoller": "Walze nötig",
     "soilDebugTip": "Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)",
-    "sellingStation": "Verkaufsstation"
+    "sellingStation": "Verkaufsstation",
+    "legendBuildings": "Gebäude",
+    "buildingOwner": {
+      "own": "Eigene",
+      "other": "Andere Farm",
+      "map": "Karte"
+    },
+    "buildingNoFootprint": "keine Grundfläche bekannt"
   },
   "goods": {
     "subtitle": "Lagerbestände, Verkaufspreise und Empfehlungen",

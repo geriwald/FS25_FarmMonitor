@@ -358,7 +358,14 @@
     "soilMulch": "멀칭 부족",
     "soilRoller": "롤러 필요",
     "soilDebugTip": "디버그: 토양 오버레이 오프셋 측정 (결과는 브라우저 콘솔 + 지도 표시)",
-    "sellingStation": "판매소"
+    "sellingStation": "판매소",
+    "legendBuildings": "건물",
+    "buildingOwner": {
+      "own": "내 건물",
+      "other": "다른 농장",
+      "map": "맵"
+    },
+    "buildingNoFootprint": "부지 정보 없음"
   },
   "goods": {
     "subtitle": "재고, 판매 가격 및 권장 사항",

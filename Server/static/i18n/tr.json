@@ -358,7 +358,14 @@
     "soilMulch": "Örtü eksik",
     "soilRoller": "Silindir gerekiyor",
     "soilDebugTip": "Hata ayıklama: toprak katmanı kaymasını ölç (sonuç tarayıcı konsolunda + haritada işaret)",
-    "sellingStation": "Satış noktası"
+    "sellingStation": "Satış noktası",
+    "legendBuildings": "Binalar",
+    "buildingOwner": {
+      "own": "Sizin",
+      "other": "Diğer çiftlik",
+      "map": "Harita"
+    },
+    "buildingNoFootprint": "taban alanı bilinmiyor"
   },
   "goods": {
     "subtitle": "Stoklar, satış fiyatları ve öneriler",
