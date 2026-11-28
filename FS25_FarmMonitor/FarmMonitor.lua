@@ -3698,7 +3698,8 @@ function FarmMonitor:collectAndSaveFields()
             "farmId",     farmId,
             "savegame",   FarmMonitor.savegameName,
             "savegameId", FarmMonitor.savegameId,
-            "fields",     FarmMonitor:collectFields()
+            "fields",     FarmMonitor:collectFields(),
+            "playerMadeFields", FarmMonitor:collectPlayerMadeFields()
         ))
     end)
     if not ok then
@@ -4165,6 +4166,123 @@ function FarmMonitor:collectAndSaveVehicles()
     if not ok then
         print("[FarmMonitor] ERROR during vehicle collect: " .. tostring(err))
     end
+end
+
+-- ---------------------------------------------------------------------------
+-- Fields the player made: worked ground on an owned farmland that has no
+-- Field object, so collectFields does not see it. Each such farmland is
+-- sampled on an 8 m grid (its cells found once from the farmland map, then
+-- cached); the majority crop and its majority stage win, empty cells are
+-- ignored. Spec: docs/specs/2026-11-28-map-crop-layer-design.md
+-- ---------------------------------------------------------------------------
+FarmMonitor.PLAYER_FIELD_CELL = 8
+FarmMonitor.playerMadeCells = nil -- { key = "55,57", cells = { [id] = { {x, z}, … } } }
+
+local function playerMadeFarmlands(farmId)
+    local list = {}
+    for _, farmland in pairs(g_farmlandManager.farmlands or {}) do
+        if farmland ~= nil and farmland.showOnFarmlandsScreen and farmland.field == nil
+            and farmland.farmId == farmId then
+            table.insert(list, farmland)
+        end
+    end
+    table.sort(list, function(a, b) return (a.id or 0) < (b.id or 0) end)
+    return list
+end
+
+local function playerMadeCells(farmlands)
+    local ids, wanted = {}, {}
+    for _, f in ipairs(farmlands) do
+        table.insert(ids, tostring(f.id))
+        wanted[f.id] = true
+    end
+    local key = table.concat(ids, ",")
+    local cache = FarmMonitor.playerMadeCells
+    if cache ~= nil and cache.key == key then return cache.cells end
+    local cells = {}
+    local size = g_currentMission.terrainSize or 2048
+    local step = FarmMonitor.PLAYER_FIELD_CELL
+    local half = size / 2
+    for z = -half + step / 2, half, step do
+        for x = -half + step / 2, half, step do
+            local id = g_farmlandManager:getFarmlandIdAtWorldPosition(x, z)
+            if wanted[id] then
+                cells[id] = cells[id] or {}
+                table.insert(cells[id], { x, z })
+            end
+        end
+    end
+    FarmMonitor.playerMadeCells = { key = key, cells = cells }
+    return cells
+end
+
+-- Crop state of a fruit type at a growth stage, as in fields.json.
+local function fruitState(ft, gs)
+    return {
+        name = ft.name or "",
+        title = (ft.fillType and ft.fillType.title) or ft.name or "",
+        growthStage = gs or 0,
+        minHarvest = ft.minHarvestingGrowthState or 0,
+        maxHarvest = ft.maxHarvestingGrowthState or 0,
+        harvestReady = ft:getIsHarvestReady(gs),
+        needsPreparation = ft:getIsPreparable(gs),
+        cut = ft:getIsCut(gs),
+        withered = ft:getIsWithered(gs),
+    }
+end
+
+function FarmMonitor:collectPlayerMadeFields()
+    local result = FarmMonitor.arr()
+    if g_farmlandManager == nil or g_farmlandManager.getFarmlandIdAtWorldPosition == nil then return result end
+    local farmlands = playerMadeFarmlands(g_currentMission:getFarmId())
+    if #farmlands == 0 then return result end
+    local cells = playerMadeCells(farmlands)
+    for _, farmland in ipairs(farmlands) do
+        local counts, total, sx, sz, n = {}, {}, 0, 0, 0
+        for _, c in ipairs(cells[farmland.id] or {}) do
+            local ftIdx, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(c[1], c[2])
+            if ftIdx ~= nil and ftIdx > 0 then
+                counts[ftIdx] = counts[ftIdx] or {}
+                counts[ftIdx][gs or 0] = (counts[ftIdx][gs or 0] or 0) + 1
+                total[ftIdx] = (total[ftIdx] or 0) + 1
+                sx, sz, n = sx + c[1], sz + c[2], n + 1
+            end
+        end
+        local bestFt, bestN = nil, 0
+        for idx, k in pairs(total) do
+            if k > bestN or (k == bestN and idx < bestFt) then bestFt, bestN = idx, k end
+        end
+        local state = nil
+        if bestFt ~= nil then
+            local bestGs, gsN = 0, -1
+            for gs, k in pairs(counts[bestFt]) do
+                if k > gsN or (k == gsN and gs < bestGs) then bestGs, gsN = gs, k end
+            end
+            local ft = g_fruitTypeManager:getFruitTypeByIndex(bestFt)
+            if ft ~= nil then state = fruitState(ft, bestGs) end
+        end
+        state = state or { name = "", title = "", growthStage = 0, minHarvest = 0, maxHarvest = 0,
+            harvestReady = false, needsPreparation = false, cut = false, withered = false }
+        table.insert(result, FarmMonitor.obj(
+            "id",               farmland.name or tostring(farmland.id or 0),
+            "farmlandId",       farmland.id or 0,
+            "owned",            true,
+            "playerMade",       true,
+            "cx",               n > 0 and (MathUtil.round(sx / n * 10) / 10) or nil,
+            "cz",               n > 0 and (MathUtil.round(sz / n * 10) / 10) or nil,
+            "area",             MathUtil.round((farmland.areaInHa or 0) * 100) / 100,
+            "fruitType",        state.name,
+            "fruitTitle",       state.title,
+            "growthStage",      state.growthStage,
+            "minHarvest",       state.minHarvest,
+            "maxHarvest",       state.maxHarvest,
+            "harvestReady",     state.harvestReady,
+            "needsPreparation", state.needsPreparation,
+            "withered",         state.withered,
+            "cut",              state.cut
+        ))
+    end
+    return result
 end
 
 function FarmMonitor:collectFields()
