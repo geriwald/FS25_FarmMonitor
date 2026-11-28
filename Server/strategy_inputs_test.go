@@ -141,3 +141,31 @@ func TestStrategyEndpoint(t *testing.T) {
 		t.Errorf("without the game folder: status %d, want 404", code)
 	}
 }
+
+func TestStrategyEndpointMarksEquipment(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	mods := filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods")
+	writeZip(t, filepath.Join(mods, "FS25_precisionFarming.zip"), map[string]string{"PrecisionFarming.xml": synthPFStrategyXML})
+	game := t.TempDir()
+	os.MkdirAll(filepath.Join(game, "data", "maps"), 0755)
+	os.WriteFile(filepath.Join(game, "data", "maps", "maps_fillTypes.xml"), []byte(synthFillTypesXML), 0644)
+	os.WriteFile(filepath.Join(game, "data", "maps", "maps_fruitTypes.xml"), []byte(synthFruitCategoriesXML), 0644)
+	os.WriteFile(filepath.Join(dir, "fruitTypes.json"), []byte(`{"fruitTypes":[{"name":"WHEAT","literPerSqm":0.89,"seedUsagePerSqm":0.0308,"allowsSeeding":true}]}`), 0644)
+	os.WriteFile(filepath.Join(dir, "vehicleMeta.json"), []byte(`{"vehicles":[{"name":"HR 6040","sowFruits":["WHEAT"],"harvestFruits":[]},{"name":"Trailer"}]}`), 0644)
+	store := newPFStore(dir, mods)
+	store.gameDir = game
+	var body struct {
+		FleetKnown bool            `json:"fleetKnown"`
+		Fields     []strategyField `json:"fields"`
+	}
+	if code := getJSON(t, handleStrategy(store), &body); code != 200 {
+		t.Fatalf("status %d", code)
+	}
+	e := body.Fields[0].Crops[0].Equipment
+	if !body.FleetKnown || e.Sow.Owned == nil || !*e.Sow.Owned || e.Harvest.Owned == nil || *e.Harvest.Owned || e.WithMyEquipment {
+		t.Errorf("fleet known %v, wheat equipment %+v", body.FleetKnown, e)
+	}
+	if len(e.Harvest.Categories) != 1 || e.Harvest.Categories[0] != "GRAINHEADER" {
+		t.Errorf("harvest categories = %v", e.Harvest.Categories)
+	}
+}

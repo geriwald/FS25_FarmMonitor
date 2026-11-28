@@ -34,18 +34,19 @@ type strategyInputs struct {
 }
 
 type strategyCropResult struct {
-	Crop              string  `json:"crop"`
-	YieldPotential    float64 `json:"yieldPotential"`
-	YieldLPerHa       float64 `json:"yieldLPerHa"`
-	BestPeriod        int     `json:"bestPeriod"`
-	PricePerLiter     float64 `json:"pricePerLiter"`
-	RevenuePerHa      float64 `json:"revenuePerHa"`
-	SeedCostPerHa     float64 `json:"seedCostPerHa"`
-	LimeCostPerHa     float64 `json:"limeCostPerHa"`
-	NitrogenCostPerHa float64 `json:"nitrogenCostPerHa"`
-	MarginPerHa       float64 `json:"marginPerHa"`
-	MarginField       float64 `json:"marginField"`
-	SoilStateUnknown  bool    `json:"soilStateUnknown,omitempty"`
+	Crop              string             `json:"crop"`
+	YieldPotential    float64            `json:"yieldPotential"`
+	YieldLPerHa       float64            `json:"yieldLPerHa"`
+	BestPeriod        int                `json:"bestPeriod"`
+	PricePerLiter     float64            `json:"pricePerLiter"`
+	RevenuePerHa      float64            `json:"revenuePerHa"`
+	SeedCostPerHa     float64            `json:"seedCostPerHa"`
+	LimeCostPerHa     float64            `json:"limeCostPerHa"`
+	NitrogenCostPerHa float64            `json:"nitrogenCostPerHa"`
+	MarginPerHa       float64            `json:"marginPerHa"`
+	MarginField       float64            `json:"marginField"`
+	SoilStateUnknown  bool               `json:"soilStateUnknown,omitempty"`
+	Equipment         cropEquipmentNeeds `json:"equipment"`
 }
 
 func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {

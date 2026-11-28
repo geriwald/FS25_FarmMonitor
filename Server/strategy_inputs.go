@@ -179,6 +179,7 @@ type strategyResponse struct {
 	PriceMultiplierKnown   bool            `json:"priceMultiplierKnown"`
 	CareMultiplierMeasured bool            `json:"careMultiplierMeasured"`
 	CostMultiplierMeasured bool            `json:"costMultiplierMeasured"`
+	FleetKnown             bool            `json:"fleetKnown"`
 	Fields                 []strategyField `json:"fields"`
 }
 
@@ -255,8 +256,21 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 		}
 	}
 	rep := buildStrategyReport(fields, crops, in)
+
+	// Equipment each crop needs, and whether the farm owns it.
+	cats := map[string][]string{}
+	if raw, err := os.ReadFile(filepath.Join(store.gameDir, "data", "maps", "maps_fruitTypes.xml")); err == nil {
+		cats, _ = parseFruitCategories(raw)
+	}
+	fleet, fleetKnown := strategyFleet(store.dataDir)
+	for i := range rep.Fields {
+		for j := range rep.Fields[i].Crops {
+			c := &rep.Fields[i].Crops[j]
+			c.Equipment = cropEquipment(c.Crop, cats, fleet, fleetKnown)
+		}
+	}
 	resp = strategyResponse{SavegameID: snap.savegameID, PriceMultiplier: mult, PriceMultiplierKnown: known,
-		CareMultiplierMeasured: rep.CareMultiplierMeasured, Fields: rep.Fields}
+		CareMultiplierMeasured: rep.CareMultiplierMeasured, FleetKnown: fleetKnown, Fields: rep.Fields}
 	return resp, nil
 }
 
@@ -269,4 +283,32 @@ func handleStrategy(store *pfStore) http.HandlerFunc {
 		}
 		writeJSON(w, resp)
 	}
+}
+
+// strategyFleet reads the farm's tools with what they can sow and harvest.
+// The fleet is known only when the mod exports those lists (sowFruits).
+func strategyFleet(dataDir string) ([]strategyTool, bool) {
+	var meta struct {
+		Vehicles []struct {
+			Name          string    `json:"name"`
+			SowFruits     *[]string `json:"sowFruits"`
+			HarvestFruits *[]string `json:"harvestFruits"`
+		} `json:"vehicles"`
+	}
+	if pfReadJSON(filepath.Join(dataDir, "vehicleMeta.json"), &meta) != nil {
+		return nil, false
+	}
+	var fleet []strategyTool
+	known := false
+	for _, v := range meta.Vehicles {
+		t := strategyTool{Name: v.Name}
+		if v.SowFruits != nil {
+			known, t.SowFruits = true, *v.SowFruits
+		}
+		if v.HarvestFruits != nil {
+			known, t.HarvestFruits = true, *v.HarvestFruits
+		}
+		fleet = append(fleet, t)
+	}
+	return fleet, known
 }
