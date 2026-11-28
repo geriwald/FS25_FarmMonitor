@@ -2501,7 +2501,7 @@ end
 function FarmMonitor:collectProductionsMeta()
     local meta = {
         timeAdjustment   = g_currentMission.environment ~= nil and g_currentMission.environment.timeAdjustment or nil,
-        directSellFactor = ProductionPoint.DIRECT_SELL_PRICE_FACTOR,
+        directSellFactor = ProductionPoint ~= nil and ProductionPoint.DIRECT_SELL_PRICE_FACTOR or nil,
         buyingStations   = FarmMonitor.arr(),
     }
     local storage = g_currentMission.storageSystem

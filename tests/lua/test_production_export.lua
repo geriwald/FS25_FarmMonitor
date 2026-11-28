@@ -106,5 +106,14 @@ eq(#meta.buyingStations[1].fillTypes, 2, "provided fill types")
 eq(meta.buyingStations[1].fillTypes[1].fillType, "GRASS_WINDROW", "fill type name, sorted")
 eq(meta.buyingStations[1].fillTypes[1].pricePerLiter, 0.12, "effective buy price")
 
+-- Without the production classes (no production mod loaded, or a stubbed
+-- test), the meta still answers instead of aborting collectAndSave.
+local savedPP, savedBS, savedStorage = ProductionPoint, BuyingStation, g_currentMission.storageSystem
+ProductionPoint, BuyingStation, g_currentMission.storageSystem = nil, nil, nil
+local ok, bare = pcall(function() return FarmMonitor:collectProductionsMeta() end)
+eq(ok, true, "meta without ProductionPoint does not error")
+eq(ok and bare.directSellFactor, nil, "no direct sell factor without the class")
+ProductionPoint, BuyingStation, g_currentMission.storageSystem = savedPP, savedBS, savedStorage
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
