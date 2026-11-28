@@ -1694,6 +1694,7 @@ func main() {
 	mux.HandleFunc("/api/map/overview", handleMapOverview(mc))
 	mux.HandleFunc("/api/map/heightmap", handleMapHeightmap(dataDir))
 	pfs := newPFStore(dataDir, resolveModsDir(*mods, dataDir))
+	pfs.settingsFile = settingsPath()
 	pfs.livePresent = func() bool { return soilPres.claims("pfLive") }
 	if home, err := os.UserHomeDir(); err == nil {
 		pfs.gameDir = findGameDir(*game, "", home, runtime.GOOS, envMap())

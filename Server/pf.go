@@ -564,6 +564,9 @@ type pfStore struct {
 	dataDir string
 	modsDir string
 	gameDir string // game installation, needed by base-game maps
+	// settingsFile is settings.json, for the fields' planned crops; empty
+	// in tests unless set.
+	settingsFile string
 	// livePresent tells whether a browser claims the live PF export
 	// (presence union); nil when unknown.
 	livePresent func() bool
@@ -871,7 +874,7 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 		}
 		l := snap.layers[name]
 		if name == "pf_n_need" {
-			l = buildNitrogenNeedLayer(snap.own, snap.res, store.nitrogenCrops(snap, r.URL.Query().Get("crop")))
+			l = buildNitrogenNeedLayer(snap.own, snap.res, store.nitrogenCrops(snap))
 		}
 		resp := map[string]any{
 			"savegameId": snap.savegameID, "layer": name,
@@ -924,7 +927,7 @@ func handlePFFields(store *pfStore) http.HandlerFunc {
 		}
 		fields := snap.fields
 		if snap.hasGround {
-			needs := fieldNitrogenNeeds(snap.own, snap.types, snap.gSize, snap.terrainSize, store.nitrogenCrops(snap, r.URL.Query().Get("crop")))
+			needs := fieldNitrogenNeeds(snap.own, snap.types, snap.gSize, snap.terrainSize, store.nitrogenCrops(snap))
 			fields = make([]pfFieldSummary, len(snap.fields))
 			for i, f := range snap.fields {
 				if n, ok := needs[f.FarmlandID]; ok {

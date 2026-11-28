@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -57,8 +59,11 @@ func TestNitrogenNeedLayer(t *testing.T) {
 	}
 }
 
-// The crop of each own field: the crop in place, none when cut, withered
-// or without a PF requirement; the planned crop only on fields without one.
+// The crop of each own field: the crop sown on it unless cut or withered;
+// otherwise its planned crop (settings.json); a crop without PF
+// requirement has no need, and a planned crop never replaces a sown one.
+var wheatReq = [4]pfRequirement{{Target: 90}, {Target: 110}, {Target: 150}, {Target: 110}}
+
 func TestNitrogenNeedCrops(t *testing.T) {
 	fields := []byte(`{"fields":[
 		{"farmlandId":51,"owned":true,"fruitType":"GRASS","cut":true},
@@ -69,22 +74,40 @@ func TestNitrogenNeedCrops(t *testing.T) {
 		{"farmlandId":60,"owned":false,"fruitType":"OAT"}],
 		"playerMadeFields":[{"farmlandId":55,"fruitType":"","growthStage":0}]}`)
 	rows := []playerFieldRow{{55, 2.92, true, false}}
-	reqs := map[string][4]pfRequirement{"OAT": oatReq, "MAIZE": oatReq, "WHEAT": oatReq}
-	got := nitrogenNeedCrops(fields, rows, reqs, "")
+	reqs := map[string][4]pfRequirement{"OAT": oatReq, "MAIZE": oatReq, "WHEAT": wheatReq}
+	got := nitrogenNeedCrops(fields, rows, reqs, nil)
 	if len(got) != 2 || got[52] != oatReq || got[53] != oatReq {
 		t.Errorf("crops = %v, want 52 and 53 only", keys(got))
 	}
-	got = nitrogenNeedCrops(fields, rows, reqs, "WHEAT")
-	for _, id := range []int{51, 52, 53, 54, 55} {
-		if _, ok := got[id]; !ok {
-			t.Errorf("planned WHEAT: farmland %d has no requirement", id)
+	all := map[int]string{51: "WHEAT", 52: "WHEAT", 53: "WHEAT", 54: "WHEAT", 55: "WHEAT", 56: "WHEAT", 60: "WHEAT"}
+	got = nitrogenNeedCrops(fields, rows, reqs, all)
+	for _, id := range []int{51, 54, 55} {
+		if got[id] != wheatReq {
+			t.Errorf("farmland %d: want the planned wheat", id)
+		}
+	}
+	for _, id := range []int{52, 53} {
+		if got[id] != oatReq {
+			t.Errorf("farmland %d: the sown crop wins over the planned one", id)
 		}
 	}
 	if _, ok := got[56]; ok {
-		t.Error("a field with a crop in place keeps it, even without a requirement")
+		t.Error("sown grass (no requirement): the planned crop does not replace it")
 	}
 	if _, ok := got[60]; ok {
 		t.Error("another farm's field")
+	}
+}
+
+// settings.json plannedCrops[savegameId][farmlandId]; "" and null clear it.
+func TestPlannedCropsFromSettings(t *testing.T) {
+	raw := []byte(`{"plannedCrops":{"S":{"51":"WHEAT","52":"","53":null},"T":{"51":"OAT"}},"other":1}`)
+	got := plannedCrops(raw, "S")
+	if len(got) != 1 || got[51] != "WHEAT" {
+		t.Errorf("planned = %v, want 51: WHEAT only", got)
+	}
+	if len(plannedCrops([]byte(`{}`), "S")) != 0 || len(plannedCrops(nil, "S")) != 0 {
+		t.Error("no settings: no planned crop")
 	}
 }
 
@@ -123,53 +146,62 @@ func TestFieldNitrogenNeed(t *testing.T) {
 }
 
 // The endpoints: the layer and the field totals follow the crop in
-// fields.json, or the planned crop (?crop=) on a field without one.
+// fields.json, or the field's planned crop (settings.json) when it has none.
 func TestNitrogenNeedEndpoints(t *testing.T) {
 	dir := pfGroundWorld(t, true)
 	mods := filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods")
 	writeZip(t, filepath.Join(mods, "FS25_precisionFarming.zip"), map[string]string{"PrecisionFarming.xml": strings.Replace(synthPFXML, "</precisionFarming>",
 		`<fruitRequirements><fruitRequirement fruitTypeName="OAT"><soil soilTypeIndex="1" targetLevel="300"/><soil soilTypeIndex="2" targetLevel="300"/><soil soilTypeIndex="3" targetLevel="300"/><soil soilTypeIndex="4" targetLevel="300"/></fruitRequirement></fruitRequirements></precisionFarming>`, 1)})
-	type layerBody struct {
-		Data      []int `json:"data"`
-		NoCropVal int   `json:"noCropVal"`
-	}
-	needCells := func(url string) (int, int) {
-		code, body := pfGet(t, dir, url)
-		if code != 200 {
-			t.Fatalf("%s: status %d", url, code)
+	settings := filepath.Join(t.TempDir(), "settings.json")
+	store := newPFStore(dir, mods)
+	store.settingsFile = settings
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dir, store))
+	mux.HandleFunc("/api/pf/fields", handlePFFields(store))
+	get := func(url string) []byte {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, url, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s: status %d", url, w.Code)
 		}
-		var l layerBody
-		json.Unmarshal(body, &l)
+		return w.Body.Bytes()
+	}
+	needCells := func() (int, int) {
+		var l struct {
+			Data      []int `json:"data"`
+			NoCropVal int   `json:"noCropVal"`
+		}
+		json.Unmarshal(get("/api/map/layer/pf_n_need"), &l)
 		need, noCrop := 0, 0
 		for _, v := range l.Data {
 			switch {
 			case v == l.NoCropVal:
 				noCrop++
-			case v < pfNNeedCap+1:
+			case v <= pfNNeedCap:
 				need++
 			}
 		}
 		return need, noCrop
 	}
-	if need, noCrop := needCells("/api/map/layer/pf_n_need"); need != 0 || noCrop == 0 {
-		t.Errorf("no crop in place: %d cells with a need, %d without crop", need, noCrop)
+	fieldNeed := func() *fieldNitrogenNeed {
+		var pf struct {
+			Fields []pfFieldSummary `json:"fields"`
+		}
+		json.Unmarshal(get("/api/pf/fields"), &pf)
+		if len(pf.Fields) != 1 {
+			t.Fatalf("fields = %+v", pf.Fields)
+		}
+		return pf.Fields[0].NNeed
 	}
-	if need, _ := needCells("/api/map/layer/pf_n_need?crop=OAT"); need == 0 {
-		t.Error("planned oat: no cell with a need")
+	if need, noCrop := needCells(); need != 0 || noCrop == 0 || fieldNeed() != nil {
+		t.Errorf("no crop: %d cells with a need, %d without crop", need, noCrop)
 	}
-	_, body := pfGet(t, dir, "/api/pf/fields?crop=OAT")
-	var pf struct {
-		Fields []pfFieldSummary `json:"fields"`
+	os.WriteFile(settings, []byte(`{"plannedCrops":{"S":{"1":"OAT"}}}`), 0644)
+	if need, _ := needCells(); need == 0 {
+		t.Error("planned oat on field 1: no cell with a need")
 	}
-	json.Unmarshal(body, &pf)
-	if len(pf.Fields) != 1 || pf.Fields[0].NNeed == nil || pf.Fields[0].NNeed.KgHa <= 0 {
-		t.Errorf("/api/pf/fields?crop=OAT = %+v", pf.Fields)
-	}
-	_, body = pfGet(t, dir, "/api/pf/fields")
-	pf.Fields = nil
-	json.Unmarshal(body, &pf)
-	if pf.Fields[0].NNeed != nil {
-		t.Error("no crop: no field need")
+	if n := fieldNeed(); n == nil || n.KgHa <= 0 {
+		t.Errorf("planned oat: field need %+v", n)
 	}
 }
 

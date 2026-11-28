@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 )
 
 const (
@@ -68,9 +69,9 @@ func buildNitrogenNeedLayer(in pfInput, res int, crops map[int][4]pfRequirement)
 }
 
 // nitrogenNeedCrops gives the PF requirement of each own field's crop
-// (ownFields): the crop in place unless cut or withered; on a field without
-// one, the planned crop when given. A crop without requirement has no need.
-func nitrogenNeedCrops(fieldsJSON []byte, rows []playerFieldRow, reqs map[string][4]pfRequirement, planned string) map[int][4]pfRequirement {
+// (ownFields): the crop sown on it unless cut or withered; on a field
+// without one, its planned crop. A crop without requirement has no need.
+func nitrogenNeedCrops(fieldsJSON []byte, rows []playerFieldRow, reqs map[string][4]pfRequirement, planned map[int]string) map[int][4]pfRequirement {
 	out := map[int][4]pfRequirement{}
 	raw, err := ownFields(fieldsJSON, rows)
 	if err != nil {
@@ -86,7 +87,7 @@ func nitrogenNeedCrops(fieldsJSON []byte, rows []playerFieldRow, reqs map[string
 	for _, f := range fields {
 		crop := f.FruitType
 		if crop == "" || f.Cut || f.Withered {
-			crop = planned
+			crop = planned[f.FarmlandID]
 		}
 		if req, ok := reqs[crop]; ok {
 			out[f.FarmlandID] = req
@@ -138,12 +139,34 @@ func fieldNitrogenNeeds(in pfInput, types []byte, gSize int, terrainSize float64
 	return out
 }
 
-// nitrogenCrops reads the crops of the player's fields now (fields.json
-// changes without the maps changing).
-func (s *pfStore) nitrogenCrops(snap *pfSnapshot, planned string) map[int][4]pfRequirement {
+// plannedCrops reads settings.json plannedCrops[savegameId]: the crop
+// planned on each field; "" or null mean none.
+func plannedCrops(settings []byte, savegameID string) map[int]string {
+	var s struct {
+		PlannedCrops map[string]map[string]*string `json:"plannedCrops"`
+	}
+	out := map[int]string{}
+	if json.Unmarshal(settings, &s) != nil {
+		return out
+	}
+	for k, crop := range s.PlannedCrops[savegameID] {
+		if id, err := strconv.Atoi(k); err == nil && crop != nil && *crop != "" {
+			out[id] = *crop
+		}
+	}
+	return out
+}
+
+// nitrogenCrops reads the crops of the player's fields now (fields.json and
+// the planned crops change without the maps changing).
+func (s *pfStore) nitrogenCrops(snap *pfSnapshot) map[int][4]pfRequirement {
 	raw, err := os.ReadFile(filepath.Join(s.dataDir, "fields.json"))
 	if err != nil {
 		return map[int][4]pfRequirement{}
 	}
-	return nitrogenNeedCrops(raw, snap.players, snap.reqs, planned)
+	var settings []byte
+	if s.settingsFile != "" {
+		settings, _ = os.ReadFile(s.settingsFile)
+	}
+	return nitrogenNeedCrops(raw, snap.players, snap.reqs, plannedCrops(settings, snap.savegameID))
 }

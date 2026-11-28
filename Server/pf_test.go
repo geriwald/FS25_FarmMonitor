@@ -465,7 +465,7 @@ func TestPFResponsesDoNotDependOnUnsampledValues(t *testing.T) {
 	for _, url := range []string{
 		"/api/map/layer/pf_ph", "/api/map/layer/pf_lime", "/api/map/layer/pf_nitrogen",
 		"/api/map/layer/pf_soil", "/api/map/layer/farmlands", "/api/pf/fields",
-		"/api/map/layer/pf_n_need?crop=OAT", "/api/pf/fields?crop=OAT",
+		"/api/map/layer/pf_n_need",
 	} {
 		codeA, bodyA := pfGet(t, a, url)
 		codeB, bodyB := pfGet(t, b, url)
