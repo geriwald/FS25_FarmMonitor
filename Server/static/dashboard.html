@@ -6919,6 +6919,7 @@ async function refreshPF() {
       const rep = await fr.json();
       pfState.available = true;
       pfState.savedAt = rep.savedAt;
+      pfState.live = !!rep.live;
       pfState.fieldsById = PFMap.pfFieldsById(rep);
     } else {
       pfState.available = false;
@@ -6947,7 +6948,7 @@ function _updatePFAsOf() {
   const el = document.getElementById('pf-asof');
   if (!el || !pfState.savedAt) return;
   const d = new Date(pfState.savedAt);
-  el.textContent = t('map.pfAsOf', { time: d.toLocaleTimeString(i18next.language || [], { hour: '2-digit', minute: '2-digit' }) });
+  el.textContent = t(PFMap.asOfKey(pfState.live), { time: d.toLocaleTimeString(i18next.language || [], { hour: '2-digit', minute: '2-digit' }) });
 }
 
 function _pfLayersAvailable() {
@@ -6964,6 +6965,7 @@ function setPFLayerActive(name, on) {
   else { activePFLayers.delete(name); _clearPFLayer(name); }
   // The growth colour of the fields would hide the PF colours underneath.
   document.getElementById('layer-fields').classList.toggle('pf-active', activePFLayers.size > 0);
+  sendSoilPresence(); // claim or release the live PF export at once
 }
 
 function _pfGroupExtraHtml() {
@@ -7262,7 +7264,10 @@ const _soilClientId = 'c' + Math.random().toString(36).slice(2) + Date.now().toS
 function sendSoilPresence() {
   // Only claim layers while the map view is open — leaving the map lets our
   // entry expire (TTL) so Lua stops scanning if nobody else is watching.
-  const layers = currentView === 'map' ? [...activeSoilLayers] : [];
+  const layers = PFMap.presenceLayers({
+    view: currentView, soilLayers: [...activeSoilLayers], pfLayers: activePFLayers.size,
+    fieldDetail: !!_mdpCurrent && /field/i.test(_mdpCurrent.type),
+  });
   fetch('/api/soil/presence', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -10410,6 +10415,7 @@ function openMapDetail(type, id) {
   // Close vehicle detail if open
   closeVehicleDetail();
   _mdpCurrent = { type, id };
+  sendSoilPresence(); // a field's detail shows PF data: claim the live export
   const panel = document.getElementById('map-detail-panel');
   const body  = document.getElementById('mdp-body');
   const title = document.getElementById('mdp-title');
@@ -10461,6 +10467,7 @@ function closeMapDetail() {
   document.getElementById('map-detail-panel').classList.remove('open');
   document.getElementById('mdp-backdrop').classList.remove('open');
   _mdpCurrent = null;
+  sendSoilPresence();
 }
 
 // ═══════════════════════════════════════════════════════════

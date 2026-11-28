@@ -344,6 +344,7 @@
     "iconSize": "Symbolgröße",
     "pfSection": "Precision Farming",
     "pfAsOf": "Stand letzte Speicherung, {{time}}",
+    "pfAsOfLive": "live, {{time}}",
     "pfPH": "pH-Wert",
     "pfPHTip": "unter 6,5 → unter 6,0 → unter 5,5",
     "pfLime": "Kalkbedarf",

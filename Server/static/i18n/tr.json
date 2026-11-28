@@ -344,6 +344,7 @@
     "iconSize": "Simge boyutu",
     "pfSection": "Precision Farming",
     "pfAsOf": "son kayda göre, {{time}}",
+    "pfAsOfLive": "canlı, {{time}}",
     "pfPH": "pH",
     "pfPHTip": "6,5 altı → 6,0 altı → 5,5 altı",
     "pfLime": "Kireç ihtiyacı",

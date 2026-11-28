@@ -344,6 +344,7 @@
     "iconSize": "Icon size",
     "pfSection": "Precision Farming",
     "pfAsOf": "as of last save, {{time}}",
+    "pfAsOfLive": "live, {{time}}",
     "pfPH": "pH",
     "pfPHTip": "below 6.5 → below 6.0 → below 5.5",
     "pfLime": "Lime need",

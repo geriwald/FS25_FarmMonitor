@@ -344,6 +344,7 @@
     "iconSize": "Velikost ikon",
     "pfSection": "Precision Farming",
     "pfAsOf": "stav k poslednímu uložení, {{time}}",
+    "pfAsOfLive": "živě, {{time}}",
     "pfPH": "pH",
     "pfPHTip": "pod 6,5 → pod 6,0 → pod 5,5",
     "pfLime": "Potřeba vápna",

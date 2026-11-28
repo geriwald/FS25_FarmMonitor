@@ -150,7 +150,21 @@
     }).sort((a, b) => area(b) - area(a));
   }
 
-  const api = { PF_BANDS, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  // Layers this browser claims in the presence union: soil layers while the
+  // map shows them, and pfLive while PF data is on screen (a PF layer or a
+  // field's detail on the map, or the Fields view), so the mod exports the
+  // live PF maps only then.
+  function presenceLayers({ view, soilLayers, pfLayers, fieldDetail }) {
+    const out = view === 'map' ? [...soilLayers] : [];
+    if ((view === 'map' && (pfLayers > 0 || fieldDetail)) || view === 'fields') out.push('pfLive');
+    return out;
+  }
+
+  function asOfKey(live) {
+    return live ? 'map.pfAsOfLive' : 'map.pfAsOf';
+  }
+
+  const api = { PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

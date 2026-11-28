@@ -344,6 +344,7 @@
     "iconSize": "Pictogramgrootte",
     "pfSection": "Precision Farming",
     "pfAsOf": "per laatste opslag, {{time}}",
+    "pfAsOfLive": "live, {{time}}",
     "pfPH": "pH",
     "pfPHTip": "onder 6,5 → onder 6,0 → onder 5,5",
     "pfLime": "Kalkbehoefte",

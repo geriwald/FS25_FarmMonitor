@@ -344,6 +344,7 @@
     "iconSize": "Tamanho dos ícones",
     "pfSection": "Precision Farming",
     "pfAsOf": "segundo a última gravação, {{time}}",
+    "pfAsOfLive": "em direto, {{time}}",
     "pfPH": "pH",
     "pfPHTip": "abaixo de 6,5 → abaixo de 6,0 → abaixo de 5,5",
     "pfLime": "Necessidade de calcário",

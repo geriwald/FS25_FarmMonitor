@@ -151,3 +151,20 @@ test('resolveFieldClick finds a map field, or a field the player made', () => {
   // Without the player report, map fields still open.
   assert.deepEqual(P.resolveFieldClick(51, fieldsData, null), { kind: 'map', id: '51' });
 });
+
+test('presenceLayers claims the live PF export while PF data is on screen', () => {
+  // Map with a PF layer on.
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: ['weed'], pfLayers: 1, fieldDetail: false }), ['weed', 'pfLive']);
+  // Map without PF: soil layers only.
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: ['weed'], pfLayers: 0, fieldDetail: false }), ['weed']);
+  // A field's detail open on the map shows its PF block.
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: [], pfLayers: 0, fieldDetail: true }), ['pfLive']);
+  // The Fields view shows PF blocks; soil layers are a map matter.
+  assert.deepEqual(P.presenceLayers({ view: 'fields', soilLayers: ['weed'], pfLayers: 0, fieldDetail: false }), ['pfLive']);
+  assert.deepEqual(P.presenceLayers({ view: 'home', soilLayers: ['weed'], pfLayers: 1, fieldDetail: false }), []);
+});
+
+test('asOfKey says live or at the last save', () => {
+  assert.equal(P.asOfKey(true), 'map.pfAsOfLive');
+  assert.equal(P.asOfKey(false), 'map.pfAsOf');
+});
