@@ -242,7 +242,9 @@
     "toBuy": "Zu kaufende Geräte: {{cost}} € ({{items}})",
     "payback": "Ernten bis zur Amortisation: {{n}}",
     "neverPaysBack": "amortisiert sich auf diesem Feld nie",
-    "caveat_running": "Margen ohne Kraftstoff, Verschleiß und Arbeit"
+    "caveat_running": "Margen ohne Kraftstoff, Verschleiß und Arbeit",
+    "plan": "Planen",
+    "planned": "geplant"
   },
   "fields": {
     "soilType1": "Lehmiger Sand",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Kalk",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N-Bedarf {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Geplante Kultur",
+    "plannedNone": "keine",
+    "plannedCropTip": "Die Kultur, die du hier säen willst; sie zählt für den Stickstoffbedarf, solange das Feld leer ist",
     "subtitle": "Zustand, Bewuchs und Bodenpflege deiner Felder",
     "filterAll": "Alle",
     "filterHarvest": "Erntereif",
@@ -388,8 +393,6 @@
     "pfNNeed": "Stickstoffbedarf",
     "pfNNeedTip": "über 0 → 40 → 80 kg N/ha fehlend",
     "pfNoCrop": "andersherum schraffiert: keine Kultur",
-    "pfPlannedCrop": "Geplante Kultur (Stickstoffbedarf)",
-    "pfPlannedNone": "keine",
     "farmlandNum": "Grundstück {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Hereinzoomen",

@@ -242,7 +242,9 @@
     "toBuy": "Matériel à acheter : {{cost}} € ({{items}})",
     "payback": "rentabilisé en {{n}} récoltes",
     "neverPaysBack": "ne se rentabilise pas sur ce champ",
-    "caveat_running": "Marges hors carburant, usure et main-d’œuvre"
+    "caveat_running": "Marges hors carburant, usure et main-d’œuvre",
+    "plan": "Prévoir",
+    "planned": "prévue"
   },
   "fields": {
     "soilType1": "Sable limoneux",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Chaux",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "besoin N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Culture prévue",
+    "plannedNone": "aucune",
+    "plannedCropTip": "La culture que tu prévois de semer ici ; elle sert au besoin en azote tant que le champ est vide",
     "subtitle": "État des cultures, soin des sols et conditions des champs",
     "filterAll": "Tous",
     "filterHarvest": "Prêt à récolter",
@@ -388,8 +393,6 @@
     "pfNNeed": "Besoin en azote",
     "pfNNeedTip": "plus de 0 → 40 → 80 kg N/ha manquants",
     "pfNoCrop": "hachuré dans l’autre sens : aucune culture",
-    "pfPlannedCrop": "Culture prévue (besoin en azote)",
-    "pfPlannedNone": "aucune",
     "farmlandNum": "Parcelle {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Zoom avant",

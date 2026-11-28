@@ -242,7 +242,9 @@
     "toBuy": "Equipment to buy: {{cost}} € ({{items}})",
     "payback": "harvests to pay it back: {{n}}",
     "neverPaysBack": "never pays back on this field",
-    "caveat_running": "Margins without fuel, wear and labour"
+    "caveat_running": "Margins without fuel, wear and labour",
+    "plan": "Plan",
+    "planned": "planned"
   },
   "fields": {
     "soilType1": "Loamy Sand",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Lime",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N need {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Planned crop",
+    "plannedNone": "none",
+    "plannedCropTip": "The crop you plan to sow here; used for the nitrogen need while the field is empty",
     "subtitle": "Crop status, soil care and field conditions",
     "filterAll": "All",
     "filterHarvest": "Ready to Harvest",
@@ -388,8 +393,6 @@
     "pfNNeed": "Nitrogen need",
     "pfNNeedTip": "over 0 → 40 → 80 kg N/ha missing",
     "pfNoCrop": "hatched the other way: no crop",
-    "pfPlannedCrop": "Planned crop (nitrogen need)",
-    "pfPlannedNone": "none",
     "farmlandNum": "Farmland {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Zoom in",

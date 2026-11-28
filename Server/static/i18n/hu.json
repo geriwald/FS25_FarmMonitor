@@ -242,7 +242,9 @@
     "toBuy": "Megvásárolandó gépek: {{cost}} € ({{items}})",
     "payback": "megtérüléshez szükséges aratások: {{n}}",
     "neverPaysBack": "ezen a táblán soha nem térül meg",
-    "caveat_running": "Árrések üzemanyag, kopás és munkaerő nélkül"
+    "caveat_running": "Árrések üzemanyag, kopás és munkaerő nélkül",
+    "plan": "Tervezés",
+    "planned": "tervezett"
   },
   "fields": {
     "soilType1": "Vályogos homok",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Mész",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N-igény {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Tervezett növény",
+    "plannedNone": "nincs",
+    "plannedCropTip": "Az itt vetni tervezett növény; a nitrogénigényhez számít, amíg a tábla üres",
     "subtitle": "A mezők növényzeti állapota, talajgondozás és kondíciók",
     "filterAll": "Összes",
     "filterHarvest": "Betakarításra kész",
@@ -388,8 +393,6 @@
     "pfNNeed": "Nitrogénigény",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha feletti hiány",
     "pfNoCrop": "fordítva sraffozva: nincs növény",
-    "pfPlannedCrop": "Tervezett növény (nitrogénigény)",
-    "pfPlannedNone": "nincs",
     "farmlandNum": "{{id}}. földterület",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Nagyítás",

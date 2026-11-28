@@ -242,7 +242,9 @@
     "toBuy": "Sprzęt do kupienia: {{cost}} € ({{items}})",
     "payback": "zbiory do zwrotu: {{n}}",
     "neverPaysBack": "nigdy się nie zwróci na tym polu",
-    "caveat_running": "Marże bez paliwa, zużycia i robocizny"
+    "caveat_running": "Marże bez paliwa, zużycia i robocizny",
+    "plan": "Zaplanuj",
+    "planned": "zaplanowana"
   },
   "fields": {
     "soilType1": "Piasek gliniasty",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Wapno",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "potrzeba N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Planowana uprawa",
+    "plannedNone": "brak",
+    "plannedCropTip": "Uprawa, którą planujesz tu wysiać; służy do zapotrzebowania na azot, dopóki pole jest puste",
     "subtitle": "Stan upraw, pielęgnacja gleby i warunki pól",
     "filterAll": "Wszystkie",
     "filterHarvest": "Gotowe do żniw",
@@ -388,8 +393,6 @@
     "pfNNeed": "Zapotrzebowanie na azot",
     "pfNNeedTip": "ponad 0 → 40 → 80 kg N/ha brakuje",
     "pfNoCrop": "kreskowane odwrotnie: brak uprawy",
-    "pfPlannedCrop": "Planowana uprawa (zapotrzebowanie na azot)",
-    "pfPlannedNone": "brak",
     "farmlandNum": "Działka {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Przybliż",

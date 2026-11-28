@@ -242,7 +242,9 @@
     "toBuy": "Alınacak ekipman: {{cost}} € ({{items}})",
     "payback": "geri ödeme için hasat: {{n}}",
     "neverPaysBack": "bu tarlada asla geri ödemez",
-    "caveat_running": "Yakıt, aşınma ve işçilik hariç marjlar"
+    "caveat_running": "Yakıt, aşınma ve işçilik hariç marjlar",
+    "plan": "Planla",
+    "planned": "planlandı"
   },
   "fields": {
     "soilType1": "Tınlı kum",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Kireç",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N ihtiyacı {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Planlanan ürün",
+    "plannedNone": "yok",
+    "plannedCropTip": "Buraya ekmeyi planladığın ürün; tarla boşken azot ihtiyacı için kullanılır",
     "subtitle": "Ekin durumu, toprak bakımı ve tarla koşulları",
     "filterAll": "Tümü",
     "filterHarvest": "Hasada hazır",
@@ -388,8 +393,6 @@
     "pfNNeed": "Azot ihtiyacı",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha üzeri eksik",
     "pfNoCrop": "ters taralı: ürün yok",
-    "pfPlannedCrop": "Planlanan ürün (azot ihtiyacı)",
-    "pfPlannedNone": "yok",
     "farmlandNum": "Arazi {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Yakınlaştır",

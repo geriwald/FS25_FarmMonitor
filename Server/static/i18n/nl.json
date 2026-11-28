@@ -242,7 +242,9 @@
     "toBuy": "Te kopen materieel: {{cost}} € ({{items}})",
     "payback": "oogsten om het terug te verdienen: {{n}}",
     "neverPaysBack": "verdient zich op dit veld nooit terug",
-    "caveat_running": "Marges zonder brandstof, slijtage en arbeid"
+    "caveat_running": "Marges zonder brandstof, slijtage en arbeid",
+    "plan": "Plannen",
+    "planned": "gepland"
   },
   "fields": {
     "soilType1": "Lemig zand",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Kalk",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N-behoefte {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Gepland gewas",
+    "plannedNone": "geen",
+    "plannedCropTip": "Het gewas dat je hier wilt zaaien; telt voor de stikstofbehoefte zolang het veld leeg is",
     "subtitle": "Gewasstatus, bodemverzorging en veldcondities",
     "filterAll": "Alles",
     "filterHarvest": "Oogstklaar",
@@ -388,8 +393,6 @@
     "pfNNeed": "Stikstofbehoefte",
     "pfNNeedTip": "meer dan 0 → 40 → 80 kg N/ha tekort",
     "pfNoCrop": "andersom gearceerd: geen gewas",
-    "pfPlannedCrop": "Gepland gewas (stikstofbehoefte)",
-    "pfPlannedNone": "geen",
     "farmlandNum": "Perceel {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Inzoomen",

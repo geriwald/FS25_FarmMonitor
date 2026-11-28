@@ -242,7 +242,9 @@
     "toBuy": "Equipamento a comprar: {{cost}} € ({{items}})",
     "payback": "colheitas para o pagar: {{n}}",
     "neverPaysBack": "nunca se paga neste campo",
-    "caveat_running": "Margens sem combustível, desgaste e mão de obra"
+    "caveat_running": "Margens sem combustível, desgaste e mão de obra",
+    "plan": "Prever",
+    "planned": "prevista"
   },
   "fields": {
     "soilType1": "Areia franca",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Calcário",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "necessidade N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Cultura prevista",
+    "plannedNone": "nenhuma",
+    "plannedCropTip": "A cultura que pensas semear aqui; serve para a necessidade de azoto enquanto o campo está vazio",
     "subtitle": "Estado das culturas, cuidados com o solo e condições dos campos",
     "filterAll": "Todos",
     "filterHarvest": "Pronto para colheita",
@@ -388,8 +393,6 @@
     "pfNNeed": "Necessidade de azoto",
     "pfNNeedTip": "mais de 0 → 40 → 80 kg N/ha em falta",
     "pfNoCrop": "tracejado ao contrário: sem cultura",
-    "pfPlannedCrop": "Cultura prevista (necessidade de azoto)",
-    "pfPlannedNone": "nenhuma",
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Aproximar",

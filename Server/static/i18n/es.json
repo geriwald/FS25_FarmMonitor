@@ -242,7 +242,9 @@
     "toBuy": "Equipo a comprar: {{cost}} € ({{items}})",
     "payback": "cosechas para amortizarlo: {{n}}",
     "neverPaysBack": "nunca se amortiza en este campo",
-    "caveat_running": "Márgenes sin combustible, desgaste ni mano de obra"
+    "caveat_running": "Márgenes sin combustible, desgaste ni mano de obra",
+    "plan": "Prever",
+    "planned": "previsto"
   },
   "fields": {
     "soilType1": "Arena franca",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Cal",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "necesidad N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Cultivo previsto",
+    "plannedNone": "ninguno",
+    "plannedCropTip": "El cultivo que piensas sembrar aquí; se usa para la necesidad de nitrógeno mientras el campo esté vacío",
     "subtitle": "Estado de cultivos, cuidado del suelo y condiciones de los campos",
     "filterAll": "Todos",
     "filterHarvest": "Listo para cosechar",
@@ -388,8 +393,6 @@
     "pfNNeed": "Necesidad de nitrógeno",
     "pfNNeedTip": "más de 0 → 40 → 80 kg N/ha que faltan",
     "pfNoCrop": "rayado al revés: sin cultivo",
-    "pfPlannedCrop": "Cultivo previsto (necesidad de nitrógeno)",
-    "pfPlannedNone": "ninguno",
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Acercar",

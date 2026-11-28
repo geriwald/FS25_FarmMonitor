@@ -242,7 +242,9 @@
     "toBuy": "Echipament de cumpărat: {{cost}} € ({{items}})",
     "payback": "recolte până la amortizare: {{n}}",
     "neverPaysBack": "nu se amortizează niciodată pe acest câmp",
-    "caveat_running": "Marje fără combustibil, uzură și manoperă"
+    "caveat_running": "Marje fără combustibil, uzură și manoperă",
+    "plan": "Planifică",
+    "planned": "planificată"
   },
   "fields": {
     "soilType1": "Nisip lutos",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Var",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "necesar N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Cultură planificată",
+    "plannedNone": "niciuna",
+    "plannedCropTip": "Cultura pe care plănuiești s-o semeni aici; contează pentru necesarul de azot cât timp câmpul e gol",
     "subtitle": "Starea culturilor, îngrijirea solului și condițiile câmpurilor",
     "filterAll": "Toate",
     "filterHarvest": "Gata de recoltat",
@@ -388,8 +393,6 @@
     "pfNNeed": "Necesar de azot",
     "pfNNeedTip": "peste 0 → 40 → 80 kg N/ha lipsă",
     "pfNoCrop": "hașurat invers: fără cultură",
-    "pfPlannedCrop": "Cultură planificată (necesar de azot)",
-    "pfPlannedNone": "niciuna",
     "farmlandNum": "Teren {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Mărire",

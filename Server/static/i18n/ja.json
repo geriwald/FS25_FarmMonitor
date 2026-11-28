@@ -242,7 +242,9 @@
     "toBuy": "購入する機材：{{cost}} €（{{items}}）",
     "payback": "回収までの収穫回数：{{n}}",
     "neverPaysBack": "この畑では回収できません",
-    "caveat_running": "燃料・摩耗・人件費を除いた利益"
+    "caveat_running": "燃料・摩耗・人件費を除いた利益",
+    "plan": "予定する",
+    "planned": "予定済み"
   },
   "fields": {
     "soilType1": "壌質砂土",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "石灰",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N 不足 {{kgHa}} kg/ha（{{kg}} kg）",
+    "plannedCrop": "予定の作物",
+    "plannedNone": "なし",
+    "plannedCropTip": "ここにまく予定の作物。畑が空のあいだ、窒素の不足量の計算に使います",
     "subtitle": "作物の状態、土壌管理、畑のコンディション",
     "filterAll": "すべて",
     "filterHarvest": "収穫可能",
@@ -388,8 +393,6 @@
     "pfNNeed": "窒素の不足量",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha 超の不足",
     "pfNoCrop": "逆向きの斜線：作物なし",
-    "pfPlannedCrop": "予定の作物（窒素の不足量）",
-    "pfPlannedNone": "なし",
     "farmlandNum": "農地 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "拡大",

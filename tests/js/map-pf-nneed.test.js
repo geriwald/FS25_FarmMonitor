@@ -5,11 +5,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const src = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
 
-test('the need layer is a PF layer, fetched with the planned crop', () => {
+test('the need layer is a PF layer; the layer panel holds no planned-crop selector (Géraud, 2026-11-29)', () => {
   assert.match(src, /pf_n_need: \{ labelKey: 'map\.pfNNeed', tooltipKey: 'map\.pfNNeedTip' \}/);
-  assert.match(src, /\/api\/map\/layer\/\$\{name\}\$\{_pfCropQuery\(name\)\}/);
-  assert.match(src, /fetch\(`\/api\/pf\/fields\?crop=\$\{encodeURIComponent\(_pfPlannedCrop\)\}/);
-  assert.match(src, /id="pf-planned-crop"/);
+  assert.ok(!/pf-planned-crop|_pfPlannedCrop|_pfCropQuery/.test(src));
+  assert.match(src, /fetch\(`\/api\/map\/layer\/\$\{name\}\?t=\$\{Date\.now\(\)\}`\)/);
+});
+
+test('each field card sets its planned crop, from a list or a Strategy suggestion', () => {
+  const fn = name => (src.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
+  assert.match(fn('_fieldCardHtml'), /_plannedCropHtml\(/);
+  assert.match(fn('_playerFieldCardHtml'), /_plannedCropHtml\(/);
+  assert.match(fn('_strategyBlockHtml'), /onclick="setPlannedCrop\(\$\{farmlandId\}, '\$\{c\.crop\}'\)"/);
+  assert.match(fn('setPlannedCrop'), /_settingsSave\('settings', CropLayer\.plannedPatch\(/);
+  assert.match(fn('renderCrops'), /CropLayer\.cropMarkers\(appData\?\.fields, pfState\.playerFields, _plannedCropsNow\(\)\)/);
+  assert.match(fn('renderCrops'), /\{ planned: !!m\.planned \}/);
+});
+
+test('settings writes go one after the other, whoever starts them', () => {
+  const fn = (src.match(/async function _settingsSave\(target, patch\) \{([\s\S]*?)\n\}/) || [])[1] || '';
+  assert.match(fn, /_settingsQueue = _settingsQueue\.then\(/);
 });
 
 test('no-crop cells get a hatch of their own, in the map and the legend', () => {

@@ -242,7 +242,9 @@
     "toBuy": "Stroje ke koupi: {{cost}} € ({{items}})",
     "payback": "sklizně do návratnosti: {{n}}",
     "neverPaysBack": "na tomto poli se nikdy nevrátí",
-    "caveat_running": "Marže bez paliva, opotřebení a práce"
+    "caveat_running": "Marže bez paliva, opotřebení a práce",
+    "plan": "Naplánovat",
+    "planned": "plánována"
   },
   "fields": {
     "soilType1": "Hlinitopísčitá",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "Vápno",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "potřeba N {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "Plánovaná plodina",
+    "plannedNone": "žádná",
+    "plannedCropTip": "Plodina, kterou zde plánuješ zasít; počítá se pro potřebu dusíku, dokud je pole prázdné",
     "subtitle": "Stav plodin, péče o půdu a podmínky polí",
     "filterAll": "Vše",
     "filterHarvest": "Připraveno ke sklizni",
@@ -388,8 +393,6 @@
     "pfNNeed": "Potřeba dusíku",
     "pfNNeedTip": "přes 0 → 40 → 80 kg N/ha chybí",
     "pfNoCrop": "šrafováno opačně: bez plodiny",
-    "pfPlannedCrop": "Plánovaná plodina (potřeba dusíku)",
-    "pfPlannedNone": "žádná",
     "farmlandNum": "Pozemek {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Přiblížit",

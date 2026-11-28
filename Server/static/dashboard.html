@@ -2752,6 +2752,10 @@
   .strategy-mine { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9ca3af); cursor: pointer; }
   .strategy-block { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface2, rgba(255,255,255,.04)); font-size: 12px; }
   .strategy-crop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+  .strategy-plan { padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+  .strategy-planned { font-size: 11px; color: var(--muted, #9ca3af); margin-left: 4px; }
+  .planned-crop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 12px; }
+  .planned-crop-row select { max-width: 60%; }
   .strategy-crop .inline-icon { vertical-align: middle; }
   .strategy-crop b { color: var(--text, #e5e7eb); }
   .strategy-equip { color: var(--muted, #9ca3af); font-size: 11px; }
@@ -4692,9 +4696,38 @@ function _playerFieldCardHtml(f) {
           ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         </div>
         ${f.fruitType ? `<div class="field-crop-row"><span class="field-crop-name">${cropIconHtml(f.fruitType, ICON_PX.row)}${f.fruitTitle || f.fruitType}</span></div>` : ''}
+        ${_plannedCropHtml(f.farmlandId)}
         ${_pfFieldBlockHtml(f.farmlandId)}
         ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
+}
+
+// ── Planned crop per field (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md,
+// amendment): kept in settings.json, used where the field has no sown crop.
+function _plannedCropsNow() {
+  return CropLayer.plannedCrops(globalSettings, savegameId || appData?.mapMeta?.savegameId);
+}
+
+async function setPlannedCrop(farmlandId, crop) {
+  const sg = savegameId || appData?.mapMeta?.savegameId;
+  if (!sg) return;
+  try { await _settingsSave('settings', CropLayer.plannedPatch(sg, farmlandId, crop)); }
+  catch (e) { console.warn('Planned crop not saved:', e); return; }
+  await refreshPF();   // the field's nitrogen need follows the planned crop
+  rerenderCurrentView();
+  if (activePFLayers.has('pf_n_need')) fetchAndRenderPFLayer('pf_n_need');
+  if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
+}
+
+// The field card's planned crop: a list of the crops that can be sown.
+function _plannedCropHtml(farmlandId) {
+  const current = _plannedCropsNow()[farmlandId] || '';
+  const crops = (appData?.fruitTypes?.fruitTypes || []).filter(ft => ft.allowsSeeding)
+    .map(ft => [ft.name, ft.title || ft.name]).sort((a, b) => a[1].localeCompare(b[1]));
+  const opts = [['', t('fields.plannedNone')], ...crops]
+    .map(([v, l]) => `<option value="${v}"${v === current ? ' selected' : ''}>${l}</option>`).join('');
+  return `<div class="planned-crop-row"><span>${current ? cropIconHtml(current, ICON_PX.row) : ''}${t('fields.plannedCrop')}</span>`
+    + `<select class="filter-btn" title="${t('fields.plannedCropTip')}" onchange="setPlannedCrop(${farmlandId}, this.value)">${opts}</select></div>`;
 }
 
 // ── Strategy: best crops per field (spec: docs/specs/2026-11-28-strategy-module-design.md)
@@ -4762,7 +4795,10 @@ function _strategyBlockHtml(farmlandId) {
       : !b.available ? `<div class="strategy-equip"><span class="missing">${t('strategy.notInShop')}</span></div>`
       : b.cost <= 0 ? `<div class="strategy-equip">${t('strategy.nothingToBuy')}</div>`
       : `<div class="strategy-equip">${t('strategy.toBuy', { cost: money(b.cost), items: b.items.join(', ') })} · ${b.payback < 0 ? t('strategy.neverPaysBack') : t('strategy.payback', { n: b.payback })}</div>`;
-    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop, ICON_PX.row)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
+    const plan = _plannedCropsNow()[farmlandId] === c.crop
+      ? `<span class="strategy-planned">${t('strategy.planned')}</span>`
+      : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
+    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop, ICON_PX.row)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })} ${plan}</span></div>`
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
@@ -4972,7 +5008,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
     const bodenbedarfSection = needRows.length > 0
       ? `<div class="need-title">${t('fields.needSoil')}</div>${needRows.join('')}`
       : '';
-    const needSection = `${_pfFieldBlockHtml(f.farmlandId)}${_strategyBlockHtml(f.farmlandId)}<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
+    const needSection = `${_plannedCropHtml(f.farmlandId)}${_pfFieldBlockHtml(f.farmlandId)}${_strategyBlockHtml(f.farmlandId)}<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
 
     const fieldHidden = !isFieldVisible(f.farmlandId);
     return `
@@ -6311,11 +6347,19 @@ const SETTINGS_FIELDS = [
 
 // The three stores: the server's settings.json, our mod's config.xml, and
 // this browser's fleet display options.
+// settings.json writes send all of globalSettings: they go one after the
+// other, the autosave's and the field cards' (planned crops) alike, so an
+// older PUT never lands last.
+let _settingsQueue = Promise.resolve();
 async function _settingsSave(target, patch) {
   if (target === 'settings') {
-    const before = globalSettings;
-    globalSettings = Autosave.merge(globalSettings, patch);
-    try { await saveGlobalSettings(); } catch (e) { globalSettings = before; throw e; }
+    const run = _settingsQueue = _settingsQueue.then(async () => {
+      const before = globalSettings;
+      globalSettings = Autosave.merge(globalSettings, patch);
+      try { await saveGlobalSettings(); } catch (e) { globalSettings = before; throw e; }
+    });
+    _settingsQueue = run.catch(() => {});
+    await run;
   } else if (target === 'modConfig') {
     const cfg = Autosave.merge(modConfigCache || {}, patch);
     const res = await fetch('/api/mod-config', {
@@ -7064,18 +7108,6 @@ const PF_LAYER_META = {
 };
 const PF_LIME_COLOR = '#1d4ed8';
 const PF_N_NEED_COLOR = '#c2410c';
-// Nitrogen need: the crop planned on fields without one, empty by default
-// (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md).
-let _pfPlannedCrop = (() => { try { return localStorage.getItem('fm_pfPlannedCrop') || ''; } catch (e) { return ''; } })();
-function _pfCropQuery(name) {
-  return name === 'pf_n_need' && _pfPlannedCrop ? `?crop=${encodeURIComponent(_pfPlannedCrop)}&` : '?';
-}
-function setPFPlannedCrop(crop) {
-  _pfPlannedCrop = crop || '';
-  try { localStorage.setItem('fm_pfPlannedCrop', _pfPlannedCrop); } catch (e) {}
-  if (activePFLayers.has('pf_n_need')) fetchAndRenderPFLayer('pf_n_need');
-  refreshPF();
-}
 const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null };
 const activePFLayers = new Set();
 
@@ -7127,7 +7159,7 @@ async function refreshPF() {
   _pfRefreshing = true;
   try {
     const [fr, fl, pr, gl] = await Promise.all([
-      fetch(`/api/pf/fields?crop=${encodeURIComponent(_pfPlannedCrop)}&t=${Date.now()}`).catch(() => null),
+      fetch(`/api/pf/fields?t=${Date.now()}`).catch(() => null),
       fetch(`/api/map/layer/farmlands?t=${Date.now()}`).catch(() => null),
       fetch(`/api/fields/player?t=${Date.now()}`).catch(() => null),
       fetch(`/api/map/layer/fields?t=${Date.now()}`).catch(() => null),
@@ -7199,12 +7231,7 @@ function setPFLayerActive(name, on) {
 }
 
 function _pfGroupExtraHtml() {
-  const crops = (appData?.fruitTypes?.fruitTypes || []).filter(ft => ft.allowsSeeding)
-    .map(ft => [ft.name, ft.title || ft.name]).sort((a, b) => a[1].localeCompare(b[1]));
-  const opts = [['', t('map.pfPlannedNone')], ...crops]
-    .map(([v, l]) => `<option value="${v}"${v === _pfPlannedCrop ? ' selected' : ''}>${l}</option>`).join('');
-  return `<div class="pf-asof" id="pf-asof"></div>`
-    + `<label class="pf-planned"><span>${t('map.pfPlannedCrop')}</span> <select id="pf-planned-crop" onchange="setPFPlannedCrop(this.value)">${opts}</select></label>`;
+  return `<div class="pf-asof" id="pf-asof"></div>`;
 }
 
 function _clearPFLayer(name) {
@@ -7213,7 +7240,7 @@ function _clearPFLayer(name) {
 
 async function fetchAndRenderPFLayer(name) {
   try {
-    const res = await fetch(`/api/map/layer/${name}${_pfCropQuery(name)}t=${Date.now()}`);
+    const res = await fetch(`/api/map/layer/${name}?t=${Date.now()}`);
     if (!res.ok) return;
     const data = await res.json();
     if (!activePFLayers.has(name)) return;
@@ -10451,7 +10478,7 @@ mapLayers.register({
 // vehicles') and our pictogram in a contrasting ink. The fields' fill keeps the growth state.
 // Crop diamonds follow the shared map icon size (S / M / L).
 function cropMarkerPx() { return IconScale.size('crop', mapIconLevel()); }
-const CROP_STATE_KEYS = { growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
+const CROP_STATE_KEYS = { planned: 'fields.plannedCrop', growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
 const cropState = { colors: null, loading: false, sig: null };
 
 async function refreshCropColors() {
@@ -10467,7 +10494,7 @@ async function refreshCropColors() {
 
 function renderCrops(g, ctx) {
   if (cropState.colors === null) { refreshCropColors(); return; }
-  const markers = CropLayer.cropMarkers(appData?.fields, pfState.playerFields);
+  const markers = CropLayer.cropMarkers(appData?.fields, pfState.playerFields, _plannedCropsNow());
   const blind = colorBlindOn();
   const sig = `${JSON.stringify(markers)}|${blind}|${ctx.terrainSize}`;
   if (sig === cropState.sig) return;
@@ -10488,9 +10515,9 @@ function renderCrops(g, ctx) {
     el.dataset.area = String(m.areaHa || 0);
     const h = cropMarkerPx() / 2;
     el.innerHTML = `<svg x="${-h}" y="${-h}" width="${cropMarkerPx()}" height="${cropMarkerPx()}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
-      + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop))) + '</svg>';
+      + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop)), { planned: !!m.planned }) + '</svg>';
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = `${m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
+    title.textContent = `${m.planned ? _cropTitle(m.title) : m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
     el.appendChild(title);
     _wireFieldClick(el, m.farmlandId);
     labels.appendChild(el);

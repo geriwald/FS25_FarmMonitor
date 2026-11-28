@@ -242,7 +242,9 @@
     "toBuy": "구매할 장비: {{cost}} € ({{items}})",
     "payback": "회수까지 수확 횟수: {{n}}",
     "neverPaysBack": "이 밭에서는 회수되지 않음",
-    "caveat_running": "연료, 마모, 인건비 제외 마진"
+    "caveat_running": "연료, 마모, 인건비 제외 마진",
+    "plan": "예정",
+    "planned": "예정됨"
   },
   "fields": {
     "soilType1": "양질 사토",
@@ -255,6 +257,9 @@
     "pfLimeLabel": "석회",
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N 필요량 {{kgHa}} kg/ha ({{kg}} kg)",
+    "plannedCrop": "예정 작물",
+    "plannedNone": "없음",
+    "plannedCropTip": "여기에 파종할 예정인 작물. 밭이 비어 있는 동안 질소 필요량 계산에 사용됩니다",
     "subtitle": "작물 상태, 토양 관리 및 농지 조건",
     "filterAll": "전체",
     "filterHarvest": "수확 가능",
@@ -388,8 +393,6 @@
     "pfNNeed": "질소 필요량",
     "pfNNeedTip": "0 → 40 → 80 kg N/ha 초과 부족",
     "pfNoCrop": "반대 방향 빗금: 작물 없음",
-    "pfPlannedCrop": "예정 작물 (질소 필요량)",
-    "pfPlannedNone": "없음",
     "farmlandNum": "농지 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "확대",
