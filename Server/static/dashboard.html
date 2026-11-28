@@ -7149,6 +7149,7 @@ function renderGroundFields() {
     const pole = polylabel([largest.map(p => [p.x, p.y])], 1.0);
     const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     lg.classList.add('field-label');
+    lg.dataset.farmland = id;
     lg.dataset.x = pole[0].toFixed(2);
     lg.dataset.y = pole[1].toFixed(2);
     lg.style.transform = `translate3d(${pole[0].toFixed(2)}px,${pole[1].toFixed(2)}px,0) scale(${(1 / mapZoom).toFixed(4)})`;
@@ -7158,6 +7159,7 @@ function renderGroundFields() {
     lg.appendChild(txt);
     g.appendChild(lg);
   }
+  _alignCropLabels();
 }
 
 let _farmlandSig = null;
@@ -10052,6 +10054,8 @@ mapLayers.register({
 mapLayers.register({
   id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
   render: (g, data, ctx) => renderCrops(g, ctx),
+  // Markers persist while hidden, so a toggle realigns without a re-render.
+  onToggle: () => _alignCropLabels(),
 });
 mapLayers.register({
   id: 'crops-colorblind', group: 'land', order: 42.1, defaultOn: false, labelKey: 'map.layer.cropsColorBlind', parent: 'crops',
@@ -10157,6 +10161,7 @@ function renderCrops(g, ctx) {
     const p = ctx.toMap(m.x, m.z);
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     el.classList.add('crop-marker');
+    el.dataset.farmland = m.farmlandId;
     el.dataset.x = p.x.toFixed(2);
     el.dataset.y = p.y.toFixed(2);
     el.dataset.area = String(m.areaHa || 0);
@@ -10168,6 +10173,27 @@ function renderCrops(g, ctx) {
     el.appendChild(title);
     _wireFieldClick(el, m.farmlandId);
     g.appendChild(el);
+  }
+  _alignCropLabels();
+}
+
+// With the Crops layer on, each marker sits left of its field's label, the
+// two forming one row centred on the label's point; off, labels recentre.
+function _alignCropLabels() {
+  const on = mapLayerVisible('crops');
+  document.querySelectorAll('#layer-groundfields .field-label text').forEach(tx => tx.setAttribute('x', '0'));
+  if (on) {
+    document.querySelectorAll('.crop-marker').forEach(el => {
+      const lg = document.querySelector(`#layer-groundfields .field-label[data-farmland="${el.dataset.farmland}"]`);
+      const inner = el.querySelector('svg');
+      const text = lg && lg.querySelector('text');
+      if (!text) { inner.setAttribute('x', String(-CROP_MARKER_PX / 2)); return; }
+      const row = CropLayer.labelRow(text.getComputedTextLength(), CROP_MARKER_PX, 4);
+      el.dataset.x = lg.dataset.x;
+      el.dataset.y = lg.dataset.y;
+      inner.setAttribute('x', String(row.markerDx - CROP_MARKER_PX / 2));
+      text.setAttribute('x', String(row.textDx));
+    });
   }
   applyMapTransform();
 }
