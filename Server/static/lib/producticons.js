@@ -97,6 +97,8 @@
     return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
   }
 
+  // Glyphs are drawn at scale 0.8 inside the tag: 2.5 units here keep 2 on the tag.
+  const MIN_STROKE = 2.5;
   function glyphMarkup(name, ink, cut) {
     return GLYPHS[name].map(p => {
       const col = p[p.length - 1] === 'cut' ? cut : ink;
@@ -104,8 +106,8 @@
         case 'rect': return `<rect x="${p[1]}" y="${p[2]}" width="${p[3]}" height="${p[4]}" rx="${p[5]}" fill="${col}"/>`;
         case 'circle': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="${col}"/>`;
         case 'path': return `<path d="${p[1]}" fill="${col}"/>`;
-        case 'ring': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="none" stroke="${col}" stroke-width="${Math.max(p[4], 2)}"/>`;
-        default: return `<path d="${p[1]}" fill="none" stroke="${col}" stroke-width="${Math.max(p[2], 2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case 'ring': return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="none" stroke="${col}" stroke-width="${Math.max(p[4], MIN_STROKE)}"/>`;
+        default: return `<path d="${p[1]}" fill="none" stroke="${col}" stroke-width="${Math.max(p[2], MIN_STROKE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
     }).join('');
   }

@@ -37,7 +37,7 @@
   function pinSvg(type, size, picto) {
     const { color } = KINDS[kindOf(type)];
     const head = (picto || '').replace(/^<svg\b/, '<svg x="7" y="6.5" width="18" height="18"');
-    return `<svg width="${size}" height="${(size * VB_H / VB_W).toFixed(2)}" viewBox="0 -1 ${VB_W} ${VB_H}" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
+    return `<svg width="${size}" height="${Math.round(size * VB_H / VB_W)}" viewBox="0 -1 ${VB_W} ${VB_H}" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
       + `<path d="${PIN}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-opacity="0.85"/>`
       + `<path d="${PIN}" fill="${color}" stroke="${darker(color)}" stroke-width="1.6"/>`
       + head + '</svg>';
@@ -45,7 +45,7 @@
 
   // Where to put the pin's top-left corner so its tip lands on the place.
   function tipOffset(size) {
-    const h = size * VB_H / VB_W;
+    const h = Math.round(size * VB_H / VB_W);   // whole pixels, as pinSvg
     return { x: -size * TIP_X / VB_W, y: -h * TIP_Y_FROM_TOP / VB_H };
   }
 

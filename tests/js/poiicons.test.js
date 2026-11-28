@@ -35,7 +35,7 @@ test('the tip sits exactly on the place: anchor offset of the pin', () => {
   const a = P.tipOffset(26);
   // viewBox 0 -1 32 42, tip at (16, 39): 40/42 of the height above, half the width left
   assert.equal(a.x, -13);
-  assert.ok(Math.abs(a.y - -(26 * 42 / 32) * (40 / 42)) < 1e-9);
+  assert.ok(Math.abs(a.y - -Math.round(26 * 42 / 32) * (40 / 42)) < 1e-9, 'tip on the place, height in whole pixels');
 });
 
 const { readFileSync } = require('node:fs');
