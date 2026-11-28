@@ -212,6 +212,7 @@
     "none": "Aucune culture ne correspond à ton matériel",
     "caveat_machines": "Marges hors coût des machines",
     "caveat_care": "bonus de soins non mesuré",
+    "caveat_careBonus": "bonus de soins du jeu inclus",
     "caveat_price": "multiplicateur de prix inconnu",
     "caveat_fleet": "ton matériel n'est pas encore connu"
   },

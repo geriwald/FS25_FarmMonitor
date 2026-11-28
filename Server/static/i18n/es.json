@@ -212,6 +212,7 @@
     "none": "Ningún cultivo encaja con tu maquinaria",
     "caveat_machines": "Márgenes sin costes de maquinaria",
     "caveat_care": "bonificación de cuidados aún no medida",
+    "caveat_careBonus": "con la bonificación de cuidados del juego",
     "caveat_price": "multiplicador de precio desconocido",
     "caveat_fleet": "tu maquinaria aún no se conoce"
   },

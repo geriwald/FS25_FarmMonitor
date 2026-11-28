@@ -212,6 +212,7 @@
     "none": "Geen gewas past bij je machines",
     "caveat_machines": "Marges zonder machinekosten",
     "caveat_care": "verzorgingsbonus nog niet gemeten",
+    "caveat_careBonus": "met de verzorgingsbonus van het spel",
     "caveat_price": "prijsvermenigvuldiger onbekend",
     "caveat_fleet": "je machines zijn nog niet bekend"
   },

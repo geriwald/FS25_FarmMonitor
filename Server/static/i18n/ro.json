@@ -212,6 +212,7 @@
     "none": "Nicio cultură nu se potrivește utilajelor tale",
     "caveat_machines": "Marje fără costul utilajelor",
     "caveat_care": "bonusul de îngrijire nu e încă măsurat",
+    "caveat_careBonus": "cu bonusul de îngrijire al jocului",
     "caveat_price": "multiplicator de preț necunoscut",
     "caveat_fleet": "utilajele tale nu sunt încă cunoscute"
   },

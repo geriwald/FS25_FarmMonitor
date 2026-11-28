@@ -212,6 +212,7 @@
     "none": "No crop fits your equipment",
     "caveat_machines": "Margins leave out machine costs",
     "caveat_care": "care bonus not measured yet",
+    "caveat_careBonus": "with the game's care bonus",
     "caveat_price": "price multiplier unknown",
     "caveat_fleet": "your equipment is not known yet"
   },

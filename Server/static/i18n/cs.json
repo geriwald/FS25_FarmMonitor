@@ -212,6 +212,7 @@
     "none": "Žádná plodina neodpovídá tvé technice",
     "caveat_machines": "Marže bez nákladů na stroje",
     "caveat_care": "bonus za péči zatím nezměřen",
+    "caveat_careBonus": "včetně herního bonusu za péči",
     "caveat_price": "cenový násobitel neznámý",
     "caveat_fleet": "tvá technika zatím není známa"
   },

@@ -212,6 +212,7 @@
     "none": "手持ちの機械に合う作物がありません",
     "caveat_machines": "利益に機械コストは含まれません",
     "caveat_care": "手入れボーナスは未測定",
+    "caveat_careBonus": "ゲームの手入れボーナス込み",
     "caveat_price": "価格倍率は不明",
     "caveat_fleet": "機械情報はまだ不明"
   },

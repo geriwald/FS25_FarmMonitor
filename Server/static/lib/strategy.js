@@ -30,6 +30,7 @@
   function caveats(report) {
     const out = ['machines'];
     if (report.careMultiplierMeasured === false) out.push('care');
+    if (report.careMultiplierMeasured === true) out.push('careBonus');
     if (report.priceMultiplierKnown === false) out.push('price');
     if (report.fleetKnown === false) out.push('fleet');
     return out;

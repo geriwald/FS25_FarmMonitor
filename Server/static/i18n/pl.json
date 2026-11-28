@@ -212,6 +212,7 @@
     "none": "Żadna uprawa nie pasuje do twojego sprzętu",
     "caveat_machines": "Marże bez kosztów maszyn",
     "caveat_care": "premia za pielęgnację jeszcze nie zmierzona",
+    "caveat_careBonus": "z premią za pielęgnację z gry",
     "caveat_price": "mnożnik cen nieznany",
     "caveat_fleet": "twój sprzęt nie jest jeszcze znany"
   },

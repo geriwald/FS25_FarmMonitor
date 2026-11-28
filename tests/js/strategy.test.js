@@ -43,6 +43,7 @@ test('periodMonth maps a game period to its month (period 1 is March)', () => {
 
 test('caveats name what the margin leaves out or does not know yet', () => {
   assert.deepEqual(S.caveats(report), ['machines', 'care']);
-  assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: false, fleetKnown: true }), ['machines', 'price']);
-  assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: true, fleetKnown: false }), ['machines', 'fleet']);
+  // Measured: the margin says it includes the game's care bonus.
+  assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: false, fleetKnown: true }), ['machines', 'careBonus', 'price']);
+  assert.deepEqual(S.caveats({ careMultiplierMeasured: true, priceMultiplierKnown: true, fleetKnown: false }), ['machines', 'careBonus', 'fleet']);
 });

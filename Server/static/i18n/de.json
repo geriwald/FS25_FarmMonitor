@@ -212,6 +212,7 @@
     "none": "Keine Kultur passt zu deinen Maschinen",
     "caveat_machines": "Margen ohne Maschinenkosten",
     "caveat_care": "Pflegebonus noch nicht gemessen",
+    "caveat_careBonus": "mit dem Pflegebonus des Spiels",
     "caveat_price": "Preismultiplikator unbekannt",
     "caveat_fleet": "deine Maschinen sind noch unbekannt"
   },

@@ -212,6 +212,7 @@
     "none": "Nenhuma cultura serve ao teu equipamento",
     "caveat_machines": "Margens sem custos de máquinas",
     "caveat_care": "bónus de cuidados ainda não medido",
+    "caveat_careBonus": "com o bónus de cuidados do jogo",
     "caveat_price": "multiplicador de preço desconhecido",
     "caveat_fleet": "o teu equipamento ainda não é conhecido"
   },
