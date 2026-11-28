@@ -360,15 +360,15 @@
   /* ── Metric row ── */
   .metric {
     display: grid;
-    grid-template-columns: 120px 1fr auto;
+    grid-template-columns: clamp(96px, 36%, 140px) 1fr auto;
     align-items: center;
     gap: 10px;
     font-size: 13px;
     color: var(--text);
     margin: 10px 0;
   }
-  .metric.has-badge { grid-template-columns: 120px 1fr auto auto; }
-  /* The label: one line, cut with an ellipsis; the 24 px icon is centred on it, so the bar never shifts. */
+  .metric.has-badge { grid-template-columns: clamp(96px, 36%, 140px) 1fr auto auto; }
+  /* The label: one line, cut with an ellipsis; the row icon is centred on it, so the bar never shifts. */
   .metric > span:first-child { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .metric > span:first-child .inline-icon { vertical-align: middle; }
   .days-badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; color: var(--muted); border: 1px solid var(--line); }
@@ -768,7 +768,7 @@
   .alert-dot.orange { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
   .alert-dot.green  { background: var(--green);  box-shadow: 0 0 10px var(--green); }
   .alert-text { flex: 1; }
-  /* The row's leading icon (24 px) sits centred on the text line. */
+  /* The row's leading icon sits centred on the text line. */
   .alert-text > .inline-icon, .alert-text > svg.inline-icon { vertical-align: middle; }
   .alert-badge { margin-left: auto; }
 
@@ -10197,7 +10197,7 @@ function renderVehicleFleet(appData) {
         ${speedBlock}
         <div class="fleet-cell-body">
           <div class="fleet-cell-top">
-            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, ICON_PX.row)}</span>
+            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, isAttached ? ICON_PX.row : ICON_PX.title)}</span>
             <div class="fleet-identity">
               ${driverTag}
               <div class="fleet-brand-row">

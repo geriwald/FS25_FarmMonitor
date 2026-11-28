@@ -54,8 +54,8 @@ test('card rows take 24 px, card titles 32 px', () => {
 
 test('rows keep their bars and numbers aligned with the larger icons', () => {
   const metric = html.match(/\n  \.metric \{[^}]*\}/)[0];
-  assert.match(metric, /grid-template-columns: 120px 1fr auto;/);
-  assert.match(html, /\.metric\.has-badge \{ grid-template-columns: 120px 1fr auto auto; \}/);
+  assert.match(metric, /grid-template-columns: clamp\(96px, 36%, 140px\) 1fr auto;/);
+  assert.match(html, /\.metric\.has-badge \{ grid-template-columns: clamp\(96px, 36%, 140px\) 1fr auto auto; \}/);
   assert.match(html, /\.metric > span:first-child \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/);
   assert.match(html, /\.metric > span:first-child \.inline-icon \{ vertical-align: middle; \}/);
 });
@@ -64,4 +64,8 @@ test('a 24 px icon heading an alert or a crop line stays centred on its text', (
   assert.match(html, /\.alert-text > \.inline-icon, \.alert-text > svg\.inline-icon \{ vertical-align: middle; \}/);
   assert.match(html, /\.strategy-crop \{[^}]*align-items: center;/);
   assert.match(html, /\.strategy-crop \.inline-icon \{ vertical-align: middle; \}/);
+});
+
+test('a fleet card shows its vehicle at title size, a hitched tool at row size', () => {
+  assert.match(html, /<span class="vbadge">\$\{VehicleIcons\.vehicleBadge\(\{ category: meta\.category, motorized: state\.motorized \}, isAttached \? ICON_PX\.row : ICON_PX\.title\)\}<\/span>/);
 });
