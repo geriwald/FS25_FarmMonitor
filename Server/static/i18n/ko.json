@@ -396,7 +396,7 @@
       "groundfields": "작업한 땅",
       "pens": "우리",
       "fences": "울타리",
-      "vehiclesFootprint": "실제 크기",
+      "vehiclesFootprint": "차지 면적",
       "yards": "구역",
       "vehiclesIcons": "아이콘",
       "aiRoads": "AI 일꾼 도로",
@@ -430,7 +430,7 @@
         "misc": "기타"
       },
       "hitch": "차량 뒤에 연결된 작업기",
-      "footprint": "실제 크기의 차량"
+      "footprint": "차량 차지 면적"
     },
     "legendSheet": "범례",
     "legendShowAll": "모든 레이어 표시",

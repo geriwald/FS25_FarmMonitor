@@ -396,7 +396,7 @@
       "groundfields": "Obdělaná půda",
       "pens": "Výběhy",
       "fences": "Ploty",
-      "vehiclesFootprint": "Skutečná velikost",
+      "vehiclesFootprint": "Rozměry",
       "yards": "Plochy",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
@@ -430,7 +430,7 @@
         "misc": "Ostatní"
       },
       "hitch": "Připojené nářadí za vozidlem",
-      "footprint": "Vozidlo ve skutečném měřítku"
+      "footprint": "Rozměry vozidla"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Zobrazit všechny vrstvy",

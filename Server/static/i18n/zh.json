@@ -396,7 +396,7 @@
       "groundfields": "已耕作土地",
       "pens": "围栏区",
       "fences": "栅栏",
-      "vehiclesFootprint": "真实尺寸",
+      "vehiclesFootprint": "占地尺寸",
       "yards": "场地",
       "vehiclesIcons": "图标",
       "aiRoads": "AI 帮工道路",
@@ -430,7 +430,7 @@
         "misc": "其他"
       },
       "hitch": "挂接农具，位于车辆后方",
-      "footprint": "真实比例的车辆"
+      "footprint": "车辆占地尺寸"
     },
     "legendSheet": "图例",
     "legendShowAll": "显示所有图层",

@@ -396,7 +396,7 @@
       "groundfields": "İşlenmiş toprak",
       "pens": "Ağıllar",
       "fences": "Çitler",
-      "vehiclesFootprint": "Gerçek boyut",
+      "vehiclesFootprint": "Kapladığı alan",
       "yards": "Alanlar",
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
@@ -430,7 +430,7 @@
         "misc": "Diğer"
       },
       "hitch": "Aracının arkasındaki bağlı ekipman",
-      "footprint": "Gerçek ölçekte araç"
+      "footprint": "Aracın kapladığı alan"
     },
     "legendSheet": "Lejant",
     "legendShowAll": "Tüm katmanları göster",

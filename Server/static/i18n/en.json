@@ -396,7 +396,7 @@
       "groundfields": "Worked ground",
       "pens": "Pens",
       "fences": "Fences",
-      "vehiclesFootprint": "Real size",
+      "vehiclesFootprint": "Footprint",
       "yards": "Yards",
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
@@ -430,7 +430,7 @@
         "misc": "Other"
       },
       "hitch": "Attached tool, behind its vehicle",
-      "footprint": "Vehicle at real scale"
+      "footprint": "Vehicle footprint"
     },
     "legendSheet": "Legend",
     "legendShowAll": "Show all layers",

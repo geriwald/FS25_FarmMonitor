@@ -396,7 +396,7 @@
       "groundfields": "耕作済みの土地",
       "pens": "囲い",
       "fences": "柵",
-      "vehiclesFootprint": "実寸",
+      "vehiclesFootprint": "占有サイズ",
       "yards": "区域",
       "vehiclesIcons": "アイコン",
       "aiRoads": "AIヘルパーの道",
@@ -430,7 +430,7 @@
         "misc": "その他"
       },
       "hitch": "車両の後ろに連結された作業機",
-      "footprint": "実寸の車両"
+      "footprint": "車両の占有サイズ"
     },
     "legendSheet": "凡例",
     "legendShowAll": "すべてのレイヤーを表示",

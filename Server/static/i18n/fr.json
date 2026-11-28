@@ -396,7 +396,7 @@
       "groundfields": "Sol travaillé",
       "pens": "Enclos",
       "fences": "Clôtures",
-      "vehiclesFootprint": "Taille réelle",
+      "vehiclesFootprint": "Encombrement",
       "yards": "Aires",
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers IA",
@@ -430,7 +430,7 @@
         "misc": "Divers"
       },
       "hitch": "Outil attelé, derrière son véhicule",
-      "footprint": "Véhicule à l'échelle"
+      "footprint": "Encombrement du véhicule"
     },
     "legendSheet": "Légende",
     "legendShowAll": "Afficher toutes les couches",

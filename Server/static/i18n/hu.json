@@ -396,7 +396,7 @@
       "groundfields": "Megművelt talaj",
       "pens": "Karámok",
       "fences": "Kerítések",
-      "vehiclesFootprint": "Valós méret",
+      "vehiclesFootprint": "Helyigény",
       "yards": "Területek",
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",
@@ -430,7 +430,7 @@
         "misc": "Egyéb"
       },
       "hitch": "Csatolt munkagép a jármű mögött",
-      "footprint": "Jármű valós méretben"
+      "footprint": "A jármű helyigénye"
     },
     "legendSheet": "Jelmagyarázat",
     "legendShowAll": "Minden réteg megjelenítése",

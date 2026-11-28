@@ -396,7 +396,7 @@
       "groundfields": "Bearbeiteter Boden",
       "pens": "Gehege",
       "fences": "Zäune",
-      "vehiclesFootprint": "Echte Größe",
+      "vehiclesFootprint": "Abmessungen",
       "yards": "Flächen",
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",
@@ -430,7 +430,7 @@
         "misc": "Sonstiges"
       },
       "hitch": "Angehängtes Gerät, hinter seinem Fahrzeug",
-      "footprint": "Fahrzeug in echter Größe"
+      "footprint": "Fahrzeugabmessungen"
     },
     "legendSheet": "Legende",
     "legendShowAll": "Alle Ebenen zeigen",

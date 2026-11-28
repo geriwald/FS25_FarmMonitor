@@ -396,7 +396,7 @@
       "groundfields": "Suelo trabajado",
       "pens": "Cercados",
       "fences": "Vallas",
-      "vehiclesFootprint": "Tamaño real",
+      "vehiclesFootprint": "Dimensiones",
       "yards": "Zonas",
       "vehiclesIcons": "Iconos",
       "aiRoads": "Caminos de los ayudantes IA",
@@ -430,7 +430,7 @@
         "misc": "Otros"
       },
       "hitch": "Apero enganchado, detrás de su vehículo",
-      "footprint": "Vehículo a escala real"
+      "footprint": "Dimensiones del vehículo"
     },
     "legendSheet": "Leyenda",
     "legendShowAll": "Mostrar todas las capas",

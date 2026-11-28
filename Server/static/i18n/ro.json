@@ -396,7 +396,7 @@
       "groundfields": "Sol lucrat",
       "pens": "Țarcuri",
       "fences": "Garduri",
-      "vehiclesFootprint": "Mărime reală",
+      "vehiclesFootprint": "Gabarit",
       "yards": "Zone",
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",
@@ -430,7 +430,7 @@
         "misc": "Altele"
       },
       "hitch": "Utilaj atașat, în spatele vehiculului",
-      "footprint": "Vehicul la scară reală"
+      "footprint": "Gabaritul vehiculului"
     },
     "legendSheet": "Legendă",
     "legendShowAll": "Afișează toate straturile",

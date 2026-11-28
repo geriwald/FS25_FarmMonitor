@@ -396,7 +396,7 @@
       "groundfields": "Uprawiona ziemia",
       "pens": "Wybiegi",
       "fences": "Ogrodzenia",
-      "vehiclesFootprint": "Rzeczywisty rozmiar",
+      "vehiclesFootprint": "Gabaryty",
       "yards": "Place",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
@@ -430,7 +430,7 @@
         "misc": "Inne"
       },
       "hitch": "Doczepione narzędzie za pojazdem",
-      "footprint": "Pojazd w rzeczywistej skali"
+      "footprint": "Gabaryty pojazdu"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Pokaż wszystkie warstwy",

@@ -396,7 +396,7 @@
       "groundfields": "Bewerkte grond",
       "pens": "Verblijven",
       "fences": "Hekken",
-      "vehiclesFootprint": "Ware grootte",
+      "vehiclesFootprint": "Afmetingen",
       "yards": "Terreinen",
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
@@ -430,7 +430,7 @@
         "misc": "Overig"
       },
       "hitch": "Aangekoppeld werktuig, achter zijn voertuig",
-      "footprint": "Voertuig op ware grootte"
+      "footprint": "Afmetingen van het voertuig"
     },
     "legendSheet": "Legenda",
     "legendShowAll": "Alle lagen tonen",
