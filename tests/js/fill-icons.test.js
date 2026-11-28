@@ -18,7 +18,9 @@ test('fillTypeIcon delegates to the three components', () => {
 });
 
 test('silos, goods, productions, husbandries, history and contracts use the switch', () => {
-  assert.match(html, /\$\{fillTypeIcon\(s\.fillType\)\}\$\{s\.fillTypeTitle/, 'silos');
+  assert.match(html, /\$\{fillTypeIcon\(s\.fillType\)\}\$\{s\.fillTypeTitle/, 'bunker silos');
+  assert.equal((html.match(/\$\{fillTypeIcon\(c\.fillType\)\}\$\{c\.title \|\| c\.fillType\}/g) || []).length, 2, 'pallets and object storages');
+  assert.match(html, /metricRow\(fillTypeIcon\(c\.fillType\) \+ \(c\.title \|\| c\.fillType\)/, 'silos');
   assert.equal((html.match(/good-title">\$\{fillTypeIcon\(g\.fillType\)\}/g) || []).length, 2, 'goods');
   assert.match(html, /s\.icon = fillTypeIcon\(s\.key\)/, 'history');
   assert.ok((html.match(/metricRow\(fillTypeIcon\([io]\.fillType\)/g) || []).length >= 5, 'production inputs/outputs and husbandry outputs');

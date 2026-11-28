@@ -4405,7 +4405,7 @@ function renderSilos(data) {
     } else if (s.type === 'loosePallets') {
       contents = (Array.isArray(s.contents) ? s.contents : []).map(c =>
         `<div class="metric">
-          <span>${c.title || c.fillType}</span>
+          <span>${fillTypeIcon(c.fillType)}${c.title || c.fillType}</span>
           <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
         </div>`
       ).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
@@ -4415,7 +4415,7 @@ function renderSilos(data) {
           ? `<button class="output-mode-badge red" title="${t('productions.outputModeKeep')}" onclick="openEjectPopover(event,'${s.uniqueId}',${c.objectInfoIndex},${c.count},'${(c.title || c.fillType).replace(/'/g,"\\'")}')"><i class="ti ti-arrow-bar-up"></i></button>`
           : '';
         return `<div class="metric" style="display:flex;align-items:center;gap:8px">
-          <span style="flex:1">${c.title || c.fillType}</span>
+          <span style="flex:1">${fillTypeIcon(c.fillType)}${c.title || c.fillType}</span>
           <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
           ${ejectBtn}
         </div>`;
@@ -4424,7 +4424,7 @@ function renderSilos(data) {
       contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
         const countSuffix = c.count ? ` <small>${t('silos.pieces', {count: c.count})}</small>` : '';
         const p = pct(c.level, s.capacity || 0);
-        const row = metricRow(c.title || c.fillType, c.level, s.capacity || 0, barClass(p, false));
+        const row = metricRow(fillTypeIcon(c.fillType) + (c.title || c.fillType), c.level, s.capacity || 0, barClass(p, false));
         return c.count ? row.replace(
           `${fmt(c.level)} <small>${p}%</small>`,
           `${fmt(c.level)}${countSuffix}`
