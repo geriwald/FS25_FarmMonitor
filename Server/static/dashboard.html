@@ -2707,6 +2707,7 @@
   /* With worked-ground outlines, the map's field polygons stay as a faint hint. */
   #layer-fields.ground-mode polygon { fill: none !important; stroke-opacity: .35; stroke-dasharray: 2,3; }
   #layer-fields.ground-mode .field-label { display: none; }
+  #layer-fields.hide-map-polys { display: none; }
   .legend-divider { border-top: 1px solid rgba(255,255,255,.1); margin: 3px 0; }
   .legend-item { display: flex; align-items: center; gap: 7px; }
   .legend-dot {
@@ -3221,7 +3222,7 @@
             <g id="layer-background" data-order="0"><image id="map-overview" width="1024" height="1024" preserveAspectRatio="none" /></g>
             <g id="layer-farmlands" data-order="30"></g>
             <g id="layer-fields" data-order="40"></g>
-            <g id="layer-groundfields" data-order="41"></g>
+            <g id="layer-groundfields" data-order="41" data-layer-of="fields"></g>
             <g id="layer-buildings" data-order="50"></g>
             <g id="layer-hotspots" data-order="66"></g>
             <g id="layer-vehicles" data-order="70"></g>
@@ -7080,11 +7081,13 @@ function renderGroundFields() {
   const g = document.getElementById('layer-groundfields');
   const polys = document.getElementById('layer-fields');
   if (!g) return;
-  polys.classList.toggle('ground-mode', !!layer && mapLayerVisible('groundfields'));
+  // With worked-ground outlines, the map's planned polygons are only a watermark.
+  polys.classList.toggle('ground-mode', !!layer);
+  polys.classList.toggle('hide-map-polys', !!layer && !mapLayerVisible('field-polygons'));
   if (!layer) { g.innerHTML = ''; _groundFieldSig = null; _updatePFFieldClip(appData?.fields, appData?.mapMeta?.terrainSize || 2048); return; }
   // Player-made fields are part of the signature: their click opens a
   // detail only once /api/fields/player has answered.
-  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}|${PFMap.playerOnlyFields(pfState.playerFields).map(f => f.farmlandId)}`;
+  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}|${PFMap.playerOnlyFields(pfState.playerFields).map(f => f.farmlandId)}|${_fieldsSignature(appData?.fields)}`;
   if (sig === _groundFieldSig) return;
   _groundFieldSig = sig;
   g.innerHTML = '';
@@ -7092,6 +7095,8 @@ function renderGroundFields() {
   if (clip) clip.innerHTML = '';
   const terrainSize = appData?.mapMeta?.terrainSize || 2048;
   const toMap = (x, z) => worldToMap(x, z, terrainSize);
+  const fieldByFarmland = {};
+  for (const f of (appData?.fields?.fields || [])) fieldByFarmland[f.farmlandId] = f;
   for (const [key, rings] of Object.entries(layer.outlines || {})) {
     const id = Number(key);
     const loops = PFMap.outlineLoops(rings, toMap);
@@ -7102,7 +7107,10 @@ function renderGroundFields() {
     const color = owner === 'own' ? fs.stroke : 'rgba(180,180,180,0.45)';
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
-    path.setAttribute('fill', owner === 'own' ? fs.fill : 'none');
+    // The fill carries the crop state, as in the field mini-maps; plain green when unknown.
+    const field = fieldByFarmland[id];
+    path.setAttribute('fill', owner !== 'own' ? 'none'
+      : LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null));
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
     path.style.strokeWidth = LandStyle.mapWidth(owner === 'own' ? fs.widthPx : 0.6);
@@ -10056,9 +10064,11 @@ mapLayers.register({
     + _legendBar('#ef4444', 'map.legendWithered') + _legendBar('#6b7280', 'map.legendEmpty'),
 });
 mapLayers.register({
-  id: 'groundfields', group: 'land', order: 41, defaultOn: true, labelKey: 'map.layer.groundfields', parent: 'fields',
+  id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields',
+  // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
-  apply: vis => document.getElementById('layer-fields').classList.toggle('ground-mode', vis && !!pfState.fieldLayer),
+  apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
+  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:repeating-linear-gradient(90deg,rgba(180,180,180,.8) 0 3px,transparent 3px 6px);height:2px"></span><span>${t('map.layer.fieldPolygons')}</span></div>`,
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
@@ -10234,7 +10244,7 @@ function renderMap(data) {
     // their fill/stroke color comes from _fieldGrowthColor(). Guard with a
     // signature so we only rebuild (incl. per-field polylabel) when needed.
     const sig = _fieldsSignature(data.fields);
-    if (sig !== _fieldPolySig) renderFieldPolygons(data.fields, terrainSize);
+    if (sig !== _fieldPolySig) { renderFieldPolygons(data.fields, terrainSize); renderGroundFields(); }
   }
 
   updateVehicles(data.vehicles, terrainSize);
