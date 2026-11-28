@@ -14,6 +14,10 @@
     "settings": "Paramètres"
   },
   "settings": {
+    "autonomy": "Jours de stock restants",
+    "autonomyHint": "Nourriture, eau et paille, d’après le rapport animaux",
+    "daysWarnBelow": "Jaune sous (jours)",
+    "daysCritBelow": "Rouge sous (jours)",
     "language": "Langue",
     "tabGeneral": "Général",
     "tabAlerts": "Alertes",
@@ -184,6 +188,11 @@
     "show": "Afficher"
   },
   "husbandries": {
+    "daysLeft": "{{days}} j restants",
+    "waterAutomatic": "Eau automatique",
+    "revenuePerMonth": "≈ {{amount}} / mois, {{product}} à {{station}}",
+    "autonomyLow": "Stock bientôt épuisé",
+    "autonomyCrit": "Stock épuisé d’ici un jour",
     "subtitle": "Approvisionnement, occupation et productions de vos étables",
     "filterAll": "Tous",
     "filterCrit": "Critique",
