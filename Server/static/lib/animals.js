@@ -38,11 +38,6 @@
     return { total: rep.revenuePerMonth, fillType: top.fillType, station: top.station };
   }
 
-  // Same thousands separator as the dashboard's fmt() (de-DE in every language).
-  function formatMoney(amount, symbol) {
-    return Math.round(amount).toLocaleString('de-DE') + ' ' + symbol;
-  }
-
   // Feeding-robot barns replace the trough rows with a robot section: the
   // robot's stock per product, or a warning when it cannot be read.
   function robotSection(rep) {
@@ -57,7 +52,7 @@
     return byId;
   }
 
-  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, formatMoney, robotSection, reportsById };
+  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, robotSection, reportsById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmAnimals = api;
 })(this);

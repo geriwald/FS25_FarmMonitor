@@ -55,15 +55,6 @@ test('reportsById indexes the report by uniqueId', () => {
   assert.deepEqual(A.reportsById(null), {});
 });
 
-test('formatMoney matches the card number format (fmt, de-DE) whatever the language', () => {
-  // The card shows "17.530" and "6.854" through fmt(), which always uses de-DE,
-  // in fr as in de. The revenue must use the same thousands separator, or a
-  // French reader takes "9,609 €" for 9 €.
-  assert.equal(A.formatMoney(9608.6, '€'), '9.609 €');
-  assert.equal(A.formatMoney(1234567.4, '€'), '1.234.567 €');
-  assert.equal(A.formatMoney(950, '€'), '950 €');
-});
-
 test('robotSection describes a feeding-robot barn and its stock state', () => {
   assert.equal(A.robotSection(undefined), null);
   assert.equal(A.robotSection({ feedingRobot: false }), null);

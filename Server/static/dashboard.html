@@ -3948,7 +3948,7 @@ function renderHusbandryCard(h, idx) {
   }
   const rev = FarmAnimals.mainRevenue(rep);
   const revenue = rev
-    ? `<p class="revenue-line">${t('husbandries.revenuePerMonth', { amount: FarmAnimals.formatMoney(rev.total, _units.currencySymbol), product: appData.fillTypesByName?.[rev.fillType]?.title || rev.fillType, station: rev.station || '—' })}</p>`
+    ? `<p class="revenue-line">${t('husbandries.revenuePerMonth', { amount: fmtCurrency(rev.total), product: appData.fillTypesByName?.[rev.fillType]?.title || rev.fillType, station: rev.station || '—' })}</p>`
     : '';
 
   let outputs = '';
