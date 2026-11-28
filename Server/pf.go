@@ -75,6 +75,9 @@ type pfLayer struct {
 	Res  int
 	Data []int
 	BBox map[string][4]int // categorical layers: [col0, row0, col1, row1] per value
+	// Smooth outlines per value, in world coordinates: [x0, z0, x1, z1, …]
+	// per ring (outlines.go). Only the fields and farmlands layers have them.
+	Outlines map[string][][]float64
 }
 
 // buildPFLayers reduces the maps to res x res grids. PF values are averaged
@@ -689,6 +692,9 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	own.Farmland = maskForeignFarmlands(farmland, owners, myFarm.FarmID)
 	snap.layers = buildPFLayers(own, res)
 	snap.layers["farmlands"] = outlines["farmlands"]
+	fl := snap.layers["farmlands"]
+	fl.Outlines = outlinesJSON(buildFarmlandOutlines(farmland, w, meta.TerrainSize))
+	snap.layers["farmlands"] = fl
 
 	// Player fields: the worked ground of each farmland (densityMap_ground.gdm).
 	var types []byte
@@ -696,7 +702,9 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	if raw, err := os.ReadFile(filepath.Join(save, "densityMap_ground.gdm")); err == nil {
 		if g, err := decodeGDM(raw); err == nil && g.Size%w == 0 {
 			types, gSize, snap.hasGround = groundTypes(g), g.Size, true
-			snap.layers["fields"] = buildFieldLayer(types, gSize, farmland, w, res)
+			l := buildFieldLayer(types, gSize, farmland, w, res)
+			l.Outlines = outlinesJSON(buildFieldOutlines(types, gSize, farmland, w, meta.TerrainSize))
+			snap.layers["fields"] = l
 		}
 	}
 
@@ -787,6 +795,9 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 		}
 		if l.BBox != nil {
 			resp["bbox"] = l.BBox
+		}
+		if l.Outlines != nil {
+			resp["outlines"] = l.Outlines
 		}
 		switch name {
 		case "farmlands", "fields":

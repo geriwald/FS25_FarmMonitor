@@ -245,13 +245,15 @@ func TestPlayerFieldEndpoints(t *testing.T) {
 
 	code, body = pfGet(t, dir, "/api/map/layer/fields")
 	var layer struct {
-		Res  int               `json:"res"`
-		BBox map[string][4]int `json:"bbox"`
+		Res      int                    `json:"res"`
+		BBox     map[string][4]int      `json:"bbox"`
+		Outlines map[string][][]float64 `json:"outlines"`
 	}
 	json.Unmarshal(body, &layer)
 	if code != 200 || layer.BBox["1"] == ([4]int{}) || layer.BBox["2"] == ([4]int{}) {
 		t.Errorf("/api/map/layer/fields = %d, bbox %v", code, layer.BBox)
 	}
+	checkOutlines(t, "fields", layer.Outlines, "1", "2")
 
 	// Without Precision Farming the fields still exist.
 	noPF := pfGroundWorld(t, false)

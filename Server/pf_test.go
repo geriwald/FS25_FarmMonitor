@@ -477,19 +477,21 @@ func TestPFLayerResponseFormat(t *testing.T) {
 		t.Fatalf("status %d: %s", code, body)
 	}
 	var r struct {
-		SavegameID   string            `json:"savegameId"`
-		Layer        string            `json:"layer"`
-		Res          int               `json:"res"`
-		Data         []int             `json:"data"`
-		NoDataVal    int               `json:"noDataVal"`
-		UnsampledVal int               `json:"unsampledVal"`
-		SavedAt      string            `json:"savedAt"`
-		BBox         map[string][4]int `json:"bbox"`
-		Owners       map[string]string `json:"owners"`
+		SavegameID   string                 `json:"savegameId"`
+		Layer        string                 `json:"layer"`
+		Res          int                    `json:"res"`
+		Data         []int                  `json:"data"`
+		NoDataVal    int                    `json:"noDataVal"`
+		UnsampledVal int                    `json:"unsampledVal"`
+		SavedAt      string                 `json:"savedAt"`
+		BBox         map[string][4]int      `json:"bbox"`
+		Owners       map[string]string      `json:"owners"`
+		Outlines     map[string][][]float64 `json:"outlines"`
 	}
 	if err := json.Unmarshal(body, &r); err != nil {
 		t.Fatal(err)
 	}
+	checkOutlines(t, "farmlands", r.Outlines, "1", "2")
 	if r.SavegameID != "S" || r.Layer != "farmlands" || r.Res != 32 || len(r.Data) != 32*32 || r.NoDataVal != pfNoData || r.SavedAt == "" {
 		t.Errorf("response = %+v", r)
 	}
@@ -636,5 +638,27 @@ func TestPFDoesNotShowOtherFarmsFarmlands(t *testing.T) {
 	json.Unmarshal(body, &fl)
 	if fl.Data[20] != 2 || fl.Owners["2"] != "other" {
 		t.Errorf("farmland outline of another farm: cell %d, owner %q", fl.Data[20], fl.Owners["2"])
+	}
+}
+
+// checkOutlines: every listed id has rings of [x0, z0, x1, z1, …] world
+// coordinates inside the 256 m test terrain, rounded to 0.1 m.
+func checkOutlines(t *testing.T, layer string, o map[string][][]float64, ids ...string) {
+	t.Helper()
+	for _, id := range ids {
+		if len(o[id]) == 0 {
+			t.Errorf("%s: no outline for %s (%v)", layer, id, o)
+		}
+		for _, ring := range o[id] {
+			if len(ring) < 6 || len(ring)%2 != 0 {
+				t.Errorf("%s %s: ring of %d numbers", layer, id, len(ring))
+			}
+			for _, v := range ring {
+				if v < -128 || v > 128 || math.Abs(v*10-math.Round(v*10)) > 1e-6 {
+					t.Errorf("%s %s: coordinate %v", layer, id, v)
+					break
+				}
+			}
+		}
 	}
 }
