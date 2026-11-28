@@ -1105,6 +1105,7 @@
   .settings-tab-btn.active { color: var(--green, #4ade80); border-bottom-color: var(--green, #4ade80); }
   .settings-tab-panel { display: none; }
   .settings-tab-panel.active { display: block; }
+  .good-why { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -2px 0 8px; }
   .as-status { font-size: 11px; color: var(--green, #4ade80); margin-left: 8px; white-space: nowrap; }
   .as-status.as-bad { color: var(--red); white-space: normal; }
   input.as-invalid { border-color: var(--red) !important; }
@@ -5023,23 +5024,14 @@ function collectAllAlerts(data) {
     if ((f.stonePct ?? 0) >= fSW)        alerts.push({ src: fSrc, text: t('alerts.fieldStone', { pct: (f.stonePct ?? 0).toFixed(0) }), level: 'warn' });
   });
 
-  // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no second one.
+  // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no
+  // second one. Short: the product and where; the card tells why.
   if (alertThresholds().sellNow) {
-    const pin = name => placeIconHtml('SELLING_STATION', ICON_PX.nav) + _esc(name);
-    // Fill types sitting in a silo filled past the warning threshold.
-    const { siloWarn } = alertThresholds();
-    const fullSilos = new Set();
-    for (const silo of data.silos?.silos || []) {
-      const level = (silo.contents || []).reduce((n, c) => n + (c.level || 0), 0);
-      if (silo.capacity > 0 && level / silo.capacity * 100 >= siloWarn) (silo.contents || []).forEach(c => fullSilos.add(c.fillType));
-    }
-    const list = new Intl.ListFormat(getCurrentLang(), { type: 'conjunction' });
     const STATION = '@@STATION@@';   // i18next escapes HTML: the pin goes in after translation
-    GoodsAdvice.sellAlerts(data.goods?.goods, { period: data.weather?.gameTime?.period, fullSilos }).forEach(s => {
-      const reasons = list.format(s.reasons.map(r => t('alerts.sellWhy.' + r.key, { pct: r.pct })));
-      const text = t('alerts.sellNow', { reasons, station: STATION, price: fmtPricePerLiter(s.price), total: fmtCurrency(s.stockValue) });
-      alerts.push({ src: s.title, icon: fillTypeIcon(s.fillType, ICON_PX.row), level: 'sell', goto: s.fillType,
-        text: text.replace(STATION, pin(s.station)) });
+    GoodsAdvice.sellAlerts(data.goods?.goods).forEach(s => {
+      const text = t('alerts.sellNow', { product: s.title, station: STATION });
+      alerts.push({ src: t('alerts.sellNowTitle'), icon: fillTypeIcon(s.fillType, ICON_PX.row), level: 'sell', goto: s.fillType,
+        text: text.replace(STATION, placeIconHtml('SELLING_STATION', ICON_PX.nav) + _esc(s.station)) });
     });
   }
 
@@ -5401,6 +5393,27 @@ function goodProductionUsages(fillType) {
   });
 }
 
+// Fill types sitting in a silo filled past the warning threshold.
+function _fullSiloFillTypes() {
+  const { siloWarn } = alertThresholds();
+  const out = new Set();
+  for (const silo of appData?.silos?.silos || []) {
+    const level = (silo.contents || []).reduce((n, c) => n + (c.level || 0), 0);
+    if (silo.capacity > 0 && level / silo.capacity * 100 >= siloWarn) (silo.contents || []).forEach(c => out.add(c.fillType));
+  }
+  return out;
+}
+
+// Why sell now, under the sell-now and great-demand pills (GoodsAdvice.sellReasons).
+function _sellWhyHtml(g, recKey, bestVal) {
+  if (!['sellNow', 'greatDemand'].includes(recKey)) return '';
+  const reasons = GoodsAdvice.sellReasons(g, { period: appData?.weather?.gameTime?.period, fullSilo: _fullSiloFillTypes().has(g.fillType) });
+  if (!reasons.length) return '';
+  const list = new Intl.ListFormat(getCurrentLang(), { type: 'conjunction' }).format(reasons.map(r => t('alerts.sellWhy.' + r.key, { pct: r.pct })));
+  const line = t('goods.sellWhyLine', { reasons: list, total: fmtCurrency(bestVal) });
+  return `<div class="good-why">${line.charAt(0).toUpperCase() + line.slice(1)}</div>`;
+}
+
 function renderGoodCard(g) {
   const stations   = Array.isArray(g.sellingStations) ? g.sellingStations : [];
   const locs       = Array.isArray(g.storageLocations) ? g.storageLocations : [];
@@ -5411,6 +5424,7 @@ function renderGoodCard(g) {
   const isHighVal  = g.maxValue > 0 && bestVal >= g.maxValue * 0.95;
   const pricePct   = GoodsAdvice.pricePct(g);
   const pBarCls    = pricePct >= 100 ? 'blue' : pricePct >= 90 ? 'green' : pricePct >= 70 ? '' : 'orange';
+  const recKey     = GoodsAdvice.recommendation(tCls, pricePct);
   const rec        = goodRecommendation(tCls, pricePct);
   const vCls       = goodVisualClass(tCls, pricePct);
 
@@ -5477,6 +5491,7 @@ function renderGoodCard(g) {
         <span class="badge ${rec.badgeCls}" style="font-size:11px;padding:3px 8px">${rec.label}</span>
         <span class="good-station-count">${stations.length > 1 ? t('goods.stationCount', { count: stations.length }) : stations.length === 1 ? t('goods.stationCount', { count: 1 }) : ''}</span>
       </div>
+      ${_sellWhyHtml(g, recKey, bestVal)}
       <div class="good-detail">
         <div>
           <div class="good-detail-label">${t('goods.sellingStations')}</div>

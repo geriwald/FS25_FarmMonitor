@@ -548,7 +548,8 @@
     "recCanWait": "Bekleyebilir",
     "recCheckSell": "Satışı değerlendir",
     "recMonitor": "İzle",
-    "recWait": "Bekle"
+    "recWait": "Bekle",
+    "sellWhyLine": "{{reasons}}. Stoğun için yaklaşık {{total}}."
   },
   "silos": {
     "title": "Silolar ve depolar",
@@ -611,7 +612,7 @@
     "showInProductions": "Üretimlerde göster"
   },
   "alerts": {
-    "sellNow": "şimdi sat: {{reasons}}. En iyi fiyat {{station}}, {{price}}, stoğun için yaklaşık {{total}}.",
+    "sellNow": "{{product}}, {{station}} istasyonunda.",
     "title": "Uyarılar",
     "subtitle": "Tüm aktif bildirimler ve kritik durumlar",
     "loading": "Uyarılar yükleniyor …",
@@ -630,7 +631,8 @@
       "bestMonth": "yılın en iyi ayı",
       "bestMonthPassed": "en iyi ay geçti",
       "nearCapacity": "depo neredeyse dolu"
-    }
+    },
+    "sellNowTitle": "Şimdi sat"
   },
   "fleet": {
     "title": "Araçlar",

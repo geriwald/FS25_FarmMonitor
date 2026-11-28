@@ -49,15 +49,14 @@ test('the Goods view and the alerts read the same rule, no second one', () => {
   assert.ok(!/best\.price \/ g\.maxPrice/.test(html), 'price percent computed only in the module');
   const alerts = fn('collectAllAlerts');
   assert.match(alerts, /if \(alertThresholds\(\)\.sellNow\)/);
-  assert.match(alerts, /GoodsAdvice\.sellAlerts\(data\.goods\?\.goods, \{ period: /);
+  assert.match(alerts, /GoodsAdvice\.sellAlerts\(data\.goods\?\.goods\)/);
   assert.match(alerts, /level: 'sell', goto: s\.fillType/);
 });
 
 test('a sell alert shows the product and the station, opens its good, and can be switched off', () => {
+  assert.match(fn('collectAllAlerts'), /placeIconHtml\('SELLING_STATION', ICON_PX\.nav\) \+ _esc\(s\.station\)/);
   assert.match(fn('alertRowHtml'), /onclick="goToGood\('\$\{a\.goto\}'\)"/);
   assert.match(fn('collectAllAlerts'), /icon: fillTypeIcon\(s\.fillType, ICON_PX\.row\)/);
-  assert.match(fn('collectAllAlerts'), /pin\(s\.station\)/);
-  assert.match(fn('collectAllAlerts'), /const pin = name => placeIconHtml\('SELLING_STATION', ICON_PX\.nav\) \+ _esc\(name\)/);
   assert.match(html, /id="cfg-sell-now"/);
   assert.match(html, /sellNow:\s+a\.sellNow\s+\?\? true/);
 });
@@ -74,12 +73,6 @@ test('the sell-now setting has its own Sales section, saved by the settings auto
   assert.ok(salesAt > 0 && boxAt > salesAt, 'checkbox under the Sales title');
   assert.ok(stallsAt < salesAt, 'after the stalls block, not inside it');
   assert.match(html, /\['cfg-sell-now', \{ mode: 'immediate', type: 'bool', key: 'alerts\.sellNow'/, 'saved by the settings autosave');
-});
-
-test('station names from the game lose their final dot before going into a sentence', () => {
-  assert.equal(A.stationName('Usine de biogaz dans les Alpes.'), 'Usine de biogaz dans les Alpes');
-  assert.equal(A.stationName('Ferme. '), 'Ferme');
-  assert.equal(A.stationName('Coop'), 'Coop');
 });
 
 // Why sell now, from the recommendation's own rule: price share of the yearly
@@ -102,35 +95,39 @@ test('sellReasons: combined, always in the same order', () => {
   assert.deepEqual(A.sellReasons(g, { period: 5, fullSilo: true }).map(r => r.key), ['price', 'falling', 'bestMonthPassed', 'nearCapacity']);
 });
 
-test('sellAlerts: the goods to sell now or in great demand, with reasons, best station and the value of the stock there', () => {
+test('sellAlerts: the goods to sell now or in great demand, with their best station', () => {
   const goods = [
-    good({ fillType: 'SILAGE', title: 'Ensilage', maxPrice: 0.3635, bestPeriod: 3, sellingStations: [st('Usine de biogaz dans les Alpes.', 0.3671, 'FALLING', 26892), st('Moulin', 0.3633, 'STABLE', 26600)] }),
+    good({ fillType: 'SILAGE', title: 'Ensilage', maxPrice: 0.3635, sellingStations: [st('Usine de biogaz dans les Alpes', 0.3671, 'FALLING', 26892), st('Moulin', 0.3633, 'STABLE', 26600)] }),
     good({ fillType: 'OAT', title: 'Avoine', sellingStations: [st('Moulin', 1.9, 'GREAT_DEMAND', 5000)] }),
     good({ fillType: 'WHEAT', title: 'Blé', sellingStations: [st('Moulin', 1.0, 'FALLING')] }),          // 50 %: wait
   ];
-  const a = A.sellAlerts(goods, { period: 3, fullSilos: new Set(['SILAGE']) });
-  assert.deepEqual(a.map(x => x.fillType), ['SILAGE', 'OAT']);
-  assert.equal(a[0].station, 'Usine de biogaz dans les Alpes');
-  assert.equal(a[0].price, 0.3671);
-  assert.equal(a[0].stockValue, 26892);
-  assert.deepEqual(a[0].reasons.map(r => r.key), ['price', 'falling', 'bestMonth', 'nearCapacity']);
-  assert.deepEqual(a[1].reasons.map(r => r.key), ['price', 'greatDemand']);
-  assert.ok(!('gainPerLiter' in a[0]), 'no comparison with the second station in the alert');
+  const a = A.sellAlerts(goods);
+  assert.deepEqual(a, [
+    { fillType: 'SILAGE', title: 'Ensilage', station: 'Usine de biogaz dans les Alpes' },
+    { fillType: 'OAT', title: 'Avoine', station: 'Moulin' },
+  ]);
 });
 
-test('the sell alert sentence: why now, then the best price and what the stock is worth there', () => {
-  const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).alerts;
-  assert.equal(fr.sellNow.replace(/\u00a0/g, ' '), 'vendre maintenant, {{reasons}}. Meilleur prix chez {{station}}, {{price}}, soit ≈ {{total}} pour ton stock.');
-  assert.equal(fr.sellWhy.price, 'prix à {{pct}}\u00a0% du maximum annuel');
+test('the alert is short: sell now, the product, the best station; the reasons live in the Goods card', () => {
+  const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8'));
+  assert.equal(fr.alerts.sellNowTitle, 'Vendre maintenant');
+  assert.equal(fr.alerts.sellNow, '{{product}}, chez {{station}}.');
+  assert.equal(fr.alerts.sellWhy.price, 'prix à {{pct}}\u00a0% du maximum annuel');
+  assert.equal(fr.goods.sellWhyLine.replace(/\u00a0/g, ' '), '{{reasons}}. ≈ {{total}} pour ton stock.');
   for (const lang of ['cs', 'de', 'en', 'es', 'fr', 'hu', 'ja', 'ko', 'nl', 'pl', 'pt', 'ro', 'tr', 'zh']) {
-    const al = JSON.parse(readFileSync(`Server/static/i18n/${lang}.json`, 'utf8')).alerts;
-    for (const v of ['{{reasons}}', '{{station}}', '{{price}}', '{{total}}']) assert.ok(al.sellNow.includes(v), `${lang} sellNow ${v}`);
-    assert.deepEqual(Object.keys(al.sellWhy).sort(), ['bestMonth', 'bestMonthPassed', 'falling', 'greatDemand', 'nearCapacity', 'price'], lang);
-    assert.ok(al.sellWhy.price.includes('{{pct}}'), lang);
-    assert.ok(!('sellNowSingle' in al), `${lang}: one sentence for every case`);
+    const d = JSON.parse(readFileSync(`Server/static/i18n/${lang}.json`, 'utf8'));
+    assert.ok(d.alerts.sellNowTitle, lang);
+    for (const v of ['{{product}}', '{{station}}']) assert.ok(d.alerts.sellNow.includes(v), `${lang} sellNow ${v}`);
+    assert.ok(!/\{\{(reasons|price|total)\}\}/.test(d.alerts.sellNow), `${lang}: no reasons nor amounts in the alert`);
+    assert.deepEqual(Object.keys(d.alerts.sellWhy).sort(), ['bestMonth', 'bestMonthPassed', 'falling', 'greatDemand', 'nearCapacity', 'price'], lang);
+    for (const v of ['{{reasons}}', '{{total}}']) assert.ok(d.goods.sellWhyLine.includes(v), `${lang} sellWhyLine ${v}`);
   }
-  const fn = html.slice(html.indexOf('// Goods to sell now'), html.indexOf('return alerts;', html.indexOf('// Goods to sell now')));
-  assert.match(fn, /GoodsAdvice\.sellAlerts\(/);
-  assert.match(fn, /Intl\.ListFormat/, 'reasons joined the way each language joins a list');
-  assert.match(fn, /total: fmtCurrency\(s\.stockValue\)/);
+  const alerts = html.slice(html.indexOf('// Goods to sell now'), html.indexOf('return alerts;', html.indexOf('// Goods to sell now')));
+  assert.match(alerts, /src: t\('alerts\.sellNowTitle'\)/);
+  assert.ok(!/sellReasons|fmtCurrency|fmtPricePerLiter/.test(alerts), 'no reasons nor amounts in the alert');
+  assert.match(fn('renderGoodCard'), /_sellWhyHtml\(g, recKey, bestVal\)/);
+  const card = fn('_sellWhyHtml');
+  assert.match(card, /GoodsAdvice\.sellReasons\(g, \{ period: /, 'the card shows the reasons');
+  assert.match(card, /t\('goods\.sellWhyLine'/);
+  assert.match(card, /\['sellNow', 'greatDemand'\]\.includes\(recKey\)/, 'under the sell-now and great-demand pills only');
 });

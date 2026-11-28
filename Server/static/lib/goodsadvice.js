@@ -40,10 +40,6 @@
     return 'wait';
   }
 
-  // A station name as the game gives it may end with a dot ("… Alpes."): it
-  // goes inside a sentence, so the final dot and spaces are dropped.
-  const stationName = n => String(n || '').replace(/[.\s]+$/, '');
-
   // Why sell now, in a fixed order, only the reasons that hold, from the
   // recommendation's own inputs: the best price's share of the yearly maximum
   // (the 95 % of recommendation()), the best station's trend, the current
@@ -64,23 +60,15 @@
     return out;
   }
 
-  // Every good to sell now (recommendation sellNow or greatDemand), with why,
-  // its best station, price, and what the stock held now is worth there.
-  // ctx: {period, fullSilos: Set of fill types sitting in a full silo}.
-  function sellAlerts(goods, ctx = {}) {
+  // Every good to sell now (recommendation sellNow or greatDemand) and its
+  // best station; why is told by sellReasons, in the Goods card.
+  function sellAlerts(goods) {
     return (Array.isArray(goods) ? goods : [])
       .filter(g => ['sellNow', 'greatDemand'].includes(recommendation(trendClass(g), pricePct(g))))
-      .map(g => {
-        const best = stationsOf(g)[0];
-        return {
-          fillType: g.fillType, title: g.title || g.fillType, station: stationName(best.name), price: best.price,
-          stockValue: best.value || 0,
-          reasons: sellReasons(g, { period: ctx.period, fullSilo: !!(ctx.fullSilos && ctx.fullSilos.has(g.fillType)) }),
-        };
-      });
+      .map(g => ({ fillType: g.fillType, title: g.title || g.fillType, station: stationsOf(g)[0].name }));
   }
 
-  const api = { trendClass, pricePct, visualClass, recommendation, sellReasons, sellAlerts, stationName };
+  const api = { trendClass, pricePct, visualClass, recommendation, sellReasons, sellAlerts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GoodsAdvice = api;
 })(this);

@@ -548,7 +548,8 @@
     "recCanWait": "Poate aștepta",
     "recCheckSell": "Considerați vânzarea",
     "recMonitor": "Urmărire",
-    "recWait": "Așteaptă"
+    "recWait": "Așteaptă",
+    "sellWhyLine": "{{reasons}}. ≈ {{total}} pentru stocul tău."
   },
   "silos": {
     "title": "Silozuri și depozite",
@@ -611,7 +612,7 @@
     "showInProductions": "Arată în Producții"
   },
   "alerts": {
-    "sellNow": "vinde acum: {{reasons}}. Cel mai bun preț la {{station}}, {{price}}, adică ≈ {{total}} pentru stocul tău.",
+    "sellNow": "{{product}}, la {{station}}.",
     "title": "Alerte",
     "subtitle": "Toate notificările active și stările critice",
     "loading": "Se încarcă alertele …",
@@ -630,7 +631,8 @@
       "bestMonth": "este cea mai bună lună a anului",
       "bestMonthPassed": "cea mai bună lună a trecut",
       "nearCapacity": "depozit aproape plin"
-    }
+    },
+    "sellNowTitle": "Vinde acum"
   },
   "fleet": {
     "title": "Vehicule",

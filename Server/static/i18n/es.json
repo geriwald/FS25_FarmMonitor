@@ -548,7 +548,8 @@
     "recCanWait": "Puede esperar",
     "recCheckSell": "Considerar vender",
     "recMonitor": "Observar",
-    "recWait": "Esperar"
+    "recWait": "Esperar",
+    "sellWhyLine": "{{reasons}}. Unos {{total}} por tu stock."
   },
   "silos": {
     "title": "Silos y Almacenes",
@@ -611,7 +612,7 @@
     "showInProductions": "Mostrar en Producciones"
   },
   "alerts": {
-    "sellNow": "vende ahora: {{reasons}}. Mejor precio en {{station}}, {{price}}, unos {{total}} por tu stock.",
+    "sellNow": "{{product}}, en {{station}}.",
     "title": "Alertas",
     "subtitle": "Todos los avisos activos y estados críticos",
     "loading": "Cargando alertas …",
@@ -630,7 +631,8 @@
       "bestMonth": "es el mejor mes del año",
       "bestMonthPassed": "el mejor mes ya pasó",
       "nearCapacity": "almacén casi lleno"
-    }
+    },
+    "sellNowTitle": "Vende ahora"
   },
   "fleet": {
     "title": "Vehículos",

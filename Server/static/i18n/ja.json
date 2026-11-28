@@ -548,7 +548,8 @@
     "recCanWait": "待てます",
     "recCheckSell": "売却を検討",
     "recMonitor": "監視中",
-    "recWait": "待機"
+    "recWait": "待機",
+    "sellWhyLine": "{{reasons}}。在庫全体で約{{total}}。"
   },
   "silos": {
     "title": "サイロと倉庫",
@@ -611,7 +612,7 @@
     "showInProductions": "生産で表示"
   },
   "alerts": {
-    "sellNow": "今すぐ売却：{{reasons}}。最高値は{{station}}、{{price}}、在庫全体で約{{total}}。",
+    "sellNow": "{{product}}、{{station}}で。",
     "title": "アラート",
     "subtitle": "すべてのアクティブな通知と危険状態",
     "loading": "アラートを読み込み中 …",
@@ -630,7 +631,8 @@
       "bestMonth": "一年で最も良い月",
       "bestMonthPassed": "最も良い月は過ぎた",
       "nearCapacity": "貯蔵がほぼ満杯"
-    }
+    },
+    "sellNowTitle": "今すぐ売却"
   },
   "fleet": {
     "title": "車両",

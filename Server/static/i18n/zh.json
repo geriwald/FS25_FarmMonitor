@@ -548,7 +548,8 @@
     "recCanWait": "可以等待",
     "recCheckSell": "考虑出售",
     "recMonitor": "监控中",
-    "recWait": "等待"
+    "recWait": "等待",
+    "sellWhyLine": "{{reasons}}。当前库存约值{{total}}。"
   },
   "silos": {
     "title": "仓库与储存",
@@ -611,7 +612,7 @@
     "showInProductions": "在生产中显示"
   },
   "alerts": {
-    "sellNow": "立即出售：{{reasons}}。最高价在{{station}}，{{price}}，当前库存约值{{total}}。",
+    "sellNow": "{{product}}，在{{station}}。",
     "title": "提醒",
     "subtitle": "所有活跃通知和危险状态",
     "loading": "正在加载提醒 …",
@@ -630,7 +631,8 @@
       "bestMonth": "这是一年中最好的月份",
       "bestMonthPassed": "最佳月份已过",
       "nearCapacity": "仓储接近满载"
-    }
+    },
+    "sellNowTitle": "立即出售"
   },
   "fleet": {
     "title": "车辆",

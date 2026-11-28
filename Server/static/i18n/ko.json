@@ -548,7 +548,8 @@
     "recCanWait": "기다릴 수 있음",
     "recCheckSell": "판매 고려",
     "recMonitor": "모니터링 중",
-    "recWait": "대기"
+    "recWait": "대기",
+    "sellWhyLine": "{{reasons}}. 현재 재고로 약 {{total}}."
   },
   "silos": {
     "title": "창고 및 저장소",
@@ -611,7 +612,7 @@
     "showInProductions": "생산에서 보기"
   },
   "alerts": {
-    "sellNow": "지금 판매: {{reasons}}. 최고가는 {{station}}, {{price}}, 현재 재고로 약 {{total}}.",
+    "sellNow": "{{product}}, {{station}}에서.",
     "title": "알림",
     "subtitle": "모든 활성 알림 및 위험 상태",
     "loading": "알림 불러오는 중 …",
@@ -630,7 +631,8 @@
       "bestMonth": "연중 가장 좋은 달",
       "bestMonthPassed": "가장 좋은 달이 지났음",
       "nearCapacity": "저장고가 거의 가득 참"
-    }
+    },
+    "sellNowTitle": "지금 판매"
   },
   "fleet": {
     "title": "차량",

@@ -548,7 +548,8 @@
     "recCanWait": "Kan wachten",
     "recCheckSell": "Verkoop overwegen",
     "recMonitor": "Bewaken",
-    "recWait": "Wachten"
+    "recWait": "Wachten",
+    "sellWhyLine": "{{reasons}}. ≈ {{total}} voor je voorraad."
   },
   "silos": {
     "title": "Silo's en opslag",
@@ -611,7 +612,7 @@
     "showInProductions": "Tonen in Productie"
   },
   "alerts": {
-    "sellNow": "nu verkopen: {{reasons}}. Beste prijs bij {{station}}, {{price}}, dus ≈ {{total}} voor je voorraad.",
+    "sellNow": "{{product}}, bij {{station}}.",
     "title": "Waarschuwingen",
     "subtitle": "Alle actieve meldingen en kritieke statussen",
     "loading": "Waarschuwingen laden …",
@@ -630,7 +631,8 @@
       "bestMonth": "dit is de beste maand van het jaar",
       "bestMonthPassed": "de beste maand is voorbij",
       "nearCapacity": "opslag bijna vol"
-    }
+    },
+    "sellNowTitle": "Nu verkopen"
   },
   "fleet": {
     "title": "Voertuigen",

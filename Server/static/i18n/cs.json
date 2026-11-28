@@ -548,7 +548,8 @@
     "recCanWait": "Lze počkat",
     "recCheckSell": "Zvážit prodej",
     "recMonitor": "Sledovat",
-    "recWait": "Čekat"
+    "recWait": "Čekat",
+    "sellWhyLine": "{{reasons}}. ≈ {{total}} za tvou zásobu."
   },
   "silos": {
     "title": "Sila a sklady",
@@ -611,7 +612,7 @@
     "showInProductions": "Zobrazit ve Výrobách"
   },
   "alerts": {
-    "sellNow": "prodej teď: {{reasons}}. Nejlepší cena v {{station}}, {{price}}, tedy ≈ {{total}} za tvou zásobu.",
+    "sellNow": "{{product}}, v {{station}}.",
     "title": "Upozornění",
     "subtitle": "Všechna aktivní oznámení a kritické stavy",
     "loading": "Načítání upozornění …",
@@ -630,7 +631,8 @@
       "bestMonth": "je to nejlepší měsíc roku",
       "bestMonthPassed": "nejlepší měsíc už minul",
       "nearCapacity": "sklad téměř plný"
-    }
+    },
+    "sellNowTitle": "Prodej teď"
   },
   "fleet": {
     "title": "Vozidla",

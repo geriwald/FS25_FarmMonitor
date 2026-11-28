@@ -548,7 +548,8 @@
     "recCanWait": "Várhat",
     "recCheckSell": "Eladás fontolóra vétele",
     "recMonitor": "Figyelés",
-    "recWait": "Várakozás"
+    "recWait": "Várakozás",
+    "sellWhyLine": "{{reasons}}. ≈ {{total}} a készletedért."
   },
   "silos": {
     "title": "Silók és tárolók",
@@ -611,7 +612,7 @@
     "showInProductions": "Megjelenítés a Termelésekben"
   },
   "alerts": {
-    "sellNow": "adj el most: {{reasons}}. Legjobb ár: {{station}}, {{price}}, azaz ≈ {{total}} a készletedért.",
+    "sellNow": "{{product}}, itt: {{station}}.",
     "title": "Figyelmeztetések",
     "subtitle": "Összes aktív értesítés és kritikus állapot",
     "loading": "Figyelmeztetések betöltése …",
@@ -630,7 +631,8 @@
       "bestMonth": "ez az év legjobb hónapja",
       "bestMonthPassed": "a legjobb hónap már elmúlt",
       "nearCapacity": "a tároló majdnem tele"
-    }
+    },
+    "sellNowTitle": "Add el most"
   },
   "fleet": {
     "title": "Járművek",
