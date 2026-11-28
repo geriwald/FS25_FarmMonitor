@@ -5171,9 +5171,9 @@ end
 -- spec: docs/specs/2026-11-28-map-crop-state-pixels-design.md): where the
 -- crop density map is, each fruit type's channels, the class of every
 -- growth state through the game's own methods, the colours the game
--- exposes, and one timed save of the candidate map. Nothing is guessed:
+-- exposes, and one timed read of a fruit's data plane. Nothing is guessed:
 -- the live crop export will be written from this dump.
-local CROP_GLOBALS = { "saveBitVectorMapToFile", "getDensityMapSize", "getBitVectorMapSize",
+local CROP_GLOBALS = { "saveBitVectorMapToFile", "saveDensityMapToFile", "getDensityMapSize", "getBitVectorMapSize",
     "getTerrainDataPlaneByName", "getDensityMapFilename", "FSDensityMapUtil", "DensityMapModifier" }
 local CROP_MAX_STATES = 32
 
@@ -5212,59 +5212,70 @@ function FarmMonitor:collectCropLiveDebug()
     local info = mission.missionInfo or {}
     local d = {
         terrainSize = mission.terrainSize, mapXML = info.mapXMLFilename, baseDirectory = info.baseDirectory,
-        globals = {}, missionKeys = {}, fruitTypes = FarmMonitor.arr(),
+        globals = {}, missionKeys = {}, fruitTypes = FarmMonitor.arr(), errors = {},
     }
-    for _, name in ipairs(CROP_GLOBALS) do
-        local ok, v = pcall(function() return _G[name] end)
-        d.globals[name] = ok and type(v) or "error"
+    -- Each step is guarded: a failing one is recorded and the dump is still written.
+    local function step(name, fn)
+        local ok, err = pcall(fn)
+        if not ok then d.errors[name] = tostring(err) end
     end
-    for k, v in pairs(mission) do
-        if cropMentions(k) then
-            local t = type(v)
-            d.missionKeys[tostring(k)] = (t == "table") and FarmMonitor:dumpValue(v, 1) or (t == "function" and "function" or v)
+    step("globals", function()
+        for _, name in ipairs(CROP_GLOBALS) do
+            local ok, v = pcall(function() return _G[name] end)
+            d.globals[name] = ok and type(v) or "error"
         end
-    end
-    local candidate
-    for _, ft in pairs(cropFruitTypes()) do
-        if type(ft) == "table" then
-            local row = { name = ft.name, index = ft.index, numGrowthStates = ft.numGrowthStates, fields = {}, classes = {} }
-            for k, v in pairs(ft) do
-                local key = tostring(k):lower()
-                if (type(v) == "number" or type(v) == "boolean") and (key:find("channel", 1, true) or key:find("plane", 1, true)
-                    or key:find("layer", 1, true) or key:find("state", 1, true) or key:find("map", 1, true)) then
-                    row.fields[tostring(k)] = v
-                elseif type(v) == "table" and key:find("color", 1, true) then
-                    row.fields[tostring(k)] = FarmMonitor:dumpValue(v, 2)
-                end
+    end)
+    step("missionKeys", function()
+        for k, v in pairs(mission) do
+            if cropMentions(k) then
+                local t = type(v)
+                d.missionKeys[tostring(k)] = (t == "table") and FarmMonitor:dumpValue(v, 1) or (t == "function" and "function" or v)
             end
-            local n = ft.numStateChannels and (2 ^ ft.numStateChannels - 1) or (ft.numGrowthStates or 0) + 4
-            for s = 0, math.min(n, CROP_MAX_STATES - 1) do row.classes[tostring(s)] = cropClass(ft, s) end
-            if candidate == nil and type(ft.terrainDataPlaneId) == "number" then candidate = ft.terrainDataPlaneId end
-            table.insert(d.fruitTypes, row)
         end
-    end
-    table.sort(d.fruitTypes, function(a, b) return (a.index or 0) < (b.index or 0) end)
-    -- One timed save of the candidate map, to measure before any live loop.
-    candidate = candidate or mission.fruitTypeDensityMapId or mission.terrainDetailId
-    if type(candidate) == "number" then
-        local try = { handle = candidate }
-        for _, fn in ipairs({ "getDensityMapSize", "getBitVectorMapSize" }) do
-            local ok, a, b = pcall(function() return _G[fn](candidate) end)
-            try[fn] = ok and { a, b } or nil
+    end)
+    local first
+    step("fruitTypes", function()
+        for _, ft in pairs(cropFruitTypes()) do
+            if type(ft) == "table" then
+                local row = { name = ft.name, index = ft.index, numGrowthStates = ft.numGrowthStates, fields = {}, classes = {} }
+                for k, v in pairs(ft) do
+                    local key = tostring(k):lower()
+                    if (type(v) == "number" or type(v) == "boolean") and (key:find("channel", 1, true) or key:find("plane", 1, true)
+                        or key:find("layer", 1, true) or key:find("state", 1, true) or key:find("map", 1, true)) then
+                        row.fields[tostring(k)] = v
+                    elseif type(v) == "table" and key:find("color", 1, true) then
+                        row.fields[tostring(k)] = FarmMonitor:dumpValue(v, 2)
+                    end
+                end
+                local n = ft.numStateChannels and (2 ^ ft.numStateChannels - 1) or (ft.numGrowthStates or 0) + 4
+                for s = 0, math.min(n, CROP_MAX_STATES - 1) do row.classes[tostring(s)] = cropClass(ft, s) end
+                if first == nil and type(ft.terrainDataPlaneId) == "number" then first = ft end
+                table.insert(d.fruitTypes, row)
+            end
         end
-        local ok, f = pcall(function() return _G.saveBitVectorMapToFile end)
-        if ok and type(f) == "function" and FarmMonitor.paths.cropLiveDir ~= nil then
-            createFolder(FarmMonitor.paths.cropLiveDir)
-            local path = FarmMonitor.paths.cropLiveDir .. "probe_fruits.gdm"
+        table.sort(d.fruitTypes, function(a, b) return (a.index or 0) < (b.index or 0) end)
+    end)
+    -- A fruit's terrainDataPlaneId is a terrain data plane, not a bit vector
+    -- map (the 2026-11-28 run: saveBitVectorMapToFile refuses it). Read it
+    -- with a DensityMapModifier over the whole terrain, as FSDensityMapUtil
+    -- does, and time it; record its density map file name for the savegame
+    -- fallback. No file is read back: the sandbox opens files for writing only.
+    if first ~= nil then
+        d.read = { fruit = first.name, plane = first.terrainDataPlaneId,
+            startStateChannel = first.startStateChannel, numStateChannels = first.numStateChannels }
+        step("planeName", function() d.read.planeName = getName(first.terrainDataPlaneId) end)
+        step("densityMapFilename", function()
+            if getDensityMapFilename ~= nil then d.read.filename = getDensityMapFilename(first.terrainDataPlaneId) end
+        end)
+        step("modifier", function()
+            local h = (mission.terrainSize or 2048) / 2
+            local m = DensityMapModifier.new(first.terrainDataPlaneId, first.startStateChannel or 0, first.numStateChannels or 4, g_terrainNode)
+            m:setParallelogramWorldCoords(-h, -h, h, -h, -h, h, DensityCoordType.POINT_POINT_POINT)
             local t0 = getTimeSec()
-            local saved, err = pcall(f, candidate, path)
-            try.ms = MathUtil.round((getTimeSec() - t0) * 1000)
-            try.ok = saved and err ~= false
-            if not saved then try.error = tostring(err) end
-            local file = io.open(path, "rb")
-            if file then try.bytes = file:seek("end"); file:close() end
-        end
-        d.saveTry = try
+            local sum, area, total = m:executeGet()
+            d.read.ms = MathUtil.round((getTimeSec() - t0) * 1000)
+            d.read.sum, d.read.area, d.read.total = sum, area, total
+        end)
     end
     return d
 end

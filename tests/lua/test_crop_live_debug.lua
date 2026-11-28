@@ -24,13 +24,19 @@ function wheat:getIsCut(s) return s == 7 end
 function wheat:getIsPreparable() return false end
 g_fruitTypeManager = { fruitTypes = { wheat } }
 g_currentMission = { terrainSize = 2048, missionInfo = { mapXMLFilename = "maps/map.xml" }, terrainDetailId = 5, fruitDensityThing = 9 }
-saveBitVectorMapToFile = function(handle, path) local f = io.open(path, "wb"); f:write("GDM!"); f:close(); return true end
-getDensityMapSize = function(h) return 4096, 4096 end
-createFolder = function() end
+saveBitVectorMapToFile = function() error("must not be called on a data plane") end
+getName = function(id) return id == 77 and "wheat" or "?" end
+getDensityMapFilename = function(id) return "maps/data/densityMap_fruits.gdm" end
+g_terrainNode = 1
+DensityCoordType = { POINT_POINT_POINT = 1 }
+local modifierArgs
+DensityMapModifier = { new = function(id, first, num, node)
+    modifierArgs = { id, first, num }
+    return { setParallelogramWorldCoords = function() end, executeGet = function() return 1234, 500, 4096 end }
+end }
 local clock = 10
 getTimeSec = function() clock = clock + 0.25; return clock end
 MathUtil = MathUtil or { round = function(v) return math.floor(v + 0.5) end }
-FarmMonitor.paths.cropLiveDir = (os.getenv("TMPDIR") or "/tmp") .. "/"
 
 local d = FarmMonitor:collectCropLiveDebug()
 eq(d.globals.saveBitVectorMapToFile, "function", "save function seen")
@@ -46,12 +52,21 @@ eq(w.classes["3"], "growing", "growing")
 eq(w.classes["5"], "harvestReady", "ready")
 eq(w.classes["6"], "withered", "withered")
 eq(w.classes["7"], "cut", "cut")
-eq(d.saveTry.handle, 77, "the fruit data plane is tried first")
-eq(d.saveTry.ok, true, "save worked")
-eq(d.saveTry.ms, 250, "save timed")
-eq(d.saveTry.bytes, 4, "file size read back")
-eq(d.saveTry.getDensityMapSize[1], 4096, "map size")
-os.remove(FarmMonitor.paths.cropLiveDir .. "probe_fruits.gdm")
+eq(d.read.plane, 77, "the fruit data plane is read")
+eq(d.read.planeName, "wheat", "plane entity name")
+eq(d.read.filename, "maps/data/densityMap_fruits.gdm", "density map file name")
+eq(modifierArgs[1], 77, "modifier on the plane")
+eq(modifierArgs[3], 3, "with the fruit's state channels")
+eq(d.read.sum, 1234, "read sum")
+eq(d.read.total, 4096, "read total")
+eq(d.read.ms, 250, "read timed")
+eq(next(d.errors), nil, "no step failed")
+
+-- A failing step is recorded and the dump still comes back.
+getName = function() error("boom") end
+local d2 = FarmMonitor:collectCropLiveDebug()
+eq(d2.errors.planeName ~= nil, true, "failing step recorded")
+eq(d2.read.sum, 1234, "later steps still run")
 
 local written = {}
 FarmMonitor.writeJSON = function(_, path, data) table.insert(written, path) end
