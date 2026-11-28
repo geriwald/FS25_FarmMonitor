@@ -110,9 +110,13 @@ func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, 
 	n.Sow.Owned, n.Sow.By = &sow, sowBy
 	n.Harvest.Owned, n.Harvest.By = &harvest, harvestBy
 	// A harvesting tool that lists no crop (the mod could not read it) makes
-	// harvesting unknown rather than missing: the crop is not filtered out
-	// for it (Géraud's fleet, 2026-11-28).
+	// harvesting unknown rather than missing for the crops a generic tool
+	// harvests (those with a harvest category); a crop that needs its own
+	// harvester stays missing (Géraud's fleet, 2026-11-28).
 	harvestUnknown := false
+	if len(n.Harvest.Categories) == 0 {
+		fleet = nil
+	}
 	for _, t := range fleet {
 		if isHarvestingTool(t.Category) && len(t.HarvestFruits) == 0 {
 			harvestUnknown = true

@@ -115,6 +115,11 @@ func TestCropEquipmentHarvestUnknownWhenHarvestersListNothing(t *testing.T) {
 	if c.WithMyEquipment || c.Sow.Owned == nil || *c.Sow.Owned {
 		t.Errorf("carrot = %+v, want filtered out for want of a planter", c)
 	}
+	// Pea has no generic harvest category (it needs its own harvester): an
+	// unreadable header says nothing about it, so it stays missing.
+	if p := cropEquipment("PEA", cats, fleet, true); p.Harvest.Owned == nil || *p.Harvest.Owned || p.WithMyEquipment {
+		t.Errorf("pea = %+v, want harvesting missing and filtered out", p)
+	}
 	// Without any harvesting tool, harvesting stays missing.
 	noHarvester := fleet[:1]
 	if h := cropEquipment("WHEAT", cats, noHarvester, true); h.Harvest.Owned == nil || *h.Harvest.Owned || h.WithMyEquipment {
