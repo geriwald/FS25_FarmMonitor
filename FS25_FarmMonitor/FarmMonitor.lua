@@ -1534,6 +1534,57 @@ function FarmMonitor:placeableAreas(placeable)
     return quads, "none"
 end
 
+-- Segments of a Fence object (spec_husbandryFence, spec_newFence and
+-- spec_fence all hold one in .fence), as [x1, z1, x2, z2] world lines. The
+-- fields are those FenceSegment saves to placeables.xml; a segment without
+-- them is skipped and its shape logged once.
+function FarmMonitor.fenceSegments(fence)
+    local out = FarmMonitor.arr()
+    for _, seg in ipairs(fence ~= nil and fence.segments or {}) do
+        if seg.startPosX ~= nil and seg.startPosZ ~= nil and seg.endPosX ~= nil and seg.endPosZ ~= nil then
+            out[#out + 1] = { r1(seg.startPosX), r1(seg.startPosZ), r1(seg.endPosX), r1(seg.endPosZ) }
+        elseif not FarmMonitor.loggedFenceShape then
+            FarmMonitor.loggedFenceShape = true
+            local keys = {}
+            for k in pairs(seg) do keys[#keys + 1] = tostring(k) end
+            print("[FarmMonitor] buildings: unexpected fence segment fields: " .. table.concat(keys, ", "))
+        end
+    end
+    return out
+end
+
+local function isFence(placeable)
+    return placeable.spec_fence ~= nil or placeable.spec_newFence ~= nil
+end
+
+-- Pen of an animal husbandry (its own fence), or nil.
+local function penSegments(placeable)
+    if placeable.spec_husbandryFence == nil then return nil end
+    local ok, segments = pcall(FarmMonitor.fenceSegments, placeable.spec_husbandryFence.fence)
+    if ok and #segments > 0 then return segments end
+    return nil
+end
+
+-- Decorative fences: their segments only, apart from the buildings.
+function FarmMonitor:collectFences()
+    local result = FarmMonitor.arr()
+    for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
+        if isFence(placeable) then
+            local spec = placeable.spec_newFence or placeable.spec_fence
+            local ok, segments = pcall(FarmMonitor.fenceSegments, spec.fence)
+            if ok and #segments > 0 then
+                result[#result + 1] = FarmMonitor.obj(
+                    "uniqueId", tostring(placeable.uniqueId),
+                    "farmId",   placeable.getOwnerFarmId and placeable:getOwnerFarmId() or 0,
+                    "segments", segments
+                )
+            end
+        end
+    end
+    table.sort(result, function(a, b) return a.uniqueId < b.uniqueId end)
+    return result
+end
+
 -- World position of a node, or of its first child placed away from the map
 -- origin when the node itself sits at (0,0); nil when none is placed.
 function FarmMonitor.placedPosition(rootNode)
@@ -1551,7 +1602,7 @@ function FarmMonitor:collectBuildings()
     for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
         -- Fences are no buildings: FS25 has both PlaceableFence and
         -- PlaceableNewFence (spec_newFence), the latter used by placed fences.
-        if placeable.spec_fence == nil and placeable.spec_newFence == nil then
+        if not isFence(placeable) then
             local ok, areas, source = pcall(FarmMonitor.placeableAreas, FarmMonitor, placeable)
             if not ok then areas, source = FarmMonitor.arr(), "none" end
 
@@ -1578,7 +1629,8 @@ function FarmMonitor:collectBuildings()
                 "source",    source,
                 "x",         x and r1(x) or nil,
                 "z",         z and r1(z) or nil,
-                "areas",     areas
+                "areas",     areas,
+                "fence",     penSegments(placeable)
             )
             end
         end
@@ -1604,7 +1656,8 @@ function FarmMonitor:exportBuildingsIfChanged()
         FarmMonitor:writeJSON(FarmMonitor.paths.buildings, FarmMonitor.obj(
             "savegameId",   FarmMonitor.savegameId,
             "playerFarmId", g_currentMission:getFarmId(),
-            "buildings",    buildings
+            "buildings",    buildings,
+            "fences",       FarmMonitor:collectFences()
         ))
         print("[FarmMonitor] buildings.json written (" .. #buildings .. " entries)")
     end)

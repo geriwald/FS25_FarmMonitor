@@ -169,5 +169,55 @@ eq(fallbacks[1].uniqueId, "f_weigh", "placeable with a placed child kept")
 eq(fallbacks[1].x, 812.3, "position from the first non-zero child x")
 eq(fallbacks[1].z, -45.7, "position from the first non-zero child z")
 
+-- Real fence segments of savegame2/placeables.xml (Alps, 2026-11-28).
+local cowBarnSegments = {
+    { startPosX = 148.143, startPosY = 29.786, startPosZ = -593.213, endPosX = 147.782, endPosY = 29.909, endPosZ = -590.376 },
+    { startPosX = 147.782, startPosY = 29.909, startPosZ = -590.376, endPosX = 178.152, endPosY = 34.303, endPosZ = -587.531 },
+    { startPosX = 178.152, startPosY = 34.303, startPosZ = -587.531, endPosX = 166.249, endPosY = 32.502, endPosZ = -569.164 },
+    { startPosX = 166.249, startPosY = 32.502, startPosZ = -569.164, endPosX = 148.728, endPosY = 30.277, endPosZ = -556.778 },
+    { startPosX = 148.728, startPosY = 30.277, startPosZ = -556.778, endPosX = 129.371, endPosY = 29.786, endPosZ = -555.822 },
+    { startPosX = 129.371, startPosY = 29.786, startPosZ = -555.822, endPosX = 108.556, endPosY = 29.786, endPosZ = -564.836 },
+    { startPosX = 108.556, startPosY = 29.786, startPosZ = -564.836, endPosX = 99.014, endPosY = 29.786, endPosZ = -572.863 },
+    { startPosX = 99.014, startPosY = 29.786, startPosZ = -572.863, endPosX = 102.169, endPosY = 29.786, endPosZ = -594.772 },
+}
+local chickenBarnSegments = {
+    { startPosX = 139.608, startPosY = 29.786, startPosZ = -659.236, endPosX = 169.608, endPosY = 30.99, endPosZ = -659.395 },
+    { startPosX = 169.608, startPosY = 30.99, startPosZ = -659.395, endPosX = 180.819, endPosY = 33.308, endPosZ = -640.05 },
+    { startPosX = 180.819, startPosY = 33.308, startPosZ = -640.05, endPosX = 185.257, endPosY = 34.947, endPosZ = -628.909 },
+    { startPosX = 185.257, startPosY = 34.947, startPosZ = -628.909, endPosX = 160.659, endPosY = 29.786, endPosZ = -629.235 },
+    { startPosX = 160.659, startPosY = 29.786, startPosZ = -629.235, endPosX = 159.987, endPosY = 29.786, endPosZ = -645.821 },
+    { startPosX = 159.987, startPosY = 29.786, startPosZ = -645.821, endPosX = 139.436, endPosY = 29.786, endPosZ = -647.237 },
+}
+
+-- Animal pens are the husbandry's own fence (spec_husbandryFence.fence),
+-- exported as the building's "fence"; decorative fences go to a separate
+-- "fences" list with their segments only.
+local cowBarn = placeable("h_cowbarn", { spec_husbandryFence = { fence = { segments = cowBarnSegments } } })
+cowBarn.farmId = 1
+local chickenBarn = placeable("i_chickenbarn", { spec_husbandryFence = { fence = { segments = chickenBarnSegments } } })
+chickenBarn.farmId = 1
+local deco = placeable("j_deco", { spec_newFence = { fence = { segments = {
+    { startPosX = -475.032, startPosY = 56.9, startPosZ = 668.067, endPosX = -468.423, endPosY = 56.8, endPosZ = 662.882 },
+    { startPosX = -468.409, startPosY = 56.8, startPosZ = 662.871, endPosX = -463.409, endPosY = 56.8, endPosZ = 658.877 },
+    { odd = true },
+} } } })
+g_currentMission.placeableSystem.placeables = { cowBarn, chickenBarn, deco }
+local withFences = FarmMonitor:collectBuildings()
+eq(#withFences, 2, "decorative fence is not a building")
+eq(#withFences[1].fence, 8, "cow barn pen: 8 segments as in placeables.xml")
+eq(table.concat(withFences[1].fence[1], ","), "148.1,-593.2,147.8,-590.4", "first pen segment, rounded to 0.1 m")
+eq(#withFences[2].fence, 6, "chicken barn pen: 6 segments as in placeables.xml")
+local fences = FarmMonitor:collectFences()
+eq(#fences, 1, "one decorative fence")
+eq(fences[1].uniqueId, "j_deco", "decorative fence id")
+eq(#fences[1].segments, 2, "segment without positions is skipped")
+eq(table.concat(fences[1].segments[2], ","), "-468.4,662.9,-463.4,658.9", "decorative segment")
+
+local written
+FarmMonitor.writeJSON = function(_, path, data) written = data end
+FarmMonitor.buildingsSignature = nil
+FarmMonitor:exportBuildingsIfChanged()
+eq(written ~= nil and #written.fences, 1, "buildings.json carries the fences list")
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
