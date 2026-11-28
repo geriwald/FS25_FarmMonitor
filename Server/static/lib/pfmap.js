@@ -62,12 +62,14 @@
     return { grid, size, c0, r0 };
   }
 
-  function legendColor(legend, value) {
+  // With blind (the colour-blind setting), PF's colour-blind variant when
+  // the XML gives one.
+  function legendColor(legend, value, blind) {
     let best = null;
     for (const e of legend || []) {
       if (e.value <= value && (best === null || e.value > best.value)) best = e;
     }
-    return best ? best.color : null;
+    return best ? (blind && best.colorBlind) || best.color : null;
   }
 
   // Legend of a PF layer in real units, one entry per band, in drawing
@@ -75,8 +77,8 @@
   // pfPH and pfNitrogenKg; a band below state t holds values under t's.
   const phOfState = st => 4.5 + Math.max(0, st - 1) * 0.125;
   const nitrogenOfState = st => Math.max(0, st - 1) * 5;
-  function legendSpec(name, legend, limeLPerStep) {
-    if (name === 'pf_soil') return { kind: 'categories', items: (legend || []).map(e => ({ value: e.value, color: e.color })) };
+  function legendSpec(name, legend, limeLPerStep, blind) {
+    if (name === 'pf_soil') return { kind: 'categories', items: (legend || []).map(e => ({ value: e.value, color: (blind && e.colorBlind) || e.color })) };
     const bound = {
       pf_ph: b => phOfState(b.t),
       pf_nitrogen: b => nitrogenOfState(b.t),
@@ -84,7 +86,7 @@
     }[name];
     return {
       kind: 'bands',
-      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' ? null : legendColor(legend, b.t - 1) })),
+      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' ? null : legendColor(legend, b.t - 1, blind) })),
     };
   }
 

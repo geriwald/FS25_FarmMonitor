@@ -168,3 +168,14 @@ test('asOfKey says live or at the last save', () => {
   assert.equal(P.asOfKey(true), 'map.pfAsOfLive');
   assert.equal(P.asOfKey(false), 'map.pfAsOf');
 });
+
+test('legendColor and legendSpec take PF colour-blind colours when the setting is on', () => {
+  const legend = [{ value: 8, color: '#a00000', colorBlind: '#0000aa' }, { value: 12, color: '#b00000' }];
+  assert.equal(P.legendColor(legend, 9, true), '#0000aa');
+  assert.equal(P.legendColor(legend, 9, false), '#a00000');
+  // No colour-blind variant: the normal colour.
+  assert.equal(P.legendColor(legend, 13, true), '#b00000');
+  const soil = P.legendSpec('pf_soil', [{ value: 1, color: '#111111', colorBlind: '#222222' }], 730, true);
+  assert.equal(soil.items[0].color, '#222222');
+  assert.equal(P.legendSpec('pf_ph', legend, 730, true).bands[2].color, '#0000aa');
+});

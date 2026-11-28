@@ -12,9 +12,8 @@ test('the dashboard loads the crop libraries', () => {
   assert.match(src, /<script src="\/lib\/cropicons\.js"><\/script>/);
 });
 
-test('Crops is registered at rank 42, off by default, with a colour-blind sub-layer', () => {
+test('Crops is registered at rank 42, off by default', () => {
   assert.match(src, /id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map\.layer\.crops'/);
-  assert.match(src, /id: 'crops-colorblind', group: 'land', order: 42\.1, defaultOn: false, labelKey: 'map\.layer\.cropsColorBlind', parent: 'crops'/);
 });
 
 test('markers take the game colour and a contrasting pictogram, and keep their screen size', () => {
@@ -38,4 +37,13 @@ test('crop markers sit left of the field label, as one centred row (Lead, 2026-1
   assert.match(align, /CropLayer\.labelRow\(/);
   assert.match(align, /getComputedTextLength\(\)/);
   assert.match(src, /id: 'crops'[\s\S]*?onToggle: \(\) => _alignCropLabels\(\)/);
+});
+
+test('colour-blind colours are one global setting, not a Crops sub-layer (Géraud, 2026-11-28)', () => {
+  assert.doesNotMatch(src, /id: 'crops-colorblind'/);
+  assert.match(src, /function colorBlindOn\(\) \{\s*return globalSettings\?\.colorBlind === true;\s*\}/);
+  const fn = name => (src.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
+  assert.match(fn('renderCrops'), /colorBlindOn\(\)/);
+  assert.match(fn('renderPFLayer'), /colorBlindOn\(\)/);
+  assert.match(src, /id="cfg-colorblind"/);
 });

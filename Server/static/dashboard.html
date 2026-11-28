@@ -5898,6 +5898,16 @@ function renderSettings() {
             style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
         </div>
       </div>
+      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
+        <div class="placeable-item-info" style="flex:1;min-width:150px">
+          <div class="placeable-item-name">${t('settings.colorBlind')}</div>
+          <div class="placeable-item-uid">${t('settings.colorBlindHint')}</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <input id="cfg-colorblind" type="checkbox" ${colorBlindOn() ? 'checked' : ''} onchange="setColorBlind(this.checked)"
+            style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
+        </div>
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
         <span style="font-size:12px;color:var(--muted)">${t('settings.serverRestartHint')}</span>
         <button onclick="saveServerSettings()" class="edit-mode-btn active" style="padding:7px 18px">${t('settings.save')}</button>
@@ -6301,6 +6311,22 @@ async function saveServerSettings() {
   await saveGlobalSettings();
   const msg = document.getElementById('cfg-saved');
   if (msg) { msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 2000); }
+}
+
+// Colour-blind colours: one global setting (settings.json), read here by
+// every layer that has a game colour-blind palette (crops, Precision
+// Farming). Applies at once, without a server restart.
+function colorBlindOn() {
+  return globalSettings?.colorBlind === true;
+}
+
+async function setColorBlind(on) {
+  globalSettings = { ...globalSettings, colorBlind: !!on };
+  await saveGlobalSettings();
+  cropState.sig = null;
+  if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
+  for (const name of activePFLayers) fetchAndRenderPFLayer(name);
+  buildLegendSheet();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -7032,14 +7058,15 @@ function renderPFLayer(name, layer) {
       if (!bb) continue;
       const crop = PFMap.categoryCrop(layer.data, res, e.value, bb);
       const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
-      _pfPath(name, _loopsToPath(loops), e.color, 0.45);
-      stepHtml += `<span class="legend-step" style="background:${e.color}" title="${_soilTypeName(e.value)}"></span>`;
+      const soilColor = (colorBlindOn() && e.colorBlind) || e.color;
+      _pfPath(name, _loopsToPath(loops), soilColor, 0.45);
+      stepHtml += `<span class="legend-step" style="background:${soilColor}" title="${_soilTypeName(e.value)}"></span>`;
     }
   } else {
     for (const band of PFMap.PF_BANDS[name]) {
       const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal);
       const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
-      const color = name === 'pf_lime' ? PF_LIME_COLOR : (PFMap.legendColor(layer.legend, band.t - 1) || '#ffffff');
+      const color = name === 'pf_lime' ? PF_LIME_COLOR : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
       _pfPath(name, _loopsToPath(loops), color, band.opacity);
       stepHtml += `<span class="legend-step" style="background:${color};opacity:${Math.min(1, band.opacity * 2.5)}"></span>`;
     }
@@ -7062,7 +7089,7 @@ const _PF_HATCH = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/
 function _pfLegendHtml(name) {
   const cached = pfState.layers[name];
   if (!cached) return '';
-  const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep);
+  const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep, colorBlindOn());
   const fmt = v => v.toLocaleString(i18next.language || undefined, { maximumFractionDigits: 2 });
   const item = (color, text, opacity = 1) => `<div class="legend-item"><span class="legend-bar" style="background:${color};opacity:${opacity}"></span><span>${text}</span></div>`;
   let html = '';
@@ -10198,10 +10225,6 @@ mapLayers.register({
   onToggle: () => _alignCropLabels(),
 });
 mapLayers.register({
-  id: 'crops-colorblind', group: 'land', order: 42.1, defaultOn: false, labelKey: 'map.layer.cropsColorBlind', parent: 'crops',
-  onToggle: () => { cropState.sig = null; if (mapLayerVisible('crops') && appData) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData)); },
-});
-mapLayers.register({
   id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields',
   tipKey: 'map.layer.fieldPolygonsTip',
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
@@ -10293,7 +10316,7 @@ async function refreshCropColors() {
 function renderCrops(g, ctx) {
   if (cropState.colors === null) { refreshCropColors(); return; }
   const markers = CropLayer.cropMarkers(appData?.fields);
-  const blind = mapLayerVisible('crops-colorblind');
+  const blind = colorBlindOn();
   const sig = `${JSON.stringify(markers)}|${blind}|${ctx.terrainSize}`;
   if (sig === cropState.sig) return;
   cropState.sig = sig;
