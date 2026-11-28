@@ -13,6 +13,16 @@
     "alerts": "Alerty",
     "settings": "Ustawienia"
   },
+  "header": {
+    "live": "Na żywo",
+    "connectionStatus": "Stan połączenia",
+    "update": "Aktualizacja:",
+    "farm": "Gospodarstwo",
+    "server": "Serwer",
+    "mod": "Mod",
+    "autoRefresh": "Autoodświeżanie:",
+    "on": "WŁ."
+  },
   "settings": {
     "language": "Język",
     "tabGeneral": "Ogólne",
@@ -90,7 +100,9 @@
     "perfLogging": "Rejestrowanie wydajności",
     "perfLoggingDesc": "Zapisuje linie PERF do log.txt. Włączać tylko do diagnostyki.",
     "perfExport": "Utwórz eksport wydajności",
-    "perfExportDesc": "Informacje o systemie + konfiguracja + pomiary → perf_export.txt"
+    "perfExportDesc": "Informacje o systemie + konfiguracja + pomiary → perf_export.txt",
+    "port": "Port",
+    "host": "Host"
   },
   "home": {
     "weatherAria": "Pogoda",
@@ -183,7 +195,15 @@
     "displayOptions": "Opcje wyświetlania",
     "editView": "Edytuj widok",
     "hide": "Ukryj",
-    "show": "Pokaż"
+    "show": "Pokaż",
+    "filter": "Filtr",
+    "remove": "Usuń",
+    "any": "– dowolny –",
+    "noResults": "Brak wyników",
+    "start": "Start",
+    "stop": "Stop",
+    "maxPieces": "Maks.: {{count}} szt.",
+    "cardinals": ["N","NE","E","SE","S","SW","W","NW"]
   },
   "husbandries": {
     "subtitle": "Zaopatrzenie, zajętość i produkcja Twoich obór",
@@ -261,7 +281,9 @@
     "soilLime": "Brak wapna",
     "soilLimeTip": "mało wapna → brak wapna",
     "soilMulch": "Brak mulczu",
-    "soilRoller": "Potrzebny wałek"
+    "soilRoller": "Potrzebny wałek",
+    "soilDebugTip": "Debug: zmierz przesunięcie warstwy gleby (wynik w konsoli przeglądarki + znacznik na mapie)",
+    "sellingStation": "Punkt sprzedaży"
   },
   "goods": {
     "subtitle": "Zapasy, ceny sprzedaży i rekomendacje",
@@ -571,6 +593,10 @@
       "trucks": "Ciężarówki",
       "cars": "Samochody",
       "misc": "Różne"
-    }
+    },
+    "adHelperStart": "Start pomocnika",
+    "adChaseSides": ["AUTO","Lewo","Z tyłu","Prawo"],
+    "nearFieldCenter": "Środek pola {{id}}",
+    "nearOnField": "{{dir}} część pola {{id}}"
   }
 }

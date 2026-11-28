@@ -13,6 +13,16 @@
     "alerts": "Alerte",
     "settings": "Setări"
   },
+  "header": {
+    "live": "Live",
+    "connectionStatus": "Starea conexiunii",
+    "update": "Actualizare:",
+    "farm": "Fermă",
+    "server": "Server",
+    "mod": "Mod",
+    "autoRefresh": "Reîmprospătare automată:",
+    "on": "PORNIT"
+  },
   "settings": {
     "language": "Limbă",
     "tabGeneral": "General",
@@ -90,7 +100,9 @@
     "perfLogging": "Înregistrare performanță",
     "perfLoggingDesc": "Scrie linii PERF în log.txt. Activați doar pentru diagnostice.",
     "perfExport": "Creează export performanță",
-    "perfExportDesc": "Informații sistem + configurație + măsurători → perf_export.txt"
+    "perfExportDesc": "Informații sistem + configurație + măsurători → perf_export.txt",
+    "port": "Port",
+    "host": "Gazdă"
   },
   "home": {
     "weatherAria": "Vreme",
@@ -183,7 +195,15 @@
     "displayOptions": "Opțiuni afișare",
     "editView": "Editează vizualizarea",
     "hide": "Ascunde",
-    "show": "Arată"
+    "show": "Arată",
+    "filter": "Filtru",
+    "remove": "Elimină",
+    "any": "– oricare –",
+    "noResults": "Niciun rezultat",
+    "start": "Pornește",
+    "stop": "Oprește",
+    "maxPieces": "Max.: {{count}} buc.",
+    "cardinals": ["N","NE","E","SE","S","SV","V","NV"]
   },
   "husbandries": {
     "subtitle": "Aprovizionare, ocupare și producție a grajdurilor tale",
@@ -261,7 +281,9 @@
     "soilLime": "Var lipsă",
     "soilLimeTip": "puțin var → fără var",
     "soilMulch": "Mulci lipsă",
-    "soilRoller": "Tăvălug necesar"
+    "soilRoller": "Tăvălug necesar",
+    "soilDebugTip": "Depanare: măsoară decalajul stratului de sol (rezultat în consola browserului + marcaj pe hartă)",
+    "sellingStation": "Punct de vânzare"
   },
   "goods": {
     "subtitle": "Stocuri, prețuri de vânzare și recomandări",
@@ -571,6 +593,10 @@
       "trucks": "Camioane",
       "cars": "Mașini",
       "misc": "Diverse"
-    }
+    },
+    "adHelperStart": "Pornire ajutor",
+    "adChaseSides": ["AUTO","Stânga","În spate","Dreapta"],
+    "nearFieldCenter": "Centrul câmpului {{id}}",
+    "nearOnField": "Partea {{dir}} a câmpului {{id}}"
   }
 }

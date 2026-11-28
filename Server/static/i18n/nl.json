@@ -13,6 +13,16 @@
     "alerts": "Waarschuwingen",
     "settings": "Instellingen"
   },
+  "header": {
+    "live": "Live",
+    "connectionStatus": "Verbindingsstatus",
+    "update": "Update:",
+    "farm": "Boerderij",
+    "server": "Server",
+    "mod": "Mod",
+    "autoRefresh": "Automatisch vernieuwen:",
+    "on": "AAN"
+  },
   "settings": {
     "language": "Taal",
     "tabGeneral": "Algemeen",
@@ -90,7 +100,9 @@
     "perfLogging": "Prestatielog",
     "perfLoggingDesc": "Schrijft PERF-regels naar log.txt. Alleen inschakelen voor diagnose.",
     "perfExport": "Prestatieexport maken",
-    "perfExportDesc": "Systeeminformatie + configuratie + metingen → perf_export.txt"
+    "perfExportDesc": "Systeeminformatie + configuratie + metingen → perf_export.txt",
+    "port": "Poort",
+    "host": "Host"
   },
   "home": {
     "weatherAria": "Weer",
@@ -183,7 +195,15 @@
     "displayOptions": "Weergaveopties",
     "editView": "Weergave bewerken",
     "hide": "Verbergen",
-    "show": "Tonen"
+    "show": "Tonen",
+    "filter": "Filter",
+    "remove": "Verwijderen",
+    "any": "– willekeurig –",
+    "noResults": "Geen resultaten",
+    "start": "Start",
+    "stop": "Stop",
+    "maxPieces": "Max: {{count}} st.",
+    "cardinals": ["N","NO","O","ZO","Z","ZW","W","NW"]
   },
   "husbandries": {
     "subtitle": "Bevoorrading, bezetting en productie van uw stallen",
@@ -261,7 +281,9 @@
     "soilLime": "Kalk ontbreekt",
     "soilLimeTip": "weinig kalk → geen kalk",
     "soilMulch": "Mulch ontbreekt",
-    "soilRoller": "Rol vereist"
+    "soilRoller": "Rol vereist",
+    "soilDebugTip": "Debug: verschuiving van de bodemlaag meten (resultaat in de browserconsole + markering op de kaart)",
+    "sellingStation": "Verkooppunt"
   },
   "goods": {
     "subtitle": "Voorraden, verkoopprijzen en aanbevelingen",
@@ -571,6 +593,10 @@
       "trucks": "Vrachtwagens",
       "cars": "Personenwagens",
       "misc": "Overig"
-    }
+    },
+    "adHelperStart": "Helper-start",
+    "adChaseSides": ["AUTO","Links","Achter","Rechts"],
+    "nearFieldCenter": "Midden van veld {{id}}",
+    "nearOnField": "{{dir}}-deel van veld {{id}}"
   }
 }

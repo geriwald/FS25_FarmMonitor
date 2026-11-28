@@ -13,6 +13,16 @@
     "alerts": "Alertas",
     "settings": "Configurações"
   },
+  "header": {
+    "live": "Ao vivo",
+    "connectionStatus": "Estado da ligação",
+    "update": "Atualização:",
+    "farm": "Quinta",
+    "server": "Servidor",
+    "mod": "Mod",
+    "autoRefresh": "Atualização automática:",
+    "on": "LIGADA"
+  },
   "settings": {
     "language": "Idioma",
     "tabGeneral": "Geral",
@@ -90,7 +100,9 @@
     "perfLogging": "Registro de desempenho",
     "perfLoggingDesc": "Escreve linhas PERF em log.txt. Habilite apenas para diagnóstico.",
     "perfExport": "Criar exportação de desempenho",
-    "perfExportDesc": "Informações do sistema + configuração + medições → perf_export.txt"
+    "perfExportDesc": "Informações do sistema + configuração + medições → perf_export.txt",
+    "port": "Porta",
+    "host": "Host"
   },
   "home": {
     "weatherAria": "Clima",
@@ -183,7 +195,15 @@
     "displayOptions": "Opções de exibição",
     "editView": "Editar visualização",
     "hide": "Ocultar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "filter": "Filtro",
+    "remove": "Remover",
+    "any": "– qualquer –",
+    "noResults": "Sem resultados",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "maxPieces": "Máx.: {{count}} un.",
+    "cardinals": ["N","NE","L","SE","S","SO","O","NO"]
   },
   "husbandries": {
     "subtitle": "Abastecimento, ocupação e produção dos seus estábulos",
@@ -261,7 +281,9 @@
     "soilLime": "Cal faltando",
     "soilLimeTip": "pouca cal → sem cal",
     "soilMulch": "Cobertura morta faltando",
-    "soilRoller": "Rolo necessário"
+    "soilRoller": "Rolo necessário",
+    "soilDebugTip": "Depuração: medir o desvio da camada de solo (resultado na consola do navegador + marcador no mapa)",
+    "sellingStation": "Ponto de venda"
   },
   "goods": {
     "subtitle": "Estoques, preços de venda e recomendações",
@@ -571,6 +593,10 @@
       "trucks": "Caminhões",
       "cars": "Carros",
       "misc": "Diversos"
-    }
+    },
+    "adHelperStart": "Início do ajudante",
+    "adChaseSides": ["AUTO","Esquerda","Atrás","Direita"],
+    "nearFieldCenter": "Centro do campo {{id}}",
+    "nearOnField": "Zona {{dir}} do campo {{id}}"
   }
 }

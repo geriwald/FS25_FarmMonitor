@@ -13,6 +13,16 @@
     "alerts": "Upozornění",
     "settings": "Nastavení"
   },
+  "header": {
+    "live": "Živě",
+    "connectionStatus": "Stav připojení",
+    "update": "Aktualizace:",
+    "farm": "Farma",
+    "server": "Server",
+    "mod": "Mod",
+    "autoRefresh": "Automatické obnovení:",
+    "on": "ZAP"
+  },
   "settings": {
     "language": "Jazyk",
     "tabGeneral": "Obecné",
@@ -90,7 +100,9 @@
     "perfLogging": "Protokolování výkonu",
     "perfLoggingDesc": "Zapisuje řádky PERF do log.txt. Zapnout pouze pro diagnostiku.",
     "perfExport": "Vytvořit export výkonu",
-    "perfExportDesc": "Informace o systému + konfigurace + měření → perf_export.txt"
+    "perfExportDesc": "Informace o systému + konfigurace + měření → perf_export.txt",
+    "port": "Port",
+    "host": "Hostitel"
   },
   "home": {
     "weatherAria": "Počasí",
@@ -183,7 +195,15 @@
     "displayOptions": "Možnosti zobrazení",
     "editView": "Upravit zobrazení",
     "hide": "Skrýt",
-    "show": "Zobrazit"
+    "show": "Zobrazit",
+    "filter": "Filtr",
+    "remove": "Odebrat",
+    "any": "– libovolný –",
+    "noResults": "Žádné výsledky",
+    "start": "Spustit",
+    "stop": "Zastavit",
+    "maxPieces": "Max.: {{count}} ks",
+    "cardinals": ["S","SV","V","JV","J","JZ","Z","SZ"]
   },
   "husbandries": {
     "subtitle": "Zásobování, obsazenost a produkce vašich stájí",
@@ -261,7 +281,9 @@
     "soilLime": "Chybí vápno",
     "soilLimeTip": "málo vápna → bez vápna",
     "soilMulch": "Chybí mulč",
-    "soilRoller": "Potřebný válec"
+    "soilRoller": "Potřebný válec",
+    "soilDebugTip": "Ladění: změřit posun vrstvy půdy (výsledek v konzoli prohlížeče + značka na mapě)",
+    "sellingStation": "Prodejní místo"
   },
   "goods": {
     "subtitle": "Zásoby, prodejní ceny a doporučení",
@@ -571,6 +593,10 @@
       "trucks": "Nákladní auta",
       "cars": "Osobní auta",
       "misc": "Různé"
-    }
+    },
+    "adHelperStart": "Spuštění pomocníka",
+    "adChaseSides": ["AUTO","Vlevo","Vzadu","Vpravo"],
+    "nearFieldCenter": "Střed pole {{id}}",
+    "nearOnField": "{{dir}} část pole {{id}}"
   }
 }

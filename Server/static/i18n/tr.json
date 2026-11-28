@@ -13,6 +13,16 @@
     "alerts": "Uyarılar",
     "settings": "Ayarlar"
   },
+  "header": {
+    "live": "Canlı",
+    "connectionStatus": "Bağlantı durumu",
+    "update": "Güncelleme:",
+    "farm": "Çiftlik",
+    "server": "Sunucu",
+    "mod": "Mod",
+    "autoRefresh": "Otomatik yenileme:",
+    "on": "AÇIK"
+  },
   "settings": {
     "language": "Dil",
     "tabGeneral": "Genel",
@@ -90,7 +100,9 @@
     "perfLogging": "Performans günlüğü",
     "perfLoggingDesc": "log.txt'ye PERF satırları yazar. Yalnızca tanılama için etkinleştirin.",
     "perfExport": "Performans dışa aktarması oluştur",
-    "perfExportDesc": "Sistem bilgisi + yapılandırma + ölçümler → perf_export.txt"
+    "perfExportDesc": "Sistem bilgisi + yapılandırma + ölçümler → perf_export.txt",
+    "port": "Port",
+    "host": "Ana makine"
   },
   "home": {
     "weatherAria": "Hava durumu",
@@ -183,7 +195,15 @@
     "displayOptions": "Görüntüleme seçenekleri",
     "editView": "Görünümü düzenle",
     "hide": "Gizle",
-    "show": "Göster"
+    "show": "Göster",
+    "filter": "Filtre",
+    "remove": "Kaldır",
+    "any": "– herhangi –",
+    "noResults": "Sonuç yok",
+    "start": "Başlat",
+    "stop": "Durdur",
+    "maxPieces": "Maks.: {{count}} adet",
+    "cardinals": ["K","KD","D","GD","G","GB","B","KB"]
   },
   "husbandries": {
     "subtitle": "Ahırlarınızın ikmal, doluluk ve üretimi",
@@ -261,7 +281,9 @@
     "soilLime": "Kireç eksik",
     "soilLimeTip": "az kireç → kireç yok",
     "soilMulch": "Örtü eksik",
-    "soilRoller": "Silindir gerekiyor"
+    "soilRoller": "Silindir gerekiyor",
+    "soilDebugTip": "Hata ayıklama: toprak katmanı kaymasını ölç (sonuç tarayıcı konsolunda + haritada işaret)",
+    "sellingStation": "Satış noktası"
   },
   "goods": {
     "subtitle": "Stoklar, satış fiyatları ve öneriler",
@@ -571,6 +593,10 @@
       "trucks": "Kamyonlar",
       "cars": "Otomobiller",
       "misc": "Çeşitli"
-    }
+    },
+    "adHelperStart": "Yardımcı başlatma",
+    "adChaseSides": ["AUTO","Sol","Arka","Sağ"],
+    "nearFieldCenter": "Tarla {{id}} ortası",
+    "nearOnField": "Tarla {{id}}, {{dir}} kısmı"
   }
 }

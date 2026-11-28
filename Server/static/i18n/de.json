@@ -14,6 +14,16 @@
     "alerts": "Warnungen",
     "settings": "Einstellungen"
   },
+  "header": {
+    "live": "Live",
+    "connectionStatus": "Verbindungsstatus",
+    "update": "Update:",
+    "farm": "Farm",
+    "server": "Server",
+    "mod": "Mod",
+    "autoRefresh": "Auto-Refresh:",
+    "on": "EIN"
+  },
   "settings": {
     "autonomy": "Verbleibende Vorratstage",
     "autonomyHint": "Futter, Wasser und Stroh laut Tierbericht",
@@ -95,7 +105,9 @@
     "perfLogging": "Performance-Logging",
     "perfLoggingDesc": "Schreibt PERF-Zeilen in die log.txt. Nur für Diagnose aktivieren.",
     "perfExport": "Perf-Export erstellen",
-    "perfExportDesc": "Systeminfo + Konfiguration + Messungen → perf_export.txt"
+    "perfExportDesc": "Systeminfo + Konfiguration + Messungen → perf_export.txt",
+    "port": "Port",
+    "host": "Host"
   },
   "home": {
     "weatherAria": "Wetter",
@@ -234,7 +246,15 @@
     "displayOptions": "Anzeigeoptionen",
     "editView": "Ansicht bearbeiten",
     "hide": "Ausblenden",
-    "show": "Einblenden"
+    "show": "Einblenden",
+    "filter": "Filter",
+    "remove": "Entfernen",
+    "any": "– beliebig –",
+    "noResults": "Keine Ergebnisse",
+    "start": "Start",
+    "stop": "Stopp",
+    "maxPieces": "Max: {{count}} Stk.",
+    "cardinals": ["N","NO","O","SO","S","SW","W","NW"]
   },
   "husbandries": {
     "feedingRobot": "Fütterungsroboter",
@@ -333,7 +353,9 @@
     "soilLime": "Kalk fehlt",
     "soilLimeTip": "wenig Kalk → kein Kalk",
     "soilMulch": "Mulch fehlt",
-    "soilRoller": "Walze nötig"
+    "soilRoller": "Walze nötig",
+    "soilDebugTip": "Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)",
+    "sellingStation": "Verkaufsstation"
   },
   "goods": {
     "subtitle": "Lagerbestände, Verkaufspreise und Empfehlungen",
@@ -657,6 +679,10 @@
       "trucks": "LKW",
       "cars": "PKW",
       "misc": "Sonstiges"
-    }
+    },
+    "adHelperStart": "Helper-Start",
+    "adChaseSides": ["AUTO","Links","Hinten","Rechts"],
+    "nearFieldCenter": "Mitte Feld {{id}}",
+    "nearOnField": "{{dir}} auf Feld {{id}}"
   }
 }

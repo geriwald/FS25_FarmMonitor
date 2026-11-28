@@ -13,6 +13,16 @@
     "alerts": "提醒",
     "settings": "设置"
   },
+  "header": {
+    "live": "实时",
+    "connectionStatus": "连接状态",
+    "update": "更新：",
+    "farm": "农场",
+    "server": "服务器",
+    "mod": "模组",
+    "autoRefresh": "自动刷新：",
+    "on": "开"
+  },
   "settings": {
     "language": "语言",
     "tabGeneral": "常规",
@@ -90,7 +100,9 @@
     "perfLogging": "性能日志",
     "perfLoggingDesc": "向 log.txt 写入 PERF 行。仅在诊断时启用。",
     "perfExport": "创建性能导出",
-    "perfExportDesc": "系统信息 + 配置 + 测量值 → perf_export.txt"
+    "perfExportDesc": "系统信息 + 配置 + 测量值 → perf_export.txt",
+    "port": "端口",
+    "host": "主机"
   },
   "home": {
     "weatherAria": "天气",
@@ -183,7 +195,15 @@
     "displayOptions": "显示选项",
     "editView": "编辑视图",
     "hide": "隐藏",
-    "show": "显示"
+    "show": "显示",
+    "filter": "筛选",
+    "remove": "移除",
+    "any": "– 任意 –",
+    "noResults": "无结果",
+    "start": "开始",
+    "stop": "停止",
+    "maxPieces": "最多：{{count}} 个",
+    "cardinals": ["北","东北","东","东南","南","西南","西","西北"]
   },
   "husbandries": {
     "subtitle": "畜舍的补给、占用率和产出",
@@ -261,7 +281,9 @@
     "soilLime": "石灰不足",
     "soilLimeTip": "石灰少 → 无石灰",
     "soilMulch": "覆草不足",
-    "soilRoller": "需要压辊"
+    "soilRoller": "需要压辊",
+    "soilDebugTip": "调试：测量土壤图层偏移（结果见浏览器控制台 + 地图标记）",
+    "sellingStation": "销售点"
   },
   "goods": {
     "subtitle": "库存、销售价格和建议",
@@ -571,6 +593,10 @@
       "trucks": "卡车",
       "cars": "轿车",
       "misc": "其他"
-    }
+    },
+    "adHelperStart": "助手启动",
+    "adChaseSides": ["自动","左侧","后方","右侧"],
+    "nearFieldCenter": "田地 {{id}} 中央",
+    "nearOnField": "田地 {{id}} {{dir}}部"
   }
 }

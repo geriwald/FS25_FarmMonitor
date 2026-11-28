@@ -14,6 +14,16 @@
     "alerts": "Alertes",
     "settings": "Paramètres"
   },
+  "header": {
+    "live": "En direct",
+    "connectionStatus": "État de la connexion",
+    "update": "Mise à jour :",
+    "farm": "Ferme",
+    "server": "Serveur",
+    "mod": "Mod",
+    "autoRefresh": "Actualisation auto :",
+    "on": "ACTIVÉE"
+  },
   "settings": {
     "autonomy": "Jours de stock restants",
     "autonomyHint": "Nourriture, eau et paille, d’après le rapport animaux",
@@ -95,7 +105,9 @@
     "perfLogging": "Journalisation des performances",
     "perfLoggingDesc": "Écrit des lignes PERF dans log.txt. Activer uniquement pour les diagnostics.",
     "perfExport": "Créer un export de performances",
-    "perfExportDesc": "Infos système + configuration + mesures → perf_export.txt"
+    "perfExportDesc": "Infos système + configuration + mesures → perf_export.txt",
+    "port": "Port",
+    "host": "Hôte"
   },
   "home": {
     "weatherAria": "Météo",
@@ -234,7 +246,15 @@
     "displayOptions": "Options d'affichage",
     "editView": "Modifier la vue",
     "hide": "Masquer",
-    "show": "Afficher"
+    "show": "Afficher",
+    "filter": "Filtre",
+    "remove": "Retirer",
+    "any": "– indifférent –",
+    "noResults": "Aucun résultat",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "maxPieces": "Max : {{count}} pcs",
+    "cardinals": ["N","NE","E","SE","S","SO","O","NO"]
   },
   "husbandries": {
     "feedingRobot": "Robot d'alimentation",
@@ -333,7 +353,9 @@
     "soilLime": "Chaux manquante",
     "soilLimeTip": "peu de chaux → pas de chaux",
     "soilMulch": "Paillis manquant",
-    "soilRoller": "Rouleau nécessaire"
+    "soilRoller": "Rouleau nécessaire",
+    "soilDebugTip": "Debug : mesurer le décalage de la couche de sol (résultat dans la console du navigateur + repère sur la carte)",
+    "sellingStation": "Point de vente"
   },
   "goods": {
     "subtitle": "Stocks, prix de vente et recommandations",
@@ -657,6 +679,10 @@
       "trucks": "Camions",
       "cars": "Voitures",
       "misc": "Divers"
-    }
+    },
+    "adHelperStart": "Démarrage de l'assistant",
+    "adChaseSides": ["AUTO","Gauche","Derrière","Droite"],
+    "nearFieldCenter": "Centre du champ {{id}}",
+    "nearOnField": "Partie {{dir}} du champ {{id}}"
   }
 }

@@ -13,6 +13,16 @@
     "alerts": "Figyelmeztetések",
     "settings": "Beállítások"
   },
+  "header": {
+    "live": "Élő",
+    "connectionStatus": "Kapcsolat állapota",
+    "update": "Frissítés:",
+    "farm": "Farm",
+    "server": "Szerver",
+    "mod": "Mod",
+    "autoRefresh": "Automatikus frissítés:",
+    "on": "BE"
+  },
   "settings": {
     "language": "Nyelv",
     "tabGeneral": "Általános",
@@ -90,7 +100,9 @@
     "perfLogging": "Teljesítménynaplózás",
     "perfLoggingDesc": "PERF sorokat ír a log.txt-be. Csak diagnosztikához engedélyezd.",
     "perfExport": "Teljesítmény-export létrehozása",
-    "perfExportDesc": "Rendszerinformációk + konfiguráció + mérések → perf_export.txt"
+    "perfExportDesc": "Rendszerinformációk + konfiguráció + mérések → perf_export.txt",
+    "port": "Port",
+    "host": "Gazda"
   },
   "home": {
     "weatherAria": "Időjárás",
@@ -183,7 +195,15 @@
     "displayOptions": "Megjelenítési beállítások",
     "editView": "Nézet szerkesztése",
     "hide": "Elrejtés",
-    "show": "Megjelenítés"
+    "show": "Megjelenítés",
+    "filter": "Szűrő",
+    "remove": "Eltávolítás",
+    "any": "– bármelyik –",
+    "noResults": "Nincs találat",
+    "start": "Indítás",
+    "stop": "Leállítás",
+    "maxPieces": "Max.: {{count}} db",
+    "cardinals": ["É","ÉK","K","DK","D","DNy","Ny","ÉNy"]
   },
   "husbandries": {
     "subtitle": "Istállóid ellátása, foglaltsága és termelése",
@@ -261,7 +281,9 @@
     "soilLime": "Hiányzó mész",
     "soilLimeTip": "kevés mész → nincs mész",
     "soilMulch": "Hiányzó mulcs",
-    "soilRoller": "Henger szükséges"
+    "soilRoller": "Henger szükséges",
+    "soilDebugTip": "Hibakeresés: a talajréteg eltolásának mérése (eredmény a böngésző konzoljában + jelölő a térképen)",
+    "sellingStation": "Eladási pont"
   },
   "goods": {
     "subtitle": "Készletek, eladási árak és ajánlások",
@@ -571,6 +593,10 @@
       "trucks": "Teherautók",
       "cars": "Személyautók",
       "misc": "Egyéb"
-    }
+    },
+    "adHelperStart": "Segítő indítása",
+    "adChaseSides": ["AUTO","Bal","Hátul","Jobb"],
+    "nearFieldCenter": "{{id}}. tábla közepe",
+    "nearOnField": "{{id}}. tábla {{dir}} része"
   }
 }

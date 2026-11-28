@@ -14,6 +14,16 @@
     "alerts": "Alerts",
     "settings": "Settings"
   },
+  "header": {
+    "live": "Live",
+    "connectionStatus": "Connection status",
+    "update": "Update:",
+    "farm": "Farm",
+    "server": "Server",
+    "mod": "Mod",
+    "autoRefresh": "Auto-refresh:",
+    "on": "ON"
+  },
   "settings": {
     "autonomy": "Days of supply left",
     "autonomyHint": "Food, water and straw, from the animals report",
@@ -95,7 +105,9 @@
     "perfLogging": "Performance Logging",
     "perfLoggingDesc": "Writes PERF lines to log.txt. Enable for diagnostics only.",
     "perfExport": "Create Perf Export",
-    "perfExportDesc": "System info + configuration + measurements → perf_export.txt"
+    "perfExportDesc": "System info + configuration + measurements → perf_export.txt",
+    "port": "Port",
+    "host": "Host"
   },
   "home": {
     "weatherAria": "Weather",
@@ -234,7 +246,15 @@
     "displayOptions": "Display options",
     "editView": "Edit View",
     "hide": "Hide",
-    "show": "Show"
+    "show": "Show",
+    "filter": "Filter",
+    "remove": "Remove",
+    "any": "– any –",
+    "noResults": "No results",
+    "start": "Start",
+    "stop": "Stop",
+    "maxPieces": "Max: {{count}} pcs.",
+    "cardinals": ["N","NE","E","SE","S","SW","W","NW"]
   },
   "husbandries": {
     "feedingRobot": "Feeding robot",
@@ -333,7 +353,9 @@
     "soilLime": "Lime missing",
     "soilLimeTip": "little lime → no lime",
     "soilMulch": "Mulch missing",
-    "soilRoller": "Rolling needed"
+    "soilRoller": "Rolling needed",
+    "soilDebugTip": "Debug: measure the soil overlay offset (result in the browser console + marker on the map)",
+    "sellingStation": "Selling station"
   },
   "goods": {
     "subtitle": "Inventory, selling prices and recommendations",
@@ -657,6 +679,10 @@
       "trucks": "Trucks",
       "cars": "Cars",
       "misc": "Misc"
-    }
+    },
+    "adHelperStart": "Helper start",
+    "adChaseSides": ["AUTO","Left","Behind","Right"],
+    "nearFieldCenter": "Center of field {{id}}",
+    "nearOnField": "{{dir}} part of field {{id}}"
   }
 }

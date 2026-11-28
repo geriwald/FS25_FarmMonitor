@@ -13,6 +13,16 @@
     "alerts": "アラート",
     "settings": "設定"
   },
+  "header": {
+    "live": "ライブ",
+    "connectionStatus": "接続状態",
+    "update": "更新:",
+    "farm": "農場",
+    "server": "サーバー",
+    "mod": "Mod",
+    "autoRefresh": "自動更新:",
+    "on": "オン"
+  },
   "settings": {
     "language": "言語",
     "tabGeneral": "一般",
@@ -90,7 +100,9 @@
     "perfLogging": "パフォーマンスログ",
     "perfLoggingDesc": "log.txtにPERF行を書き込みます。診断時のみ有効化してください。",
     "perfExport": "パフォーマンスエクスポートを作成",
-    "perfExportDesc": "システム情報 + 設定 + 測定値 → perf_export.txt"
+    "perfExportDesc": "システム情報 + 設定 + 測定値 → perf_export.txt",
+    "port": "ポート",
+    "host": "ホスト"
   },
   "home": {
     "weatherAria": "天気",
@@ -183,7 +195,15 @@
     "displayOptions": "表示オプション",
     "editView": "表示を編集",
     "hide": "非表示",
-    "show": "表示"
+    "show": "表示",
+    "filter": "フィルター",
+    "remove": "削除",
+    "any": "– 指定なし –",
+    "noResults": "結果なし",
+    "start": "開始",
+    "stop": "停止",
+    "maxPieces": "最大: {{count}} 個",
+    "cardinals": ["北","北東","東","南東","南","南西","西","北西"]
   },
   "husbandries": {
     "subtitle": "厩舎の供給、占有率、生産",
@@ -261,7 +281,9 @@
     "soilLime": "石灰不足",
     "soilLimeTip": "石灰少 → 石灰なし",
     "soilMulch": "マルチ不足",
-    "soilRoller": "ローラーが必要"
+    "soilRoller": "ローラーが必要",
+    "soilDebugTip": "デバッグ: 土壌オーバーレイのずれを測定 (結果はブラウザーのコンソールとマップ上のマーカー)",
+    "sellingStation": "販売所"
   },
   "goods": {
     "subtitle": "在庫、販売価格、推奨事項",
@@ -571,6 +593,10 @@
       "trucks": "トラック",
       "cars": "乗用車",
       "misc": "その他"
-    }
+    },
+    "adHelperStart": "ヘルパー開始",
+    "adChaseSides": ["自動","左","後ろ","右"],
+    "nearFieldCenter": "畑 {{id}} の中央",
+    "nearOnField": "畑 {{id}} の{{dir}}側"
   }
 }

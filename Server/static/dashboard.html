@@ -2749,14 +2749,14 @@
       </div>
       <div class="top-meta">
         <span class="pill" id="live-pill">
-          <strong class="c-green">Live</strong>
-          <i class="live-dot" id="live-dot" aria-label="Verbindungsstatus"></i>
+          <strong class="c-green" data-i18n-text="header.live">Live</strong>
+          <i class="live-dot" id="live-dot" aria-label="Verbindungsstatus" data-i18n-label="header.connectionStatus"></i>
         </span>
-        <span class="pill">Update: <strong id="last-update">—</strong></span>
-        <span class="pill">Farm <strong id="farm-id">—</strong></span>
-        <span class="pill" id="server-version-pill" style="display:none">Server <strong id="server-version">—</strong></span>
-        <span class="pill" id="mod-version-pill" style="display:none">Mod <strong id="mod-version">—</strong></span>
-        <span class="pill">Auto-Refresh: <strong class="c-green">EIN</strong></span>
+        <span class="pill"><span data-i18n-text="header.update">Update:</span> <strong id="last-update">—</strong></span>
+        <span class="pill"><span data-i18n-text="header.farm">Farm</span> <strong id="farm-id">—</strong></span>
+        <span class="pill" id="server-version-pill" style="display:none"><span data-i18n-text="header.server">Server</span> <strong id="server-version">—</strong></span>
+        <span class="pill" id="mod-version-pill" style="display:none"><span data-i18n-text="header.mod">Mod</span> <strong id="mod-version">—</strong></span>
+        <span class="pill"><span data-i18n-text="header.autoRefresh">Auto-Refresh:</span> <strong class="c-green" data-i18n-text="header.on">EIN</strong></span>
       </div>
     </header>
 
@@ -2780,7 +2780,7 @@
               <p data-i18n-text="silos.subtitle">Füllstände aller Silos, Fahrsilos, Paletten- und Ballenlager</p>
             </div>
           </div>
-          <div class="filters" role="group" aria-label="Filter">
+          <div class="filters" role="group" aria-label="Filter" data-i18n-label="common.filter">
             <button class="filter-btn active" data-silo-filter="all" data-i18n-text="silos.filterAll">Alle</button>
             <button class="filter-btn" data-silo-filter="silos" data-i18n-text="silos.filterSilos">Silos</button>
             <button class="filter-btn" data-silo-filter="bunker" data-i18n-text="silos.filterBunker">Fahrsilos</button>
@@ -2841,7 +2841,7 @@
               <p data-i18n-text="husbandries.subtitle">Versorgung, Belegung und Outputs deiner Ställe</p>
             </div>
           </div>
-          <div class="filters" role="group" aria-label="Filter">
+          <div class="filters" role="group" aria-label="Filter" data-i18n-label="common.filter">
             <button class="filter-btn active" data-filter="all" data-i18n-text="husbandries.filterAll">Alle</button>
             <button class="filter-btn" data-filter="crit" data-i18n-text="husbandries.filterCrit">Kritisch</button>
             <button class="filter-btn" data-filter="warn" data-i18n-text="husbandries.filterWarn">Warnungen</button>
@@ -2971,7 +2971,7 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <div class="filters" role="group" aria-label="Filter">
+            <div class="filters" role="group" aria-label="Filter" data-i18n-label="common.filter">
               <button class="filter-btn active" data-field-filter="all" data-i18n-text="fields.filterAll">Alle</button>
               <button class="filter-btn" data-field-filter="harvest" data-i18n-text="fields.filterHarvest">Erntereif</button>
               <button class="filter-btn" data-field-filter="attention" data-i18n-text="fields.filterAttention">Handlungsbedarf</button>
@@ -3130,7 +3130,7 @@
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;padding:0 2px">
           <span style="font-size:11px;color:#9ca3af;flex:1" data-i18n-text="map.scanLabel">Scan:</span>
           <button id="soil-scan-mode-btn" onclick="_toggleSoilScanMode()" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid #374151;background:#1f2937;color:#d1d5db;cursor:pointer" data-i18n-title="map.toggleScanMode" title="Umschalten: nur eigene Felder / alle Felder"><span data-i18n-text="map.scanOwn">eigene Felder</span></button>
-          <button id="soil-debug-btn" onclick="_measureSoilOffset()" title="Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #374151;background:#1f2937;color:#6b7280;cursor:pointer">⊹</button>
+          <button id="soil-debug-btn" onclick="_measureSoilOffset()" title="Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)" data-i18n-title="map.soilDebugTip" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #374151;background:#1f2937;color:#6b7280;cursor:pointer">⊹</button>
         </div>
         <div id="soil-layer-legend" style="display:contents"></div>
         <div id="pf-layer-legend" style="display:contents"></div>
@@ -3151,7 +3151,7 @@
 </div>
 
 <!-- Mobile bottom nav -->
-<nav class="mobile-tabs" aria-label="Mobile Navigation">
+<nav class="mobile-tabs" aria-label="Mobile Navigation" data-i18n-label="nav.mobileNav">
   <button class="nav-btn" data-view="home" aria-label="Übersicht" data-i18n-label="nav.home">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 10.2V21h13V10.2"/><path d="M9.5 21v-6h5v6"/></svg>
   </button>
@@ -3473,7 +3473,7 @@ function openOutputModePopover(event, ppUniqueId, fillType, currentMode) {
   const spawnSection = spawnOpts && spawnOpts.max > 0 ? `
     <div class="pop-spawn">
       <div class="pop-col-label">${t('productions.outputModeKeep')}</div>
-      <div class="spawn-info-sub">Max: ${spawnOpts.max} Stk. · ${fmt(spawnOpts.capacity)} L</div>
+      <div class="spawn-info-sub">${t('common.maxPieces', { count: spawnOpts.max })} · ${fmt(spawnOpts.capacity)} L</div>
       <div class="spawn-controls">
         <input type="range" id="spawn-slider" min="1" max="${spawnOpts.max}" value="1"
                oninput="document.getElementById('spawn-count').value=this.value;updateSliderFill(this)">
@@ -3564,7 +3564,7 @@ function openEjectPopover(event, uniqueId, objectInfoIndex, count, title) {
   _ejectState = { uniqueId, objectInfoIndex, count };
   const pop = document.getElementById('eject-popover');
   document.getElementById('eject-popover-title').textContent = title || t('productions.outputModeKeep');
-  document.getElementById('eject-popover-sub').textContent = 'Max: ' + count + ' Stk.';
+  document.getElementById('eject-popover-sub').textContent = t('common.maxPieces', { count });
   const slider = document.getElementById('eject-slider');
   const counter = document.getElementById('eject-count');
   slider.max = count; slider.value = 1;
@@ -5432,14 +5432,14 @@ function renderSettings() {
     <div class="settings-section-title">${t('settings.serverSection')}</div>
     <div class="placeable-list" style="gap:14px;padding:16px">
       <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
-        <div class="placeable-item-info" style="flex:1;min-width:150px"><div class="placeable-item-name">Port</div></div>
+        <div class="placeable-item-info" style="flex:1;min-width:150px"><div class="placeable-item-name">${t('settings.port')}</div></div>
         <div style="flex:1;min-width:0">
           <input id="cfg-port" type="number" min="1" max="65535" value="${srv.port ?? 8080}"
             style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:14px;width:96px">
         </div>
       </div>
       <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
-        <div class="placeable-item-info" style="flex:1;min-width:150px"><div class="placeable-item-name">Host</div></div>
+        <div class="placeable-item-info" style="flex:1;min-width:150px"><div class="placeable-item-name">${t('settings.host')}</div></div>
         <div style="flex:1;min-width:0">
           <input id="cfg-host" type="text" value="${srv.host ?? '127.0.0.1'}"
             style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:14px;width:100%;max-width:200px;box-sizing:border-box">
@@ -7140,19 +7140,7 @@ function updateVehicles(vehiclesData, terrainSize) {
 // Fleet view
 // ═══════════════════════════════════════════════════════════
 
-// FLEET_CATEGORY_LABELS is built dynamically from vehicleCategories.json (game-provided, localized).
-// This fallback map covers the session before the file arrives or for unknown categories.
-const FLEET_CATEGORY_LABELS_FALLBACK = {
-  tractors:'Traktoren', combines:'Mähdrescher', harvesters:'Erntemaschinen',
-  forageHarvesters:'Feldhäcksler', cottonHarvesters:'Baumwollernte',
-  trailers:'Anhänger', tipper:'Kipper', liquidManureTanks:'Güllefässer',
-  manureSpreaders:'Miststreuer', sowingMachines:'Sämaschinen',
-  fertilizingSpreaders:'Düngerstreuer', sprayers:'Sprühgeräte',
-  ploughs:'Pflüge', cultivators:'Grubber', mulchers:'Mulcher',
-  mowers:'Mäher', tedders:'Wender', windrowers:'Schwader',
-  balers:'Ballenpressen', frontloaderTools:'Frontlader-Anbaugeräte',
-  loaders:'Lader', telehandlers:'Teleskoplader', trucks:'LKW', cars:'PKW', misc:'Sonstiges',
-};
+// Category labels come from vehicleCategories.json (game-localized), else from fleet.fallback.* in i18n.
 
 function formatAdTime(seconds) {
   if (!seconds || seconds <= 0) return '';
@@ -7173,7 +7161,7 @@ function fleetCategoryLabel(cat, appData) {
     const found = cats.find(c => c.id === cat);
     if (found?.label) return found.label;
   }
-  return t(`fleet.fallback.${cat}`, { defaultValue: FLEET_CATEGORY_LABELS_FALLBACK[cat] || cat || '–' });
+  return t(`fleet.fallback.${cat}`, { defaultValue: cat || '–' });
 }
 
 // Static fallback order — replaced at runtime by fleetCategoryOrder() from vehicleCategories.json
@@ -7500,7 +7488,7 @@ function _adMsRender(slot) {
   if (!s.open || s.results.length === 0) {
     dd.hidden = true;
     if (s.open) {
-      dd.innerHTML = '<div class="ad-ms-empty">Keine Ergebnisse</div>';
+      dd.innerHTML = `<div class="ad-ms-empty">${t('common.noResults')}</div>`;
       dd.hidden = false;
     }
     return;
@@ -7706,7 +7694,7 @@ function _adFtRenderField(vid, nid, activeFt) {
     const isActive = name === activeFt;
     return `<span class="ad-ft-chip${isActive ? ' active' : ''}" title="${isActive ? t('fleet.adActiveFillType') : ''}">
       <span>${title}</span>
-      <button onmousedown="event.preventDefault();_adToggleFillType('${vid}','${nid}','${name}')" title="Entfernen">✕</button>
+      <button onmousedown="event.preventDefault();_adToggleFillType('${vid}','${nid}','${name}')" title="${t('common.remove')}">✕</button>
     </span>`;
   }).join('');
 
@@ -7856,7 +7844,7 @@ function _buildFillTypeOptions(selectedName) {
   if (fts.length === 0) return `<option value="">${t('fleet.adNoFillTypes')}</option>`;
   const relevant = fts.filter(f => f.name && f.title && f.name !== 'UNKNOWN');
   relevant.sort((a, b) => a.title.localeCompare(b.title));
-  return '<option value="">– beliebig –</option>' +
+  return `<option value="">${t('common.any')}</option>` +
     relevant.map(f =>
       `<option value="${f.name}" ${f.name === selectedName ? 'selected' : ''}>${f.title}</option>`
     ).join('');
@@ -7951,8 +7939,8 @@ function _renderAdPanel(id) {
     <div id="ad-ft-wrap"${ftBlock?'':' style="display:none"'}>${ftBlock}</div>
     <div class="vd-ad-btn-row">
       ${isActive
-        ? `<button class="vd-ad-btn vd-ad-btn-stop" title="Stopp" onclick="_adStartStop('${id}', '${state.netId||''}', 'stop')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>`
-        : `<button class="vd-ad-btn vd-ad-btn-start" title="Start" onclick="_adStartStop('${id}', '${state.netId||''}', 'start')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 4v16l13 -8z"/></svg></button>`
+        ? `<button class="vd-ad-btn vd-ad-btn-stop" title="${t('common.stop')}" onclick="_adStartStop('${id}', '${state.netId||''}', 'stop')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>`
+        : `<button class="vd-ad-btn vd-ad-btn-start" title="${t('common.start')}" onclick="_adStartStop('${id}', '${state.netId||''}', 'start')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 4v16l13 -8z"/></svg></button>`
       }
       <button class="vd-ad-btn vd-ad-btn-apply" title="${t('fleet.adApply')}" onclick="_adConfigure('${id}', '${state.netId||''}')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10"/></svg></button>
       <button class="vd-ad-btn vd-ad-btn-next" title="${t('fleet.adNextDest')}" onclick="_adCmd('${id}','${state.netId||''}','autodrive.continue')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 5v14l8 -7z"/><path d="M12 5v14l8 -7z"/><path d="M20 5v14"/></svg></button>
@@ -8016,7 +8004,7 @@ function _renderAdPanel(id) {
       const shServerIdx = state.adStartHelper == null ? null : (state.adStartHelper ? 2 : 1);
       const shIdx = (_adSettingPending[shKey] !== undefined) ? _adSettingPending[shKey] : shServerIdx;
       const startHelperBtn = shIdx == null ? '' :
-        `<button class="vd-ad-setting-btn" title="Helper-Start" onclick="_adToggleStartHelper('${vid2}','${nid2}',${shIdx})"><img class="vd-ad-setting-icon" src="/api/ad-icons/input_startHelper_${shIdx}" onerror="this.style.display='none'"></button>`;
+        `<button class="vd-ad-setting-btn" title="${t('fleet.adHelperStart')}" onclick="_adToggleStartHelper('${vid2}','${nid2}',${shIdx})"><img class="vd-ad-setting-icon" src="/api/ad-icons/input_startHelper_${shIdx}" onerror="this.style.display='none'"></button>`;
       const fieldPath = `<path fill="#c1c2c1" d="M213.18,457.76v-21.21h-49.33c11.44-43.6,27.97-85.4,49.33-124.86v-51.01c-1.11,1.72-2.24,3.43-3.33,5.17-33.22,52.77-57.68,110.13-72.84,170.71h-60.87v-90.01c27.98-48.95,62.96-93.31,104.04-131.88,39.39-36.98,83.8-68.06,132.03-92.47,2.5-.08,4.92-.16,7.27-.23,6.15-.19,12.31-.26,18.48-.25-33.02,26.66-62.81,56.59-89.19,89.5h33.8c28.37-32.78,60.5-62.19,96.11-87.92,5.44.41,10.88.9,16.31,1.47-21.9,27.37-41.81,56.28-59.56,86.45h30.37c17.84-28.84,37.74-56.43,59.55-82.47,3.5.56,7,1.13,10.5,1.75v5.92c-10.59,24.5-20.3,49.49-29.1,74.79h27.58c.51-1.42,1-2.85,1.52-4.28v4.28h23.87c.72,0,1.42.03,2.13.09v-102.29l-10.49-2.06c-43.95-8.64-88.59-12.34-132.68-10.98-36.26,1.12-96.94,2.99-167.05,30.84-34.17,13.57-66.54,31.62-96.23,53.65l-5.25,3.9v278.19h163.44c-.26-1.56-.4-3.16-.4-4.79ZM76.14,197.5c26.43-18.95,55.02-34.59,85.09-46.53,32.79-13.03,63.04-19.99,89.69-23.85-31.57,19.99-61.21,42.92-88.53,68.57-32.54,30.56-61.43,64.59-86.25,101.54v-99.73Z"/>`;
       // index 1 = OFF (parking2: P-Box durchgestrichen), index 2 = ON (parking1: P-Box gefüllt)
       const parkingSvg = [null,
@@ -8341,8 +8329,6 @@ const AD_UNLOAD_LEVELS = ['0%','10%','20%','30%','40%','50%','60%','70%','80%','
 const AD_CORNER_SPEEDS = ['50%','55%','60%','65%','70%','75%','80%','85%','90%','95%','100%','105%','110%','115%','120%','125%','130%','135%','140%','145%','150%','155%','160%','165%','170%','175%','180%','185%','190%','200%'];
 // preCallLevel: 12 values, 0%–100%
 const AD_PRECALL_LEVELS = ['0%','10%','20%','30%','40%','50%','60%','70%','80%','85%','90%','100%'];
-// chaseSide: 4 values
-const AD_CHASE_SIDES = ['AUTO','Links','Hinten','Rechts'];
 function _adNumFormatVal(field, val) {
   if (field === 'loopCounter') return val === 0 ? '∞' : String(val);
   if (field === 'pipeOffset') {
@@ -8358,7 +8344,7 @@ function _adNumFormatVal(field, val) {
   if (field === 'unloadFillLevel') return AD_UNLOAD_LEVELS[val - 1] ?? '–';
   if (field === 'cornerSpeed')    return AD_CORNER_SPEEDS[val - 1] ?? '–';
   if (field === 'preCallLevel')   return AD_PRECALL_LEVELS[val - 1] ?? '–';
-  if (field === 'chaseSide')      return AD_CHASE_SIDES[val - 1] ?? '–';
+  if (field === 'chaseSide')      return t('fleet.adChaseSides', { returnObjects: true })[val - 1] ?? '–';
   return (_units.speed === 'mph' ? Math.round(val * 0.621371 * 10) / 10 : val) + ' ' + _units.speed;
 }
 
@@ -8479,11 +8465,11 @@ function _renderImplCard(implId, implMeta, implState) {
   const wearColor = implWear > 60 ? '#ef5350' : implWear > 30 ? '#ffa726' : '#9e9e9e';
   sectionHtml += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div class="vd-tank">
-      <div class="vd-tank-label-row"><span class="vd-tank-name">Schaden</span><span class="vd-tank-val">${implDamage}%</span></div>
+      <div class="vd-tank-label-row"><span class="vd-tank-name">${t('fleet.damage')}</span><span class="vd-tank-val">${implDamage}%</span></div>
       <div class="vd-tank-track slim"><div class="vd-tank-fill damage" style="width:${implDamage}%"></div></div>
     </div>
     <div class="vd-tank">
-      <div class="vd-tank-label-row"><span class="vd-tank-name">Lackabnutzung</span><span class="vd-tank-val">${implWear}%</span></div>
+      <div class="vd-tank-label-row"><span class="vd-tank-name">${t('fleet.wear')}</span><span class="vd-tank-val">${implWear}%</span></div>
       <div class="vd-tank-track slim"><div class="vd-tank-fill" style="width:${implWear}%;background:${wearColor}"></div></div>
     </div>
   </div>`;
@@ -8839,7 +8825,7 @@ function _renderVehicleDetail(id) {
   if (isMotorized) {
     actionsHtml = `<button class="vd-action-btn primary" onclick="sendVehicleEnter('${rootId}')">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      Einsteigen
+      ${t('common.boardVehicle')}
     </button>`;
   } else if (!isAttached) {
     actionsHtml = `<button class="vd-action-btn primary" onclick="sendVehicleTeleport('${rootId}');closeVehicleDetail()">
@@ -8899,7 +8885,7 @@ const _HS_EXCLUDED = new Set(['MISC', 'BEE']);
 
 function _cardinal(dx, dz) {
   const deg = ((Math.atan2(dx, -dz) * 180 / Math.PI) + 360) % 360;
-  return ['N','NO','O','SO','S','SW','W','NW'][Math.round(deg / 45) % 8];
+  return t('common.cardinals', { returnObjects: true })[Math.round(deg / 45) % 8];
 }
 
 function _pointInPoly(px, pz, xs, zs) {
@@ -8926,8 +8912,8 @@ function nearestHotspot(vehicleId, vx, vz, speed, hotspots, fields) {
       const dx = vx - f.cx, dz = vz - f.cz;
       const dist = Math.sqrt(dx*dx + dz*dz);
       const label = dist < 30
-        ? `Mitte Feld ${f.id}`
-        : `${_cardinal(dx, dz)} auf Feld ${f.id}`;
+        ? t('fleet.nearFieldCenter', { id: f.id })
+        : t('fleet.nearOnField', { dir: _cardinal(dx, dz), id: f.id });
       const result = { text: label };
       _nearestHotspotCache.set(vehicleId, { x: vx, z: vz, result });
       return result;
@@ -9405,7 +9391,7 @@ function openMapDetail(type, id) {
   if (type === 'field') {
     const f = (appData?.fields?.fields || []).find(f => String(f.id) === String(id));
     if (!f) return;
-    titleStr = `Feld ${f.id}`;
+    titleStr = t('fields.fieldNum', { id: f.id });
     html = _fieldCardHtml(f, null, null);
 
   } else if (type === 'hotspot') {
@@ -9424,7 +9410,7 @@ function openMapDetail(type, id) {
     } else if (hs.type === 'SELLING_STATION') {
       // No detailed data in our system — show name + type
       html = `<article class="card content-card"><h3>${hs.name}</h3>
-        <p style="font-size:12px;color:var(--muted);margin-top:8px">Verkaufsstation</p></article>`;
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">${t('map.sellingStation')}</p></article>`;
     } else {
       html = `<article class="card content-card"><h3>${hs.name}</h3>
         <p style="font-size:12px;color:var(--muted);margin-top:8px">${hs.type}</p></article>`;

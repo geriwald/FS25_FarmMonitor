@@ -13,6 +13,16 @@
     "alerts": "알림",
     "settings": "설정"
   },
+  "header": {
+    "live": "실시간",
+    "connectionStatus": "연결 상태",
+    "update": "업데이트:",
+    "farm": "농장",
+    "server": "서버",
+    "mod": "모드",
+    "autoRefresh": "자동 새로고침:",
+    "on": "켜짐"
+  },
   "settings": {
     "language": "언어",
     "tabGeneral": "일반",
@@ -90,7 +100,9 @@
     "perfLogging": "성능 로그",
     "perfLoggingDesc": "log.txt에 PERF 행을 씁니다. 진단 시에만 활성화하세요.",
     "perfExport": "성능 내보내기 생성",
-    "perfExportDesc": "시스템 정보 + 구성 + 측정값 → perf_export.txt"
+    "perfExportDesc": "시스템 정보 + 구성 + 측정값 → perf_export.txt",
+    "port": "포트",
+    "host": "호스트"
   },
   "home": {
     "weatherAria": "날씨",
@@ -183,7 +195,15 @@
     "displayOptions": "표시 옵션",
     "editView": "보기 편집",
     "hide": "숨기기",
-    "show": "보이기"
+    "show": "보이기",
+    "filter": "필터",
+    "remove": "제거",
+    "any": "– 전체 –",
+    "noResults": "결과 없음",
+    "start": "시작",
+    "stop": "정지",
+    "maxPieces": "최대: {{count}}개",
+    "cardinals": ["북","북동","동","남동","남","남서","서","북서"]
   },
   "husbandries": {
     "subtitle": "축사의 공급, 점유율 및 생산",
@@ -261,7 +281,9 @@
     "soilLime": "석회 부족",
     "soilLimeTip": "석회 적음 → 석회 없음",
     "soilMulch": "멀칭 부족",
-    "soilRoller": "롤러 필요"
+    "soilRoller": "롤러 필요",
+    "soilDebugTip": "디버그: 토양 오버레이 오프셋 측정 (결과는 브라우저 콘솔 + 지도 표시)",
+    "sellingStation": "판매소"
   },
   "goods": {
     "subtitle": "재고, 판매 가격 및 권장 사항",
@@ -571,6 +593,10 @@
       "trucks": "트럭",
       "cars": "승용차",
       "misc": "기타"
-    }
+    },
+    "adHelperStart": "도우미 시작",
+    "adChaseSides": ["자동","왼쪽","뒤쪽","오른쪽"],
+    "nearFieldCenter": "밭 {{id}} 중앙",
+    "nearOnField": "밭 {{id}} {{dir}}쪽"
   }
 }
