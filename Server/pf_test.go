@@ -316,9 +316,9 @@ func synthFarmlandGRLE() string {
 func TestPFFindsTheFarmlandLayerThroughTheMapDeclaration(t *testing.T) {
 	mods := t.TempDir()
 	writeZip(t, filepath.Join(mods, "FS25_Test.zip"), map[string]string{
-		"modDesc.xml":              `<modDesc><maps><map id="T" configFilename="maps/map.xml"/></maps></modDesc>`,
-		"maps/map.xml":             `<map><filename>maps/map.i3d</filename></map>`,
-		"maps/map.i3d":             `<i3D><Files><File fileId="7" filename="data/custom_farmlands.png"/></Files><Scene><TerrainTransformGroup><Layers><InfoLayer name="farmlands" fileId="7" numChannels="8"/></Layers></TerrainTransformGroup></Scene></i3D>`,
+		"modDesc.xml":                     `<modDesc><maps><map id="T" configFilename="maps/map.xml"/></maps></modDesc>`,
+		"maps/map.xml":                    `<map><filename>maps/map.i3d</filename></map>`,
+		"maps/map.i3d":                    `<i3D><Files><File fileId="7" filename="data/custom_farmlands.png"/></Files><Scene><TerrainTransformGroup><Layers><InfoLayer name="farmlands" fileId="7" numChannels="8"/></Layers></TerrainTransformGroup></Scene></i3D>`,
 		"maps/data/custom_farmlands.grle": synthFarmlandGRLE(),
 	})
 	// overview.dds lies in a subfolder of the (zipped) mod.
@@ -551,5 +551,89 @@ func TestPFField53MatchesThePythonReference(t *testing.T) {
 	}
 	if s.SoilPct["2"] != 11 || s.SoilPct["3"] != 27 || s.SoilPct["4"] != 62 {
 		t.Errorf("soil mix = %v, want 11 / 27 / 62", s.SoilPct)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Other farms' farmlands (reported by Géraud on 2026-11-28)
+// ---------------------------------------------------------------------------
+
+func TestPFMaskForeignFarmlands(t *testing.T) {
+	fl := []byte{1, 2, 3, 255, 0}
+	got := maskForeignFarmlands(fl, map[int]int{1: 1, 2: 2, 3: 0}, 1)
+	if want := []byte{1, 255, 255, 255, 0}; !bytes.Equal(got, want) {
+		t.Errorf("masked = %v, want %v", got, want)
+	}
+	if fl[1] != 2 {
+		t.Error("the input layer was modified")
+	}
+	// Without a known farm, nothing is the player's.
+	if got := maskForeignFarmlands(fl, map[int]int{1: 1}, 0); got[0] != 255 {
+		t.Errorf("unknown farm: farmland 1 kept (%v)", got)
+	}
+}
+
+// pfForeignWorld is pfWorld where farmland 2 is sampled and belongs to
+// another farm; v is stored under it as pH and nitrogen.
+func pfForeignWorld(t *testing.T, v byte) string {
+	dir := pfWorld(t, v, v, true)
+	var meta pfMapMeta
+	pfReadJSON(filepath.Join(dir, "mapMeta.json"), &meta)
+	in := synthMaps(v, v)
+	for i, id := range in.Farmland {
+		if id == 2 {
+			in.Soil[i] |= pfSampledBit
+		}
+	}
+	os.WriteFile(filepath.Join(meta.SavegameDir, "precisionFarming_soilMap.grle"), encodeGRLE(sw, sw, in.Soil), 0644)
+	os.WriteFile(filepath.Join(meta.SavegameDir, "farmland.xml"), []byte(`<farmlands><farmland id="1" farmId="1"/><farmland id="2" farmId="2"/></farmlands>`), 0644)
+	return dir
+}
+
+func TestPFDoesNotShowOtherFarmsFarmlands(t *testing.T) {
+	a, b := pfForeignWorld(t, 30), pfForeignWorld(t, 5)
+	for _, url := range []string{"/api/map/layer/pf_ph", "/api/map/layer/pf_lime", "/api/map/layer/pf_nitrogen", "/api/map/layer/pf_soil", "/api/pf/fields"} {
+		_, bodyA := pfGet(t, a, url)
+		_, bodyB := pfGet(t, b, url)
+		var ma, mb map[string]any
+		json.Unmarshal(bodyA, &ma)
+		json.Unmarshal(bodyB, &mb)
+		delete(ma, "savedAt")
+		delete(mb, "savedAt")
+		ja, _ := json.Marshal(ma)
+		jb, _ := json.Marshal(mb)
+		if !bytes.Equal(ja, jb) {
+			t.Errorf("%s: the response changes with another farm's soil", url)
+		}
+	}
+	var soil struct {
+		Res  int   `json:"res"`
+		Data []int `json:"data"`
+	}
+	_, body := pfGet(t, a, "/api/map/layer/pf_soil")
+	json.Unmarshal(body, &soil)
+	// Farmland 2 covers columns 128-191 of 256, so grid columns 16-23 of 32.
+	if v := soil.Data[0*soil.Res+20]; v != pfNoData {
+		t.Errorf("soil cell on another farm's farmland = %d, want %d", v, pfNoData)
+	}
+	var fields struct {
+		Fields []pfFieldSummary `json:"fields"`
+	}
+	_, body = pfGet(t, a, "/api/pf/fields")
+	json.Unmarshal(body, &fields)
+	for _, f := range fields.Fields {
+		if f.FarmlandID == 2 {
+			t.Error("/api/pf/fields lists a field of another farm")
+		}
+	}
+	// The outlines still show every farmland, with its owner.
+	var fl struct {
+		Data   []int             `json:"data"`
+		Owners map[string]string `json:"owners"`
+	}
+	_, body = pfGet(t, a, "/api/map/layer/farmlands")
+	json.Unmarshal(body, &fl)
+	if fl.Data[20] != 2 || fl.Owners["2"] != "other" {
+		t.Errorf("farmland outline of another farm: cell %d, owner %q", fl.Data[20], fl.Owners["2"])
 	}
 }

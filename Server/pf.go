@@ -37,7 +37,7 @@ const (
 
 var pfPHOptimal = [4]float64{6.0, 6.5, 6.75, 7.0}
 
-func pfPH(state int) float64        { return 4.5 + math.Max(0, float64(state-1))*0.125 }
+func pfPH(state int) float64         { return 4.5 + math.Max(0, float64(state-1))*0.125 }
 func pfNitrogenKg(state int) float64 { return math.Max(0, float64(state-1)) * pfNPerState }
 
 // pfLimeSteps is the lime need of one pixel, in 0.125 pH steps below the
@@ -176,6 +176,21 @@ func categoryBBoxes(l pfLayer) map[string][4]int {
 		boxes[key] = b
 	}
 	return boxes
+}
+
+// maskForeignFarmlands returns a copy of the farmland layer where every
+// farmland that is not the player's farm (farmland.xml) reads as no farmland,
+// so no PF value of another farm is ever computed into a response.
+func maskForeignFarmlands(farmland []byte, owners map[int]int, myFarm int) []byte {
+	out := make([]byte, len(farmland))
+	for i, id := range farmland {
+		if pfHasFarmland(id) && (myFarm == 0 || owners[int(id)] != myFarm) {
+			out[i] = 255
+		} else {
+			out[i] = id
+		}
+	}
+	return out
 }
 
 // ---------------------------------------------------------------------------
@@ -623,7 +638,32 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 			m.close()
 		}
 	}
-	snap.layers = buildPFLayers(in, pfGridRes(meta.TerrainSize, w))
+	var myFarm struct {
+		FarmID int `json:"farmId"`
+	}
+	pfReadJSON(filepath.Join(s.dataDir, "silos.json"), &myFarm)
+	owners := map[int]int{}
+	if raw, err := os.ReadFile(filepath.Join(save, "farmland.xml")); err == nil {
+		owners, _ = parseFarmlandOwners(raw)
+	}
+	for id, farm := range owners {
+		switch {
+		case farm == 0:
+			snap.owners[strconv.Itoa(id)] = "forSale"
+		case farm == myFarm.FarmID:
+			snap.owners[strconv.Itoa(id)] = "own"
+		default:
+			snap.owners[strconv.Itoa(id)] = "other"
+		}
+	}
+
+	// The outlines show every farmland; PF values only the player's own.
+	res := pfGridRes(meta.TerrainSize, w)
+	outlines := buildPFLayers(pfInput{W: w, Farmland: farmland}, res)
+	own := in
+	own.Farmland = maskForeignFarmlands(farmland, owners, myFarm.FarmID)
+	snap.layers = buildPFLayers(own, res)
+	snap.layers["farmlands"] = outlines["farmlands"]
 
 	if snap.hasPF {
 		var fj struct {
@@ -638,31 +678,16 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 		var polys []fieldPolygon
 		if pfReadJSON(filepath.Join(s.dataDir, "fields.json"), &fj) == nil {
 			for _, f := range fj.Fields {
+				if myFarm.FarmID == 0 || owners[f.FarmlandID] != myFarm.FarmID {
+					continue
+				}
 				if len(f.Polygon.X) >= 3 && len(f.Polygon.X) == len(f.Polygon.Z) {
 					polys = append(polys, fieldPolygon{FarmlandID: f.FarmlandID, X: f.Polygon.X, Z: f.Polygon.Z})
 				}
 			}
 		}
 		sort.Slice(polys, func(i, j int) bool { return polys[i].FarmlandID < polys[j].FarmlandID })
-		snap.fields = summarizePFFields(in, meta.TerrainSize, polys)
-	}
-
-	var myFarm struct {
-		FarmID int `json:"farmId"`
-	}
-	pfReadJSON(filepath.Join(s.dataDir, "silos.json"), &myFarm)
-	if raw, err := os.ReadFile(filepath.Join(save, "farmland.xml")); err == nil {
-		owners, _ := parseFarmlandOwners(raw)
-		for id, farm := range owners {
-			switch {
-			case farm == 0:
-				snap.owners[strconv.Itoa(id)] = "forSale"
-			case farm == myFarm.FarmID:
-				snap.owners[strconv.Itoa(id)] = "own"
-			default:
-				snap.owners[strconv.Itoa(id)] = "other"
-			}
-		}
+		snap.fields = summarizePFFields(own, meta.TerrainSize, polys)
 	}
 	return snap, nil
 }
