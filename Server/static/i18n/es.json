@@ -234,7 +234,15 @@
     "caveat_care": "bonificación de cuidados aún no medida",
     "caveat_careBonus": "con la bonificación de cuidados del juego",
     "caveat_price": "multiplicador de precio desconocido",
-    "caveat_fleet": "tu maquinaria aún no se conoce"
+    "caveat_fleet": "tu maquinaria aún no se conoce",
+    "horizon": "Amortizar en (cosechas)",
+    "gross": "bruto {{v}} €/ha",
+    "notInShop": "equipo no encontrado en la tienda",
+    "nothingToBuy": "nada que comprar",
+    "toBuy": "Equipo a comprar: {{cost}} € ({{items}})",
+    "payback": "cosechas para amortizarlo: {{n}}",
+    "neverPaysBack": "nunca se amortiza en este campo",
+    "caveat_running": "Márgenes sin combustible, desgaste ni mano de obra"
   },
   "fields": {
     "soilType1": "Arena franca",

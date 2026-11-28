@@ -234,7 +234,15 @@
     "caveat_care": "premia za pielęgnację jeszcze nie zmierzona",
     "caveat_careBonus": "z premią za pielęgnację z gry",
     "caveat_price": "mnożnik cen nieznany",
-    "caveat_fleet": "twój sprzęt nie jest jeszcze znany"
+    "caveat_fleet": "twój sprzęt nie jest jeszcze znany",
+    "horizon": "Amortyzuj przez (zbiory)",
+    "gross": "brutto {{v}} €/ha",
+    "notInShop": "sprzętu nie ma w sklepie",
+    "nothingToBuy": "nic do kupienia",
+    "toBuy": "Sprzęt do kupienia: {{cost}} € ({{items}})",
+    "payback": "zbiory do zwrotu: {{n}}",
+    "neverPaysBack": "nigdy się nie zwróci na tym polu",
+    "caveat_running": "Marże bez paliwa, zużycia i robocizny"
   },
   "fields": {
     "soilType1": "Piasek gliniasty",

@@ -234,7 +234,15 @@
     "caveat_care": "bonus za péči zatím nezměřen",
     "caveat_careBonus": "včetně herního bonusu za péči",
     "caveat_price": "cenový násobitel neznámý",
-    "caveat_fleet": "tvá technika zatím není známa"
+    "caveat_fleet": "tvá technika zatím není známa",
+    "horizon": "Odepisovat za (sklizně)",
+    "gross": "hrubě {{v}} €/ha",
+    "notInShop": "stroj v obchodě nenalezen",
+    "nothingToBuy": "nic ke koupi",
+    "toBuy": "Stroje ke koupi: {{cost}} € ({{items}})",
+    "payback": "sklizně do návratnosti: {{n}}",
+    "neverPaysBack": "na tomto poli se nikdy nevrátí",
+    "caveat_running": "Marže bez paliva, opotřebení a práce"
   },
   "fields": {
     "soilType1": "Hlinitopísčitá",

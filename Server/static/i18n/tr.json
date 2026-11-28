@@ -234,7 +234,15 @@
     "caveat_care": "bakım bonusu henüz ölçülmedi",
     "caveat_careBonus": "oyunun bakım bonusu dahil",
     "caveat_price": "fiyat çarpanı bilinmiyor",
-    "caveat_fleet": "ekipmanın henüz bilinmiyor"
+    "caveat_fleet": "ekipmanın henüz bilinmiyor",
+    "horizon": "Amortisman süresi (hasat)",
+    "gross": "brüt {{v}} €/ha",
+    "notInShop": "ekipman mağazada bulunamadı",
+    "nothingToBuy": "alınacak bir şey yok",
+    "toBuy": "Alınacak ekipman: {{cost}} € ({{items}})",
+    "payback": "geri ödeme için hasat: {{n}}",
+    "neverPaysBack": "bu tarlada asla geri ödemez",
+    "caveat_running": "Yakıt, aşınma ve işçilik hariç marjlar"
   },
   "fields": {
     "soilType1": "Tınlı kum",

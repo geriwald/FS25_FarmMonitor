@@ -234,7 +234,15 @@
     "caveat_care": "照料加成尚未测量",
     "caveat_careBonus": "含游戏的养护加成",
     "caveat_price": "价格倍数未知",
-    "caveat_fleet": "你的设备尚未知"
+    "caveat_fleet": "你的设备尚未知",
+    "horizon": "摊销期（收获次数）",
+    "gross": "毛利 {{v}} €/ha",
+    "notInShop": "商店中未找到该设备",
+    "nothingToBuy": "无需购买",
+    "toBuy": "需购买的设备：{{cost}} €（{{items}}）",
+    "payback": "回本所需收获次数：{{n}}",
+    "neverPaysBack": "在此田地永远无法回本",
+    "caveat_running": "不含燃料、磨损和人工的利润"
   },
   "fields": {
     "soilType1": "壤质砂土",

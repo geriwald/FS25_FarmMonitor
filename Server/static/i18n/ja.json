@@ -234,7 +234,15 @@
     "caveat_care": "手入れボーナスは未測定",
     "caveat_careBonus": "ゲームの手入れボーナス込み",
     "caveat_price": "価格倍率は不明",
-    "caveat_fleet": "機械情報はまだ不明"
+    "caveat_fleet": "機械情報はまだ不明",
+    "horizon": "償却期間（収穫回数）",
+    "gross": "粗利 {{v}} €/ha",
+    "notInShop": "ショップに機材が見つかりません",
+    "nothingToBuy": "購入不要",
+    "toBuy": "購入する機材：{{cost}} €（{{items}}）",
+    "payback": "回収までの収穫回数：{{n}}",
+    "neverPaysBack": "この畑では回収できません",
+    "caveat_running": "燃料・摩耗・人件費を除いた利益"
   },
   "fields": {
     "soilType1": "壌質砂土",

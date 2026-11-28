@@ -234,7 +234,15 @@
     "caveat_care": "verzorgingsbonus nog niet gemeten",
     "caveat_careBonus": "met de verzorgingsbonus van het spel",
     "caveat_price": "prijsvermenigvuldiger onbekend",
-    "caveat_fleet": "je machines zijn nog niet bekend"
+    "caveat_fleet": "je machines zijn nog niet bekend",
+    "horizon": "Afschrijven over (oogsten)",
+    "gross": "bruto {{v}} €/ha",
+    "notInShop": "materieel niet gevonden in de winkel",
+    "nothingToBuy": "niets te kopen",
+    "toBuy": "Te kopen materieel: {{cost}} € ({{items}})",
+    "payback": "oogsten om het terug te verdienen: {{n}}",
+    "neverPaysBack": "verdient zich op dit veld nooit terug",
+    "caveat_running": "Marges zonder brandstof, slijtage en arbeid"
   },
   "fields": {
     "soilType1": "Lemig zand",

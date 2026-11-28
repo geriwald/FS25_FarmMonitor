@@ -3123,6 +3123,7 @@
               <button class="filter-btn" data-field-filter="empty" data-i18n-text="fields.filterEmpty">Leer</button>
             </div>
             <label class="strategy-mine"><input type="checkbox" id="strategy-only-mine" onchange="setStrategyOnlyMine(this.checked)"> <span data-i18n-text="strategy.onlyMine">With my equipment</span></label>
+            <label class="strategy-mine"><span data-i18n-text="strategy.horizon">Amortise over (harvests)</span> <select id="strategy-horizon" onchange="setStrategyHorizon(this.value)"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></label>
             <button class="edit-mode-btn" id="edit-btn-fields" onclick="toggleEditMode()" aria-pressed="false">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/></svg>
               <span data-i18n-text="common.editView">Ansicht bearbeiten</span>
@@ -4684,6 +4685,16 @@ function _playerFieldCardHtml(f) {
 let _strategyReport = null;
 let _strategyOnlyMine = (() => { try { return localStorage.getItem('fm_strategyOnlyMine') !== 'false'; } catch (e) { return true; } })();
 
+// Harvests the equipment to buy is amortised over (spec:
+// docs/specs/2026-11-28-strategy-equipment-cost-design.md), 5 by default.
+let _strategyHorizon = (() => { try { return Number(localStorage.getItem('fm_strategyHorizon')) || 5; } catch (e) { return 5; } })();
+
+function setStrategyHorizon(n) {
+  _strategyHorizon = Number(n) || 5;
+  try { localStorage.setItem('fm_strategyHorizon', String(_strategyHorizon)); } catch (e) {}
+  refreshStrategy();
+}
+
 function setStrategyOnlyMine(on) {
   _strategyOnlyMine = on;
   try { localStorage.setItem('fm_strategyOnlyMine', String(on)); } catch (e) {}
@@ -4692,7 +4703,7 @@ function setStrategyOnlyMine(on) {
 
 async function refreshStrategy() {
   try {
-    const res = await fetch(`/api/strategy?t=${Date.now()}`);
+    const res = await fetch(`/api/strategy?horizon=${_strategyHorizon}&t=${Date.now()}`);
     const next = res.ok ? await res.json() : null;
     const changed = JSON.stringify(next) !== JSON.stringify(_strategyReport);
     _strategyReport = next;
@@ -4710,6 +4721,8 @@ function _cropTitle(name) {
 function _strategyBlockHtml(farmlandId) {
   const cb = document.getElementById('strategy-only-mine');
   if (cb) cb.checked = _strategyOnlyMine;
+  const hz = document.getElementById('strategy-horizon');
+  if (hz) hz.value = String(_strategyHorizon);
   if (!_strategyReport) return '';
   const crops = FarmStrategy.topCrops(_strategyReport, farmlandId, 3, _strategyOnlyMine);
   const lang = i18next.language || undefined;
@@ -4724,8 +4737,17 @@ function _strategyBlockHtml(farmlandId) {
   };
   const rows = crops.map(c => {
     const e = c.equipment ? FarmStrategy.equipmentLine(c.equipment) : null;
-    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop)}${_cropTitle(c.crop)}</span><span><b>${t('strategy.perHa', { v: money(c.marginPerHa) })}</b> · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
-      + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
+    const b = FarmStrategy.buyLine(c);
+    // With the shop catalogue the ranking uses the amortised margin; the
+    // gross margin stays visible next to it.
+    const margin = b ? `<b>${t('strategy.perHa', { v: money(b.amortised) })}</b> (${t('strategy.gross', { v: money(c.marginPerHa) })})`
+      : `<b>${t('strategy.perHa', { v: money(c.marginPerHa) })}</b>`;
+    const buy = !b ? ''
+      : !b.available ? `<div class="strategy-equip"><span class="missing">${t('strategy.notInShop')}</span></div>`
+      : b.cost <= 0 ? `<div class="strategy-equip">${t('strategy.nothingToBuy')}</div>`
+      : `<div class="strategy-equip">${t('strategy.toBuy', { cost: money(b.cost), items: b.items.join(', ') })} · ${b.payback < 0 ? t('strategy.neverPaysBack') : t('strategy.payback', { n: b.payback })}</div>`;
+    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
+      + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
   return `<div class="strategy-block"><div class="pf-block-title">${t('strategy.title')}</div>${rows}<div class="strategy-caveat">${caveats}</div></div>`;

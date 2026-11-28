@@ -234,7 +234,15 @@
     "caveat_care": "Pflegebonus noch nicht gemessen",
     "caveat_careBonus": "mit dem Pflegebonus des Spiels",
     "caveat_price": "Preismultiplikator unbekannt",
-    "caveat_fleet": "deine Maschinen sind noch unbekannt"
+    "caveat_fleet": "deine Maschinen sind noch unbekannt",
+    "horizon": "Abschreiben über (Ernten)",
+    "gross": "brutto {{v}} €/ha",
+    "notInShop": "Gerät nicht im Shop gefunden",
+    "nothingToBuy": "nichts zu kaufen",
+    "toBuy": "Zu kaufende Geräte: {{cost}} € ({{items}})",
+    "payback": "Ernten bis zur Amortisation: {{n}}",
+    "neverPaysBack": "amortisiert sich auf diesem Feld nie",
+    "caveat_running": "Margen ohne Kraftstoff, Verschleiß und Arbeit"
   },
   "fields": {
     "soilType1": "Lehmiger Sand",

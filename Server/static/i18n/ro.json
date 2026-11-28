@@ -234,7 +234,15 @@
     "caveat_care": "bonusul de îngrijire nu e încă măsurat",
     "caveat_careBonus": "cu bonusul de îngrijire al jocului",
     "caveat_price": "multiplicator de preț necunoscut",
-    "caveat_fleet": "utilajele tale nu sunt încă cunoscute"
+    "caveat_fleet": "utilajele tale nu sunt încă cunoscute",
+    "horizon": "Amortizare pe (recolte)",
+    "gross": "brut {{v}} €/ha",
+    "notInShop": "echipament negăsit în magazin",
+    "nothingToBuy": "nimic de cumpărat",
+    "toBuy": "Echipament de cumpărat: {{cost}} € ({{items}})",
+    "payback": "recolte până la amortizare: {{n}}",
+    "neverPaysBack": "nu se amortizează niciodată pe acest câmp",
+    "caveat_running": "Marje fără combustibil, uzură și manoperă"
   },
   "fields": {
     "soilType1": "Nisip lutos",

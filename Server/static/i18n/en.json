@@ -234,7 +234,15 @@
     "caveat_care": "care bonus not measured yet",
     "caveat_careBonus": "with the game's care bonus",
     "caveat_price": "price multiplier unknown",
-    "caveat_fleet": "your equipment is not known yet"
+    "caveat_fleet": "your equipment is not known yet",
+    "horizon": "Amortise over (harvests)",
+    "gross": "gross {{v}} €/ha",
+    "notInShop": "equipment not found in the shop",
+    "nothingToBuy": "nothing to buy",
+    "toBuy": "Equipment to buy: {{cost}} € ({{items}})",
+    "payback": "harvests to pay it back: {{n}}",
+    "neverPaysBack": "never pays back on this field",
+    "caveat_running": "Margins without fuel, wear and labour"
   },
   "fields": {
     "soilType1": "Loamy Sand",

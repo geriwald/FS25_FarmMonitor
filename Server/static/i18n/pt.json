@@ -234,7 +234,15 @@
     "caveat_care": "bónus de cuidados ainda não medido",
     "caveat_careBonus": "com o bónus de cuidados do jogo",
     "caveat_price": "multiplicador de preço desconhecido",
-    "caveat_fleet": "o teu equipamento ainda não é conhecido"
+    "caveat_fleet": "o teu equipamento ainda não é conhecido",
+    "horizon": "Amortizar em (colheitas)",
+    "gross": "bruto {{v}} €/ha",
+    "notInShop": "equipamento não encontrado na loja",
+    "nothingToBuy": "nada a comprar",
+    "toBuy": "Equipamento a comprar: {{cost}} € ({{items}})",
+    "payback": "colheitas para o pagar: {{n}}",
+    "neverPaysBack": "nunca se paga neste campo",
+    "caveat_running": "Margens sem combustível, desgaste e mão de obra"
   },
   "fields": {
     "soilType1": "Areia franca",

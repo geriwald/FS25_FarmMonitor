@@ -234,7 +234,15 @@
     "caveat_care": "bonus de soins non mesuré",
     "caveat_careBonus": "bonus de soins du jeu inclus",
     "caveat_price": "multiplicateur de prix inconnu",
-    "caveat_fleet": "ton matériel n'est pas encore connu"
+    "caveat_fleet": "ton matériel n'est pas encore connu",
+    "horizon": "Amortir sur (récoltes)",
+    "gross": "brut {{v}} €/ha",
+    "notInShop": "matériel introuvable dans la boutique",
+    "nothingToBuy": "rien à acheter",
+    "toBuy": "Matériel à acheter : {{cost}} € ({{items}})",
+    "payback": "récoltes pour rentabiliser : {{n}}",
+    "neverPaysBack": "ne se rentabilise pas sur ce champ",
+    "caveat_running": "Marges hors carburant, usure et main-d'œuvre"
   },
   "fields": {
     "soilType1": "Sable glaiseux",
