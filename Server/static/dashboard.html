@@ -693,47 +693,47 @@
     color: var(--muted);
   }
 
-  /* ── Home view: KPI row ── */
+  /* ── Home view: KPI row ── compact tiles, the width goes to the alerts */
   .kpi-row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(170px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 10px;
   }
 
   .kpi-card {
-    min-height: 118px;
-    padding: 16px 18px;
+    min-height: 0;
+    padding: 8px 12px;
     position: relative;
     overflow: hidden;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
   }
   .kpi-card::before {
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
-    width: 4px;
+    width: 3px;
     background: var(--green);
-    box-shadow: 0 0 22px rgba(154,227,58,.8);
+    box-shadow: 0 0 14px rgba(154,227,58,.6);
   }
-  .kpi-card.warning::before { background: var(--red); box-shadow: 0 0 22px rgba(255,92,77,.8); }
+  .kpi-card.warning::before { background: var(--red); box-shadow: 0 0 14px rgba(255,92,77,.6); }
 
   .kpi-icon {
-    width: 68px; height: 68px;
-    border-radius: 16px;
+    width: 32px; height: 32px;
+    border-radius: 9px;
     flex-shrink: 0;
     display: grid; place-items: center;
     color: #e8eee3;
     border: none;
     background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.12), rgba(255,255,255,.03) 60%, transparent);
   }
-  .kpi-icon svg { width: 40px; height: 40px; }
+  .kpi-icon svg { width: 20px; height: 20px; }
 
-  .kpi-label { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-  .kpi-value { font-size: 32px; line-height: 1; font-weight: 800; color: var(--green); letter-spacing: -.05em; }
+  .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kpi-value { font-size: 20px; line-height: 1.1; font-weight: 800; color: var(--green); letter-spacing: -.04em; }
   .kpi-card.warning .kpi-value { color: var(--red); }
-  .kpi-sub { color: var(--muted); margin-top: 5px; font-size: 13px; }
+  .kpi-sub { color: var(--muted); font-size: 11px; }
 
   /* ── Home view: warnings panel ── */
   .alerts-panel {
@@ -2877,9 +2877,9 @@
 
     <!-- View: Home -->
     <div id="view-home" class="view" style="display:none; flex-direction:column; gap:18px;">
-      <section class="panel weather-panel" id="home-weather" aria-label="Wetter" data-i18n-label="home.weatherAria" style="display:none"></section>
       <section class="kpi-row" id="home-kpis" aria-label="Übersicht" data-i18n-label="home.kpisAria"></section>
       <section class="panel alerts-panel" id="home-alerts" aria-label="Warnungen" data-i18n-label="home.alertsAria"></section>
+      <section class="panel weather-panel" id="home-weather" aria-label="Wetter" data-i18n-label="home.weatherAria" style="display:none"></section>
     </div>
 
     <!-- View: Silos -->

@@ -113,3 +113,10 @@ test('the Home card counts fields with CropLayer.fieldStats, no second rule', ()
   assert.ok(!/f\.harvestReady|needsPreparation/.test(fn), 'no own harvest rule in renderHome');
 });
 
+test('Home: compact KPI tiles first, alerts, then the weather', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const home = html.slice(html.indexOf('<div id="view-home"'), html.indexOf('<!-- View: Silos -->'));
+  const k = home.indexOf('id="home-kpis"'), a = home.indexOf('id="home-alerts"'), w = home.indexOf('id="home-weather"');
+  assert.ok(k < a && a < w, 'kpis, alerts, weather');
+  assert.match(html, /\.kpi-card \{[^}]*min-height: 0;/);
+});
