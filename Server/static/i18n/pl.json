@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Pola",
-    "outlineFarmlands": "Działki",
     "pfSection": "Precision Farming",
     "pfAsOf": "według ostatniego zapisu, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Oddal",
     "center": "Wyśrodkuj",
     "toggleScanMode": "Przełącz: tylko własne pola / wszystkie pola",
-    "imgAlt": "Przegląd mapy",
     "legendFields": "Pola",
     "legendGrowing": "Rośnie",
     "legendHarvestReady": "Gotowe do żniw",
@@ -380,7 +377,29 @@
       "other": "Inne gospodarstwo",
       "map": "Mapa"
     },
-    "buildingNoFootprint": "nieznany obrys"
+    "buildingNoFootprint": "nieznany obrys",
+    "layersTitle": "Warstwy",
+    "layerLegend": "Legenda",
+    "layerOpacity": "Krycie",
+    "layer": {
+      "background": "Tło mapy",
+      "hotspots": "Punkty zainteresowania",
+      "playerLabels": "Nazwy graczy",
+      "farmlands": "Działki",
+      "groundfields": "Uprawiona ziemia",
+      "pens": "Wybiegi",
+      "fences": "Ogrodzenia",
+      "vehiclesFootprint": "Rzeczywisty rozmiar"
+    },
+    "group": {
+      "base": "Tło",
+      "soil": "Warstwy gleby",
+      "pf": "Rolnictwo precyzyjne",
+      "land": "Grunty",
+      "buildings": "Budynki",
+      "transport": "Drogi i miejsca",
+      "vehicles": "Pojazdy"
+    }
   },
   "goods": {
     "subtitle": "Zapasy, ceny sprzedaży i rekomendacje",

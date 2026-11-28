@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Pole",
-    "outlineFarmlands": "Pozemky",
     "pfSection": "Precision Farming",
     "pfAsOf": "stav k poslednímu uložení, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Oddálit",
     "center": "Vycentrovat",
     "toggleScanMode": "Přepnout: pouze vlastní pole / všechna pole",
-    "imgAlt": "Přehled mapy",
     "legendFields": "Pole",
     "legendGrowing": "Roste",
     "legendHarvestReady": "Připraveno ke sklizni",
@@ -380,7 +377,29 @@
       "other": "Jiná farma",
       "map": "Mapa"
     },
-    "buildingNoFootprint": "půdorys neznámý"
+    "buildingNoFootprint": "půdorys neznámý",
+    "layersTitle": "Vrstvy",
+    "layerLegend": "Legenda",
+    "layerOpacity": "Krytí",
+    "layer": {
+      "background": "Podklad mapy",
+      "hotspots": "Body zájmu",
+      "playerLabels": "Jména hráčů",
+      "farmlands": "Pozemky",
+      "groundfields": "Obdělaná půda",
+      "pens": "Výběhy",
+      "fences": "Ploty",
+      "vehiclesFootprint": "Skutečná velikost"
+    },
+    "group": {
+      "base": "Podklad",
+      "soil": "Půdní vrstvy",
+      "pf": "Precision Farming",
+      "land": "Pozemky",
+      "buildings": "Budovy",
+      "transport": "Cesty a místa",
+      "vehicles": "Vozidla"
+    }
   },
   "goods": {
     "subtitle": "Zásoby, prodejní ceny a doporučení",

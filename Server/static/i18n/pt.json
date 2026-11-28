@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Campos",
-    "outlineFarmlands": "Parcelas",
     "pfSection": "Precision Farming",
     "pfAsOf": "segundo a última gravação, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Afastar",
     "center": "Centralizar",
     "toggleScanMode": "Alternar: apenas campos próprios / todos os campos",
-    "imgAlt": "Visão geral do mapa",
     "legendFields": "Campos",
     "legendGrowing": "Crescendo",
     "legendHarvestReady": "Pronto para colheita",
@@ -380,7 +377,29 @@
       "other": "Outra quinta",
       "map": "Mapa"
     },
-    "buildingNoFootprint": "área desconhecida"
+    "buildingNoFootprint": "área desconhecida",
+    "layersTitle": "Camadas",
+    "layerLegend": "Legenda",
+    "layerOpacity": "Opacidade",
+    "layer": {
+      "background": "Fundo do mapa",
+      "hotspots": "Pontos de interesse",
+      "playerLabels": "Nomes dos jogadores",
+      "farmlands": "Parcelas",
+      "groundfields": "Solo trabalhado",
+      "pens": "Cercados",
+      "fences": "Vedações",
+      "vehiclesFootprint": "Tamanho real"
+    },
+    "group": {
+      "base": "Fundo",
+      "soil": "Camadas de solo",
+      "pf": "Agricultura de precisão",
+      "land": "Terrenos",
+      "buildings": "Edifícios",
+      "transport": "Estradas e locais",
+      "vehicles": "Veículos"
+    }
   },
   "goods": {
     "subtitle": "Estoques, preços de venda e recomendações",

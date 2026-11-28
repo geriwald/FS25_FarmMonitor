@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Tarlalar",
-    "outlineFarmlands": "Araziler",
     "pfSection": "Precision Farming",
     "pfAsOf": "son kayda göre, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Uzaklaştır",
     "center": "Ortala",
     "toggleScanMode": "Geçiş: yalnızca kendi tarlaları / tüm tarlalar",
-    "imgAlt": "Harita genel bakışı",
     "legendFields": "Tarlalar",
     "legendGrowing": "Büyüyor",
     "legendHarvestReady": "Hasada hazır",
@@ -380,7 +377,29 @@
       "other": "Diğer çiftlik",
       "map": "Harita"
     },
-    "buildingNoFootprint": "taban alanı bilinmiyor"
+    "buildingNoFootprint": "taban alanı bilinmiyor",
+    "layersTitle": "Katmanlar",
+    "layerLegend": "Lejant",
+    "layerOpacity": "Opaklık",
+    "layer": {
+      "background": "Harita arka planı",
+      "hotspots": "İlgi noktaları",
+      "playerLabels": "Oyuncu adları",
+      "farmlands": "Araziler",
+      "groundfields": "İşlenmiş toprak",
+      "pens": "Ağıllar",
+      "fences": "Çitler",
+      "vehiclesFootprint": "Gerçek boyut"
+    },
+    "group": {
+      "base": "Arka plan",
+      "soil": "Toprak katmanları",
+      "pf": "Hassas tarım",
+      "land": "Araziler",
+      "buildings": "Binalar",
+      "transport": "Yollar ve yerler",
+      "vehicles": "Araçlar"
+    }
   },
   "goods": {
     "subtitle": "Stoklar, satış fiyatları ve öneriler",

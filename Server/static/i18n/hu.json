@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Táblák",
-    "outlineFarmlands": "Földterületek",
     "pfSection": "Precision Farming",
     "pfAsOf": "az utolsó mentés szerint, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Kicsinyítés",
     "center": "Középre igazítás",
     "toggleScanMode": "Váltás: csak saját mezők / összes mező",
-    "imgAlt": "Térképáttekintés",
     "legendFields": "Mezők",
     "legendGrowing": "Növekszik",
     "legendHarvestReady": "Betakarításra kész",
@@ -380,7 +377,29 @@
       "other": "Másik farm",
       "map": "Térkép"
     },
-    "buildingNoFootprint": "ismeretlen alapterület"
+    "buildingNoFootprint": "ismeretlen alapterület",
+    "layersTitle": "Rétegek",
+    "layerLegend": "Jelmagyarázat",
+    "layerOpacity": "Átlátszatlanság",
+    "layer": {
+      "background": "Térképháttér",
+      "hotspots": "Érdekes helyek",
+      "playerLabels": "Játékosnevek",
+      "farmlands": "Földterületek",
+      "groundfields": "Megművelt talaj",
+      "pens": "Karámok",
+      "fences": "Kerítések",
+      "vehiclesFootprint": "Valós méret"
+    },
+    "group": {
+      "base": "Háttér",
+      "soil": "Talajrétegek",
+      "pf": "Precíziós gazdálkodás",
+      "land": "Földterületek",
+      "buildings": "Épületek",
+      "transport": "Utak és helyek",
+      "vehicles": "Járművek"
+    }
   },
   "goods": {
     "subtitle": "Készletek, eladási árak és ajánlások",

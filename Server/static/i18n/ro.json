@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Câmpuri",
-    "outlineFarmlands": "Terenuri",
     "pfSection": "Precision Farming",
     "pfAsOf": "conform ultimei salvări, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Micșorare",
     "center": "Centrare",
     "toggleScanMode": "Comutare: doar câmpuri proprii / toate câmpurile",
-    "imgAlt": "Prezentare generală hartă",
     "legendFields": "Câmpuri",
     "legendGrowing": "În creștere",
     "legendHarvestReady": "Gata de recoltat",
@@ -380,7 +377,29 @@
       "other": "Altă fermă",
       "map": "Hartă"
     },
-    "buildingNoFootprint": "amprentă necunoscută"
+    "buildingNoFootprint": "amprentă necunoscută",
+    "layersTitle": "Straturi",
+    "layerLegend": "Legendă",
+    "layerOpacity": "Opacitate",
+    "layer": {
+      "background": "Fundal hartă",
+      "hotspots": "Puncte de interes",
+      "playerLabels": "Numele jucătorilor",
+      "farmlands": "Parcele",
+      "groundfields": "Sol lucrat",
+      "pens": "Țarcuri",
+      "fences": "Garduri",
+      "vehiclesFootprint": "Mărime reală"
+    },
+    "group": {
+      "base": "Fundal",
+      "soil": "Straturi de sol",
+      "pf": "Agricultură de precizie",
+      "land": "Terenuri",
+      "buildings": "Clădiri",
+      "transport": "Drumuri și locuri",
+      "vehicles": "Vehicule"
+    }
   },
   "goods": {
     "subtitle": "Stocuri, prețuri de vânzare și recomandări",

@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Felder",
-    "outlineFarmlands": "Grundstücke",
     "pfSection": "Precision Farming",
     "pfAsOf": "Stand letzte Speicherung, {{time}}",
     "pfPH": "pH-Wert",
@@ -350,7 +348,6 @@
     "zoomOut": "Herauszoomen",
     "center": "Zentrieren",
     "toggleScanMode": "Umschalten: nur eigene Felder / alle Felder",
-    "imgAlt": "Kartenübersicht",
     "legendFields": "Felder",
     "legendGrowing": "Wächst",
     "legendHarvestReady": "Erntereif",
@@ -380,7 +377,29 @@
       "other": "Andere Farm",
       "map": "Karte"
     },
-    "buildingNoFootprint": "keine Grundfläche bekannt"
+    "buildingNoFootprint": "keine Grundfläche bekannt",
+    "layersTitle": "Ebenen",
+    "layerLegend": "Legende",
+    "layerOpacity": "Deckkraft",
+    "layer": {
+      "background": "Kartenhintergrund",
+      "hotspots": "Orte",
+      "playerLabels": "Spielernamen",
+      "farmlands": "Grundstücke",
+      "groundfields": "Bearbeiteter Boden",
+      "pens": "Gehege",
+      "fences": "Zäune",
+      "vehiclesFootprint": "Echte Größe"
+    },
+    "group": {
+      "base": "Hintergrund",
+      "soil": "Bodenlayer",
+      "pf": "Precision Farming",
+      "land": "Land",
+      "buildings": "Gebäude",
+      "transport": "Wege und Orte",
+      "vehicles": "Fahrzeuge"
+    }
   },
   "goods": {
     "subtitle": "Lagerbestände, Verkaufspreise und Empfehlungen",

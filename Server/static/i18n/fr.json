@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Champs",
-    "outlineFarmlands": "Parcelles",
     "pfSection": "Precision Farming",
     "pfAsOf": "à la dernière sauvegarde, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Zoom arrière",
     "center": "Centrer",
     "toggleScanMode": "Basculer : champs possédés uniquement / tous les champs",
-    "imgAlt": "Aperçu de la carte",
     "legendFields": "Champs",
     "legendGrowing": "En croissance",
     "legendHarvestReady": "Prêt à récolter",
@@ -380,7 +377,29 @@
       "other": "Autre ferme",
       "map": "Carte"
     },
-    "buildingNoFootprint": "emprise inconnue"
+    "buildingNoFootprint": "emprise inconnue",
+    "layersTitle": "Calques",
+    "layerLegend": "Légende",
+    "layerOpacity": "Opacité",
+    "layer": {
+      "background": "Fond de carte",
+      "hotspots": "Points d'intérêt",
+      "playerLabels": "Noms des joueurs",
+      "farmlands": "Parcelles",
+      "groundfields": "Sol travaillé",
+      "pens": "Enclos",
+      "fences": "Clôtures",
+      "vehiclesFootprint": "Taille réelle"
+    },
+    "group": {
+      "base": "Fond",
+      "soil": "Calques de sol",
+      "pf": "Agriculture de précision",
+      "land": "Terres",
+      "buildings": "Bâtiments",
+      "transport": "Routes et lieux",
+      "vehicles": "Véhicules"
+    }
   },
   "goods": {
     "subtitle": "Stocks, prix de vente et recommandations",

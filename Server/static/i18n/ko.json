@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "밭",
-    "outlineFarmlands": "농지",
     "pfSection": "Precision Farming",
     "pfAsOf": "마지막 저장 기준, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "축소",
     "center": "중앙으로",
     "toggleScanMode": "전환: 자체 농지만 / 전체 농지",
-    "imgAlt": "지도 개요",
     "legendFields": "농지",
     "legendGrowing": "성장 중",
     "legendHarvestReady": "수확 가능",
@@ -380,7 +377,29 @@
       "other": "다른 농장",
       "map": "맵"
     },
-    "buildingNoFootprint": "부지 정보 없음"
+    "buildingNoFootprint": "부지 정보 없음",
+    "layersTitle": "레이어",
+    "layerLegend": "범례",
+    "layerOpacity": "불투명도",
+    "layer": {
+      "background": "지도 배경",
+      "hotspots": "관심 지점",
+      "playerLabels": "플레이어 이름",
+      "farmlands": "농지",
+      "groundfields": "작업한 땅",
+      "pens": "우리",
+      "fences": "울타리",
+      "vehiclesFootprint": "실제 크기"
+    },
+    "group": {
+      "base": "배경",
+      "soil": "토양 레이어",
+      "pf": "정밀 농업",
+      "land": "토지",
+      "buildings": "건물",
+      "transport": "도로와 장소",
+      "vehicles": "차량"
+    }
   },
   "goods": {
     "subtitle": "재고, 판매 가격 및 권장 사항",

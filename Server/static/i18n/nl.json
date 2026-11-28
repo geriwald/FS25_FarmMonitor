@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Velden",
-    "outlineFarmlands": "Percelen",
     "pfSection": "Precision Farming",
     "pfAsOf": "per laatste opslag, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Uitzoomen",
     "center": "Centreren",
     "toggleScanMode": "Schakelen: alleen eigen velden / alle velden",
-    "imgAlt": "Kaartoverzicht",
     "legendFields": "Velden",
     "legendGrowing": "Groeit",
     "legendHarvestReady": "Oogstklaar",
@@ -380,7 +377,29 @@
       "other": "Andere boerderij",
       "map": "Kaart"
     },
-    "buildingNoFootprint": "geen bekende plattegrond"
+    "buildingNoFootprint": "geen bekende plattegrond",
+    "layersTitle": "Lagen",
+    "layerLegend": "Legenda",
+    "layerOpacity": "Dekking",
+    "layer": {
+      "background": "Kaartachtergrond",
+      "hotspots": "Interessante punten",
+      "playerLabels": "Spelersnamen",
+      "farmlands": "Percelen",
+      "groundfields": "Bewerkte grond",
+      "pens": "Verblijven",
+      "fences": "Hekken",
+      "vehiclesFootprint": "Ware grootte"
+    },
+    "group": {
+      "base": "Achtergrond",
+      "soil": "Bodemlagen",
+      "pf": "Precisielandbouw",
+      "land": "Land",
+      "buildings": "Gebouwen",
+      "transport": "Wegen en plaatsen",
+      "vehicles": "Voertuigen"
+    }
   },
   "goods": {
     "subtitle": "Voorraden, verkoopprijzen en aanbevelingen",

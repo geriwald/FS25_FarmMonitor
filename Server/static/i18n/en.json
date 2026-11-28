@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Fields",
-    "outlineFarmlands": "Farmlands",
     "pfSection": "Precision Farming",
     "pfAsOf": "as of last save, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Zoom out",
     "center": "Center",
     "toggleScanMode": "Toggle: owned fields only / all fields",
-    "imgAlt": "Map overview",
     "legendFields": "Fields",
     "legendGrowing": "Growing",
     "legendHarvestReady": "Harvest ready",
@@ -380,7 +377,29 @@
       "other": "Other farm",
       "map": "Map"
     },
-    "buildingNoFootprint": "no known footprint"
+    "buildingNoFootprint": "no known footprint",
+    "layersTitle": "Layers",
+    "layerLegend": "Legend",
+    "layerOpacity": "Opacity",
+    "layer": {
+      "background": "Map background",
+      "hotspots": "Points of interest",
+      "playerLabels": "Player names",
+      "farmlands": "Farmlands",
+      "groundfields": "Worked ground",
+      "pens": "Pens",
+      "fences": "Fences",
+      "vehiclesFootprint": "Real size"
+    },
+    "group": {
+      "base": "Background",
+      "soil": "Soil layers",
+      "pf": "Precision Farming",
+      "land": "Land",
+      "buildings": "Buildings",
+      "transport": "Roads and places",
+      "vehicles": "Vehicles"
+    }
   },
   "goods": {
     "subtitle": "Inventory, selling prices and recommendations",

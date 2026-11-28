@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "田地",
-    "outlineFarmlands": "农田地块",
     "pfSection": "Precision Farming",
     "pfAsOf": "截至上次存档，{{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "缩小",
     "center": "居中",
     "toggleScanMode": "切换：仅自有田地 / 全部田地",
-    "imgAlt": "地图概览",
     "legendFields": "田地",
     "legendGrowing": "生长中",
     "legendHarvestReady": "可收割",
@@ -380,7 +377,29 @@
       "other": "其他农场",
       "map": "地图"
     },
-    "buildingNoFootprint": "占地未知"
+    "buildingNoFootprint": "占地未知",
+    "layersTitle": "图层",
+    "layerLegend": "图例",
+    "layerOpacity": "不透明度",
+    "layer": {
+      "background": "地图背景",
+      "hotspots": "兴趣点",
+      "playerLabels": "玩家名称",
+      "farmlands": "地块",
+      "groundfields": "已耕作土地",
+      "pens": "围栏区",
+      "fences": "栅栏",
+      "vehiclesFootprint": "真实尺寸"
+    },
+    "group": {
+      "base": "背景",
+      "soil": "土壤图层",
+      "pf": "精准农业",
+      "land": "土地",
+      "buildings": "建筑",
+      "transport": "道路与地点",
+      "vehicles": "车辆"
+    }
   },
   "goods": {
     "subtitle": "库存、销售价格和建议",

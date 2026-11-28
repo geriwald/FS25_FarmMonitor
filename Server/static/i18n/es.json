@@ -332,8 +332,6 @@
     }
   },
   "map": {
-    "outlineFields": "Campos",
-    "outlineFarmlands": "Parcelas",
     "pfSection": "Precision Farming",
     "pfAsOf": "según el último guardado, {{time}}",
     "pfPH": "pH",
@@ -350,7 +348,6 @@
     "zoomOut": "Alejar",
     "center": "Centrar",
     "toggleScanMode": "Alternar: solo campos propios / todos los campos",
-    "imgAlt": "Vista general del mapa",
     "legendFields": "Campos",
     "legendGrowing": "Creciendo",
     "legendHarvestReady": "Listo para cosechar",
@@ -380,7 +377,29 @@
       "other": "Otra granja",
       "map": "Mapa"
     },
-    "buildingNoFootprint": "huella desconocida"
+    "buildingNoFootprint": "huella desconocida",
+    "layersTitle": "Capas",
+    "layerLegend": "Leyenda",
+    "layerOpacity": "Opacidad",
+    "layer": {
+      "background": "Fondo del mapa",
+      "hotspots": "Puntos de interés",
+      "playerLabels": "Nombres de jugadores",
+      "farmlands": "Parcelas",
+      "groundfields": "Suelo trabajado",
+      "pens": "Cercados",
+      "fences": "Vallas",
+      "vehiclesFootprint": "Tamaño real"
+    },
+    "group": {
+      "base": "Fondo",
+      "soil": "Capas de suelo",
+      "pf": "Agricultura de precisión",
+      "land": "Terrenos",
+      "buildings": "Edificios",
+      "transport": "Caminos y lugares",
+      "vehicles": "Vehículos"
+    }
   },
   "goods": {
     "subtitle": "Inventario, precios de venta y recomendaciones",
