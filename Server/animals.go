@@ -326,40 +326,48 @@ func buildHusbandryReport(in animalInputs, h husbandry) husbandryReport {
 		return measureDailyRate(in.History, h.UniqueID, series, increasing)
 	}
 
-	// Food
+	robot := r != nil && r.FeedingRobot
+	if robot {
+		rep.FeedingRobot, rep.RobotStore = true, "unknown"
+	}
+
+	// Food. A feeding robot refills the trough from its own store, so the
+	// trough level gives no autonomy; the robot's store is not readable yet.
 	mFood, okFood := measure(func(x husbandry) (float64, bool) {
 		if x.FoodTotal == nil {
 			return 0, false
 		}
 		return x.FoodTotal.Value, true
 	}, false)
-	if daily, ok := pickRate(&rep, "food", perDay(r, rateField(r, func(r *husbandryRates) *float64 { return r.Food })), mFood, okFood); ok {
-		def := in.Food[h.AnimalType]
-		groupTitle := func(i int) string {
-			if i < len(def.Groups) {
-				return def.Groups[i].Title
-			}
-			return h.Food[i].Title
-		}
-		if def.ConsumptionType == "PARALLEL" && len(def.Groups) == len(h.Food) {
-			for i, g := range h.Food {
-				d := daysLeft(g.Value, daily*def.Groups[i].EatWeight)
-				if d != nil && (rep.FoodDays == nil || *d < *rep.FoodDays) {
-					rep.FoodDays, rep.LimitingGroup = d, groupTitle(i)
+	if !robot {
+		if daily, ok := pickRate(&rep, "food", perDay(r, rateField(r, func(r *husbandryRates) *float64 { return r.Food })), mFood, okFood); ok {
+			def := in.Food[h.AnimalType]
+			groupTitle := func(i int) string {
+				if i < len(def.Groups) {
+					return def.Groups[i].Title
 				}
+				return h.Food[i].Title
 			}
-		} else {
-			var stock float64
-			for i, g := range h.Food {
-				stock += g.Value
-				if rep.LimitingGroup == "" && g.Value > 0 {
-					rep.LimitingGroup = groupTitle(i)
+			if def.ConsumptionType == "PARALLEL" && len(def.Groups) == len(h.Food) {
+				for i, g := range h.Food {
+					d := daysLeft(g.Value, daily*def.Groups[i].EatWeight)
+					if d != nil && (rep.FoodDays == nil || *d < *rep.FoodDays) {
+						rep.FoodDays, rep.LimitingGroup = d, groupTitle(i)
+					}
 				}
+			} else {
+				var stock float64
+				for i, g := range h.Food {
+					stock += g.Value
+					if rep.LimitingGroup == "" && g.Value > 0 {
+						rep.LimitingGroup = groupTitle(i)
+					}
+				}
+				if h.FoodTotal != nil {
+					stock = h.FoodTotal.Value
+				}
+				rep.FoodDays = daysLeft(stock, daily)
 			}
-			if h.FoodTotal != nil {
-				stock = h.FoodTotal.Value
-			}
-			rep.FoodDays = daysLeft(stock, daily)
 		}
 	}
 
@@ -389,10 +397,6 @@ func buildHusbandryReport(in animalInputs, h husbandry) husbandryReport {
 		if daily, ok := pickRate(&rep, "straw", perDay(r, rateField(r, func(r *husbandryRates) *float64 { return r.Straw })), mStraw, ok); ok {
 			rep.StrawDays = daysLeft(h.Straw.Value, daily)
 		}
-	}
-
-	if r != nil && r.FeedingRobot {
-		rep.FeedingRobot, rep.RobotStore = true, "unknown"
 	}
 
 	// Outputs: nominal rates first, then measured levels for the others.

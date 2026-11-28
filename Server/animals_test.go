@@ -283,3 +283,28 @@ func TestAnimalsFlagPrintsSameJSONAsEndpoint(t *testing.T) {
 		t.Errorf("CLI output differs from report JSON")
 	}
 }
+
+func TestReportRobotBarnIgnoresTrough(t *testing.T) {
+	// The trough of a feeding-robot barn is refilled from the robot's own
+	// store, so its level says nothing about autonomy.
+	in := animalInputs{
+		DaysPerPeriod: 1,
+		Food:          map[string]animalFoodDef{"COW": {ConsumptionType: "SERIAL", Groups: []foodGroup{{Title: "TMR", EatWeight: 1}}}},
+		Husbandries: []husbandry{{
+			UniqueID: "robot", AnimalType: "COW", NumAnimals: 20, MaxAnimals: 105,
+			Food:      []level{{Title: "TMR (100%)", Value: 6854}},
+			FoodTotal: &level{Value: 6854},
+			Rates:     &husbandryRates{TimeAdjustment: 1, Food: f(146), FeedingRobot: true},
+		}},
+	}
+	h := findHusbandry(t, buildAnimalReport(in), "robot")
+	if h.FoodDays != nil || h.LimitingGroup != "" {
+		t.Errorf("robot barn foodDays = %v limiting %q, want none", h.FoodDays, h.LimitingGroup)
+	}
+	if !h.FeedingRobot || h.RobotStore != "unknown" {
+		t.Errorf("feedingRobot=%v robotStore=%q", h.FeedingRobot, h.RobotStore)
+	}
+	if h.Sources["food"] != "" {
+		t.Errorf("food source = %q, want none", h.Sources["food"])
+	}
+}
