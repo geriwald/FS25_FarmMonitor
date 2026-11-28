@@ -302,6 +302,7 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 		cats, _ = parseFruitCategories(raw)
 	}
 	fleet, fleetKnown := strategyFleet(store.dataDir)
+	fleet = expandFleetCategories(fleet, cats)
 	for i := range rep.Fields {
 		for j := range rep.Fields[i].Crops {
 			c := &rep.Fields[i].Crops[j]
@@ -330,10 +331,13 @@ func handleStrategy(store *pfStore) http.HandlerFunc {
 func strategyFleet(dataDir string) ([]strategyTool, bool) {
 	var meta struct {
 		Vehicles []struct {
-			Name          string    `json:"name"`
-			Category      string    `json:"category"`
-			SowFruits     *[]string `json:"sowFruits"`
-			HarvestFruits *[]string `json:"harvestFruits"`
+			Name              string    `json:"name"`
+			Category          string    `json:"category"`
+			SowFruits         *[]string `json:"sowFruits"`
+			SowCategories     []string  `json:"sowCategories"`
+			HarvestCategories []string  `json:"harvestCategories"`
+			HarvestFruitNames []string  `json:"harvestFruitNames"`
+			HarvestFruits     *[]string `json:"harvestFruits"`
 		} `json:"vehicles"`
 	}
 	if pfReadJSON(filepath.Join(dataDir, "vehicleMeta.json"), &meta) != nil {
@@ -342,7 +346,11 @@ func strategyFleet(dataDir string) ([]strategyTool, bool) {
 	var fleet []strategyTool
 	known := false
 	for _, v := range meta.Vehicles {
-		t := strategyTool{Name: v.Name, Category: v.Category}
+		t := strategyTool{Name: v.Name, Category: v.Category,
+			SowCategories: v.SowCategories, HarvestCategories: v.HarvestCategories, HarvestFruitNames: v.HarvestFruitNames}
+		if len(v.SowCategories)+len(v.HarvestCategories)+len(v.HarvestFruitNames) > 0 {
+			known = true
+		}
 		if v.SowFruits != nil {
 			known, t.SowFruits = true, *v.SowFruits
 		}

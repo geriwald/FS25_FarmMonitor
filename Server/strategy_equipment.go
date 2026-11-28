@@ -52,10 +52,15 @@ func parseFruitCategories(raw []byte) (map[string][]string, error) {
 }
 
 type strategyTool struct {
-	Name          string   `json:"name"`
-	Category      string   `json:"category"` // shop category, as in vehicleMeta.json
-	SowFruits     []string `json:"sowFruits"`
-	HarvestFruits []string `json:"harvestFruits"`
+	Name     string `json:"name"`
+	Category string `json:"category"` // shop category, as in vehicleMeta.json
+	// From the tool's shop item (fruit type categories or crop names, upper
+	// case); expandFleetCategories turns them into crops.
+	SowCategories     []string `json:"sowCategories"`
+	HarvestCategories []string `json:"harvestCategories"`
+	HarvestFruitNames []string `json:"harvestFruitNames"`
+	SowFruits         []string `json:"sowFruits"`
+	HarvestFruits     []string `json:"harvestFruits"`
 }
 
 type equipmentNeed struct {
@@ -79,6 +84,46 @@ func isHarvestingTool(category string) bool {
 		return false
 	}
 	return strings.Contains(c, "HARVESTER") || strings.Contains(c, "CUTTER") || strings.Contains(c, "MOWER")
+}
+
+func containsCrop(list []string, crop string) bool {
+	for _, f := range list {
+		if f == crop {
+			return true
+		}
+	}
+	return false
+}
+
+// expandFleetCategories adds to each tool's crop lists the crops of its shop
+// categories (maps_fruitTypes.xml) and the crop names its shop item gives.
+func expandFleetCategories(fleet []strategyTool, cats map[string][]string) []strategyTool {
+	byCategory := map[string][]string{}
+	for crop, cs := range cats {
+		for _, c := range cs {
+			byCategory[c] = append(byCategory[c], crop)
+		}
+	}
+	add := func(list []string, crops ...string) []string {
+		for _, c := range crops {
+			if !containsCrop(list, c) {
+				list = append(list, c)
+			}
+		}
+		return list
+	}
+	out := make([]strategyTool, len(fleet))
+	for i, t := range fleet {
+		for _, c := range t.SowCategories {
+			t.SowFruits = add(t.SowFruits, byCategory[c]...)
+		}
+		for _, c := range t.HarvestCategories {
+			t.HarvestFruits = add(t.HarvestFruits, byCategory[c]...)
+		}
+		t.HarvestFruits = add(t.HarvestFruits, t.HarvestFruitNames...)
+		out[i] = t
+	}
+	return out
 }
 
 func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, fleetKnown bool) cropEquipmentNeeds {

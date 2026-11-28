@@ -139,3 +139,38 @@ func TestStrategyFleetReadsTheCategory(t *testing.T) {
 		t.Errorf("fleet %+v known %v", fleet, known)
 	}
 }
+
+// The mod exports what a tool sows and harvests from its shop item, as the
+// game's categories or crop names; the server expands the categories with
+// maps_fruitTypes.xml. Géraud's header (GRAINHEADER) then harvests wheat.
+func TestStrategyFleetExpandsShopCategories(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "vehicleMeta.json"), []byte(`{"vehicles":[
+		{"name":"CONVIO FLEX 1080","category":"CUTTERS","harvestCategories":["GRAINHEADER"],"harvestFruitNames":[]},
+		{"name":"Beet harvester","category":"BEETHARVESTERS","harvestCategories":[],"harvestFruitNames":["SUGARBEET"]},
+		{"name":"Small planter","category":"VEGETABLEPLANTERS","sowCategories":["PLANTER_SMALL"]},
+		{"name":"Trailer","category":"TRAILERS"}]}`), 0644)
+	cats, _ := parseFruitCategories([]byte(synthFruitCategoriesXML))
+	fleet, known := strategyFleet(dir)
+	fleet = expandFleetCategories(fleet, cats)
+	if !known {
+		t.Fatal("shop categories make the fleet known")
+	}
+	byName := map[string]strategyTool{}
+	for _, f := range fleet {
+		byName[f.Name] = f
+	}
+	h := byName["CONVIO FLEX 1080"].HarvestFruits
+	if !containsCrop(h, "WHEAT") || !containsCrop(h, "BARLEY") || !containsCrop(h, "OAT") || containsCrop(h, "CARROT") {
+		t.Errorf("header harvests %v, want the GRAINHEADER crops", h)
+	}
+	if !containsCrop(byName["Beet harvester"].HarvestFruits, "SUGARBEET") {
+		t.Errorf("beet harvester harvests %v", byName["Beet harvester"].HarvestFruits)
+	}
+	if s := byName["Small planter"].SowFruits; !containsCrop(s, "CARROT") || !containsCrop(s, "PARSNIP") {
+		t.Errorf("small planter sows %v", s)
+	}
+	if w := cropEquipment("WHEAT", cats, fleet, known); w.Harvest.Owned == nil || !*w.Harvest.Owned || w.Harvest.By != "CONVIO FLEX 1080" {
+		t.Errorf("wheat harvest = %+v, want owned by the header", w.Harvest)
+	}
+}
