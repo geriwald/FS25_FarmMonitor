@@ -126,7 +126,8 @@
       "max": "Too high",
       "integer": "Whole number only",
       "order": "Warning and critical thresholds are in the wrong order"
-    }
+    },
+    "accessibility": "Accessibility"
   },
   "home": {
     "badgeSell": "Sell",

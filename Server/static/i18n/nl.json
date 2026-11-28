@@ -126,7 +126,8 @@
       "max": "Te hoog",
       "integer": "Alleen hele getallen",
       "order": "Waarschuwings- en kritieke drempel staan in de verkeerde volgorde"
-    }
+    },
+    "accessibility": "Toegankelijkheid"
   },
   "home": {
     "badgeSell": "Verkopen",

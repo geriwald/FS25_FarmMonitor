@@ -126,7 +126,8 @@
       "max": "Za dużo",
       "integer": "Tylko liczby całkowite",
       "order": "Progi ostrzeżenia i krytyczny są w złej kolejności"
-    }
+    },
+    "accessibility": "Dostępność"
   },
   "home": {
     "badgeSell": "Sprzedaj",

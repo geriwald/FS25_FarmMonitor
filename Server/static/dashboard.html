@@ -5886,6 +5886,22 @@ function renderSettings() {
   }
 
   const srv = globalSettings.server || {};
+  // Accessibility: applies at once, unlike the Server block.
+  const accessibilityBlock = `
+    <div class="settings-section-title">${t('settings.accessibility')}</div>
+    <div class="placeable-list" style="gap:14px;padding:16px">
+      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
+        <div class="placeable-item-info" style="flex:1;min-width:150px">
+          <div class="placeable-item-name">${t('settings.colorBlind')}</div>
+          <div class="placeable-item-uid">${t('settings.colorBlindHint')}</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <input id="cfg-colorblind" type="checkbox" ${colorBlindOn() ? 'checked' : ''}
+            style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
+        </div>
+      </div>
+    </div>`;
+
   const serverBlock = `
     <div class="settings-section-title">${t('settings.serverSection')}</div>
     <div class="placeable-list" style="gap:14px;padding:16px">
@@ -5930,16 +5946,6 @@ function renderSettings() {
         </div>
         <div style="flex:1;min-width:0">
           <input id="cfg-history" type="checkbox" ${globalSettings.history?.enabled !== false ? 'checked' : ''}
-            style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
-        </div>
-      </div>
-      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
-        <div class="placeable-item-info" style="flex:1;min-width:150px">
-          <div class="placeable-item-name">${t('settings.colorBlind')}</div>
-          <div class="placeable-item-uid">${t('settings.colorBlindHint')}</div>
-        </div>
-        <div style="flex:1;min-width:0">
-          <input id="cfg-colorblind" type="checkbox" ${colorBlindOn() ? 'checked' : ''}
             style="width:16px;height:16px;accent-color:var(--green);cursor:pointer">
         </div>
       </div>
@@ -6160,7 +6166,7 @@ function renderSettings() {
     + section(t('nav.husbandries'), husbandries)
     + fieldsSection;
   el.innerHTML = tabBar
-    + panel('general', `${languageBlock}<div style="margin-top:16px"></div>${serverBlock}`)
+    + panel('general', `${languageBlock}<div style="margin-top:16px"></div>${accessibilityBlock}<div style="margin-top:16px"></div>${serverBlock}`)
     + panel('alerts', alertBlock)
     + panel('visibility', visibilityContent || `<div class="state-box"><span>${t('settings.noData')}</span></div>`)
     + panel('assistant', assistantSettingsBlock())

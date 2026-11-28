@@ -126,7 +126,8 @@
       "max": "너무 높음",
       "integer": "정수만 가능",
       "order": "경고 임계값과 위험 임계값의 순서가 잘못되었습니다"
-    }
+    },
+    "accessibility": "접근성"
   },
   "home": {
     "badgeSell": "판매",

@@ -126,7 +126,8 @@
       "max": "大きすぎます",
       "integer": "整数のみ",
       "order": "警告と重大のしきい値の順序が逆です"
-    }
+    },
+    "accessibility": "アクセシビリティ"
   },
   "home": {
     "badgeSell": "売却",

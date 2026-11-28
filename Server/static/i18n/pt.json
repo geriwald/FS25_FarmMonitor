@@ -126,7 +126,8 @@
       "max": "Demasiado alto",
       "integer": "Apenas números inteiros",
       "order": "Os limites de aviso e crítico estão na ordem errada"
-    }
+    },
+    "accessibility": "Acessibilidade"
   },
   "home": {
     "badgeSell": "Vender",

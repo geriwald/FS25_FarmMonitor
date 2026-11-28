@@ -126,7 +126,8 @@
       "max": "Túl magas",
       "integer": "Csak egész szám",
       "order": "A figyelmeztetési és kritikus küszöb rossz sorrendben van"
-    }
+    },
+    "accessibility": "Akadálymentesség"
   },
   "home": {
     "badgeSell": "Eladás",

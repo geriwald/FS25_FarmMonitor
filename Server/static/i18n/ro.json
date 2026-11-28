@@ -126,7 +126,8 @@
       "max": "Prea mare",
       "integer": "Doar numere întregi",
       "order": "Pragurile de avertizare și critic sunt în ordinea greșită"
-    }
+    },
+    "accessibility": "Accesibilitate"
   },
   "home": {
     "badgeSell": "Vinde",

@@ -126,7 +126,8 @@
       "max": "Zu hoch",
       "integer": "Nur ganze Zahlen",
       "order": "Warn- und Kritisch-Schwelle sind in der falschen Reihenfolge"
-    }
+    },
+    "accessibility": "Barrierefreiheit"
   },
   "home": {
     "badgeSell": "Verkaufen",

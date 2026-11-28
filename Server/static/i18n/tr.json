@@ -126,7 +126,8 @@
       "max": "Çok yüksek",
       "integer": "Yalnızca tam sayı",
       "order": "Uyarı ve kritik eşikler yanlış sırada"
-    }
+    },
+    "accessibility": "Erişilebilirlik"
   },
   "home": {
     "badgeSell": "Sat",

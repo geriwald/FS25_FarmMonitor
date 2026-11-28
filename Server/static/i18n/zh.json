@@ -126,7 +126,8 @@
       "max": "太高",
       "integer": "仅限整数",
       "order": "警告阈值和严重阈值顺序错误"
-    }
+    },
+    "accessibility": "无障碍"
   },
   "home": {
     "badgeSell": "出售",

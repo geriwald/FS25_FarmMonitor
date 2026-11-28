@@ -126,7 +126,8 @@
       "max": "Demasiado alto",
       "integer": "Solo números enteros",
       "order": "Los umbrales de aviso y crítico están en el orden equivocado"
-    }
+    },
+    "accessibility": "Accesibilidad"
   },
   "home": {
     "badgeSell": "Vender",

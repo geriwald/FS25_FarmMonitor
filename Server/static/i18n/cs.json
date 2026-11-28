@@ -126,7 +126,8 @@
       "max": "Příliš vysoké",
       "integer": "Pouze celá čísla",
       "order": "Prahy varování a kritický jsou ve špatném pořadí"
-    }
+    },
+    "accessibility": "Přístupnost"
   },
   "home": {
     "badgeSell": "Prodat",

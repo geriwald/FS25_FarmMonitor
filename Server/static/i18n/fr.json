@@ -126,7 +126,8 @@
       "max": "Trop haut",
       "integer": "Nombre entier uniquement",
       "order": "Les seuils d'avertissement et critique sont dans le mauvais ordre"
-    }
+    },
+    "accessibility": "Accessibilité"
   },
   "home": {
     "badgeSell": "Vendre",

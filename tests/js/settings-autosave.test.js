@@ -43,3 +43,19 @@ test('a server refusal is an error, not a silent success', () => {
   const fn = between('async function saveGlobalSettings', '\n}\n');
   assert.match(fn, /if \(!res\.ok\) throw/);
 });
+
+test('General: Language, then Accessibility (applies at once), then the restart-bound Server block', () => {
+  const general = settings.slice(settings.indexOf("panel('general'"), settings.indexOf("panel('alerts'"));
+  const order = ['languageBlock', 'accessibilityBlock', 'serverBlock'].map(b => general.indexOf('${' + b + '}'));
+  assert.ok(order.every(i => i > 0) && order[0] < order[1] && order[1] < order[2], String(order));
+  const server = between('const serverBlock = `', '</div>`;');
+  assert.ok(!server.includes('cfg-colorblind'), 'colour-blind is not among the restart-bound settings');
+  const access = between('const accessibilityBlock = `', '</div>`;');
+  assert.ok(access.includes('cfg-colorblind') && access.includes("t('settings.accessibility')"));
+  // Every field of the Server block needs a restart; nothing else does.
+  const table = between('const SETTINGS_FIELDS', '\n];');
+  for (const id of ['cfg-port', 'cfg-host', 'cfg-data', 'cfg-mods', 'cfg-history'])
+    assert.match(table, new RegExp(`'${id}',[^\\n]*restart: true`), id);
+  assert.equal((table.match(/restart: true/g) || []).length, 5, 'no other field claims a restart');
+  for (const id of ['cfg-port', 'cfg-host', 'cfg-data', 'cfg-mods', 'cfg-history']) assert.ok(server.includes(`id="${id}"`), id);
+});
