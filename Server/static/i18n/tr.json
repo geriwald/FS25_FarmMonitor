@@ -381,7 +381,8 @@
       "phBelow": "pH {{v}} altında",
       "limeFrom": "{{l}} l/ha ve üzeri",
       "nitrogenBelow": "{{kg}} kg N/ha altında",
-      "nNeedFrom": "{{kg}} kg N/ha ve üzeri"
+      "nNeedFrom": "{{kg}} kg N/ha ve üzeri",
+      "nNeedAbove": "{{kg}} kg N/ha üzeri"
     },
     "iconSize": "Boyut",
     "pfSection": "Precision Farming",

@@ -35,3 +35,16 @@ test('no-crop cells get a hatch of their own, in the map and the legend', () => 
 test('the field card and the tooltip give the field need', () => {
   assert.match(src, /t\('fields\.pfNNeed', \{ kgHa: pf\.nNeed\.kgHa, kg: fmtNum\(pf\.nNeed\.kg\) \}\)/);
 });
+
+test('the map draws each need band in its legend colour, the colour-blind one when set', () => {
+  assert.ok(!/PF_N_NEED_COLOR\b/.test(src), 'no single need colour left');
+  assert.match(src, /PFMap\.legendSpec\(name, layer\.legend, layer\.limeLPerHaPerStep, colorBlindOn\(\)\)\.bands\[i\]\.color/);
+});
+
+test('the need legend says "more than 0", then "from 40" and "from 80"', () => {
+  assert.match(src, /pf_n_need: b => b\.bound === 0 \? t\('map\.pfLegend\.nNeedAbove', \{ kg: fmt\(b\.bound\) \}\) : t\('map\.pfLegend\.nNeedFrom', \{ kg: fmt\(b\.bound\) \}\)/);
+  for (const lang of ['en', 'fr', 'de', 'es', 'pt', 'nl', 'pl', 'cs', 'hu', 'ro', 'tr', 'ja', 'ko', 'zh']) {
+    const d = JSON.parse(require('node:fs').readFileSync(`Server/static/i18n/${lang}.json`, 'utf8'));
+    assert.ok(d.map.pfLegend.nNeedAbove, lang);
+  }
+});

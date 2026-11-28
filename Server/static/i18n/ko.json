@@ -381,7 +381,8 @@
       "phBelow": "pH {{v}} 미만",
       "limeFrom": "{{l}} l/ha 이상",
       "nitrogenBelow": "{{kg}} kg N/ha 미만",
-      "nNeedFrom": "{{kg}} kg N/ha 이상"
+      "nNeedFrom": "{{kg}} kg N/ha 이상",
+      "nNeedAbove": "{{kg}} kg N/ha 초과"
     },
     "iconSize": "크기",
     "pfSection": "Precision Farming",

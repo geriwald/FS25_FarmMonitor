@@ -7111,7 +7111,6 @@ const PF_LAYER_META = {
   pf_soil:     { labelKey: 'map.pfSoil',     tooltipKey: null },
 };
 const PF_LIME_COLOR = '#1d4ed8';
-const PF_N_NEED_COLOR = '#c2410c';
 const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null };
 const activePFLayers = new Set();
 
@@ -7299,13 +7298,14 @@ function renderPFLayer(name, layer) {
       _pfPath(name, _loopsToPath(loops), soilColor, 0.45);
     }
   } else {
-    for (const band of PFMap.PF_BANDS[name]) {
+    PFMap.PF_BANDS[name].forEach((band, i) => {
       const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal, layer.noCropVal);
       const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
-      const color = name === 'pf_lime' ? PF_LIME_COLOR : name === 'pf_n_need' ? PF_N_NEED_COLOR
+      const color = name === 'pf_lime' ? PF_LIME_COLOR
+        : name === 'pf_n_need' ? PFMap.legendSpec(name, layer.legend, layer.limeLPerHaPerStep, colorBlindOn()).bands[i].color
         : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
       _pfPath(name, _loopsToPath(loops), color, band.opacity);
-    }
+    });
     // Unsampled soil: hatched, without any value (the server sends none).
     const hidden = PFMap.unsampledMask(layer.data, layer.unsampledVal);
     const hLoops = _marchingSquares(hidden, res, 127, true, cellSize, ox, oy, undefined);
@@ -7331,17 +7331,16 @@ function _pfLegend(name) {
   const cached = pfState.layers[name];
   if (!cached) return [['', _layerName(name)]];
   const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep, colorBlindOn());
-  const fixed = name === 'pf_n_need' ? PF_N_NEED_COLOR : PF_LIME_COLOR;
   const fmt = v => v.toLocaleString(i18next.language || undefined, { maximumFractionDigits: 2 });
   const label = {
     pf_ph: b => t('map.pfLegend.phBelow', { v: fmt(b.bound) }),
     pf_lime: b => t('map.pfLegend.limeFrom', { l: fmt(b.bound) }),
     pf_nitrogen: b => t('map.pfLegend.nitrogenBelow', { kg: fmt(b.bound) }),
-    pf_n_need: b => t('map.pfLegend.nNeedFrom', { kg: fmt(b.bound) }),
+    pf_n_need: b => b.bound === 0 ? t('map.pfLegend.nNeedAbove', { kg: fmt(b.bound) }) : t('map.pfLegend.nNeedFrom', { kg: fmt(b.bound) }),
   }[name];
   const lines = spec.kind === 'categories'
     ? spec.items.map(e => [_symBar(e.color), _soilTypeName(e.value)])
-    : spec.bands.map(b => [_symBar(b.color || fixed), label(b)]);
+    : spec.bands.map(b => [_symBar(b.color || PF_LIME_COLOR), label(b)]);
   if (name === 'pf_n_need') lines.push([_symBar(_PF_HATCH_NOCROP), t('map.pfNoCrop')]);
   return { sub: _layerName(name), lines: [...lines, [_symBar(_PF_HATCH), t('map.pfUnsampled')]] };
 }

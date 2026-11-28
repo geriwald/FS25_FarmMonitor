@@ -9,9 +9,17 @@
     pf_ph:       [{ t: 17, above: false, opacity: 0.35 }, { t: 13, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
     pf_lime:     [{ t: 0, above: true, opacity: 0.35 }, { t: 3, above: true, opacity: 0.35 }, { t: 7, above: true, opacity: 0.35 }],
     pf_nitrogen: [{ t: 25, above: false, opacity: 0.35 }, { t: 17, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
-    // kg N/ha the crop lacks (the server sends the need itself, not a state).
-    pf_n_need:   [{ t: 0, above: true, opacity: 0.35 }, { t: 40, above: true, opacity: 0.35 }, { t: 80, above: true, opacity: 0.35 }],
+    // kg N/ha the crop lacks, whole numbers (the server sends the need
+    // itself, not a state): above 0 is a need > 0, above 39 is >= 40, above
+    // 79 is >= 80. Each band has its own colour (PF_N_NEED_COLORS), opaque
+    // enough to read over the map.
+    pf_n_need:   [{ t: 0, above: true, opacity: 0.6 }, { t: 39, above: true, opacity: 0.6 }, { t: 79, above: true, opacity: 0.6 }],
   };
+
+  // Nitrogen need, light to dark in one hue (PF has no palette for a need):
+  // pale orange, orange, red-brown; the colour-blind variant runs from pale
+  // yellow to dark brown, whose steps differ by lightness alone.
+  const PF_N_NEED_COLORS = { normal: ['#fdd0a2', '#f16913', '#8c2d04'], blind: ['#ffe082', '#b8860b', '#3e2a00'] };
 
   // Farmlands only mark out land and carry no crop information: their colour
   // comes from the shared ownership palette (green is kept for fields); the
@@ -85,11 +93,12 @@
       pf_ph: b => phOfState(b.t),
       pf_nitrogen: b => nitrogenOfState(b.t),
       pf_lime: b => (b.t + 1) * (limeLPerStep || 730),
-      pf_n_need: b => b.t,
+      pf_n_need: b => (b.t === 0 ? 0 : b.t + 1),
     }[name];
     return {
       kind: 'bands',
-      bands: PF_BANDS[name].map(b => ({ bound: bound(b), color: name === 'pf_lime' || name === 'pf_n_need' ? null : legendColor(legend, b.t - 1, blind) })),
+      bands: PF_BANDS[name].map((b, i) => ({ bound: bound(b),
+        color: name === 'pf_lime' ? null : name === 'pf_n_need' ? PF_N_NEED_COLORS[blind ? 'blind' : 'normal'][i] : legendColor(legend, b.t - 1, blind) })),
     };
   }
 

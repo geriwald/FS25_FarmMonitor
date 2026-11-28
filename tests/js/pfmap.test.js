@@ -183,10 +183,10 @@ test('legendColor and legendSpec take PF colour-blind colours when the setting i
 
 // Nitrogen need (spec: docs/specs/2026-11-29-map-pf-nitrogen-need-design.md).
 test('nitrogen need: bands of kg N/ha missing, no-crop cells left out of them', () => {
-  assert.deepEqual(P.PF_BANDS.pf_n_need.map(b => [b.t, b.above]), [[0, true], [40, true], [80, true]]);
+  // Integer kg/ha cells: above 0 is a need > 0, above 39 is >= 40, above 79 is >= 80.
+  assert.deepEqual(P.PF_BANDS.pf_n_need.map(b => [b.t, b.above]), [[0, true], [39, true], [79, true]]);
   const spec = P.legendSpec('pf_n_need', null);
-  assert.deepEqual(spec.bands.map(b => b.bound), [0, 40, 80]);
-  assert.ok(spec.bands.every(b => b.color === null), 'one colour of the dashboard, no PF palette');
+  assert.deepEqual(spec.bands.map(b => b.bound), [0, 40, 80], 'labelled > 0, >= 40, >= 80');
   const NO = 255, UN = 254, NC = 252;
   assert.deepEqual(Array.from(P.maskSentinels([40, NC, UN, NO], true, NO, UN, NC)), [40, 0, 0, 0]);
   assert.deepEqual(Array.from(P.unsampledMask([40, NC, UN, NC], NC)), [0, 255, 0, 255], 'the no-crop hatch');
@@ -196,4 +196,29 @@ test('fieldPF carries the field nitrogen need when the server gives one', () => 
   const f = { farmlandId: 53, sampledPct: 100, phMean: 6.88, limeL: 20, nMean: 209, soilPct: { 4: 62 }, nNeed: { kgHa: 8, kg: 11.87 } };
   assert.deepEqual(P.fieldPF(f).nNeed, { kgHa: 8, kg: 11.87 });
   assert.equal(P.fieldPF({ ...f, nNeed: undefined }).nNeed, null);
+});
+
+// CIE76 colour distance, on sRGB hex colours.
+function lab(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92));
+  const [x, y, z] = [
+    (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047,
+    c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722,
+    (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883,
+  ].map(v => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116));
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const deltaE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+
+test('nitrogen need: three clearly distinct steps, light to dark, colour-blind variant too (Lead, 2026-11-29)', () => {
+  for (const blind of [false, true]) {
+    const colors = P.legendSpec('pf_n_need', null, null, blind).bands.map(b => b.color);
+    assert.equal(colors.length, 3);
+    for (let i = 1; i < 3; i++) {
+      assert.ok(deltaE(colors[i - 1], colors[i]) >= 25, `${blind ? 'blind' : 'normal'} ${colors[i - 1]} vs ${colors[i]}: ΔE ${deltaE(colors[i - 1], colors[i]).toFixed(1)}`);
+      assert.ok(lab(colors[i])[0] < lab(colors[i - 1])[0] - 15, 'each step darker');
+    }
+  }
+  assert.notDeepEqual(P.legendSpec('pf_n_need', null, null, true).bands.map(b => b.color),
+    P.legendSpec('pf_n_need', null, null, false).bands.map(b => b.color));
 });
