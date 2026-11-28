@@ -190,6 +190,8 @@
     "show": "Show"
   },
   "husbandries": {
+    "feedingRobot": "Feeding robot",
+    "robotStoreUnreadable": "Feeding robot: stock not readable (incompatible with FarmMonitor)",
     "daysLeft": "{{days}} d left",
     "waterAutomatic": "Automatic water supply",
     "revenuePerMonth": "≈ {{amount}} / month, {{product}} at {{station}}",

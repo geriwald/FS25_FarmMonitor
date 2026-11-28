@@ -43,13 +43,20 @@
     return Math.round(amount).toLocaleString('de-DE') + ' ' + symbol;
   }
 
+  // Feeding-robot barns replace the trough rows with a robot section. The
+  // robot's stock is not readable yet, so the section is a warning for now.
+  function robotSection(rep) {
+    if (!rep || !rep.feedingRobot) return null;
+    return { readable: rep.robotStore !== 'unknown' };
+  }
+
   function reportsById(report) {
     const byId = {};
     for (const h of (report && report.husbandries) || []) byId[h.uniqueId] = h;
     return byId;
   }
 
-  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, formatMoney, reportsById };
+  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, formatMoney, robotSection, reportsById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmAnimals = api;
 })(this);

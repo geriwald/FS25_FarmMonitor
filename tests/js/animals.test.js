@@ -63,3 +63,9 @@ test('formatMoney matches the card number format (fmt, de-DE) whatever the langu
   assert.equal(A.formatMoney(1234567.4, '€'), '1.234.567 €');
   assert.equal(A.formatMoney(950, '€'), '950 €');
 });
+
+test('robotSection describes a feeding-robot barn and its stock state', () => {
+  assert.equal(A.robotSection(undefined), null);
+  assert.equal(A.robotSection({ feedingRobot: false }), null);
+  assert.deepEqual(A.robotSection({ feedingRobot: true, robotStore: 'unknown' }), { readable: false });
+});

@@ -340,6 +340,7 @@
   .days-badge.warn { color: var(--orange, #ffa000); border-color: rgba(255,160,0,.35); }
   .days-badge.crit { color: var(--red, #e53935); border-color: rgba(229,57,53,.35); }
   .revenue-line { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .robot-warning { font-size: 12px; color: var(--orange, #ffa000); margin: 6px 0; }
   .bar.empty-needed > i { width: 100% !important; background: rgba(255,92,77,.18); }
   .output-mode-badge { padding: 0; border: none; background: none; font-size: 18px; cursor: default; -webkit-text-stroke: 0.5px currentColor; }
   button.output-mode-badge { cursor: pointer; width:30px; height:30px; border-radius:8px; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; opacity:.85; transition:background .15s, border-color .15s, opacity .15s, transform .12s; background: rgba(255,255,255,0.05); }
@@ -3836,7 +3837,9 @@ function husStatus(h) {
 
     const animalFoodDef = appData.animalFood?.animalFood?.[h.animalType];
     const isParallel = animalFoodDef?.consumptionType === 'PARALLEL';
-    (Array.isArray(h.food) ? h.food : []).forEach((f, i) => {
+    // A feeding robot refills the trough, so trough percentages are not alerts.
+    const robotBarn = FarmAnimals.robotSection(appData.animals?.[h.uniqueId]) !== null;
+    (Array.isArray(h.food) && !robotBarn ? h.food : []).forEach((f, i) => {
       if (!f.capacity) return;
       const p = pct(f.value, f.capacity);
       const w = (isParallel && animalFoodDef?.groups?.[i]?.eatWeight) || 1;
@@ -3904,7 +3907,11 @@ function renderHusbandryCard(h, idx) {
     return l ? `<span class="days-badge ${l}">${t('husbandries.daysLeft', { days: FarmAnimals.roundDays(d) })}</span>` : '';
   };
   let food = '';
-  if (Array.isArray(h.food) && h.food.length > 0) {
+  const robot = FarmAnimals.robotSection(rep);
+  if (robot) {
+    food = `<div class="sub-label">${t('husbandries.feedingRobot')}</div>`
+      + (robot.readable ? '' : `<p class="robot-warning">${t('husbandries.robotStoreUnreadable')}</p>`);
+  } else if (Array.isArray(h.food) && h.food.length > 0) {
     const animalFoodDef = appData.animalFood?.animalFood?.[h.animalType];
     const isParallel = animalFoodDef?.consumptionType === 'PARALLEL';
     const foodRow = FarmAnimals.foodRowIndex(rep, h.food);

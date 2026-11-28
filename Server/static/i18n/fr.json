@@ -190,6 +190,8 @@
     "show": "Afficher"
   },
   "husbandries": {
+    "feedingRobot": "Robot d'alimentation",
+    "robotStoreUnreadable": "Robot d'alimentation : stock non lisible (incompatible avec FarmMonitor)",
     "daysLeft": "{{days}} j restants",
     "waterAutomatic": "Eau automatique",
     "revenuePerMonth": "≈ {{amount}} / mois, {{product}} à {{station}}",
