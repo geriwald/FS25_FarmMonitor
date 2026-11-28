@@ -33,6 +33,7 @@ FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.cropLiveDebugExported = false
 FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
+FarmMonitor.storeCatalogExported = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.aiRoadsExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -298,6 +299,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
     FarmMonitor.paths.fruitTypes   = outputDir .. "fruitTypes.json"
+    FarmMonitor.paths.storeCatalog = outputDir .. "storeCatalog.json"
     FarmMonitor.paths.mapMeta      = outputDir .. "mapMeta.json"
     FarmMonitor.paths.hotspots     = outputDir .. "hotspots.json"
     FarmMonitor.paths.buildings    = outputDir .. "buildings.json"
@@ -452,6 +454,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.cropLiveDebugExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
+        FarmMonitor.storeCatalogExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.aiRoadsExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -514,6 +517,10 @@ function FarmMonitor:update(dt)
     if not FarmMonitor.fillTypesExported then
         FarmMonitor:exportFillTypes()
         FarmMonitor.fillTypesExported = true
+    end
+
+    if not FarmMonitor.storeCatalogExported then
+        FarmMonitor:exportStoreCatalog()
     end
 
     if not FarmMonitor.fruitTypesExported then
@@ -851,6 +858,60 @@ function FarmMonitor:getStoreItemCrops(storeItem)
         harvestCategories = upperWords(fill.fruitTypeCategoryNames),
         harvestFruitNames = upperWords(fill.fruitTypeNames),
     }
+end
+
+-- The shop catalogue for the strategy's equipment cost (storeCatalog.json,
+-- once per session): items of the base game and DLCs, not mods, shown in
+-- the shop, that sow, harvest or carry a header, with price, crops, the
+-- vehicles they combine with (by xml file), working width and speed.
+-- Spec: docs/specs/2026-11-28-strategy-equipment-cost-design.md
+local function storeCatalogWanted(category)
+    local c = tostring(category or ""):upper()
+    return c:find("SEEDER", 1, true) or c:find("PLANTER", 1, true) or c:find("HARVESTER", 1, true)
+        or c:find("CUTTER", 1, true) or c:find("MOWER", 1, true)
+end
+
+function FarmMonitor:collectStoreCatalog()
+    local out = FarmMonitor.arr()
+    for _, item in ipairs(g_storeManager ~= nil and g_storeManager:getItems() or {}) do
+        if not item.isMod and item.showInStore ~= false and storeCatalogWanted(item.categoryName) then
+            local crops = FarmMonitor:getStoreItemCrops(item)
+            local specs = item.specs or {}
+            local combos = FarmMonitor.arr()
+            for _, c in pairs(type(specs.combinations) == "table" and specs.combinations or {}) do
+                if type(c) == "table" and type(c.xmlFilename) == "string" then table.insert(combos, c.xmlFilename) end
+            end
+            table.sort(combos)
+            local width = type(specs.workingWidth) == "table" and specs.workingWidth.width or nil
+            table.insert(out, FarmMonitor.obj(
+                "name",              item.name,
+                "category",          item.categoryName,
+                "price",             item.price,
+                "dlc",               (item.dlcTitle ~= nil and item.dlcTitle ~= "") and item.dlcTitle or nil,
+                "xml",               item.xmlFilename,
+                "sowCategories",     crops.sowCategories,
+                "harvestCategories", crops.harvestCategories,
+                "harvestFruitNames", crops.harvestFruitNames,
+                "combinations",      combos,
+                "workingWidth",      type(width) == "number" and width or nil,
+                "speedLimit",        type(specs.speedLimit) == "number" and specs.speedLimit or nil
+            ))
+        end
+    end
+    return out
+end
+
+function FarmMonitor:exportStoreCatalog()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.storeCatalogExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.storeCatalog, FarmMonitor.obj(
+            "savegameId", FarmMonitor.savegameId,
+            "items",      FarmMonitor:collectStoreCatalog()
+        ))
+    end)
+    if not ok then print("[FarmMonitor] store catalogue export failed: " .. tostring(err)) end
 end
 
 function FarmMonitor:getToolFruits(vehicle)
