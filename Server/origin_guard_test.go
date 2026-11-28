@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -111,5 +112,27 @@ func TestSavegameAndSoilPresenceRefuseForeignOrigin(t *testing.T) {
 	}
 	if rec := serve(sp.handler(), "POST", "/api/soil/presence", body, nil); rec.Code == http.StatusForbidden {
 		t.Error("soil presence POST without Origin refused")
+	}
+}
+
+// Every refusal leaves one line in the server log (method, path, Origin,
+// Host), so a dashboard opened through another address does not fail in
+// silence; an accepted request logs nothing.
+func TestGuardWritesLogsRefusals(t *testing.T) {
+	var buf strings.Builder
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+	h := guardWrites(func(w http.ResponseWriter, r *http.Request) {})
+	serve(h, "POST", "/api/soil/presence", "{}", map[string]string{"Origin": "http://127.0.0.1:8091"})
+	line := buf.String()
+	for _, want := range []string{"refused", "POST", "/api/soil/presence", "Origin=http://127.0.0.1:8091", "Host="} {
+		if !strings.Contains(line, want) {
+			t.Errorf("log %q lacks %q", line, want)
+		}
+	}
+	buf.Reset()
+	serve(h, "POST", "/api/soil/presence", "{}", nil)
+	if buf.Len() != 0 {
+		t.Errorf("an accepted request logged %q", buf.String())
 	}
 }

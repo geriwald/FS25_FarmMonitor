@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 	"net/url"
 )
@@ -23,6 +24,9 @@ func sameOrigin(r *http.Request) bool {
 func guardWrites(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && !sameOrigin(r) {
+			// One line per refusal, so a dashboard opened through another
+			// address (IP, proxy) does not fail in silence.
+			log.Printf("[guard] refused %s %s: Origin=%s Host=%s", r.Method, r.URL.Path, r.Header.Get("Origin"), r.Host)
 			http.Error(w, "cross-origin request refused", http.StatusForbidden)
 			return
 		}
