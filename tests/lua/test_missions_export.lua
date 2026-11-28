@@ -92,6 +92,29 @@ eq(r.farmlandId, nil, "no field for a rock contract")
 eq(r.leaseCost, 0, "a failing getter gives 0, not a crash")
 eq(r.reward, 2200, "rock contract reward")
 
+-- Leased machines: working width and speed from the store specs ---------------
+g_storeManager = { getItemByXMLFilename = function(_, f)
+    if f:find("juwel") then return { name = "Juwel 8", specs = { workingWidth = 2.5, speedLimit = 12 } } end
+    if f:find("lazy") then return { name = "Lazy plough" } end
+    if f:find("tractor") then return { name = "Tractor", specs = { power = 300, maxSpeed = 50 } } end
+    return nil
+end }
+StoreItemUtil = { loadSpecsFromXML = function(item) item.specs = { workingWidth = { width = 4 }, speedLimit = 10 } end }
+local savedManager = g_missionManager
+local plow = { uniqueId = "p", status = 1, field = field8, workAreaTypes = {},
+    vehiclesToLoad = { { filename = "a/tractor.xml" }, { filename = "b/juwel8.xml" }, { filename = "c/lazy.xml" } },
+    getMissionTypeName = function() return "plowMission" end, getReward = function() return 3000 end, getVehicleCosts = function() return 600 end }
+g_missionManager = { getMissions = function() return { plow } end }
+doc = FarmMonitor:collectMissions()
+local lv = doc.missions[1].leaseVehicles
+eq(lv[1].workWidth, nil, "a tractor has no working width")
+eq(lv[2].name, "Juwel 8", "leased plough name")
+eq(lv[2].workWidth, 2.5, "leased plough width from the store specs")
+eq(lv[2].workSpeed, 12, "leased plough speed from the store specs")
+eq(lv[3].workWidth, 4, "specs loaded on demand, width given as a table")
+eq(lv[3].workSpeed, 10, "specs loaded on demand, speed")
+g_missionManager = savedManager
+
 -- leaseOrigin: where the game spawns leased machines (storeSpawnPlaces) --------
 eq(doc.leaseOrigin, nil, "no lease origin without store spawn places")
 g_currentMission.storeSpawnPlaces = { { startX = -12.5, startY = 80, startZ = -60.25 }, { startX = 1, startZ = 2 } }

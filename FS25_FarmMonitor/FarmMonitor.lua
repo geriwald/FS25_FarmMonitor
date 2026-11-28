@@ -692,6 +692,23 @@ function FarmMonitor:getToolWorkInfo(vehicle)
     return info
 end
 
+-- Working width and speed of a store item, from its specs. The specs are
+-- loaded on demand by the shop, so they are loaded here when missing.
+-- A width may be given as a number or as a table with a width field.
+function FarmMonitor:storeWorkSpecs(item)
+    if item == nil then return nil, nil end
+    if item.specs == nil and StoreItemUtil ~= nil and type(StoreItemUtil.loadSpecsFromXML) == "function" then
+        pcall(StoreItemUtil.loadSpecsFromXML, item)
+    end
+    local specs = item.specs
+    if type(specs) ~= "table" then return nil, nil end
+    local width = specs.workingWidth
+    if type(width) == "table" then width = width.width or width[1] end
+    if type(width) ~= "number" then width = nil end
+    local speed = type(specs.speedLimit) == "number" and specs.speedLimit or nil
+    return width, speed
+end
+
 -- Every contract still open to the player, with the game's own reward and
 -- lease cost (getReward / getVehicleCosts), its field and accepted work area
 -- types, and the machines it offers to lease.
@@ -727,7 +744,8 @@ function FarmMonitor:collectMissions()
                 if v.filename ~= nil then
                     local item = safeCall(g_storeManager, "getItemByXMLFilename", v.filename)
                     local name = item ~= nil and item.name or v.filename:match("([^/\\]+)%.xml$") or v.filename
-                    table.insert(lease, FarmMonitor.obj("name", name))
+                    local width, speed = FarmMonitor:storeWorkSpecs(item)
+                    table.insert(lease, FarmMonitor.obj("name", name, "workWidth", width, "workSpeed", speed))
                 end
             end
             local endDate = m.endDate or {}
