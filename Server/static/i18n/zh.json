@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "图标大小",
     "pfSection": "Precision Farming",
     "pfAsOf": "截至上次存档，{{time}}",
     "pfPH": "pH",

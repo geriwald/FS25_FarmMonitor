@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Velikost ikon",
     "pfSection": "Precision Farming",
     "pfAsOf": "stav k poslednímu uložení, {{time}}",
     "pfPH": "pH",

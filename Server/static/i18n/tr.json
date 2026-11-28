@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Simge boyutu",
     "pfSection": "Precision Farming",
     "pfAsOf": "son kayda göre, {{time}}",
     "pfPH": "pH",

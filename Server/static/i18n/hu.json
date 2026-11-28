@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Ikonméret",
     "pfSection": "Precision Farming",
     "pfAsOf": "az utolsó mentés szerint, {{time}}",
     "pfPH": "pH",

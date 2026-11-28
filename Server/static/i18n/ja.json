@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "アイコンのサイズ",
     "pfSection": "Precision Farming",
     "pfAsOf": "最終セーブ時点、{{time}}",
     "pfPH": "pH",

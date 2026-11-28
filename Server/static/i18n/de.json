@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Symbolgröße",
     "pfSection": "Precision Farming",
     "pfAsOf": "Stand letzte Speicherung, {{time}}",
     "pfPH": "pH-Wert",

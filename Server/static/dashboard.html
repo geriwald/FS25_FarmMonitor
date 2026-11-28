@@ -2768,6 +2768,9 @@
   #layer-ai-roads path.ai-road { stroke-width: calc(2.5px / var(--map-zoom, 1)); pointer-events: stroke; }
   #layer-ai-roads path.ai-traffic { stroke-width: calc(1px / var(--map-zoom, 1)); opacity: .8; }
   #layer-ai-roads.hide-traffic .ai-traffic { display: none; }
+  .layers-iconsize { display: flex; align-items: center; gap: 4px; margin: 4px 0 2px; font-size: 10px; color: rgba(255,255,255,.7); }
+  .layers-iconsize span { flex: 1; }
+  .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
   .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
   .legend-sheet { position: absolute; top: 16px; right: 72px; z-index: 11; width: min(720px, calc(100% - 104px)); max-height: calc(100% - 32px); overflow-y: auto;
     background: rgba(20,28,20,.94); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 10px 14px; font-size: 11px; }
@@ -6315,7 +6318,7 @@ function applyMapTransform() {
   const cropPxPerMetre = MAP_PX / ((appData?.mapMeta?.terrainSize || 2048) * 2);
   document.querySelectorAll('.crop-marker').forEach(el => {
     el.style.transform = `translate3d(${el.dataset.x}px,${el.dataset.y}px,0) scale(${iconS})`;
-    el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, CROP_MARKER_PX) ? '' : 'none';
+    el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, cropMarkerPx()) ? '' : 'none';
   });
 }
 
@@ -7457,6 +7460,9 @@ function setMapIconLevel(level) {
   const T = appData?.mapMeta?.terrainSize || 2048;
   if (appData?.vehicles) updateVehicles(appData.vehicles, T);        // the level is in the pin signature
   if (appData?.hotspots) renderHotspotPins(appData.hotspots, T);
+  cropState.sig = null;   // renderCrops returns early on an unchanged signature
+  if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
+  applyMapTransform();    // crop visibility threshold depends on the marker size
 }
 
 // A function badge of `px` screen pixels centred on (x, y) of its group.
@@ -10022,7 +10028,11 @@ function buildMapLayersPanel() {
     const title = (layers.length > 1 || extras[g.id]) ? `<div class="legend-section-title">${t('map.group.' + g.id)}</div>` : '';
     return title + (extras[g.id] ? extras[g.id]() : '') + layers.map(_mapLayerRowHtml).join('');
   }).filter(Boolean);
-  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}<button class="layers-legend-btn" onclick="openLegendSheet()">${t('map.legendSheet')}</button></div>` + groups.join('<div class="legend-divider"></div>');
+  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}<button class="layers-legend-btn" onclick="openLegendSheet()">${t('map.legendSheet')}</button></div>`
+    + `<div class="layers-iconsize"><span>${t('map.iconSize')}</span>${['S', 'M', 'L'].map(l =>
+        `<button class="layers-legend-btn${mapIconLevel() === l ? ' active' : ''}" onclick="setMapIconLevel('${l}');`
+        + `this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === this))">${l}</button>`).join('')}</div>`
+    + groups.join('<div class="legend-divider"></div>');
   buildLegendSheet();
   _updatePFAsOf();
 }
@@ -10148,7 +10158,8 @@ mapLayers.register({
 // One marker per field with a crop: the game's map colour of the crop, the
 // rounded diamond Géraud chose (round badges are the self-propelled
 // vehicles') and our pictogram in a contrasting ink. The fields' fill keeps the growth state.
-const CROP_MARKER_PX = 24;
+// Crop diamonds follow the shared map icon size (S / M / L).
+function cropMarkerPx() { return IconScale.size('crop', mapIconLevel()); }
 const CROP_STATE_KEYS = { growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
 const cropState = { colors: null, loading: false, sig: null };
 
@@ -10180,8 +10191,8 @@ function renderCrops(g, ctx) {
     el.dataset.x = p.x.toFixed(2);
     el.dataset.y = p.y.toFixed(2);
     el.dataset.area = String(m.areaHa || 0);
-    const h = CROP_MARKER_PX / 2;
-    el.innerHTML = `<svg x="${-h}" y="${-h}" width="${CROP_MARKER_PX}" height="${CROP_MARKER_PX}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
+    const h = cropMarkerPx() / 2;
+    el.innerHTML = `<svg x="${-h}" y="${-h}" width="${cropMarkerPx()}" height="${cropMarkerPx()}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
       + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop))) + '</svg>';
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
@@ -10202,11 +10213,11 @@ function _alignCropLabels() {
       const lg = document.querySelector(`#layer-groundfields .field-label[data-farmland="${el.dataset.farmland}"]`);
       const inner = el.querySelector('svg');
       const text = lg && lg.querySelector('text');
-      if (!text) { inner.setAttribute('x', String(-CROP_MARKER_PX / 2)); return; }
-      const row = CropLayer.labelRow(text.getComputedTextLength(), CROP_MARKER_PX, 4);
+      if (!text) { inner.setAttribute('x', String(-cropMarkerPx() / 2)); return; }
+      const row = CropLayer.labelRow(text.getComputedTextLength(), cropMarkerPx(), 4);
       el.dataset.x = lg.dataset.x;
       el.dataset.y = lg.dataset.y;
-      inner.setAttribute('x', String(row.markerDx - CROP_MARKER_PX / 2));
+      inner.setAttribute('x', String(row.markerDx - cropMarkerPx() / 2));
       text.setAttribute('x', String(row.textDx));
     });
   }

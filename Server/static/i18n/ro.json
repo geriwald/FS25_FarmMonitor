@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Mărimea pictogramelor",
     "pfSection": "Precision Farming",
     "pfAsOf": "conform ultimei salvări, {{time}}",
     "pfPH": "pH",

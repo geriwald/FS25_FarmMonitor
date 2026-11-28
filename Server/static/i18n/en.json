@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Icon size",
     "pfSection": "Precision Farming",
     "pfAsOf": "as of last save, {{time}}",
     "pfPH": "pH",

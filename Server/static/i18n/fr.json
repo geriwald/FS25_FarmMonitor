@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Taille des icônes",
     "pfSection": "Precision Farming",
     "pfAsOf": "à la dernière sauvegarde, {{time}}",
     "pfPH": "pH",

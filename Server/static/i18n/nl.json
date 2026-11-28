@@ -341,6 +341,7 @@
     }
   },
   "map": {
+    "iconSize": "Pictogramgrootte",
     "pfSection": "Precision Farming",
     "pfAsOf": "per laatste opslag, {{time}}",
     "pfPH": "pH",
