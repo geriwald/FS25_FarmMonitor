@@ -15,7 +15,6 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -269,24 +268,16 @@ func replyJSON(w http.ResponseWriter, code int, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 
-// localOnly refuses anything but a loopback client from the dashboard's own
-// origin, whatever -host the server listens on.
+// localOnly refuses anything but a loopback client, whatever -host the
+// server listens on. Requests from other web pages are refused by
+// guardWrites (origin_guard.go), shared with every endpoint that acts.
 func localOnly(r *http.Request) bool {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr
 	}
 	ip := net.ParseIP(host)
-	if ip == nil || !ip.IsLoopback() {
-		return false
-	}
-	if origin := r.Header.Get("Origin"); origin != "" {
-		u, err := url.Parse(origin)
-		if err != nil || u.Host != r.Host {
-			return false
-		}
-	}
-	return true
+	return ip != nil && ip.IsLoopback()
 }
 
 func (a *assistant) statusHandler() http.HandlerFunc {
@@ -305,7 +296,7 @@ func (a *assistant) statusHandler() http.HandlerFunc {
 }
 
 func (a *assistant) chatHandler() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			replyJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST only"})
 			return
@@ -352,7 +343,7 @@ func (a *assistant) chatHandler() http.HandlerFunc {
 			return
 		}
 		replyJSON(w, http.StatusOK, map[string]any{"text": text, "sources": a.sources()})
-	}
+	})
 }
 
 func validateMessages(msgs []chatMessage) error {
