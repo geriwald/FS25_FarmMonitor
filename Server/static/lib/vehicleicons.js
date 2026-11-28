@@ -167,16 +167,6 @@
     return m ? vehicleBadge(m, size) : '';
   }
 
-  // Badge of a group of shop categories (fleet filter buttons), or '' when the
-  // categories do not share one badge: a mixed group gets no misleading icon.
-  function groupBadge(categories, size = 16) {
-    const fns = [...categories].map(c => classify(c, true));
-    if (!fns.length) return '';
-    const key = f => `${f.family}/${f.domain}/${f.glyph}`;
-    if (fns.some(f => key(f) !== key(fns[0]))) return '';
-    return vehicleBadge({ category: [...categories][0], motorized: true }, size);
-  }
-
   // Pictogram colour on a background: white or dark, whichever contrasts more
   // (WCAG relative luminance), so a pale background gets a dark pictogram.
   const INK_DARK = '#1c1917';
@@ -244,7 +234,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, inkOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, inkOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
