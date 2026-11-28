@@ -400,7 +400,8 @@
       "land": "Pozemky",
       "buildings": "Budovy",
       "transport": "Cesty a místa",
-      "vehicles": "Vozidla"
+      "vehicles": "Vozidla",
+      "ownership": "Vlastnictví"
     },
     "vehicles": {
       "familyAuto": "Samojízdný",
@@ -416,6 +417,21 @@
         "forest": "Lesnictví",
         "misc": "Ostatní"
       }
+    },
+    "legendSheet": "Legenda",
+    "legendShowAll": "Zobrazit všechny vrstvy",
+    "legendNothing": "Žádná viditelná vrstva nemá legendu.",
+    "poi": {
+      "sellingStation": "Prodejní místo",
+      "productionPoint": "Výroba",
+      "cow": "Krávy",
+      "pig": "Prasata",
+      "sheep": "Ovce",
+      "chicken": "Slepice",
+      "horse": "Koně",
+      "goose": "Husy",
+      "rabbit": "Králíci",
+      "bee": "Úly"
     }
   },
   "goods": {

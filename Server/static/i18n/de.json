@@ -400,7 +400,8 @@
       "land": "Land",
       "buildings": "Gebäude",
       "transport": "Wege und Orte",
-      "vehicles": "Fahrzeuge"
+      "vehicles": "Fahrzeuge",
+      "ownership": "Besitz"
     },
     "vehicles": {
       "familyAuto": "Selbstfahrer",
@@ -416,6 +417,21 @@
         "forest": "Forst",
         "misc": "Sonstiges"
       }
+    },
+    "legendSheet": "Legende",
+    "legendShowAll": "Alle Ebenen zeigen",
+    "legendNothing": "Keine sichtbare Ebene hat eine Legende.",
+    "poi": {
+      "sellingStation": "Verkaufsstelle",
+      "productionPoint": "Produktion",
+      "cow": "Kühe",
+      "pig": "Schweine",
+      "sheep": "Schafe",
+      "chicken": "Hühner",
+      "horse": "Pferde",
+      "goose": "Gänse",
+      "rabbit": "Kaninchen",
+      "bee": "Bienenstöcke"
     }
   },
   "goods": {

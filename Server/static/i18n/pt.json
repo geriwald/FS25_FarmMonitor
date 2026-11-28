@@ -400,7 +400,8 @@
       "land": "Terrenos",
       "buildings": "Edifícios",
       "transport": "Estradas e locais",
-      "vehicles": "Veículos"
+      "vehicles": "Veículos",
+      "ownership": "Propriedade"
     },
     "vehicles": {
       "familyAuto": "Automotriz",
@@ -416,6 +417,21 @@
         "forest": "Floresta",
         "misc": "Outros"
       }
+    },
+    "legendSheet": "Legenda",
+    "legendShowAll": "Mostrar todas as camadas",
+    "legendNothing": "Nenhuma camada visível tem legenda.",
+    "poi": {
+      "sellingStation": "Ponto de venda",
+      "productionPoint": "Produção",
+      "cow": "Vacas",
+      "pig": "Porcos",
+      "sheep": "Ovelhas",
+      "chicken": "Galinhas",
+      "horse": "Cavalos",
+      "goose": "Gansos",
+      "rabbit": "Coelhos",
+      "bee": "Colmeias"
     }
   },
   "goods": {

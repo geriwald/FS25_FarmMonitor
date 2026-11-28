@@ -400,7 +400,8 @@
       "land": "Land",
       "buildings": "Gebouwen",
       "transport": "Wegen en plaatsen",
-      "vehicles": "Voertuigen"
+      "vehicles": "Voertuigen",
+      "ownership": "Eigendom"
     },
     "vehicles": {
       "familyAuto": "Zelfrijdend",
@@ -416,6 +417,21 @@
         "forest": "Bosbouw",
         "misc": "Overig"
       }
+    },
+    "legendSheet": "Legenda",
+    "legendShowAll": "Alle lagen tonen",
+    "legendNothing": "Geen zichtbare laag heeft een legenda.",
+    "poi": {
+      "sellingStation": "Verkooppunt",
+      "productionPoint": "Productie",
+      "cow": "Koeien",
+      "pig": "Varkens",
+      "sheep": "Schapen",
+      "chicken": "Kippen",
+      "horse": "Paarden",
+      "goose": "Ganzen",
+      "rabbit": "Konijnen",
+      "bee": "Bijenkasten"
     }
   },
   "goods": {

@@ -400,7 +400,8 @@
       "land": "Araziler",
       "buildings": "Binalar",
       "transport": "Yollar ve yerler",
-      "vehicles": "Araçlar"
+      "vehicles": "Araçlar",
+      "ownership": "Mülkiyet"
     },
     "vehicles": {
       "familyAuto": "Kendinden yürür",
@@ -416,6 +417,21 @@
         "forest": "Ormancılık",
         "misc": "Diğer"
       }
+    },
+    "legendSheet": "Lejant",
+    "legendShowAll": "Tüm katmanları göster",
+    "legendNothing": "Görünür hiçbir katmanın lejantı yok.",
+    "poi": {
+      "sellingStation": "Satış noktası",
+      "productionPoint": "Üretim",
+      "cow": "İnekler",
+      "pig": "Domuzlar",
+      "sheep": "Koyunlar",
+      "chicken": "Tavuklar",
+      "horse": "Atlar",
+      "goose": "Kazlar",
+      "rabbit": "Tavşanlar",
+      "bee": "Kovanlar"
     }
   },
   "goods": {

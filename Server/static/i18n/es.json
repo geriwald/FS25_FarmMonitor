@@ -400,7 +400,8 @@
       "land": "Terrenos",
       "buildings": "Edificios",
       "transport": "Caminos y lugares",
-      "vehicles": "Vehículos"
+      "vehicles": "Vehículos",
+      "ownership": "Propiedad"
     },
     "vehicles": {
       "familyAuto": "Autopropulsado",
@@ -416,6 +417,21 @@
         "forest": "Forestal",
         "misc": "Otros"
       }
+    },
+    "legendSheet": "Leyenda",
+    "legendShowAll": "Mostrar todas las capas",
+    "legendNothing": "Ninguna capa visible tiene leyenda.",
+    "poi": {
+      "sellingStation": "Punto de venta",
+      "productionPoint": "Producción",
+      "cow": "Vacas",
+      "pig": "Cerdos",
+      "sheep": "Ovejas",
+      "chicken": "Gallinas",
+      "horse": "Caballos",
+      "goose": "Gansos",
+      "rabbit": "Conejos",
+      "bee": "Colmenas"
     }
   },
   "goods": {

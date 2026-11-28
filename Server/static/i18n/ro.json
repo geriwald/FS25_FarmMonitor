@@ -400,7 +400,8 @@
       "land": "Terenuri",
       "buildings": "Clădiri",
       "transport": "Drumuri și locuri",
-      "vehicles": "Vehicule"
+      "vehicles": "Vehicule",
+      "ownership": "Proprietate"
     },
     "vehicles": {
       "familyAuto": "Autopropulsat",
@@ -416,6 +417,21 @@
         "forest": "Silvicultură",
         "misc": "Altele"
       }
+    },
+    "legendSheet": "Legendă",
+    "legendShowAll": "Afișează toate straturile",
+    "legendNothing": "Niciun strat vizibil nu are legendă.",
+    "poi": {
+      "sellingStation": "Punct de vânzare",
+      "productionPoint": "Producție",
+      "cow": "Vaci",
+      "pig": "Porci",
+      "sheep": "Oi",
+      "chicken": "Găini",
+      "horse": "Cai",
+      "goose": "Gâște",
+      "rabbit": "Iepuri",
+      "bee": "Stupi"
     }
   },
   "goods": {

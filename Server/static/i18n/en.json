@@ -400,7 +400,8 @@
       "land": "Land",
       "buildings": "Buildings",
       "transport": "Roads and places",
-      "vehicles": "Vehicles"
+      "vehicles": "Vehicles",
+      "ownership": "Ownership"
     },
     "vehicles": {
       "familyAuto": "Self-propelled",
@@ -416,6 +417,21 @@
         "forest": "Forestry",
         "misc": "Other"
       }
+    },
+    "legendSheet": "Legend",
+    "legendShowAll": "Show all layers",
+    "legendNothing": "No visible layer has a legend.",
+    "poi": {
+      "sellingStation": "Selling point",
+      "productionPoint": "Production",
+      "cow": "Cows",
+      "pig": "Pigs",
+      "sheep": "Sheep",
+      "chicken": "Chickens",
+      "horse": "Horses",
+      "goose": "Geese",
+      "rabbit": "Rabbits",
+      "bee": "Beehives"
     }
   },
   "goods": {

@@ -400,7 +400,8 @@
       "land": "토지",
       "buildings": "건물",
       "transport": "도로와 장소",
-      "vehicles": "차량"
+      "vehicles": "차량",
+      "ownership": "소유"
     },
     "vehicles": {
       "familyAuto": "자주식",
@@ -416,6 +417,21 @@
         "forest": "임업",
         "misc": "기타"
       }
+    },
+    "legendSheet": "범례",
+    "legendShowAll": "모든 레이어 표시",
+    "legendNothing": "표시된 레이어에 범례가 없습니다.",
+    "poi": {
+      "sellingStation": "판매소",
+      "productionPoint": "생산",
+      "cow": "소",
+      "pig": "돼지",
+      "sheep": "양",
+      "chicken": "닭",
+      "horse": "말",
+      "goose": "거위",
+      "rabbit": "토끼",
+      "bee": "벌통"
     }
   },
   "goods": {

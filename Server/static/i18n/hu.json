@@ -400,7 +400,8 @@
       "land": "Földterületek",
       "buildings": "Épületek",
       "transport": "Utak és helyek",
-      "vehicles": "Járművek"
+      "vehicles": "Járművek",
+      "ownership": "Tulajdon"
     },
     "vehicles": {
       "familyAuto": "Önjáró",
@@ -416,6 +417,21 @@
         "forest": "Erdészet",
         "misc": "Egyéb"
       }
+    },
+    "legendSheet": "Jelmagyarázat",
+    "legendShowAll": "Minden réteg megjelenítése",
+    "legendNothing": "Egyik látható rétegnek sincs jelmagyarázata.",
+    "poi": {
+      "sellingStation": "Eladási pont",
+      "productionPoint": "Termelés",
+      "cow": "Tehenek",
+      "pig": "Sertések",
+      "sheep": "Juhok",
+      "chicken": "Tyúkok",
+      "horse": "Lovak",
+      "goose": "Libák",
+      "rabbit": "Nyulak",
+      "bee": "Kaptárak"
     }
   },
   "goods": {

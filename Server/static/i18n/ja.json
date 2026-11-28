@@ -400,7 +400,8 @@
       "land": "土地",
       "buildings": "建物",
       "transport": "道路と場所",
-      "vehicles": "車両"
+      "vehicles": "車両",
+      "ownership": "所有"
     },
     "vehicles": {
       "familyAuto": "自走式",
@@ -416,6 +417,21 @@
         "forest": "林業",
         "misc": "その他"
       }
+    },
+    "legendSheet": "凡例",
+    "legendShowAll": "すべてのレイヤーを表示",
+    "legendNothing": "表示中のレイヤーに凡例はありません。",
+    "poi": {
+      "sellingStation": "販売所",
+      "productionPoint": "生産",
+      "cow": "牛",
+      "pig": "豚",
+      "sheep": "羊",
+      "chicken": "鶏",
+      "horse": "馬",
+      "goose": "ガチョウ",
+      "rabbit": "ウサギ",
+      "bee": "巣箱"
     }
   },
   "goods": {

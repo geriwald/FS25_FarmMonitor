@@ -400,7 +400,8 @@
       "land": "土地",
       "buildings": "建筑",
       "transport": "道路与地点",
-      "vehicles": "车辆"
+      "vehicles": "车辆",
+      "ownership": "所有权"
     },
     "vehicles": {
       "familyAuto": "自走式",
@@ -416,6 +417,21 @@
         "forest": "林业",
         "misc": "其他"
       }
+    },
+    "legendSheet": "图例",
+    "legendShowAll": "显示所有图层",
+    "legendNothing": "没有可见图层带有图例。",
+    "poi": {
+      "sellingStation": "销售点",
+      "productionPoint": "生产",
+      "cow": "奶牛",
+      "pig": "猪",
+      "sheep": "羊",
+      "chicken": "鸡",
+      "horse": "马",
+      "goose": "鹅",
+      "rabbit": "兔",
+      "bee": "蜂箱"
     }
   },
   "goods": {

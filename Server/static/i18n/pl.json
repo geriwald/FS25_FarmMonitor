@@ -400,7 +400,8 @@
       "land": "Grunty",
       "buildings": "Budynki",
       "transport": "Drogi i miejsca",
-      "vehicles": "Pojazdy"
+      "vehicles": "Pojazdy",
+      "ownership": "Własność"
     },
     "vehicles": {
       "familyAuto": "Samobieżny",
@@ -416,6 +417,21 @@
         "forest": "Leśnictwo",
         "misc": "Inne"
       }
+    },
+    "legendSheet": "Legenda",
+    "legendShowAll": "Pokaż wszystkie warstwy",
+    "legendNothing": "Żadna widoczna warstwa nie ma legendy.",
+    "poi": {
+      "sellingStation": "Punkt sprzedaży",
+      "productionPoint": "Produkcja",
+      "cow": "Krowy",
+      "pig": "Świnie",
+      "sheep": "Owce",
+      "chicken": "Kury",
+      "horse": "Konie",
+      "goose": "Gęsi",
+      "rabbit": "Króliki",
+      "bee": "Ule"
     }
   },
   "goods": {
