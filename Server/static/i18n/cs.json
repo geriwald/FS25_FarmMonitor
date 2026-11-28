@@ -622,6 +622,7 @@
     "sellNowTitle": "Prodej teď"
   },
   "fleet": {
+    "paintColors": "Barvy vozidla",
     "title": "Vozidla",
     "subtitle": "Stav, palivo a náklad vašich strojů",
     "search": "Hledat podle názvu nebo značky …",

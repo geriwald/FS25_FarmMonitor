@@ -1836,12 +1836,11 @@
     position: relative; overflow: hidden;
     --vc1: transparent; --vc2: transparent;
   }
-  .fleet-cell::before {
-    content: '';
+  /* The vehicle's paint colours (designColor / baseColor), with their tooltip. */
+  .fleet-paint {
     position: absolute;
     right: 0; top: 0; bottom: 0; width: 8px;
     background: linear-gradient(to right, var(--vc1) 50%, var(--vc2) 50%);
-    pointer-events: none;
   }
   .fleet-cell-inner { display: flex; align-items: flex-start; gap: 12px; }
   .fleet-cell-body  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -9244,14 +9243,14 @@ function _renderImplCard(implId, implMeta, implState) {
   let implSwatch = '';
   if (ic1 && ic2) {
     const uid = 'vds-' + implId;
-    implSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20">
+    implSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20"><title>${t('fleet.paintColors')}</title>
       <defs><clipPath id="${uid}"><circle cx="10" cy="10" r="9"/></clipPath></defs>
       <circle cx="10" cy="10" r="9" fill="${ic1}"/>
       <polygon points="20,0 20,20 0,20" fill="${ic2}" clip-path="url(#${uid})"/>
       <circle cx="10" cy="10" r="9" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
     </svg>`;
   } else if (ic1) {
-    implSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20">
+    implSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20"><title>${t('fleet.paintColors')}</title>
       <circle cx="10" cy="10" r="9" fill="${ic1}"/>
       <circle cx="10" cy="10" r="9" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
     </svg>`;
@@ -9360,14 +9359,14 @@ function _renderVehicleDetail(id) {
   let colorSwatch = '';
   if (c1 && c2) {
     const uid = 'vds-' + rootId;
-    colorSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20">
+    colorSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20"><title>${t('fleet.paintColors')}</title>
       <defs><clipPath id="${uid}"><circle cx="10" cy="10" r="9"/></clipPath></defs>
       <circle cx="10" cy="10" r="9" fill="${c1}"/>
       <polygon points="20,0 20,20 0,20" fill="${c2}" clip-path="url(#${uid})"/>
       <circle cx="10" cy="10" r="9" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
     </svg>`;
   } else if (c1) {
-    colorSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20">
+    colorSwatch = `<svg class="vd-color-swatch" width="32" height="32" viewBox="0 0 20 20"><title>${t('fleet.paintColors')}</title>
       <circle cx="10" cy="10" r="9" fill="${c1}"/>
       <circle cx="10" cy="10" r="9" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
     </svg>`;
@@ -10122,7 +10121,7 @@ function renderVehicleFleet(appData) {
       : '';
     const bottomParts = bars + footerHtml + statusRow;
 
-    return `<div class="fleet-cell card" data-id="${id}" onclick="openVehicleDetail('${id}')" style="cursor:pointer${colorVars}">
+    return `<div class="fleet-cell card" data-id="${id}" onclick="openVehicleDetail('${id}')" style="cursor:pointer${colorVars}">${colorVars ? `<span class="fleet-paint" title="${t('fleet.paintColors')}"></span>` : ''}
       <div class="fleet-cell-inner">
         ${speedBlock}
         <div class="fleet-cell-body">

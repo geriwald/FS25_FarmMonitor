@@ -622,6 +622,7 @@
     "sellNowTitle": "Şimdi sat"
   },
   "fleet": {
+    "paintColors": "Araç renkleri",
     "title": "Araçlar",
     "subtitle": "Makinelerinizin durumu, yakıtı ve yükü",
     "search": "Ad veya markaya göre ara …",

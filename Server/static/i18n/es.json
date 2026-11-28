@@ -622,6 +622,7 @@
     "sellNowTitle": "Vende ahora"
   },
   "fleet": {
+    "paintColors": "Colores del vehículo",
     "title": "Vehículos",
     "subtitle": "Estado, combustible y carga de tus máquinas",
     "search": "Buscar por nombre o marca …",

@@ -622,6 +622,7 @@
     "sellNowTitle": "今すぐ売却"
   },
   "fleet": {
+    "paintColors": "車両の塗装色",
     "title": "車両",
     "subtitle": "機械の状態、燃料、積載量",
     "search": "名前またはブランドで検索 …",

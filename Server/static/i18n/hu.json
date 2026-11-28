@@ -622,6 +622,7 @@
     "sellNowTitle": "Add el most"
   },
   "fleet": {
+    "paintColors": "A jármű színei",
     "title": "Járművek",
     "subtitle": "Géped állapota, üzemanyaga és rakománya",
     "search": "Keresés név vagy márka alapján …",

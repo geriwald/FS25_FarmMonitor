@@ -622,6 +622,7 @@
     "sellNowTitle": "지금 판매"
   },
   "fleet": {
+    "paintColors": "차량 색상",
     "title": "차량",
     "subtitle": "기계의 상태, 연료 및 적재량",
     "search": "이름 또는 브랜드로 검색 …",

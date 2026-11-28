@@ -622,6 +622,7 @@
     "sellNowTitle": "Vinde acum"
   },
   "fleet": {
+    "paintColors": "Culorile vehiculului",
     "title": "Vehicule",
     "subtitle": "Stare, combustibil și încărcătură a mașinilor tale",
     "search": "Caută după nume sau marcă …",

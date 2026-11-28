@@ -622,6 +622,7 @@
     "sellNowTitle": "立即出售"
   },
   "fleet": {
+    "paintColors": "车辆颜色",
     "title": "车辆",
     "subtitle": "机械的状态、燃料和载货量",
     "search": "按名称或品牌搜索 …",

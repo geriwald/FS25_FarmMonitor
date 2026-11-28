@@ -622,6 +622,7 @@
     "sellNowTitle": "Nu verkopen"
   },
   "fleet": {
+    "paintColors": "Kleuren van het voertuig",
     "title": "Voertuigen",
     "subtitle": "Status, brandstof en lading van uw machines",
     "search": "Zoeken op naam of merk …",
