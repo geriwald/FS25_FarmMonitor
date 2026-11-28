@@ -29,6 +29,7 @@ FarmMonitor.feedingRobotDebugExported = false
 FarmMonitor.productionDebugExported = false
 FarmMonitor.contractDebugExported = false
 FarmMonitor.strategyDebugExported = false
+FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -286,6 +287,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.productionDebug = outputDir .. "productionDebug.json"
     FarmMonitor.paths.contractDebug = outputDir .. "contractDebug.json"
     FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
+    FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -439,6 +441,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.productionDebugExported = false
         FarmMonitor.contractDebugExported = false
         FarmMonitor.strategyDebugExported = false
+        FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -525,6 +528,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.strategyDebugExported then
         FarmMonitor:exportStrategyDebug()
+    end
+    if not FarmMonitor.aiRoadsDebugExported then
+        FarmMonitor:exportAIRoadsDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -4813,6 +4819,81 @@ function FarmMonitor:exportStrategyDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.strategyDebug, FarmMonitor:collectStrategyDebug())
     end)
     if not ok then print("[FarmMonitor] strategy debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic for the AI roads layer (aiRoadsDebug.json): the road
+-- splines the AI system registered (aiSystem.roadSplines, which also holds
+-- the traffic splines), each with its scene path, length and ends, so the
+-- roads export does not rely on a guessed node name
+-- (spec: docs/specs/2026-11-28-map-ai-roads-design.md).
+local AI_DEBUG_MAX_SPLINES = 2000
+
+local function aiDebugCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a, b, c = pcall(fn, ...)
+    if ok then return a, b, c end
+    return nil
+end
+
+local function aiDebugPath(node)
+    local names = {}
+    local n = node
+    for _ = 1, 12 do
+        if n == nil or n == 0 then break end
+        table.insert(names, 1, aiDebugCall(getName, n) or "?")
+        n = aiDebugCall(getParent, n)
+    end
+    return table.concat(names, "/")
+end
+
+local function aiDebugPoint(node, t)
+    local x, y, z = aiDebugCall(getSplinePosition, node, t)
+    if x == nil then return nil end
+    return { x, y, z }
+end
+
+function FarmMonitor:collectAIRoadsDebug()
+    local mission = g_currentMission
+    local ai = mission.aiSystem
+    local traffic = mission.trafficSystem
+    local out = {
+        hasAISystem       = ai ~= nil,
+        aiSystemKeys      = ai ~= nil and FarmMonitor:dumpValue(ai, 1) or nil,
+        trafficRootNode   = traffic ~= nil and traffic.rootNodeId or nil,
+        trafficRootPath   = traffic ~= nil and traffic.rootNodeId ~= nil and aiDebugPath(traffic.rootNodeId) or nil,
+        roadSplineCount   = 0,
+        countsByParent    = {},
+        splines           = FarmMonitor.arr(),
+    }
+    local list = ai ~= nil and ai.roadSplines or {}
+    out.roadSplineCount = #list
+    for i, node in ipairs(list) do
+        local path = aiDebugPath(node)
+        local parent = path:match("^(.*)/[^/]*$") or path
+        out.countsByParent[parent] = (out.countsByParent[parent] or 0) + 1
+        if i <= AI_DEBUG_MAX_SPLINES then
+            table.insert(out.splines, {
+                node        = node,
+                path        = path,
+                length      = aiDebugCall(getSplineLength, node),
+                numCV       = aiDebugCall(getSplineNumOfCV, node),
+                isAISpline  = aiDebugCall(getUserAttribute, node, "isAISpline"),
+                startPos    = aiDebugPoint(node, 0),
+                endPos      = aiDebugPoint(node, 1),
+            })
+        end
+    end
+    return out
+end
+
+function FarmMonitor:exportAIRoadsDebug()
+    local ai = g_currentMission.aiSystem
+    if ai == nil or ai.roadSplines == nil or #ai.roadSplines == 0 then return end
+    FarmMonitor.aiRoadsDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.aiRoadsDebug, FarmMonitor:collectAIRoadsDebug())
+    end)
+    if not ok then print("[FarmMonitor] AI roads debug failed: " .. tostring(err)) end
 end
 
 -- Fill type names from a robot table, which holds either a list of indices
