@@ -64,15 +64,21 @@ type bottleneck struct {
 }
 
 type chainReport struct {
-	ID             string      `json:"id"`
-	Name           string      `json:"name"`
-	Status         string      `json:"status"`
-	CyclesPerDay   float64     `json:"cyclesPerDay"`
-	RateSource     string      `json:"rateSource,omitempty"` // perMinute | declaredMonthly
-	MarginPerMonth float64     `json:"marginPerMonth"`
-	CostsKnown     bool        `json:"costsKnown"`
-	IfSupplied     bool        `json:"ifSupplied"`
-	Bottleneck     *bottleneck `json:"bottleneck"`
+	ID           string  `json:"id"`
+	Name         string  `json:"name"`
+	Status       string  `json:"status"`
+	CyclesPerDay float64 `json:"cyclesPerDay"`
+	RateSource   string  `json:"rateSource,omitempty"` // perMinute | declaredMonthly
+	// ValueAddedPerInputLiter says whether the chain is worth running: output
+	// value less input value and running cost, per litre of input.
+	ValueAddedPerInputLiter *float64 `json:"valueAddedPerInputLiter"`
+	// MarginPerMonthFullRate assumes the chain never lacks inputs.
+	MarginPerMonthFullRate float64     `json:"marginPerMonthFullRate"`
+	CostsKnown             bool        `json:"costsKnown"`
+	IfSupplied             bool        `json:"ifSupplied"`
+	UnpricedInputs         []string    `json:"unpricedInputs,omitempty"`
+	UnpricedOutputs        []string    `json:"unpricedOutputs,omitempty"`
+	Bottleneck             *bottleneck `json:"bottleneck"`
 }
 
 type inputReport struct {
@@ -101,10 +107,14 @@ type pointReport struct {
 }
 
 type industryReport struct {
-	SavegameID           string        `json:"savegameId"`
-	DaysPerPeriod        int           `json:"daysPerPeriod"`
-	DaysPerPeriodAssumed bool          `json:"daysPerPeriodAssumed"`
-	ProductionPoints     []pointReport `json:"productionPoints"`
+	SavegameID string `json:"savegameId"`
+	// CostMultiplierVerified stays false until it is known whether
+	// EconomyManager.COST_MULTIPLIER (by economic difficulty) scales
+	// production costs.
+	CostMultiplierVerified bool          `json:"costMultiplierVerified"`
+	DaysPerPeriod          int           `json:"daysPerPeriod"`
+	DaysPerPeriodAssumed   bool          `json:"daysPerPeriodAssumed"`
+	ProductionPoints       []pointReport `json:"productionPoints"`
 }
 
 // outputValue is what the player gets for one litre of an output: the direct
@@ -187,16 +197,34 @@ func buildPointReport(in industryInputs, pp productionPoint) pointReport {
 			rep.Chains = append(rep.Chains, cr)
 			continue
 		}
-		cyclesPerMonth := cpd * dpp
+		// Value of one cycle, then per month at the chain's full rate.
+		var perCycle, inputLiters float64
 		for _, a := range c.Outputs {
-			cr.MarginPerMonth += a.AmountPerCycle * cyclesPerMonth * outValue[a.FillType]
+			perCycle += a.AmountPerCycle * outValue[a.FillType]
+			if outValue[a.FillType] == 0 && a.AmountPerCycle > 0 {
+				cr.UnpricedOutputs = append(cr.UnpricedOutputs, a.FillType)
+			}
 		}
 		for _, a := range c.Inputs {
-			cr.MarginPerMonth -= a.AmountPerCycle * cyclesPerMonth * inputValue[a.FillType]
+			perCycle -= a.AmountPerCycle * inputValue[a.FillType]
+			inputLiters += a.AmountPerCycle
+			if inputValue[a.FillType] == 0 && a.AmountPerCycle > 0 {
+				cr.UnpricedInputs = append(cr.UnpricedInputs, a.FillType)
+			}
 		}
+		cr.MarginPerMonthFullRate = perCycle * cpd * dpp
 		if c.CostsPerActiveMinute != nil {
-			cr.MarginPerMonth -= *c.CostsPerActiveMinute * 1440 * dpp
+			cr.MarginPerMonthFullRate -= *c.CostsPerActiveMinute * 1440 * dpp
 			cr.CostsKnown = true
+			// Per cycle at the chain's effective rate, which shared
+			// throughput lowers while the cost per minute stays the same.
+			if cpd > 0 {
+				perCycle -= *c.CostsPerActiveMinute * 1440 / cpd
+			}
+		}
+		if inputLiters > 0 {
+			v := perCycle / inputLiters
+			cr.ValueAddedPerInputLiter = &v
 		}
 		cr.IfSupplied = c.Status != "running"
 		cr.Bottleneck = chainBottleneck(c, inputDays, headroom, fullness)

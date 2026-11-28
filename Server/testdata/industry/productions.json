@@ -36,7 +36,7 @@
                         {
                             "fillType": "GROUNDWATER",
                             "title": "Eau souterraine",
-                            "amountPerCycle": 0.0416667
+                            "amountPerCycle": 0
                         }
                     ],
                     "outputs": [
@@ -46,8 +46,8 @@
                             "amountPerCycle": 1000
                         }
                     ],
-                    "cyclesPerMinute": 0.16666666666666666,
-                    "costsPerActiveMinute": 0.5
+                    "cyclesPerMinute": 0.16666666666667,
+                    "costsPerActiveMinute": 0.041666666666667
                 }
             ],
             "sharedThroughputCapacity": true
@@ -109,8 +109,8 @@
                             "amountPerCycle": 150
                         }
                     ],
-                    "cyclesPerMinute": 3.3333333333333335,
-                    "costsPerActiveMinute": 2.0,
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667,
                     "stopReason": "missingInputs"
                 },
                 {
@@ -132,8 +132,8 @@
                             "amountPerCycle": 150
                         }
                     ],
-                    "cyclesPerMinute": 3.3333333333333335,
-                    "costsPerActiveMinute": 2.0,
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667,
                     "stopReason": "missingInputs"
                 },
                 {
@@ -155,13 +155,13 @@
                             "amountPerCycle": 150
                         }
                     ],
-                    "cyclesPerMinute": 3.3333333333333335,
-                    "costsPerActiveMinute": 2.0
+                    "cyclesPerMinute": 3.3333333333333,
+                    "costsPerActiveMinute": 0.016666666666667
                 }
             ],
-            "sharedThroughputCapacity": true
+            "sharedThroughputCapacity": false
         }
     ],
-    "_note": "Real export from the Alps savegame (2026-11-28). SYNTHETIC fields, added by hand until the mod exports them: timeAdjustment, sharedThroughputCapacity, and per chain cyclesPerMinute (cyclesPerMonth / 1440), costsPerActiveMinute and stopReason; the groundwater amount per cycle (exported as 0 by the rounding bug) is set to 0.0416667.",
+    "_note": "Real export from the Alps savegame (2026-11-28). Fields the mod does not export yet were copied from the runtime diagnostic productionDebug.json of the same session (2026-11-28 20:24): timeAdjustment, sharedThroughputCapacity, cyclesPerMinute, costsPerActiveMinute. stopReason is SYNTHETIC: the snapshot predates that field; the chains were stopped for lack of grass (1 L in stock).",
     "timeAdjustment": 1
 }

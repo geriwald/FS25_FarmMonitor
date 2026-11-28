@@ -9,9 +9,9 @@ import (
 )
 
 // testdata/industry holds a real productions.json and goods.json from the
-// Alps savegame (2026-11-28). The rate fields the mod does not export yet
-// (cyclesPerMinute, costsPerActiveMinute, sharedThroughputCapacity,
-// timeAdjustment, stopReason) are SYNTHETIC, see its "_note".
+// Alps savegame (2026-11-28). The rate fields the mod does not export yet were
+// copied from the runtime diagnostic of the same session; stopReason is
+// synthetic. See the fixture's "_note".
 const industryDir = "testdata/industry"
 
 func industryFixture(t *testing.T) industryReport {
@@ -65,17 +65,22 @@ func TestIndustryGroundwaterPump(t *testing.T) {
 	if pump.SharedThroughput {
 		t.Error("one active chain flagged as shared throughput")
 	}
-	// Water has no selling price: the chain only costs its running cost.
-	near(t, "margin", water.MarginPerMonth, -0.5*1440, 1e-9)
+	// Water has no selling price: the margin is only the running cost, and the
+	// report says the water is not valued.
+	near(t, "margin", water.MarginPerMonthFullRate, -0.041666666666667*1440, 1e-9)
 	if water.IfSupplied {
 		t.Error("running chain marked as if supplied")
 	}
-	// Groundwater: 1,000,000 L at 10 L per day.
-	gw := findInput(t, pump, "GROUNDWATER")
-	if gw.Days == nil {
-		t.Fatal("groundwater days missing")
+	if len(water.UnpricedOutputs) != 1 || water.UnpricedOutputs[0] != "WATER" || len(water.UnpricedInputs) != 0 {
+		t.Errorf("unpriced in %v out %v, want out [WATER]", water.UnpricedInputs, water.UnpricedOutputs)
 	}
-	near(t, "groundwater days", *gw.Days, 1e6/(240*0.0416667), 1e-6)
+	// The pump takes no groundwater per cycle, so the input never runs out.
+	if water.ValueAddedPerInputLiter != nil {
+		t.Errorf("value added per input litre = %v with no input litres", *water.ValueAddedPerInputLiter)
+	}
+	if gw := findInput(t, pump, "GROUNDWATER"); gw.Days != nil {
+		t.Errorf("groundwater days = %v, want none", *gw.Days)
+	}
 	// Water is delivered, so it has no storage headroom to report.
 	for _, o := range pump.Outputs {
 		if o.HeadroomDays != nil {
@@ -86,18 +91,27 @@ func TestIndustryGroundwaterPump(t *testing.T) {
 
 func TestIndustryHaySilageSharedThroughputAndBottleneck(t *testing.T) {
 	plant := findPoint(t, industryFixture(t), "Hay Silage Production")
-	if !plant.SharedThroughput || plant.ActiveChains != 2 {
-		t.Fatalf("shared=%v active=%d, want shared with 2 active chains", plant.SharedThroughput, plant.ActiveChains)
+	// This placeable sets sharedThroughputCapacity="false": two active chains
+	// each run at full rate.
+	if plant.SharedThroughput || plant.ActiveChains != 2 {
+		t.Fatalf("shared=%v active=%d, want not shared with 2 active chains", plant.SharedThroughput, plant.ActiveChains)
 	}
 	hay := findChain(t, plant, "De l'herbe à Foins")
 	silage := findChain(t, plant, "De l'herbe à Ensilage")
-	// 4,800 cycles a month each, halved by the two active chains.
-	near(t, "hay cycles per day", hay.CyclesPerDay, 2400, 1e-9)
-	near(t, "silage cycles per day", silage.CyclesPerDay, 2400, 1e-9)
-	// If supplied: 360,000 L a month at the best price, grass has no price,
-	// minus 2 per game minute of running cost.
-	near(t, "hay margin", hay.MarginPerMonth, 2400*150*0.1696-2*1440, 1e-6)
-	near(t, "silage margin", silage.MarginPerMonth, 2400*150*0.3707-2*1440, 1e-6)
+	near(t, "hay cycles per day", hay.CyclesPerDay, 4800, 1e-6)
+	near(t, "silage cycles per day", silage.CyclesPerDay, 4800, 1e-6)
+	// If supplied: 720,000 L a month at the best price, minus the running
+	// cost. Grass has no price, which the report says.
+	cost := 0.016666666666667 * 1440
+	near(t, "hay margin", hay.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.1696-cost, 1e-6)
+	near(t, "silage margin", silage.MarginPerMonthFullRate, 3.3333333333333*1440*150*0.3707-cost, 1e-6)
+	// The headline figure: value added per litre of grass, here the output
+	// price less a negligible running cost per cycle (0.005 € per 150 L).
+	near(t, "hay value added per litre", *hay.ValueAddedPerInputLiter, 0.1696-0.016666666666667/3.3333333333333/150, 1e-12)
+	near(t, "silage value added per litre", *silage.ValueAddedPerInputLiter, 0.3707-0.016666666666667/3.3333333333333/150, 1e-12)
+	if len(hay.UnpricedInputs) != 1 || hay.UnpricedInputs[0] != "GRASS_WINDROW" {
+		t.Errorf("hay unpriced inputs = %v, want [GRASS_WINDROW]", hay.UnpricedInputs)
+	}
 	if !hay.IfSupplied || !silage.IfSupplied {
 		t.Error("stopped chains not marked as if supplied")
 	}
@@ -106,8 +120,8 @@ func TestIndustryHaySilageSharedThroughputAndBottleneck(t *testing.T) {
 			t.Errorf("%s bottleneck = %+v, want missingInputs on grass", c.Name, c.Bottleneck)
 		}
 	}
-	// 1 L of grass against 2 × 2,400 × 150 L a day.
-	near(t, "grass days", *findInput(t, plant, "GRASS_WINDROW").Days, 1.0/(2*2400*150), 1e-12)
+	// 1 L of grass against 2 × 4,800 × 150 L a day.
+	near(t, "grass days", *findInput(t, plant, "GRASS_WINDROW").Days, 1.0/(2*3.3333333333333*1440*150), 1e-12)
 	// The inactive chain neither runs nor counts.
 	off := findChain(t, plant, "Paille hachée Ensilage")
 	if off.CyclesPerDay != 0 || off.Bottleneck != nil {
@@ -145,7 +159,7 @@ func TestIndustryOutputsAndCosts(t *testing.T) {
 	near(t, "cycles per day", c.CyclesPerDay, 1, 1e-9)
 	// Butter kept: 60 L × 10 €. Cheese sold directly: 40 L × 20 € × 0.8.
 	// Milk at its opportunity cost: 200 L × 2 €. Costs: 1 × 1,440 × 2.
-	near(t, "margin", c.MarginPerMonth, 60*10+40*20*0.8-200*2-2880, 1e-9)
+	near(t, "margin", c.MarginPerMonthFullRate, 60*10+40*20*0.8-200*2-2880, 1e-9)
 	var butter, cheese industryOutput
 	for _, o := range p.Outputs {
 		switch o.FillType {
@@ -168,6 +182,14 @@ func TestIndustryOutputsAndCosts(t *testing.T) {
 		t.Fatalf("bottleneck = %+v, want milk input", c.Bottleneck)
 	}
 	near(t, "bottleneck days", *c.Bottleneck.Days, 10, 1e-9)
+}
+
+func TestIndustryFlagsUnverifiedCostMultiplier(t *testing.T) {
+	// EconomyManager.COST_MULTIPLIER varies with the economic difficulty, and
+	// whether it applies to production costs is not verified yet.
+	if r := industryFixture(t); r.CostMultiplierVerified {
+		t.Error("cost multiplier reported as verified")
+	}
 }
 
 func TestIndustryWithoutRateFields(t *testing.T) {
