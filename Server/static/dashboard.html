@@ -3290,6 +3290,7 @@
 <script src="/lib/footprint.js"></script>
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
+<script src="/lib/ownership.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
 <script src="/lib/contracts.js"></script>
@@ -7112,9 +7113,10 @@ function renderFarmlandOutlines() {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', _loopsToPath(loops));
     path.setAttribute('fill', color);
-    path.setAttribute('fill-opacity', owner === 'own' ? '0.12' : '0.04');
+    path.setAttribute('fill-opacity', owner === 'own' ? '0.06' : '0.04');
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', color);
+    if (PFMap.ownerDashed(owner)) path.setAttribute('stroke-dasharray', '3,2');
     path.classList.toggle('own', owner === 'own');
     const field = fieldByFarmland[id];
     const lbl = PFMap.plotLabel('farmlands', id, field);

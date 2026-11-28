@@ -11,7 +11,12 @@
     pf_nitrogen: [{ t: 25, above: false, opacity: 0.35 }, { t: 17, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
   };
 
-  const OWNER_COLORS = { own: '#4ade80', other: '#f59e0b', forSale: '#9ca3af' };
+  // Farmlands only mark out land and carry no crop information: their colour
+  // comes from the shared ownership palette (green is kept for fields), and
+  // an owned farmland is drawn dashed.
+  const { OWNERSHIP_COLORS } = typeof module !== 'undefined' && module.exports
+    ? require('./ownership.js') : root.Ownership;
+  const OWNER_COLORS = { own: OWNERSHIP_COLORS.own, other: OWNERSHIP_COLORS.other, forSale: OWNERSHIP_COLORS.forSale };
 
   // farmland.id is the number shown everywhere. The word names the outline
   // that is drawn, not what it holds (corrected by Géraud on 2026-11-28): a
@@ -87,6 +92,10 @@
     return OWNER_COLORS[owner] || OWNER_COLORS.forSale;
   }
 
+  function ownerDashed(owner) {
+    return owner === 'own';
+  }
+
   function pfFieldsById(report) {
     const byId = {};
     for (const f of (report && report.fields) || []) byId[f.farmlandId] = f;
@@ -135,7 +144,7 @@
     }).sort((a, b) => area(b) - area(a));
   }
 
-  const api = { PF_BANDS, legendSpec, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  const api = { PF_BANDS, legendSpec, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, ownerDashed, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

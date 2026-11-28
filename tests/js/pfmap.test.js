@@ -128,3 +128,12 @@ test('legendSpec lists the soil types the server sends', () => {
   assert.equal(spec.kind, 'categories');
   assert.deepEqual(spec.items, [{ value: 1, color: '#1' }, { value: 3, color: '#3' }]);
 });
+
+test('an owned farmland is drawn off-white and dashed: green is kept for fields', () => {
+  assert.equal(P.ownerColor('own'), '#e2e8f0');
+  assert.equal(P.ownerColor('other'), '#f59e0b');
+  assert.equal(P.ownerColor('forSale'), '#9ca3af');
+  assert.equal(P.ownerDashed('own'), true);
+  assert.equal(P.ownerDashed('other'), false);
+  assert.equal(P.ownerDashed(undefined), false);
+});
