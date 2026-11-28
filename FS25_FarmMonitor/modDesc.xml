@@ -13,5 +13,6 @@
     <multiplayer supported="true"/>
     <extraSourceFiles>
         <sourceFile filename="FarmMonitor.lua"/>
+        <sourceFile filename="RoofProbe.lua"/>
     </extraSourceFiles>
 </modDesc>
