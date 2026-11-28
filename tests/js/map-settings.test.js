@@ -47,12 +47,11 @@ test('the icon size survives a reload and defaults to M', () => {
   assert.equal(S.level(null), 'M', 'nothing stored: M');
 });
 
-test('the panel and legend sheet UI state survives a reload (fm_mapUi)', () => {
+test('the map UI state survives a reload (fm_mapUi)', () => {
   const M = require('../../Server/static/lib/maplayers.js');
-  const ui = { legendOpen: ['fields', 'crop-state'], sheetOpen: true, sheetAll: true, soilScanMode: 'all' };
+  const ui = { legendCollapsed: true, soilScanMode: 'all' };
   assert.deepEqual(M.loadUiState(M.saveUiState(ui)), ui);
   assert.match(html, /MapLayers\.loadUiState\(_lsGet\('fm_mapUi'\)\)/);
-  for (const field of ['legendOpen', 'sheetOpen', 'sheetAll', 'soilScanMode'])
+  for (const field of ['legendCollapsed', 'soilScanMode'])
     assert.match(html, new RegExp(`_mapUi\\.${field} = `), `${field} is saved when it changes`);
-  assert.match(html, /if \(_mapUi\.sheetOpen\) openLegendSheet\(\)/);
 });

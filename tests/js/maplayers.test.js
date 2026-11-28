@@ -138,16 +138,17 @@ test('a legend entry needs an id that no layer uses', () => {
   assert.throws(() => r.registerLegend({ id: 'fields', order: 1, labelKey: 'x', legend: () => '', when: [] }), /fields/);
 });
 
-// ── Panel and legend sheet UI state (fm_mapUi) ────────────────────────────
+// ── Map UI state (fm_mapUi): the legend card fold and the soil scan mode ──
 
 test('UI state: defaults, round trip, and broken or foreign values ignored', () => {
   const d = M.loadUiState(null);
-  assert.deepEqual(d, { legendOpen: [], sheetOpen: false, sheetAll: false, soilScanMode: 'owned' });
-  const s = { legendOpen: ['fields', 'vehicles'], sheetOpen: true, sheetAll: true, soilScanMode: 'all' };
+  assert.deepEqual(d, { legendCollapsed: false, soilScanMode: 'owned' });
+  const s = { legendCollapsed: true, soilScanMode: 'all' };
   assert.deepEqual(M.loadUiState(M.saveUiState(s)), s);
   assert.deepEqual(M.loadUiState('{not json'), d);
-  assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: 'x', sheetOpen: 'yes', soilScanMode: 'everything' })), d);
-  assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: ['a', 3] })).legendOpen, ['a']);
+  assert.deepEqual(M.loadUiState(JSON.stringify({ legendCollapsed: 'yes', soilScanMode: 'everything' })), d);
+  // The fields of the former legend sheet are dropped.
+  assert.deepEqual(M.loadUiState(JSON.stringify({ legendOpen: ['a'], sheetOpen: true, sheetAll: true })), d);
 });
 
 // ── One label per plot (decision 12) ──────────────────────────────────────

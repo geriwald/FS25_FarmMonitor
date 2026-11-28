@@ -92,25 +92,22 @@
     return { register, registerLegend, legendSheet, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
-  // UI state of the panel and the legend sheet (localStorage fm_mapUi):
-  // which legends are unfolded, whether the sheet is open and shows every
-  // layer, and the soil scan mode sent to the mod. Bad values fall back.
-  const UI_DEFAULTS = { legendOpen: [], sheetOpen: false, sheetAll: false, soilScanMode: 'owned' };
+  // UI state of the map (localStorage fm_mapUi): whether the legend card is
+  // collapsed, and the soil scan mode sent to the mod. Bad values fall back.
+  const UI_DEFAULTS = { legendCollapsed: false, soilScanMode: 'owned' };
 
   function loadUiState(raw) {
-    const s = { ...UI_DEFAULTS, legendOpen: [] };
+    const s = { ...UI_DEFAULTS };
     let saved;
     try { saved = JSON.parse(raw); } catch (_) { return s; }
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return s;
-    if (Array.isArray(saved.legendOpen)) s.legendOpen = saved.legendOpen.filter(id => typeof id === 'string');
-    if (typeof saved.sheetOpen === 'boolean') s.sheetOpen = saved.sheetOpen;
-    if (typeof saved.sheetAll === 'boolean') s.sheetAll = saved.sheetAll;
+    if (typeof saved.legendCollapsed === 'boolean') s.legendCollapsed = saved.legendCollapsed;
     if (saved.soilScanMode === 'owned' || saved.soilScanMode === 'all') s.soilScanMode = saved.soilScanMode;
     return s;
   }
 
   function saveUiState(s) {
-    return JSON.stringify({ legendOpen: s.legendOpen, sheetOpen: s.sheetOpen, sheetAll: s.sheetAll, soilScanMode: s.soilScanMode });
+    return JSON.stringify({ legendCollapsed: s.legendCollapsed, soilScanMode: s.soilScanMode });
   }
 
   // A field and its farmland share their number: with Fields on, a farmland

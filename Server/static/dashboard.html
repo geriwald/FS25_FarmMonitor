@@ -2775,14 +2775,16 @@
   .layers-iconsize span { flex: 1; }
   .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
   .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
-  .legend-sheet { position: absolute; top: 16px; right: 72px; z-index: 11; width: min(720px, calc(100% - 104px)); max-height: calc(100% - 32px); overflow-y: auto;
-    background: rgba(20,28,20,.94); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 10px 14px; font-size: 11px; }
-  .ls-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .ls-head b { flex: 1; font-size: 12px; }
-  .ls-all { display: flex; align-items: center; gap: 5px; color: #9ca3af; cursor: pointer; }
-  .ls-close { background: none; border: none; color: #9ca3af; font-size: 16px; cursor: pointer; }
-  .ls-body { columns: 220px; column-gap: 18px; }
-  .ls-group { break-inside: avoid; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+  /* Legend card: top right, ends above the zoom buttons (3 x 36px + 2 x 6px, 16px from the bottom). */
+  .map-legend-card { position: absolute; top: 16px; right: 16px; z-index: 10; width: 248px; max-height: calc(100% - 168px);
+    display: flex; flex-direction: column; background: rgba(20,28,20,.85); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; font-size: 11px; }
+  .map-legend-card:empty { display: none; }
+  .mlc-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; }
+  .mlc-head b { flex: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.75); }
+  .mlc-fold { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0 2px; }
+  .mlc-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .map-legend-card.collapsed .mlc-body { display: none; }
+  .ls-group { display: flex; flex-direction: column; gap: 4px; }
   .ls-group h4 { margin: 0 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
   .ls-item { display: flex; flex-direction: column; gap: 3px; }
   .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
@@ -2791,9 +2793,7 @@
   .layer-row .layer-toggle { flex: 1; }
   .layer-row.sub { padding-left: 16px; }
   .layer-row input:disabled + * { opacity: .45; }
-  .layer-fold { background: none; border: none; color: rgba(255,255,255,.5); cursor: pointer; padding: 0 2px; font-size: 11px; }
   .layer-opacity { width: 56px; accent-color: #4ade80; }
-  .layer-legend { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 4px 20px; }
   #layer-buildings.hide-pens .building-pen, #layer-buildings.hide-fences .deco-fence { display: none; }
   .layer-dot {
     width: 10px; height: 10px;
@@ -3251,7 +3251,7 @@
         <button class="map-btn" id="map-center"   data-i18n-title="map.center" title="Zentrieren">⌖</button>
       </div>
       <div class="map-legend" id="map-layers-panel"></div>
-      <div class="legend-sheet" id="map-legend-sheet" hidden></div>
+      <div class="map-legend-card" id="map-legend-card"></div>
 
       <!-- Map Detail Backdrop + Panel -->
       <div id="mdp-backdrop" class="mdp-backdrop" onclick="closeMapDetail()"></div>
@@ -6344,7 +6344,7 @@ async function setColorBlind(on) {
   cropState.sig = null;
   if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
   for (const name of activePFLayers) fetchAndRenderPFLayer(name);
-  buildLegendSheet();
+  refreshMapLegend();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -7131,8 +7131,8 @@ function renderPFLayer(name, layer) {
   pfState.steps[name] = stepHtml;
   pfState.layers[name] = { legend: layer.legend, limeLPerHaPerStep: layer.limeLPerHaPerStep };
   if (steps) steps.innerHTML = stepHtml;
-  // The Legend card shows this layer's bands once their colours are known.
-  buildLegendSheet();
+  // The legend card shows this layer's bands once their colours are known.
+  refreshMapLegend();
 }
 
 // Legend of a PF layer for the map's Legend card: each band with its bound
@@ -7423,7 +7423,7 @@ function _measureSoilOffset(res) {
 }
 window._measureSoilOffset = _measureSoilOffset;
 
-// Panel and legend sheet UI state, kept in fm_mapUi (lib/maplayers.js).
+// Map UI state (legend card fold, soil scan mode), kept in fm_mapUi (lib/maplayers.js).
 const _mapUi = MapLayers.loadUiState(_lsGet('fm_mapUi'));
 function _saveMapUi() { _lsSet('fm_mapUi', MapLayers.saveUiState(_mapUi)); }
 
@@ -10074,7 +10074,6 @@ function renderVehicleFleet(appData) {
 const mapLayers = MapLayers.createRegistry();
 const MAP_LAYERS_KEY = 'fm_mapLayers';
 let mapLayerState = null;
-const _mapLayerLegendOpen = new Set(_mapUi.legendOpen);
 
 function _mapLayerStateNow() {
   if (!mapLayerState) mapLayerState = mapLayers.loadState(localStorage.getItem(MAP_LAYERS_KEY));
@@ -10147,13 +10146,6 @@ function setMapLayerOpacity(id, opacity) {
   applyMapLayers();
 }
 
-function toggleMapLayerLegend(id) {
-  if (!_mapLayerLegendOpen.delete(id)) _mapLayerLegendOpen.add(id);
-  buildMapLayersPanel();
-  _mapUi.legendOpen = [..._mapLayerLegendOpen];
-  _saveMapUi();
-}
-
 function _soilScanControlsHtml() {
   const own = _soilScanMode === 'owned';
   return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;padding:0 2px">
@@ -10166,17 +10158,12 @@ function _soilScanControlsHtml() {
 function _mapLayerRowHtml(l) {
   const state = _mapLayerStateNow();
   const s = state[l.id];
-  const legend = l.legend ? l.legend(t) : '';
-  const open = _mapLayerLegendOpen.has(l.id);
   const blocked = l.parent && !mapLayers.isVisible(state, l.parent);
-  const fold = legend
-    ? `<button class="layer-fold" onclick="toggleMapLayerLegend('${l.id}')" aria-expanded="${open}" title="${t('map.layerLegend')}">${open ? '▾' : '▸'}</button>` : '';
   const slider = l.opacity && s.on
     ? `<input type="range" class="layer-opacity" min="0" max="100" value="${Math.round(s.opacity * 100)}" oninput="setMapLayerOpacity('${l.id}', this.value / 100)" title="${t('map.layerOpacity')}">` : '';
   return `<div class="layer-row${l.parent ? ' sub' : ''}">`
     + `<label class="layer-toggle"${l.tipKey ? ` title="${t(l.tipKey)}"` : ''}><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
-    + `${l.swatch ? l.swatch() : ''}<span>${t(l.labelKey)}</span></label>${fold}${slider}</div>`
-    + (legend && open ? `<div class="layer-legend">${legend}</div>` : '');
+    + `${l.swatch ? l.swatch() : ''}<span>${t(l.labelKey)}</span></label>${slider}</div>`;
 }
 
 function buildMapLayersPanel() {
@@ -10190,12 +10177,12 @@ function buildMapLayersPanel() {
     const title = (layers.length > 1 || extras[g.id]) ? `<div class="legend-section-title">${t('map.group.' + g.id)}</div>` : '';
     return title + (extras[g.id] ? extras[g.id]() : '') + layers.map(_mapLayerRowHtml).join('');
   }).filter(Boolean);
-  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}<button class="layers-legend-btn" onclick="openLegendSheet()">${t('map.legendSheet')}</button></div>`
+  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}</div>`
     + `<div class="layers-iconsize"><span>${t('map.iconSize')}</span>${['S', 'M', 'L'].map(l =>
         `<button class="layers-legend-btn${mapIconLevel() === l ? ' active' : ''}" onclick="setMapIconLevel('${l}');`
         + `this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === this))">${l}</button>`).join('')}</div>`
     + groups.join('<div class="legend-divider"></div>');
-  buildLegendSheet();
+  refreshMapLegend();
   _updatePFAsOf();
 }
 
@@ -10204,7 +10191,6 @@ function initMapLayers() {
   applyMapLayers();
   // The mod starts in owned-fields mode: send the mode the player kept.
   if (_soilScanMode !== 'owned') sendCommand({ cmd: 'soilScan.setMode', mode: _soilScanMode });
-  if (_mapUi.sheetOpen) openLegendSheet();
   for (const l of mapLayers.layers()) if (l.onToggle && mapLayerVisible(l.id)) l.onToggle(true);
 }
 
@@ -10493,35 +10479,27 @@ mapLayers.register({
 
 const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
-// ── Legend sheet: every legend of the visible layers, read at a glance ──
-let _legendSheetAll = _mapUi.sheetAll;
-
-function openLegendSheet() {
-  const sheet = document.getElementById('map-legend-sheet');
-  sheet.hidden = !sheet.hidden;
-  if (!sheet.hidden) buildLegendSheet();
-  _mapUi.sheetOpen = !sheet.hidden;
+// ── Legend card: the legends of the visible layers, in stacking order ──
+function toggleMapLegend() {
+  _mapUi.legendCollapsed = !_mapUi.legendCollapsed;
   _saveMapUi();
+  refreshMapLegend();
 }
 
-function setLegendSheetAll(on) {
-  _legendSheetAll = on;
-  buildLegendSheet();
-  _mapUi.sheetAll = on;
-  _saveMapUi();
-}
-
-function buildLegendSheet() {
-  const sheet = document.getElementById('map-legend-sheet');
-  if (!sheet || sheet.hidden) return;
-  const groups = mapLayers.legendSheet(_mapLayerStateNow(), { all: _legendSheetAll });
+function refreshMapLegend() {
+  const card = document.getElementById('map-legend-card');
+  if (!card) return;
+  const groups = mapLayers.legendSheet(_mapLayerStateNow())
+    .map(g => ({ ...g, items: g.items.filter(item => !item.available || item.available()) }))
+    .filter(g => g.items.length);
   const body = groups.map(g => `<section class="ls-group"><h4>${t('map.group.' + g.id)}</h4>`
     + g.items.map(item => `<div class="ls-item">${g.items.length > 1 || item.labelKey !== 'map.group.' + g.id ? `<div class="ls-label">${t(item.labelKey)}</div>` : ''}${item.legend(t)}</div>`).join('')
     + '</section>').join('');
-  sheet.innerHTML = `<div class="ls-head"><b>${t('map.legendSheet')}</b>
-      <label class="ls-all"><input type="checkbox"${_legendSheetAll ? ' checked' : ''} onchange="setLegendSheetAll(this.checked)"> ${t('map.legendShowAll')}</label>
-      <button class="ls-close" onclick="openLegendSheet()" title="${t('common.close')}">×</button></div>
-    <div class="ls-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
+  const collapsed = _mapUi.legendCollapsed;
+  card.classList.toggle('collapsed', collapsed);
+  card.innerHTML = `<div class="mlc-head"><b>${t('map.legendSheet')}</b>`
+    + `<button class="mlc-fold" onclick="toggleMapLegend()" aria-expanded="${!collapsed}" title="${t('map.legendCollapse')}">${collapsed ? '▸' : '▾'}</button></div>`
+    + `<div class="mlc-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
 }
 
 // Ownership: the shared palette of farmlands, buildings and pens.
