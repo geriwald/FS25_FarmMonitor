@@ -756,6 +756,7 @@
   .alert-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .alert-dot.red    { background: var(--red);    box-shadow: 0 0 10px var(--red); }
   .alert-dot.orange { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
+  .alert-dot.green  { background: var(--green);  box-shadow: 0 0 10px var(--green); }
   .alert-text { flex: 1; }
   .alert-badge { margin-left: auto; }
 
@@ -1446,6 +1447,9 @@
   }
   .good-station-row-detail:last-child { border-bottom: none; }
   .gsd-name  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .good-card .good-title { display: inline-flex; align-items: center; }
+  .good-card .good-station-row, .good-card .gsd-name { display: flex; align-items: center; }
+  .good-card .good-station-row .inline-icon, .good-card .gsd-name .inline-icon { vertical-align: 0; }
   .gsd-price { color: var(--green); font-weight: 600; white-space: nowrap; }
   .gsd-value { color: var(--muted); font-size: 11px; white-space: nowrap; }
 
@@ -3324,6 +3328,7 @@
 <script src="/lib/mapgesture.js"></script>
 <script src="/lib/poiicons.js"></script>
 <script src="/lib/producticons.js"></script>
+<script src="/lib/goodsadvice.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/fleetfilter.js"></script>
 <script>
@@ -3522,6 +3527,7 @@ function alertThresholds() {
     fieldWeedWarn:  a.fieldWeedWarn  ?? 5,   fieldWeedCrit:  a.fieldWeedCrit  ?? 10,
     fieldStoneWarn: a.fieldStoneWarn ?? 0.5, fieldStoneCrit: a.fieldStoneCrit ?? 1,
     siloWarn:       a.siloWarn       ?? 80,  siloCrit:       a.siloCrit       ?? 90,
+    sellNow:        a.sellNow        ?? true,   // "sell now" alerts from the Goods advice
   };
 }
 let editMode         = false;
@@ -3879,6 +3885,8 @@ const ANIMAL_ICON_PATHS = {
 // them without a legend. Fixed sizes outside the map (the S/M/L icon scale
 // is for the map markers): 16 px in a line of text, 24 px in a card head.
 const ICON_INLINE_PX = 16, ICON_HEAD_PX = 24;
+// Goods cards: twice the inline size, for the product and the selling stations.
+const ICON_GOOD_TITLE_PX = 32, ICON_GOOD_ROW_PX = 24;
 
 // A crop's diamond (as on the map's Crops layer) for a fruit or fill type
 // name; '' when the name is no crop (diesel, milk, a cut product…).
@@ -4973,6 +4981,18 @@ function collectAllAlerts(data) {
     if ((f.stonePct ?? 0) >= fSW)        alerts.push({ src: fSrc, text: t('alerts.fieldStone', { pct: (f.stonePct ?? 0).toFixed(0) }), level: 'warn' });
   });
 
+  // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no second one.
+  if (alertThresholds().sellNow) {
+    const STATION = '@@STATION@@';   // i18next escapes HTML: the pin goes in after translation
+    GoodsAdvice.sellAlerts(data.goods?.goods).forEach(s => {
+      const text = s.gainPerLiter != null
+        ? t('alerts.sellNow', { station: STATION, price: fmtPricePerLiter(s.price), gain: fmtPricePerLiter(s.gainPerLiter) })
+        : t('alerts.sellNowSingle', { station: STATION, price: fmtPricePerLiter(s.price) });
+      alerts.push({ src: s.title, icon: fillTypeIcon(s.fillType), level: 'sell', goto: s.fillType,
+        text: text.replace(STATION, placeIconHtml('SELLING_STATION') + s.station) });
+    });
+  }
+
   return alerts;
 }
 
@@ -4988,18 +5008,24 @@ function renderAlerts(data) {
     return;
   }
   const rows = alerts.map(a => {
-    const dot = a.level === 'crit' ? 'red' : 'orange';
-    const badge = a.level === 'crit'
-      ? `<span class="badge red alert-badge">${t('home.badgeCrit')}</span>`
+    return alertRowHtml(a);
+  }).join('');
+  el.innerHTML = `<div class="alert-list" role="list">${rows}</div>`;
+}
+
+// One alert row for the Alerts view and the Home block; a sell alert opens its good.
+function alertRowHtml(a) {
+    const dot = a.level === 'crit' ? 'red' : a.level === 'sell' ? 'green' : 'orange';
+    const badge = a.level === 'crit' ? `<span class="badge red alert-badge">${t('home.badgeCrit')}</span>`
+      : a.level === 'sell' ? `<span class="badge green alert-badge">${t('home.badgeSell')}</span>`
       : `<span class="badge orange alert-badge">${t('home.badgeWarn')}</span>`;
+    const go = a.goto ? ` onclick="goToGood('${a.goto}')" style="cursor:pointer"` : '';
     return `
-      <div class="alert-row">
+      <div class="alert-row"${go}>
         <span class="alert-dot ${dot}" aria-hidden="true"></span>
         <span class="alert-text">${a.icon || ''}<strong>${a.src}:</strong> ${a.text}</span>
         ${badge}
       </div>`;
-  }).join('');
-  el.innerHTML = `<div class="alert-list" role="list">${rows}</div>`;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -5175,18 +5201,7 @@ function renderHome(data) {
     alertEl.innerHTML = `
       <h2>${t('home.activeAlerts')}</h2>
       <div class="alert-list" role="list">
-        ${allAlerts.slice(0, 6).map(a => {
-          const dot = a.level === 'crit' ? 'red' : 'orange';
-          const badge = a.level === 'crit'
-            ? `<span class="badge red alert-badge">${t('home.badgeCrit')}</span>`
-            : `<span class="badge orange alert-badge">${t('home.badgeWarn')}</span>`;
-          return `
-            <div class="alert-row">
-              <span class="alert-dot ${dot}" aria-hidden="true"></span>
-              <span class="alert-text">${a.icon || ''}<strong>${a.src}:</strong> ${a.text}</span>
-              ${badge}
-            </div>`;
-        }).join('')}
+        ${allAlerts.slice(0, 6).map(alertRowHtml).join('')}
       </div>`;
   } else {
     alertEl.style.display = 'none';
@@ -5228,25 +5243,10 @@ function fmtPricePerLiter(n) {
   return FarmFormat.formatPricePerLiter(n, getCurrentLang(), _units.currencySymbol);
 }
 
-function goodTrendClass(g) {
-  const stations = Array.isArray(g.sellingStations) ? g.sellingStations : [];
-  if (stations.length === 0) return 'no-station';
-  const t = stations[0].trend;
-  if (t === 'GREAT_DEMAND') return 'great-demand';
-  if (t === 'CLIMBING')     return 'climbing';
-  if (t === 'FALLING')      return 'falling';
-  return 'stable';
-}
-
-// Visual class for card stripe + quicknav dot — combines trend AND price level
-function goodVisualClass(tCls, pricePct) {
-  if (tCls === 'great-demand') return 'great-demand';
-  if (tCls === 'no-station')   return 'no-station';
-  if (pricePct >= 95 && tCls === 'falling') return 'sell-now';
-  if (pricePct >= 95)          return 'climbing';
-  if (tCls === 'falling')      return 'falling';
-  return 'stable';
-}
+// The selling advice lives in lib/goodsadvice.js (one rule for cards, quick
+// navigation and alerts); these names stay for the views that call them.
+const goodTrendClass  = g => GoodsAdvice.trendClass(g);
+const goodVisualClass = (tCls, pct) => GoodsAdvice.visualClass(tCls, pct);
 
 function trendIcon(trend) {
   if (trend === 'GREAT_DEMAND') return '<span class="trend-star"><i class="ti ti-flame"></i></span>';
@@ -5256,17 +5256,16 @@ function trendIcon(trend) {
 }
 
 function goodRecommendation(cls, pricePct) {
-  if (cls === 'no-station')   return { label: t('goods.recNoStation'),                                          badgeCls: 'gray'   };
-  if (cls === 'great-demand') return { label: `<i class="ti ti-flame"></i> ${t('goods.recGreatDemand')}`,      badgeCls: 'yellow' };
-  if (pricePct >= 95) {
-    if (cls === 'falling')    return { label: `🔥 ${t('goods.recSellNow')}`,                                   badgeCls: 'red'    };
-                              return { label: `<i class="ti ti-trending-up"></i> ${t('goods.recCanWait')}`,    badgeCls: 'green'  };
-  }
-  if (pricePct >= 70) {
-    if (cls === 'falling')    return { label: `<i class="ti ti-trending-down"></i> ${t('goods.recCheckSell')}`,badgeCls: 'orange' };
-                              return { label: `<i class="ti ti-arrow-right"></i> ${t('goods.recMonitor')}`,    badgeCls: 'blue'   };
-  }
-                              return { label: `⏳ ${t('goods.recWait')}`,                                       badgeCls: 'blue'   };
+  const REC = {
+    noStation:   { label: t('goods.recNoStation'),                                          badgeCls: 'gray'   },
+    greatDemand: { label: `<i class="ti ti-flame"></i> ${t('goods.recGreatDemand')}`,      badgeCls: 'yellow' },
+    sellNow:     { label: `<i class="ti ti-flame"></i> ${t('goods.recSellNow')}`,          badgeCls: 'red'    },
+    canWait:     { label: `<i class="ti ti-trending-up"></i> ${t('goods.recCanWait')}`,    badgeCls: 'green'  },
+    checkSell:   { label: `<i class="ti ti-trending-down"></i> ${t('goods.recCheckSell')}`,badgeCls: 'orange' },
+    monitor:     { label: `<i class="ti ti-arrow-right"></i> ${t('goods.recMonitor')}`,    badgeCls: 'blue'   },
+    wait:        { label: `<i class="ti ti-hourglass"></i> ${t('goods.recWait')}`,         badgeCls: 'blue'   },
+  };
+  return REC[GoodsAdvice.recommendation(cls, pricePct)];
 }
 
 function toggleProdChain(key) {
@@ -5362,7 +5361,7 @@ function renderGoodCard(g) {
   const isExpanded = true;
   const bestVal    = best ? (best.value || 0) : 0;
   const isHighVal  = g.maxValue > 0 && bestVal >= g.maxValue * 0.95;
-  const pricePct   = (g.maxPrice && best && best.price) ? Math.round(best.price / g.maxPrice * 100) : 0;
+  const pricePct   = GoodsAdvice.pricePct(g);
   const pBarCls    = pricePct >= 100 ? 'blue' : pricePct >= 90 ? 'green' : pricePct >= 70 ? '' : 'orange';
   const rec        = goodRecommendation(tCls, pricePct);
   const vCls       = goodVisualClass(tCls, pricePct);
@@ -5370,7 +5369,7 @@ function renderGoodCard(g) {
   // Top 5 stations table
   const top5Html = stations.slice(0, 5).map((s, i) => `
     <div class="good-station-row-detail">
-      <span class="gsd-name">${placeIconHtml('SELLING_STATION')}${i === 0 ? '<strong>' + s.name + '</strong>' : s.name}</span>
+      <span class="gsd-name">${placeIconHtml('SELLING_STATION', ICON_GOOD_ROW_PX)}${i === 0 ? '<strong>' + s.name + '</strong>' : s.name}</span>
       <span class="gsd-price">${fmtPricePerLiter(s.price)}</span>
       <span class="gsd-value">${fmtCurrency(s.value)}</span>
       <span>${trendIcon(s.trend)}</span>
@@ -5413,12 +5412,12 @@ function renderGoodCard(g) {
     <article class="card good-card ${vCls} expanded${isHighVal ? ' high-value' : ''}"
       id="good-${g.fillType}" aria-label="${g.title}">
       <div class="good-name">
-        <span class="good-title">${fillTypeIcon(g.fillType)}${g.title}</span>
+        <span class="good-title">${fillTypeIcon(g.fillType, ICON_GOOD_TITLE_PX)}${g.title}</span>
         <span class="good-period-hint">${getPeriodName(g.bestPeriod) || ''}</span>
       </div>
       <div class="good-amount">${fmtLiters(g.totalLiters)}</div>
       ${best ? `
-        <div class="good-station-row">${placeIconHtml('SELLING_STATION')}${best.name}</div>
+        <div class="good-station-row">${placeIconHtml('SELLING_STATION', ICON_GOOD_ROW_PX)}${best.name}</div>
         <div class="good-price-row">
           <span>${fmtPricePerLiter(best.price)}</span>
           ${trendIcon(best.trend)}
@@ -5793,7 +5792,7 @@ function renderGoods(data) {
     navEl.innerHTML = filtered.map(g => {
       const tCls   = goodTrendClass(g);
       const best   = Array.isArray(g.sellingStations) ? g.sellingStations[0] : null;
-      const pct    = (g.maxPrice && best?.price) ? Math.round(best.price / g.maxPrice * 100) : 0;
+      const pct    = GoodsAdvice.pricePct(g);
       const vCls   = goodVisualClass(tCls, pct);
       return `<button class="qnav-item" onclick="scrollToGood('${g.fillType}')">
         <span class="qnav-dot ${vCls}"></span>
@@ -5982,6 +5981,7 @@ function renderSettings() {
         { dot: 'var(--yellow)', lbl: t('settings.daysWarnBelow'), id: 'cfg-days-warn', val: al2.daysWarn ?? 3 },
         { dot: 'var(--red)',    lbl: t('settings.daysCritBelow'), id: 'cfg-days-crit', val: al2.daysCrit ?? 1 },
       ], 0.5)
+    + '<label class="omm-check-row" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cfg-sell-now"' + (al2.sellNow !== false ? ' checked' : '') + '> ' + t('settings.alertSellNow') + '</label>'
     + '<div style="display:flex;align-items:center;justify-content:flex-end">'
     + '<button onclick="saveAlertSettings()" class="edit-mode-btn active" style="padding:7px 18px">' + t('settings.save') + '</button></div>'
     + '<div id="cfg-alert-saved" style="font-size:12px;color:var(--green,#4ade80);display:none;text-align:right">' + t('settings.saved') + '</div>'
@@ -6262,7 +6262,8 @@ async function saveAlertSettings() {
   if (!outWarn || !outCrit || outWarn >= outCrit) return;
   if (!occWatch || !occWarn || occWatch >= occWarn) return;
   if (!(daysCrit >= 0) || !(daysWarn > daysCrit)) return;
-  globalSettings = { ...globalSettings, alerts: { ...globalSettings.alerts, warn, crit, outWarn, outCrit, occWatch, occWarn, daysWarn, daysCrit } };
+  const sellNow = document.getElementById('cfg-sell-now')?.checked ?? true;
+  globalSettings = { ...globalSettings, alerts: { ...globalSettings.alerts, warn, crit, outWarn, outCrit, occWatch, occWarn, daysWarn, daysCrit, sellNow } };
   await saveGlobalSettings();
   rerenderCurrentView();
   const msg = document.getElementById('cfg-alert-saved');

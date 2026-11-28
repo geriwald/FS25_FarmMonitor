@@ -21,7 +21,7 @@ test('silos, goods, productions, husbandries, history and contracts use the swit
   assert.match(html, /\$\{fillTypeIcon\(s\.fillType\)\}\$\{s\.fillTypeTitle/, 'bunker silos');
   assert.equal((html.match(/\$\{fillTypeIcon\(c\.fillType\)\}\$\{c\.title \|\| c\.fillType\}/g) || []).length, 2, 'pallets and object storages');
   assert.match(html, /metricRow\(fillTypeIcon\(c\.fillType\) \+ \(c\.title \|\| c\.fillType\)/, 'silos');
-  assert.equal((html.match(/good-title">\$\{fillTypeIcon\(g\.fillType\)\}/g) || []).length, 2, 'goods');
+  assert.equal((html.match(/good-title">\$\{fillTypeIcon\(g\.fillType(, ICON_GOOD_TITLE_PX)?\)\}/g) || []).length, 2, 'goods (card at 32 px, navigation inline)');
   assert.match(html, /s\.icon = fillTypeIcon\(s\.key\)/, 'history');
   assert.ok((html.match(/metricRow\(fillTypeIcon\([io]\.fillType\)/g) || []).length >= 5, 'production inputs/outputs and husbandry outputs');
   assert.match(html, /<td>\$\{contractFillIcon\(c\)\}/, 'contracts');

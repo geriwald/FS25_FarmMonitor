@@ -31,8 +31,8 @@ test('crops show their diamond: fields, strategy, goods, silos, history', () => 
 
 test('places show their pin: productions, selling stations, alerts, map details', () => {
   assert.ok(lines('id="prod-card-').some(l => l.includes("placeIconHtml('PRODUCTION_POINT', ICON_HEAD_PX)")), 'Production card head');
-  assert.ok(lines('class="gsd-name"').some(l => l.includes("placeIconHtml('SELLING_STATION')")), 'Goods: station list');
-  assert.ok(lines('class="good-station-row"').some(l => l.includes("placeIconHtml('SELLING_STATION')")), 'Goods: best station');
+  assert.ok(lines('class="gsd-name"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: station list');
+  assert.ok(lines('class="good-station-row"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: best station');
   assert.equal(lines('<strong>${a.src}:</strong>').filter(l => !l.includes('${a.icon || \'\'}')).length, 0, 'Alerts: source icon');
   assert.match(html, /titleStr = hs\.name;\s*\n\s*titleHtml = placeIconHtml\(hs\.type, ICON_HEAD_PX\)/, 'Map: place detail pin');
 });

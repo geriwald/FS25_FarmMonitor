@@ -55,3 +55,31 @@ test('sellAlerts lists exactly the goods to sell now, with station, price and ga
   assert.equal(a[1].gainPerLiter, null, 'no next station: no gain');
   assert.deepEqual(A.sellAlerts(undefined), []);
 });
+
+const { readFileSync } = require('node:fs');
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+const fn = name => html.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0];
+
+test('the Goods view and the alerts read the same rule, no second one', () => {
+  assert.match(fn('goodRecommendation'), /GoodsAdvice\.recommendation\(cls, pricePct\)/);
+  assert.match(html, /const goodTrendClass\s+= g => GoodsAdvice\.trendClass\(g\);/);
+  assert.ok(!/best\.price \/ g\.maxPrice/.test(html), 'price percent computed only in the module');
+  const alerts = fn('collectAllAlerts');
+  assert.match(alerts, /if \(alertThresholds\(\)\.sellNow\)/);
+  assert.match(alerts, /GoodsAdvice\.sellAlerts\(data\.goods\?\.goods\)/);
+  assert.match(alerts, /level: 'sell', goto: s\.fillType/);
+});
+
+test('a sell alert shows the product and the station, opens its good, and can be switched off', () => {
+  assert.match(fn('alertRowHtml'), /onclick="goToGood\('\$\{a\.goto\}'\)"/);
+  assert.match(fn('collectAllAlerts'), /icon: fillTypeIcon\(s\.fillType\)/);
+  assert.match(fn('collectAllAlerts'), /placeIconHtml\('SELLING_STATION'\) \+ s\.station/);
+  assert.match(html, /id="cfg-sell-now"/);
+  assert.match(html, /sellNow:\s+a\.sellNow\s+\?\? true/);
+});
+
+test('icons in the Goods cards are twice the inline size, in multiples of 8', () => {
+  const m = html.match(/const ICON_GOOD_TITLE_PX = (\d+), ICON_GOOD_ROW_PX = (\d+);/);
+  assert.ok(m);
+  assert.deepEqual([+m[1], +m[2]], [32, 24]);
+});
