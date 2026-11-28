@@ -39,6 +39,8 @@
     "modsDir": "Modordner",
     "autoDeriveFromData": "(leer = automatisch aus Datenpfad ableiten)",
     "serverRestartHint": "⚠ Port und Host erfordern einen Serverneustart.",
+    "history": "Verlauf aufzeichnen",
+    "historyHint": "Ein Schnappschuss pro Spielstunde, 365 Spieltage aufbewahrt. Wirkt nach einem Server-Neustart.",
     "alertSilosTitle": "Warnstufen Silos",
     "alertSilosLabel": "Quicknav-Dot Silos",
     "alertSilosHint": "Füllstand des Silos",

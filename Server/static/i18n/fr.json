@@ -39,6 +39,8 @@
     "modsDir": "Dossier des mods",
     "autoDeriveFromData": "(vide = déduire automatiquement du chemin des données)",
     "serverRestartHint": "⚠ Port et hôte nécessitent un redémarrage du serveur.",
+    "history": "Enregistrer l'historique",
+    "historyHint": "Un instantané par heure de jeu, conservé 365 jours de jeu. Prend effet après un redémarrage du serveur.",
     "alertSilosTitle": "Seuils d'alerte – Silos",
     "alertSilosLabel": "Point Quicknav – Silos",
     "alertSilosHint": "Niveau de remplissage du silo",

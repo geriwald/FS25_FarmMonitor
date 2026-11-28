@@ -39,6 +39,8 @@
     "modsDir": "Mod klasörü",
     "autoDeriveFromData": "(boş = veri yolundan otomatik türetilir)",
     "serverRestartHint": "⚠ Port ve ana bilgisayar sunucu yeniden başlatması gerektirir.",
+    "history": "Geçmişi kaydet",
+    "historyHint": "Oyun saati başına bir anlık görüntü, 365 oyun günü saklanır. Sunucu yeniden başlatıldıktan sonra etkin olur.",
     "alertSilosTitle": "Uyarı eşikleri – Silolar",
     "alertSilosLabel": "Quicknav noktası – Silolar",
     "alertSilosHint": "Siloların dolum seviyesi",

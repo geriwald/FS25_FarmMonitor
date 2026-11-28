@@ -39,6 +39,8 @@
     "modsDir": "Mods folder",
     "autoDeriveFromData": "(empty = auto-derive from data path)",
     "serverRestartHint": "⚠ Port and Host require a server restart.",
+    "history": "Record history",
+    "historyHint": "One snapshot per game hour, kept 365 game days. Takes effect after a server restart.",
     "alertSilosTitle": "Alert Thresholds – Silos",
     "alertSilosLabel": "Quicknav dot – Silos",
     "alertSilosHint": "Silo fill level",

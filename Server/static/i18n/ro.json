@@ -39,6 +39,8 @@
     "modsDir": "Dosarul modurilor",
     "autoDeriveFromData": "(gol = derivat automat din calea datelor)",
     "serverRestartHint": "⚠ Portul și gazda necesită repornirea serverului.",
+    "history": "Înregistrează istoricul",
+    "historyHint": "Un instantaneu pe oră de joc, păstrat 365 de zile de joc. Se aplică după repornirea serverului.",
     "alertSilosTitle": "Praguri de alertă – Silozuri",
     "alertSilosLabel": "Punct Quicknav – Silozuri",
     "alertSilosHint": "Nivelul de umplere al silozului",
