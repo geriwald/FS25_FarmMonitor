@@ -30,7 +30,6 @@ FarmMonitor.productionDebugExported = false
 FarmMonitor.contractDebugExported = false
 FarmMonitor.strategyDebugExported = false
 FarmMonitor.aiRoadsDebugExported = false
-FarmMonitor.pfLiveDebugExported = false
 FarmMonitor.cropLiveDebugExported = false
 FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
@@ -292,7 +291,6 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.contractDebug = outputDir .. "contractDebug.json"
     FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
     FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
-    FarmMonitor.paths.pfLiveDebug = outputDir .. "pfLiveDebug.json"
     FarmMonitor.paths.cropLiveDebug = outputDir .. "cropLiveDebug.json"
     FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
@@ -451,7 +449,6 @@ function FarmMonitor:update(dt)
         FarmMonitor.contractDebugExported = false
         FarmMonitor.strategyDebugExported = false
         FarmMonitor.aiRoadsDebugExported = false
-        FarmMonitor.pfLiveDebugExported = false
         FarmMonitor.cropLiveDebugExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
@@ -544,9 +541,6 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.aiRoadsDebugExported then
         FarmMonitor:exportAIRoadsDebug()
-    end
-    if not FarmMonitor.pfLiveDebugExported then
-        FarmMonitor:exportPFLiveDebug()
     end
     if not FarmMonitor.cropLiveDebugExported then
         FarmMonitor:exportCropLiveDebug()
@@ -5061,112 +5055,6 @@ function FarmMonitor:exportAIRoadsDebug()
     if not ok then print("[FarmMonitor] AI roads debug failed: " .. tostring(err)) end
 end
 
--- One-shot diagnostic for live Precision Farming data (pfLiveDebug.json).
--- The PF mod's scripts are encrypted, so its object names cannot be read:
--- this dump lists what the FarmMonitor sandbox can reach (globals, mission
--- keys, PF vehicle specialisations) and tries every numeric map handle it
--- finds with a DensityMapModifier, as the soil layers already do. The live
--- PF export will be written from this dump, not from guessed names.
-local PF_GLOBALS = { "g_precisionFarming", "FS25_precisionFarming", "PrecisionFarming", "g_precisionFarmingManager" }
-local PF_MAX_PROBES = 40
-
-local function pfGlobal(name)
-    local ok, v = pcall(function() return _G[name] end)
-    if ok then return v end
-    return nil
-end
-
-local function pfMentions(key)
-    local k = tostring(key):lower()
-    return k:find("precision", 1, true) ~= nil or k:find("pfmap", 1, true) ~= nil
-end
-
--- Numeric fields that may be map handles, under PF objects (depth 3).
-local function pfMapHandles(root, path, depth, out, seen)
-    if type(root) ~= "table" or depth <= 0 or seen[root] then return end
-    seen[root] = true
-    local keys = {}
-    for k in pairs(root) do table.insert(keys, k) end
-    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-    for _, k in ipairs(keys) do
-        local v, name = root[k], tostring(k)
-        local lower = name:lower()
-        if type(v) == "number" and (lower:find("map", 1, true) or lower:sub(-2) == "id") then
-            if #out < PF_MAX_PROBES then
-                table.insert(out, { path = path .. "." .. name, handle = v,
-                    numChannels = root.numChannels or root.numBits or 1 })
-            end
-        elseif type(v) == "table" then
-            pfMapHandles(v, path .. "." .. name, depth - 1, out, seen)
-        end
-    end
-end
-
-local function pfProbe(p)
-    local h = (g_currentMission.terrainSize or 2048) / 2
-    local ok, a, b, c = pcall(function()
-        local m = DensityMapModifier.new(p.handle, 0, p.numChannels, g_terrainNode)
-        if DensityCoordType ~= nil and m.setParallelogramWorldCoords ~= nil then
-            m:setParallelogramWorldCoords(-h, -h, h, -h, -h, h, DensityCoordType.POINT_POINT_POINT)
-        end
-        return m:executeGet()
-    end)
-    local r = { path = p.path, handle = p.handle, numChannels = p.numChannels, ok = ok }
-    if ok then r.sum, r.area, r.total = a, b, c else r.error = tostring(a) end
-    return r
-end
-
-function FarmMonitor:collectPFLiveDebug()
-    local mission = g_currentMission
-    local d = {
-        modLoaded = g_modIsLoaded ~= nil and g_modIsLoaded["FS25_precisionFarming"] == true,
-        hasTerrainNode = g_terrainNode ~= nil,
-        terrainSize = mission.terrainSize,
-        reachable = {}, objects = {}, missionKeys = FarmMonitor.arr(),
-        vehicleSpecs = FarmMonitor.arr(), vehicleSpecDumps = {}, mapProbes = FarmMonitor.arr(),
-    }
-    local handles = {}
-    for _, name in ipairs(PF_GLOBALS) do
-        local v = pfGlobal(name)
-        d.reachable[name] = type(v)
-        if type(v) == "table" then
-            d.objects[name] = FarmMonitor:dumpValue(v, 3)
-            pfMapHandles(v, name, 3, handles, {})
-        end
-    end
-    for k, v in pairs(mission) do
-        if pfMentions(k) then
-            table.insert(d.missionKeys, tostring(k))
-            d.objects["g_currentMission." .. tostring(k)] = FarmMonitor:dumpValue(v, 3)
-            pfMapHandles(v, "g_currentMission." .. tostring(k), 3, handles, {})
-        end
-    end
-    table.sort(d.missionKeys)
-    local vehicles = mission.vehicleSystem ~= nil and mission.vehicleSystem.vehicles or {}
-    for _, vehicle in ipairs(vehicles) do
-        for k, v in pairs(vehicle) do
-            local key = tostring(k)
-            if pfMentions(key) and d.vehicleSpecDumps[key] == nil then
-                table.insert(d.vehicleSpecs, key)
-                d.vehicleSpecDumps[key] = FarmMonitor:dumpValue(v, 2)
-            end
-        end
-    end
-    table.sort(d.vehicleSpecs)
-    for _, p in ipairs(handles) do table.insert(d.mapProbes, pfProbe(p)) end
-    return d
-end
-
-function FarmMonitor:exportPFLiveDebug()
-    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
-    if #placeables == 0 then return end
-    FarmMonitor.pfLiveDebugExported = true
-    local ok, err = pcall(function()
-        FarmMonitor:writeJSON(FarmMonitor.paths.pfLiveDebug, FarmMonitor:collectPFLiveDebug())
-    end)
-    if not ok then print("[FarmMonitor] PF live debug failed: " .. tostring(err)) end
-end
-
 -- One-shot diagnostic for the per-pixel crop state (cropLiveDebug.json,
 -- spec: docs/specs/2026-11-28-map-crop-state-pixels-design.md): where the
 -- crop density map is, each fruit type's channels, the class of every
@@ -5574,7 +5462,7 @@ end
 
 -- ---------------------------------------------------------------------------
 -- Live Precision Farming maps. The PF mod's maps are reachable through its
--- mod environment (pfLiveDebug.json, 2026-11-28); the engine writes each one
+-- mod environment (found by a one-shot diagnostic on 2026-11-28); the engine writes each one
 -- as a GRLE, under the savegame's file names, which the server reads like
 -- the savegame's own. Only while a browser shows PF data (presence token
 -- pfLive), timed, and spaced out when an export costs more than 20 ms.
