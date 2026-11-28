@@ -247,3 +247,9 @@ test('vehicleBadge sizes between card and header sizes, with a sane default', ()
   assert.match(V.vehicleBadge({ category: 'MOWERS' }, 48), /width="48" height="48"/);
   assert.match(V.vehicleBadge({ category: 'MOWERS' }), /width="24" height="24"/);
 });
+
+test('groupBadge: one badge only when every category of a filter group looks the same', () => {
+  assert.match(V.groupBadge(['TRACTORSL', 'TRACTORSM', 'TRACTORSS'], 16), /width="16"/);
+  assert.equal(V.groupBadge(['PLOWS', 'SPRAYERS', 'PLANTERS'], 16), '', 'mixed group: no misleading badge');
+  assert.equal(V.groupBadge([], 16), '');
+});

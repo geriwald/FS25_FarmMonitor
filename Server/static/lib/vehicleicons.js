@@ -156,6 +156,16 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" overflow="visible" aria-hidden="true">${badgeMarkup(fn)}</svg>`;
   }
 
+  // Badge of a group of shop categories (fleet filter buttons), or '' when the
+  // categories do not share one badge: a mixed group gets no misleading icon.
+  function groupBadge(categories, size = 16) {
+    const fns = [...categories].map(c => classify(c, true));
+    if (!fns.length) return '';
+    const key = f => `${f.family}/${f.domain}/${f.glyph}`;
+    if (fns.some(f => key(f) !== key(fns[0]))) return '';
+    return vehicleBadge({ category: [...categories][0], motorized: true }, size);
+  }
+
   // The family shape alone (neutral grey), for the map legend.
   function legendShape(family) {
     return `<svg width="14" height="14" viewBox="0 0 32 32">${shapeMarkup(family, '#9ca3af', '#4b5563', 2)}</svg>`;
@@ -200,7 +210,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, groupBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);
