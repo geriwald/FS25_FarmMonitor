@@ -121,8 +121,8 @@ test('sellAlerts: the goods to sell now or in great demand, with reasons, best s
 
 test('the sell alert sentence: why now, then the best price and what the stock is worth there', () => {
   const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).alerts;
-  assert.equal(fr.sellNow, 'vendre maintenant, {{reasons}}. Meilleur prix chez {{station}}, {{price}}, soit ≈ {{total}} pour ton stock.');
-  assert.equal(fr.sellWhy.price, 'prix à {{pct}} % du maximum annuel');
+  assert.equal(fr.sellNow.replace(/\u00a0/g, ' '), 'vendre maintenant, {{reasons}}. Meilleur prix chez {{station}}, {{price}}, soit ≈ {{total}} pour ton stock.');
+  assert.equal(fr.sellWhy.price, 'prix à {{pct}}\u00a0% du maximum annuel');
   for (const lang of ['cs', 'de', 'en', 'es', 'fr', 'hu', 'ja', 'ko', 'nl', 'pl', 'pt', 'ro', 'tr', 'zh']) {
     const al = JSON.parse(readFileSync(`Server/static/i18n/${lang}.json`, 'utf8')).alerts;
     for (const v of ['{{reasons}}', '{{station}}', '{{price}}', '{{total}}']) assert.ok(al.sellNow.includes(v), `${lang} sellNow ${v}`);
