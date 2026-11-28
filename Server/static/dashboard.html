@@ -5982,10 +5982,15 @@ function renderSettings() {
         { dot: 'var(--yellow)', lbl: t('settings.daysWarnBelow'), id: 'cfg-days-warn', val: al2.daysWarn ?? 3 },
         { dot: 'var(--red)',    lbl: t('settings.daysCritBelow'), id: 'cfg-days-crit', val: al2.daysCrit ?? 1 },
       ], 0.5)
-    + '<label class="omm-check-row" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cfg-sell-now"' + (al2.sellNow !== false ? ' checked' : '') + '> ' + t('settings.alertSellNow') + '</label>'
     + '<div style="display:flex;align-items:center;justify-content:flex-end">'
     + '<button onclick="saveAlertSettings()" class="edit-mode-btn active" style="padding:7px 18px">' + t('settings.save') + '</button></div>'
     + '<div id="cfg-alert-saved" style="font-size:12px;color:var(--green,#4ade80);display:none;text-align:right">' + t('settings.saved') + '</div>'
+    + '</div>'
+    + '<div class="settings-section-title" style="margin-top:24px">' + t('settings.alertSalesTitle') + '</div>'
+    + '<div class="placeable-list" style="gap:18px;padding:16px">'
+    + '<label class="omm-check-row" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cfg-sell-now"' + (al2.sellNow !== false ? ' checked' : '') + '> ' + t('settings.alertSellNow') + '</label>'
+    + '<div style="display:flex;align-items:center;justify-content:flex-end">'
+    + '<button onclick="saveAlertSettings()" class="edit-mode-btn active" style="padding:7px 18px">' + t('settings.save') + '</button></div>'
     + '</div>'
     + '<div class="settings-section-title" style="margin-top:24px">' + t('settings.alertFieldsTitle') + '</div>'
     + '<div class="placeable-list" style="gap:18px;padding:16px">'
