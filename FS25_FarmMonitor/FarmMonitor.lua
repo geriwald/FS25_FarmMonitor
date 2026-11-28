@@ -25,6 +25,7 @@ FarmMonitor.paths             = {}
 FarmMonitor.modInfoExported       = false
 FarmMonitor.fillTypesExported   = false
 FarmMonitor.animalFoodExported  = false
+FarmMonitor.feedingRobotDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -277,6 +278,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.husbandries  = outputDir .. "husbandries.json"
     FarmMonitor.paths.fillTypes    = outputDir .. "fillTypes.json"
     FarmMonitor.paths.animalFood   = outputDir .. "animalFood.json"
+    FarmMonitor.paths.feedingRobotDebug = outputDir .. "feedingRobotDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -424,6 +426,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.savegameRequestSent = false
         FarmMonitor.fillTypesExported  = false
         FarmMonitor.animalFoodExported = false
+        FarmMonitor.feedingRobotDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -495,6 +498,10 @@ function FarmMonitor:update(dt)
     if not FarmMonitor.animalFoodExported then
         FarmMonitor:exportAnimalFood()
         FarmMonitor.animalFoodExported = true
+    end
+
+    if not FarmMonitor.feedingRobotDebugExported then
+        FarmMonitor:exportFeedingRobotDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -4018,6 +4025,94 @@ function FarmMonitor:getHusbandryRates(placeable)
         rates.feedingRobot = true
     end
     return rates
+end
+
+-- One-shot diagnostic of feeding robots (feedingRobotDebug.json). The robot
+-- class is not in the scripting reference, so its fields are dumped at
+-- runtime to find where it keeps its stock. Depth, keys and strings are
+-- capped and cycles are marked, so the dump stays small.
+FarmMonitor.DEBUG_MAX_KEYS   = 50
+FarmMonitor.DEBUG_MAX_STRING = 200
+
+function FarmMonitor:dumpValue(value, depthLeft, ancestors)
+    local t = type(value)
+    if t == "string" then
+        if #value > FarmMonitor.DEBUG_MAX_STRING then
+            return value:sub(1, FarmMonitor.DEBUG_MAX_STRING) .. "…"
+        end
+        return value
+    elseif t == "number" or t == "boolean" then
+        return value
+    elseif t ~= "table" then
+        return "<" .. t .. ">"
+    end
+    ancestors = ancestors or {}
+    if ancestors[value] then return "<cycle>" end
+    if depthLeft <= 0 then return "<table>" end
+
+    ancestors[value] = true
+    local keys = {}
+    for k in pairs(value) do table.insert(keys, k) end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    local out = {}
+    for i, k in ipairs(keys) do
+        if i > FarmMonitor.DEBUG_MAX_KEYS then
+            out.__truncated = #keys - FarmMonitor.DEBUG_MAX_KEYS
+            break
+        end
+        out[tostring(k)] = FarmMonitor:dumpValue(value[k], depthLeft - 1, ancestors)
+    end
+    local mt = getmetatable(value)
+    if mt ~= nil and type(mt.__index) == "table" then
+        local methods = FarmMonitor.arr()
+        for name, fn in pairs(mt.__index) do
+            if type(fn) == "function" then table.insert(methods, tostring(name)) end
+        end
+        table.sort(methods)
+        if #methods > 0 then out.__methods = methods end
+    end
+    ancestors[value] = nil
+    return out
+end
+
+function FarmMonitor:collectFeedingRobotDebug(placeables)
+    local rows = FarmMonitor.arr()
+    for _, placeable in ipairs(placeables) do
+        local spec = placeable.spec_husbandryFeedingRobot
+        local robot = spec ~= nil and spec.feedingRobot or nil
+        if robot ~= nil then
+            local row = {
+                uniqueId = placeable:getUniqueId() or "",
+                name     = FarmMonitor:placeableName(placeable),
+                robot    = FarmMonitor:dumpValue(robot, 3),
+            }
+            local infoTable = {}
+            local ok, err = pcall(function() robot:updateInfo(infoTable) end)
+            if ok then
+                row.info = FarmMonitor.arr()
+                for _, entry in ipairs(infoTable) do
+                    table.insert(row.info, { title = tostring(entry.title), text = tostring(entry.text) })
+                end
+            else
+                row.infoError = tostring(err)
+            end
+            table.insert(rows, row)
+        end
+    end
+    return rows
+end
+
+function FarmMonitor:exportFeedingRobotDebug()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.feedingRobotDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.feedingRobotDebug, {
+            savegameId = FarmMonitor.savegameId,
+            robots     = FarmMonitor:collectFeedingRobotDebug(placeables),
+        })
+    end)
+    if not ok then print("[FarmMonitor] feeding robot debug failed: " .. tostring(err)) end
 end
 
 function FarmMonitor:getHusbandryClusters(placeable)
