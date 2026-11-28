@@ -1498,8 +1498,13 @@ type serverConfig struct {
 	Mods *string `json:"mods,omitempty"`
 }
 
+type historySettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 type settingsFile struct {
-	Server *serverConfig `json:"server,omitempty"`
+	Server  *serverConfig    `json:"server,omitempty"`
+	History *historySettings `json:"history,omitempty"`
 }
 
 func loadStartupSettings() settingsFile {
@@ -1542,12 +1547,18 @@ func main() {
 	host := flag.String("host", "127.0.0.1", "Listen address (use 0.0.0.0 for LAN access)")
 	data := flag.String("data", "", "Path to the directory containing the JSON data files (default: auto-detect from modSettings)")
 	mods := flag.String("mods", "", "Path to the FS25 mods directory (default: auto-derive from data path)")
+	history := flag.Bool("history", false, "Record a history of the exports (off by default)")
+	historyDir := flag.String("history-dir", defaultHistoryDir(), "Directory where the history is recorded")
 	flag.Parse()
 
 	// Apply saved settings for any flag not explicitly set via CLI.
 	explicit := map[string]bool{}
 	flag.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
-	if s := loadStartupSettings(); s.Server != nil {
+	s := loadStartupSettings()
+	if !explicit["history"] && s.History != nil && s.History.Enabled != nil {
+		*history = *s.History.Enabled
+	}
+	if s.Server != nil {
 		if !explicit["port"] && s.Server.Port != nil {
 			*port = *s.Server.Port
 		}
@@ -1618,6 +1629,8 @@ func main() {
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/vehicle-events", handleVehicleEvents(vb))
 	mux.HandleFunc("/api/settings", handleSettings())
+	historyRec := startHistory(historyConfig{Enabled: *history, Dir: *historyDir, SourceDir: dataDir})
+	mux.HandleFunc("/api/history/{source}", handleHistory(*historyDir, historyRec))
 	mux.HandleFunc("/api/savegame/{savegameId}", handleSavegame())
 	mux.HandleFunc("/api/command", handleCommand(dataDir))
 	soilPres := newSoilPresence(dataDir)

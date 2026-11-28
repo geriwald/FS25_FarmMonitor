@@ -3,6 +3,8 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -454,5 +456,55 @@ func TestHistoryRetentionDeletesIdleUnsavedFolders(t *testing.T) {
 	}
 	if _, err := os.Stat(saved); err != nil {
 		t.Error("saved savegame folder was deleted")
+	}
+}
+
+// ---------------------------------------------------------------------------
+// HTTP
+// ---------------------------------------------------------------------------
+
+func TestHistoryHandler(t *testing.T) {
+	f := newHistoryFixture(t)
+	f.farm(6, 8, 0, 100)
+	f.rec.poll()
+	f.farm(7, 8, 0, 200)
+	f.rec.poll()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/history/{source}", handleHistory(f.out, f.rec))
+	get := func(url string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, url, nil))
+		return w
+	}
+
+	w := get("/api/history/farm?fromDay=7")
+	if w.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", w.Code, w.Body)
+	}
+	var body struct {
+		SavegameID string          `json:"savegameId"`
+		Records    []historyRecord `json:"records"`
+	}
+	if err := decodeJSON(w.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.SavegameID != "S" || len(body.Records) != 1 || money(body.Records[0]) != 200 {
+		t.Errorf("body = %+v", body)
+	}
+
+	if w := get("/api/history/vehicles"); w.Code != http.StatusBadRequest {
+		t.Errorf("unknown source: status %d, want 400", w.Code)
+	}
+	if w := get("/api/history/farm?fromDay=x"); w.Code != http.StatusBadRequest {
+		t.Errorf("bad fromDay: status %d, want 400", w.Code)
+	}
+
+	off := http.NewServeMux()
+	off.HandleFunc("/api/history/{source}", handleHistory(f.out, nil))
+	w = httptest.NewRecorder()
+	off.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/history/farm", nil))
+	if w.Code != http.StatusNotFound {
+		t.Errorf("history off: status %d, want 404", w.Code)
 	}
 }
