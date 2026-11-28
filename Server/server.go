@@ -1405,6 +1405,33 @@ func handleDashboard(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(html))
 }
 
+// slowDataFiles lists the exported files that change slowly (2 s poll).
+func slowDataFiles(dataDir string) []string {
+	names := []string{
+		"silos.json",
+		"productions.json",
+		"husbandries.json",
+		"fillTypes.json",
+		"animalFood.json",
+		"goods.json",
+		"fields.json",
+		"fruitTypes.json",
+		"mapMeta.json",
+		"hotspots.json",
+		"buildings.json",
+		"vehicleMeta.json",
+		"vehicleCategories.json",
+		"autoDriveMarkers.json",
+		"modInfo.json",
+		"weather.json",
+	}
+	files := make([]string, len(names))
+	for i, n := range names {
+		files[i] = filepath.Join(dataDir, n)
+	}
+	return files
+}
+
 func handleData(dataDir string) http.HandlerFunc {
 	type payload struct {
 		Silos       json.RawMessage `json:"silos"`
@@ -1417,6 +1444,7 @@ func handleData(dataDir string) http.HandlerFunc {
 		FruitTypes  json.RawMessage `json:"fruitTypes"`
 		MapMeta     json.RawMessage `json:"mapMeta"`
 		Hotspots    json.RawMessage `json:"hotspots"`
+		Buildings   json.RawMessage `json:"buildings"`
 		Vehicles          json.RawMessage `json:"vehicles"`
 		VehicleMeta       json.RawMessage `json:"vehicleMeta"`
 		VehicleCategories json.RawMessage `json:"vehicleCategories"`
@@ -1448,6 +1476,7 @@ func handleData(dataDir string) http.HandlerFunc {
 			FruitTypes:  readFile("fruitTypes.json"),
 			MapMeta:     readFile("mapMeta.json"),
 			Hotspots:    readFile("hotspots.json"),
+			Buildings:   readFile("buildings.json"),
 			Vehicles:          readFile("vehicles.json"),
 			VehicleMeta:       readFile("vehicleMeta.json"),
 			VehicleCategories: readFile("vehicleCategories.json"),
@@ -1607,23 +1636,7 @@ func main() {
 	}
 
 	// Slow-changing files: 2s poll interval
-	slowFiles := []string{
-		filepath.Join(dataDir, "silos.json"),
-		filepath.Join(dataDir, "productions.json"),
-		filepath.Join(dataDir, "husbandries.json"),
-		filepath.Join(dataDir, "fillTypes.json"),
-		filepath.Join(dataDir, "animalFood.json"),
-		filepath.Join(dataDir, "goods.json"),
-		filepath.Join(dataDir, "fields.json"),
-		filepath.Join(dataDir, "fruitTypes.json"),
-		filepath.Join(dataDir, "mapMeta.json"),
-		filepath.Join(dataDir, "hotspots.json"),
-		filepath.Join(dataDir, "vehicleMeta.json"),
-		filepath.Join(dataDir, "vehicleCategories.json"),
-		filepath.Join(dataDir, "autoDriveMarkers.json"),
-		filepath.Join(dataDir, "modInfo.json"),
-		filepath.Join(dataDir, "weather.json"),
-	}
+	slowFiles := slowDataFiles(dataDir)
 
 	b := newBroker()
 	go watchFiles(slowFiles, 2*time.Second, b)
