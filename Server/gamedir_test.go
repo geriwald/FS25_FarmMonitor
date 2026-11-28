@@ -166,3 +166,17 @@ func TestBaseMapsOfTheInstalledGame(t *testing.T) {
 		}
 	}
 }
+
+// The base map's i3d declares a .png file name while the game ships .grle,
+// and no data/infoLayer_farmlands.grle fallback exists: only the .png to
+// .grle replacement finds the layer.
+func TestBaseMapPngDeclarationResolvesToGrle(t *testing.T) {
+	game := t.TempDir()
+	mapDir := filepath.Join(game, "data", "maps", "mapEU")
+	os.MkdirAll(filepath.Join(mapDir, "layers"), 0755)
+	os.WriteFile(filepath.Join(mapDir, "mapEU.i3d"), []byte(`<i3D><Files><File fileId="9" filename="$data/maps/mapEU/layers/farmland_ids.png"/></Files><Scene><InfoLayer name="farmlands" fileId="9" numChannels="8"/></Scene></i3D>`), 0644)
+	os.WriteFile(filepath.Join(mapDir, "layers", "farmland_ids.grle"), []byte(synthFarmlandGRLE()), 0644)
+	if _, err := readBaseMapFarmlandLayer(game, "MapEU"); err != nil {
+		t.Errorf("declared .png not resolved to .grle: %v", err)
+	}
+}
