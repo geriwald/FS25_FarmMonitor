@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -13,7 +12,7 @@ import (
 // hashed from the Python port of the reference decoder
 // (Paint-a-Farm/grleconvert, decode_gdm_block / convert_gdm_to_png).
 func TestGDMDecodesSavegameGroundLikeTheReference(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("testdata", "pf", "densityMap_ground.gdm"))
+	data, err := os.ReadFile(localFixture(t, "densityMap_ground.gdm"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -14,7 +14,7 @@ import (
 // The reference hashes were computed from the output of the Python decoder
 // (fs25-farm-advisor/advisor/precision/grle.py) on the same files.
 func TestGRLEDecodesLikeThePythonReference(t *testing.T) {
-	f, err := os.Open(filepath.Join("testdata", "pf", "python_decode.sha256"))
+	f, err := os.Open(localFixture(t, "python_decode.sha256"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestGRLEDecodesLikeThePythonReference(t *testing.T) {
 	for sc.Scan() {
 		parts := strings.Fields(sc.Text())
 		want, name, size := parts[0], parts[1], parts[2]
-		data, err := os.ReadFile(filepath.Join("testdata", "pf", name))
+		data, err := os.ReadFile(localFixture(t, name))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -42,6 +42,33 @@ func TestGRLEDecodesLikeThePythonReference(t *testing.T) {
 	}
 	if n != 3 {
 		t.Fatalf("checked %d files, want 3", n)
+	}
+}
+
+// A synthetic map shaped like PF data (soil type and sampled bit, pH and
+// nitrogen states in patches, single-pixel noise) survives encoding and
+// decoding unchanged, so the decoder is tested on a clean clone without the
+// real maps (local, see testdata/README.md).
+func TestGRLERoundTripsASyntheticPFMap(t *testing.T) {
+	const w = 1024
+	pix := make([]byte, w*w)
+	for y := 0; y < w; y++ {
+		for x := 0; x < w; x++ {
+			v := byte((x/37+y/53)%4) | byte((x/91)%2)<<2 // soil type, sampled bit
+			if (x*7+y*13)%97 == 0 {
+				v = byte(x % 64) // isolated pixels: literals between runs
+			}
+			pix[y*w+x] = v
+		}
+	}
+	gotW, gotH, got, err := decodeGRLE(encodeGRLE(w, w, pix))
+	if err != nil || gotW != w || gotH != w {
+		t.Fatalf("decode: %v, %dx%d", err, gotW, gotH)
+	}
+	for i := range pix {
+		if got[i] != pix[i] {
+			t.Fatalf("pixel %d: %d, want %d", i, got[i], pix[i])
+		}
 	}
 }
 

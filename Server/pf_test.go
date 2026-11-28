@@ -244,7 +244,7 @@ func loadSavegamePF(t *testing.T) pfInput {
 		"precisionFarming_phMap.grle":       &in.PH,
 		"precisionFarming_nitrogenMap.grle": &in.N,
 	} {
-		data, err := os.ReadFile(filepath.Join("testdata", "pf", name))
+		data, err := os.ReadFile(localFixture(t, name))
 		if err != nil {
 			t.Fatal(err)
 		}

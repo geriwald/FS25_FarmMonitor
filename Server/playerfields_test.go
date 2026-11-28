@@ -121,7 +121,10 @@ func TestPlayerFieldsOfSavegame2(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, _, farmland, _ := decodeGRLE(fl)
-	gdm, _ := os.ReadFile(filepath.Join("testdata", "pf", "densityMap_ground.gdm"))
+	gdm, err := os.ReadFile(localFixture(t, "densityMap_ground.gdm"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	g, err := decodeGDM(gdm)
 	if err != nil {
 		t.Fatal(err)
