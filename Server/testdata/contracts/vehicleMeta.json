@@ -158,6 +158,10 @@
    "workSpeed": 12,
    "workAreaTypes": [
     "SPRAYER"
+   ],
+   "sprayFillTypes": [
+    "HERBICIDE",
+    "LIQUIDFERTILIZER"
    ]
   },
   {
@@ -434,6 +438,10 @@
    "workSpeed": 16,
    "workAreaTypes": [
     "SPRAYER"
+   ],
+   "sprayFillTypes": [
+    "DIGESTATE",
+    "LIQUIDMANURE"
    ]
   },
   {
@@ -490,6 +498,10 @@
    "workSpeed": 18,
    "workAreaTypes": [
     "SPRAYER"
+   ],
+   "sprayFillTypes": [
+    "FERTILIZER",
+    "LIME"
    ]
   },
   {
@@ -513,5 +525,5 @@
    ]
   }
  ],
- "_synthetic": "None: the real vehicleMeta.json of savegame2, with workSpeed (speedLimit) and workAreaTypes from contractDebug.json for the 14 tools that have working areas."
+ "_synthetic": "Real vehicleMeta.json of savegame2, with workSpeed (speedLimit) and workAreaTypes from contractDebug.json for the 14 tools with working areas. sprayFillTypes of the 3 sprayers are inferred from the machine type: the dump gives them only as fill type indices (R732i 150/146, K105 149/145, PFW 114/115), which the next game run will name."
 }

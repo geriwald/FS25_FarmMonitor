@@ -52,10 +52,20 @@ type contractReport struct {
 	Contracts       []contractRow `json:"contracts"`
 }
 
-func toolFits(tool contractTool, accepted []string) bool {
-	for _, a := range accepted {
-		for _, t := range tool.WorkAreaTypes {
-			if a == t {
+// Contracts whose work area type (SPRAYER) is shared by tools that spread
+// different products also need the right product. The game's own check
+// covers only the work area type, so a fertiliser spreader would otherwise
+// be offered for a herbicide contract. Slurry and digestate are left out of
+// fertilising: whether the game counts them is not confirmed.
+var contractRequiredProducts = map[string][]string{
+	"herbicideMission": {"HERBICIDE"},
+	"fertilizeMission": {"FERTILIZER", "LIQUIDFERTILIZER"},
+}
+
+func anyShared(a, b []string) bool {
+	for _, x := range a {
+		for _, y := range b {
+			if x == y {
 				return true
 			}
 		}
@@ -63,13 +73,20 @@ func toolFits(tool contractTool, accepted []string) bool {
 	return false
 }
 
+func toolFits(tool contractTool, accepted, products []string) bool {
+	if !anyShared(accepted, tool.WorkAreaTypes) {
+		return false
+	}
+	return len(products) == 0 || anyShared(products, tool.SprayFillTypes)
+}
+
 // bestTool returns the fitting tool with the highest theoretical work rate
 // (width × speed), and whether some fitting tool lacked width or speed.
-func bestTool(tools []contractTool, accepted []string) (best *contractTool, incomplete bool) {
+func bestTool(tools []contractTool, accepted, products []string) (best *contractTool, incomplete bool) {
 	bestRate := 0.0
 	for i := range tools {
 		t := &tools[i]
-		if !toolFits(*t, accepted) {
+		if !toolFits(*t, accepted, products) {
 			continue
 		}
 		if t.WorkWidth == nil || t.WorkSpeed == nil || *t.WorkWidth <= 0 || *t.WorkSpeed <= 0 {
@@ -98,11 +115,12 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 		return row
 	}
 
-	tool, ownIncomplete := bestTool(in.Vehicles, m.WorkAreaTypes)
+	products := contractRequiredProducts[m.Type]
+	tool, ownIncomplete := bestTool(in.Vehicles, m.WorkAreaTypes, products)
 	source := "own"
 	if tool == nil {
 		var leaseIncomplete bool
-		tool, leaseIncomplete = bestTool(m.LeaseVehicles, m.WorkAreaTypes)
+		tool, leaseIncomplete = bestTool(m.LeaseVehicles, m.WorkAreaTypes, products)
 		source = "lease"
 		if tool == nil {
 			if ownIncomplete || leaseIncomplete {

@@ -93,7 +93,7 @@ func TestContractsOnTheFixtures(t *testing.T) {
 }
 
 func TestContractShortJobBeatsLongerHigherPaidOne(t *testing.T) {
-	tool := contractTool{Name: "S", WorkWidth: f64(30), WorkSpeed: f64(18), WorkAreaTypes: jsonList[string]{"SPRAYER"}}
+	tool := contractTool{Name: "S", WorkWidth: f64(30), WorkSpeed: f64(18), WorkAreaTypes: jsonList[string]{"SPRAYER"}, SprayFillTypes: jsonList[string]{"FERTILIZER"}}
 	in := contractInputs{
 		Missions: []contractMission{
 			{UniqueID: "long", Type: "fertilizeMission", FarmlandID: 1, AreaHa: 40, Reward: 9000, WorkAreaTypes: jsonList[string]{"SPRAYER"}},
@@ -191,5 +191,37 @@ func TestContractCultivateField8HandOracle(t *testing.T) {
 	}
 	if c.EurPerHour == nil || math.Abs(*c.EurPerHour-18630) > 0.01 {
 		t.Errorf("€/h = %v, want 18630", c.EurPerHour)
+	}
+}
+
+// A herbicide contract needs a tool that sprays herbicide: the fertiliser
+// spreader K105 has the SPRAYER work area type too, but not the product.
+func TestContractSprayProductMustFit(t *testing.T) {
+	in, err := loadContractInputs(filepath.Join("testdata", "contracts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	by := map[int]contractRow{}
+	for _, c := range buildContractReport(in).Contracts {
+		by[c.FarmlandID] = c
+	}
+	if c := by[18]; c.Machine == nil || c.Machine.Name != "R732i PowrSpray" {
+		t.Errorf("field 18 herbicide machine = %+v, want the R732i crop sprayer", c.Machine)
+	}
+	if c := by[3]; c.Machine == nil || c.Machine.Name != "K105" {
+		t.Errorf("field 3 fertilise machine = %+v, want the K105 spreader", c.Machine)
+	}
+
+	// A slurry tank alone cannot do a fertilise contract, and a sprayer whose
+	// products are unknown fits no product-bound contract.
+	only := contractInputs{
+		Missions: []contractMission{{UniqueID: "f", Type: "fertilizeMission", FarmlandID: 1, AreaHa: 2, Reward: 1000, WorkAreaTypes: jsonList[string]{"SPRAYER"}}},
+		Vehicles: []contractTool{
+			{Name: "Slurry", WorkWidth: f64(15), WorkSpeed: f64(16), WorkAreaTypes: jsonList[string]{"SPRAYER"}, SprayFillTypes: jsonList[string]{"LIQUIDMANURE"}},
+			{Name: "Unknown", WorkWidth: f64(24), WorkSpeed: f64(12), WorkAreaTypes: jsonList[string]{"SPRAYER"}},
+		},
+	}
+	if c := buildContractReport(only).Contracts[0]; c.Timed || c.Machine != nil {
+		t.Errorf("fertilise with a slurry tank only = %+v, want no matching machine", c)
 	}
 }

@@ -38,6 +38,8 @@ type contractTool struct {
 	WorkWidth     *float64         `json:"workWidth"`     // m
 	WorkSpeed     *float64         `json:"workSpeed"`     // km/h, the tool's working speed limit
 	WorkAreaTypes jsonList[string] `json:"workAreaTypes"` // WorkAreaType names of its working areas
+	// SprayFillTypes are the products a sprayer or spreader accepts.
+	SprayFillTypes jsonList[string] `json:"sprayFillTypes,omitempty"`
 }
 
 type contractMission struct {
