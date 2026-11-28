@@ -2758,6 +2758,10 @@
   }
   .layer-toggle input { margin: 0; accent-color: #4ade80; cursor: pointer; }
   .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #layer-ai-roads path { fill: none; stroke-linecap: round; }
+  #layer-ai-roads path.ai-road { stroke-width: calc(2.5px / var(--map-zoom, 1)); pointer-events: stroke; }
+  #layer-ai-roads path.ai-traffic { stroke-width: calc(1px / var(--map-zoom, 1)); opacity: .8; }
+  #layer-ai-roads.hide-traffic .ai-traffic { display: none; }
   .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
   .legend-sheet { position: absolute; top: 16px; right: 72px; z-index: 11; width: min(720px, calc(100% - 104px)); max-height: calc(100% - 32px); overflow-y: auto;
     background: rgba(20,28,20,.94); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 10px 14px; font-size: 11px; }
@@ -3291,6 +3295,7 @@
 
 <script src="/lib/i18next.min.js"></script>
 <script src="/lib/maplayers.js"></script>
+<script src="/lib/airoads.js"></script>
 <script src="/lib/footprint.js"></script>
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
@@ -10108,6 +10113,58 @@ mapLayers.register({
     + `<svg x="0" y="0" width="16" height="16" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'auto', domain: 'transport', glyph: 'tractor' })}</svg>`
     + `</svg><span>${t('map.vehicles.hitch')}</span></div>`,
 });
+// ── AI worker roads (spec: docs/specs/2026-11-28-map-ai-roads-design.md) ──
+const aiRoadsState = { data: null, sig: null };
+
+async function refreshAIRoads() {
+  const res = await fetch(`/api/map/ai-roads?t=${Date.now()}`).catch(() => null);
+  const had = !!aiRoadsState.data;
+  aiRoadsState.data = res && res.ok ? await res.json() : null;
+  if (had !== !!aiRoadsState.data) { buildMapLayersPanel(); applyMapLayers(); }
+  if (aiRoadsState.data && mapLayerVisible('ai-roads') && appData) renderAIRoads(mapLayerG('ai-roads'), _mapLayerCtx(appData));
+}
+
+function renderAIRoads(g, ctx) {
+  const d = aiRoadsState.data;
+  const sig = d ? `${d.savegameId}|${d.splines.length}|${ctx.terrainSize}` : null;
+  if (sig === aiRoadsState.sig) return;
+  aiRoadsState.sig = sig;
+  g.innerHTML = '';
+  if (!d) return;
+  const add = (cls, color, spline, title) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', AIRoads.pathD(spline.points, ctx.toMap));
+    path.setAttribute('stroke', color);
+    path.classList.add(cls);
+    if (title) {
+      const tt = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      tt.textContent = title;
+      path.appendChild(tt);
+    }
+    g.appendChild(path);
+  };
+  // Traffic first, so the workers' roads draw over it.
+  for (const s of d.splines) if (s.kind === 'traffic') add('ai-traffic', AIRoads.TRAFFIC_COLOR, s, null);
+  for (const s of d.splines) if (s.kind !== 'traffic') add('ai-road', AIRoads.partColor(s.part), s, t('map.aiRoads.tooltip', { name: s.name, n: s.part }));
+}
+
+mapLayers.register({
+  id: 'ai-roads', group: 'transport', order: 60, defaultOn: false, labelKey: 'map.layer.aiRoads',
+  available: () => !!aiRoadsState.data,
+  render: (g, data, ctx) => renderAIRoads(g, ctx),
+  legend: () => {
+    const l = AIRoads.legendParts(aiRoadsState.data?.parts, 8);
+    return `<div class="legend-item"><span>${t('map.aiRoads.summary', { splines: l.splines, parts: l.shown.length + l.more })}</span></div>`
+      + l.shown.map(p => `<div class="legend-item"><span class="legend-bar" style="background:${p.color}"></span><span>${t('map.aiRoads.part', { n: p.id, count: p.splines })}</span></div>`).join('')
+      + (l.more ? `<div class="legend-item"><span>${t('map.aiRoads.more', { count: l.more })}</span></div>` : '');
+  },
+});
+mapLayers.register({
+  id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads',
+  available: () => !!aiRoadsState.data,
+  apply: vis => mapLayerG('ai-roads').classList.toggle('hide-traffic', !vis),
+  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:${AIRoads.TRAFFIC_COLOR}"></span><span>${t('map.aiRoads.traffic')}</span></div>`,
+});
 mapLayers.register({
   id: 'hotspots', group: 'transport', order: 66, defaultOn: true, labelKey: 'map.layer.hotspots',
   legend: () => Object.entries(HOTSPOT_COLORS).map(([type, color]) =>
@@ -10163,6 +10220,7 @@ function renderMap(data) {
     centerMap();
     initMapLayers();
     refreshPF();
+    refreshAIRoads();
   } else {
     // Re-render field polygons when field status changes (e.g. harvested) —
     // their fill/stroke color comes from _fieldGrowthColor(). Guard with a
