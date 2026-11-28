@@ -90,7 +90,8 @@ func TestPaybackAndAmortisedMargin(t *testing.T) {
 
 // The game's catalogue as the mod exports it: categories expanded into
 // crops, and the real MF 8570 pair read in storeCatalogDebug.json on
-// 2026-11-28 (header 30,000 €, its combine 104,500 €).
+// 2026-11-28 (header 30,000 €, its combine 104,500 €), prices verified in
+// the game's shop by Géraud on 2026-11-29.
 func TestCatalogFromTheModExport(t *testing.T) {
 	cats, _ := parseFruitCategories([]byte(synthFruitCategoriesXML))
 	raw := []byte(`{"items":[

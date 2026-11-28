@@ -26,7 +26,7 @@ The strategy ranks crops by margin per hectare and can hide the crops the farm c
 
 - Lua: the diagnostic dumps the store item fields; then the export writes `storeCatalog.json`, tested with stubbed store items (base, DLC and mod items, the mod one left out).
 - Go: the cheapest-equipment function and the payback and amortised margin, tested on a synthetic catalogue worked out by hand (a crop needing a header and a combine the farm lacks, a crop needing only a planter, a crop the farm can already grow).
-- Oracle from the game: the price of one real header or seeder read in the shop, confirmed by Géraud.
+- Oracle from the game: the price of one real header or seeder read in the shop, confirmed by Géraud. Verified in game on 2026-11-29: the MF 8570 header costs 30,000 € and the MF 8570 combine 104,500 €, as `TestCatalogFromTheModExport` expects.
 - View: the Fields card's "Best crops" shows the equipment to buy, the payback and the amortised margin, ranked by the latter; the horizon is a setting in 14 languages.
 
 ## Out of scope
