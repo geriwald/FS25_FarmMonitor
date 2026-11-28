@@ -10478,7 +10478,12 @@ mapLayers.register({
   render: (g, data, ctx) => renderCrops(g, ctx),
   // Markers persist while hidden, so a toggle realigns without a re-render.
   onToggle: () => _alignCropLabels(),
-  legend: () => [[`<svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), { halo: false })}</svg>`, _layerName('crops')]],
+  legend: () => {
+    const diamond = opts => `<svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), opts)}</svg>`;
+    return ({ sub: _layerName('crops'), lines: [
+      [diamond({ halo: false }), t('map.legendItem.cropSown')],
+      [diamond({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });
+  },
 });
 mapLayers.register({
   id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields', flat: true,

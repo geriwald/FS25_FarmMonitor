@@ -494,6 +494,8 @@
       "forSale": "Na prodej"
     },
     "legendItem": {
+      "cropSown": "Zaseto",
+      "cropPlanned": "Plánováno",
       "workedOutline": "Pole",
       "originalBoundaries": "Původní hranice",
       "farmland": "Pozemek"

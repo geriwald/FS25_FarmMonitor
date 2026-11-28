@@ -494,6 +494,8 @@
       "forSale": "De vânzare"
     },
     "legendItem": {
+      "cropSown": "Semănat",
+      "cropPlanned": "Planificat",
       "workedOutline": "Câmp",
       "originalBoundaries": "Limite originale",
       "farmland": "Parcelă"

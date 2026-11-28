@@ -494,6 +494,8 @@
       "forSale": "Te koop"
     },
     "legendItem": {
+      "cropSown": "Gezaaid",
+      "cropPlanned": "Gepland",
       "workedOutline": "Veld",
       "originalBoundaries": "Oorspronkelijke grenzen",
       "farmland": "Perceel"

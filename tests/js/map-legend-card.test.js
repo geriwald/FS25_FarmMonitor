@@ -167,3 +167,14 @@ test('every legend value starts with a capital, whatever the language', () => {
   assert.match(fn('_soilLegend'), /\.map\(x => x\.trim\(\)\)\.map\(_capital\)/);
   assert.match(html, /const _capital = s => s\.charAt\(0\)\.toLocaleUpperCase\(getCurrentLang\(\)\) \+ s\.slice\(1\);/);
 });
+
+test('Crops lists a sown and a planned diamond under its name', () => {
+  const c = reg('crops');
+  assert.match(c, /legend: \(\) => \{[\s\S]*sub: _layerName\('crops'\), lines: \[/);
+  assert.match(c, /t\('map\.legendItem\.cropSown'\)/);
+  assert.match(c, /\{ halo: false, planned: true \}[\s\S]*t\('map\.legendItem\.cropPlanned'\)/);
+  for (const f of require('node:fs').readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const li = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).map.legendItem;
+    assert.ok(li.cropSown && li.cropPlanned, f);
+  }
+});

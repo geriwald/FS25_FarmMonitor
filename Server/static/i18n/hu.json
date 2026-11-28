@@ -494,6 +494,8 @@
       "forSale": "Eladó"
     },
     "legendItem": {
+      "cropSown": "Elvetve",
+      "cropPlanned": "Tervezett",
       "workedOutline": "Szántó",
       "originalBoundaries": "Eredeti határok",
       "farmland": "Földterület"

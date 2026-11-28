@@ -494,6 +494,8 @@
       "forSale": "For sale"
     },
     "legendItem": {
+      "cropSown": "Sown",
+      "cropPlanned": "Planned",
       "workedOutline": "Field",
       "originalBoundaries": "Original boundaries",
       "farmland": "Farmland"

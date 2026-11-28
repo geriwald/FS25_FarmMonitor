@@ -494,6 +494,8 @@
       "forSale": "판매 중"
     },
     "legendItem": {
+      "cropSown": "파종됨",
+      "cropPlanned": "예정",
       "workedOutline": "밭",
       "originalBoundaries": "원래 경계",
       "farmland": "농지"

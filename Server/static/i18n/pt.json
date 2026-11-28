@@ -494,6 +494,8 @@
       "forSale": "À venda"
     },
     "legendItem": {
+      "cropSown": "Semeado",
+      "cropPlanned": "Prevista",
       "workedOutline": "Campo",
       "originalBoundaries": "Limites originais",
       "farmland": "Parcela"

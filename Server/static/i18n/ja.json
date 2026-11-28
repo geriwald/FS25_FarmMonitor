@@ -494,6 +494,8 @@
       "forSale": "売り出し中"
     },
     "legendItem": {
+      "cropSown": "播種済み",
+      "cropPlanned": "予定",
       "workedOutline": "畑",
       "originalBoundaries": "元の境界",
       "farmland": "農地区画"

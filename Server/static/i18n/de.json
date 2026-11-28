@@ -494,6 +494,8 @@
       "forSale": "Zu verkaufen"
     },
     "legendItem": {
+      "cropSown": "Gesät",
+      "cropPlanned": "Geplant",
       "workedOutline": "Feld",
       "originalBoundaries": "Ursprüngliche Grenzen",
       "farmland": "Grundstück"

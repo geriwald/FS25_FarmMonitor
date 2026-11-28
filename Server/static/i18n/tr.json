@@ -494,6 +494,8 @@
       "forSale": "Satılık"
     },
     "legendItem": {
+      "cropSown": "Ekili",
+      "cropPlanned": "Planlanan",
       "workedOutline": "Tarla",
       "originalBoundaries": "Orijinal sınırlar",
       "farmland": "Arazi"
