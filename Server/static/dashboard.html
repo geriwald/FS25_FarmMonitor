@@ -6985,7 +6985,7 @@ const PF_LAYER_META = {
   pf_soil:     { labelKey: 'map.pfSoil',     tooltipKey: null },
 };
 const PF_LIME_COLOR = '#1d4ed8';
-const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null, steps: {} };
+const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null };
 const activePFLayers = new Set();
 
 function _lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -7096,8 +7096,7 @@ function setPFLayerActive(name, on) {
 }
 
 function _pfGroupExtraHtml() {
-  return `<div class="pf-asof" id="pf-asof"></div>
-    <div class="legend-item"><span class="legend-bar" style="background:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')"></span><span>${t('map.pfUnsampled')}</span></div>`;
+  return `<div class="pf-asof" id="pf-asof"></div>`;
 }
 
 function _clearPFLayer(name) {
@@ -7147,8 +7146,6 @@ function renderPFLayer(name, layer) {
   if (!layer.data || layer.data.length !== res * res) return;
   _clearPFLayer(name);
   const { cellSize, ox, oy } = _pfGeometry(res);
-  const steps = document.getElementById(`pf-steps-${name}`);
-  let stepHtml = '';
 
   if (name === 'pf_soil') {
     for (const e of layer.legend || []) {
@@ -7158,7 +7155,6 @@ function renderPFLayer(name, layer) {
       const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
       const soilColor = (colorBlindOn() && e.colorBlind) || e.color;
       _pfPath(name, _loopsToPath(loops), soilColor, 0.45);
-      stepHtml += `<span class="legend-step" style="background:${soilColor}" title="${_soilTypeName(e.value)}"></span>`;
     }
   } else {
     for (const band of PFMap.PF_BANDS[name]) {
@@ -7166,16 +7162,13 @@ function renderPFLayer(name, layer) {
       const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
       const color = name === 'pf_lime' ? PF_LIME_COLOR : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
       _pfPath(name, _loopsToPath(loops), color, band.opacity);
-      stepHtml += `<span class="legend-step" style="background:${color};opacity:${Math.min(1, band.opacity * 2.5)}"></span>`;
     }
     // Unsampled soil: hatched, without any value (the server sends none).
     const hidden = PFMap.unsampledMask(layer.data, layer.unsampledVal);
     const hLoops = _marchingSquares(hidden, res, 127, true, cellSize, ox, oy, undefined);
     _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)', 1);
   }
-  pfState.steps[name] = stepHtml;
   pfState.layers[name] = { legend: layer.legend, limeLPerHaPerStep: layer.limeLPerHaPerStep };
-  if (steps) steps.innerHTML = stepHtml;
   // The legend card shows this layer's bands once their colours are known.
   refreshMapLegend();
 }
@@ -10208,7 +10201,7 @@ function _mapLayerRowHtml(l) {
     ? `<input type="range" class="layer-opacity" min="0" max="100" value="${Math.round(s.opacity * 100)}" oninput="setMapLayerOpacity('${l.id}', this.value / 100)" title="${t('map.layerOpacity')}">` : '';
   return `<div class="layer-row${l.parent ? ' sub' : ''}">`
     + `<label class="layer-toggle"${l.tipKey ? ` title="${t(l.tipKey)}"` : ''}><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
-    + `${l.swatch ? l.swatch() : ''}<span>${t(l.labelKey)}</span></label>${slider}</div>`;
+    + `<span>${t(l.labelKey)}</span></label>${slider}</div>`;
 }
 
 function buildMapLayersPanel() {
@@ -10248,7 +10241,7 @@ mapLayers.register({ id: 'background', group: 'base', order: 0, defaultOn: true,
 Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
   id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true,
   labelKey: SOIL_LAYER_META[name].labelKey,
-  swatch: () => soilLayerSwatch(name),
+  tipKey: SOIL_LAYER_META[name].tooltipKey,
   legend: () => `<div class="legend-item">${soilLayerSwatch(name)}${SOIL_LAYER_META[name].tooltipKey ? `<span>${t(SOIL_LAYER_META[name].tooltipKey)}</span>` : ''}</div>`,
   onToggle: on => setSoilLayerActive(name, on),
 }));
@@ -10257,7 +10250,7 @@ Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
   labelKey: PF_LAYER_META[name].labelKey,
   available: () => pfState.available,
   legend: () => _pfLegendHtml(name),
-  swatch: () => `<span class="legend-steps" id="pf-steps-${name}"${PF_LAYER_META[name].tooltipKey ? ` title="${t(PF_LAYER_META[name].tooltipKey)}"` : ''}>${pfState.steps[name] || ''}</span>`,
+  tipKey: PF_LAYER_META[name].tooltipKey,
   onToggle: on => setPFLayerActive(name, on && pfState.available),
 }));
 mapLayers.register({

@@ -55,3 +55,16 @@ test('the card ends above the zoom buttons and scrolls', () => {
   assert.ok(gap >= 16 + 3 * 36 + 2 * 6 + 16 + 8, `gap ${gap}`);
   assert.match(html, /\.mlc-body \{[^}]*overflow-y: auto/);
 });
+
+// Géraud via the Lead: no colour swatch, gradient or hatch is left in the
+// selection panel; per layer it keeps its name, checkbox, opacity and sub-options.
+test('the selection panel draws no legend element for any layer', () => {
+  const panel = ['_mapLayerRowHtml', 'buildMapLayersPanel', '_pfGroupExtraHtml', '_soilScanControlsHtml'].map(fn).join('\n');
+  assert.doesNotMatch(panel, /legend-(item|bar|dot|step)|swatch|Swatch|pf-steps|hatch|data:image/);
+  assert.doesNotMatch(html, /mapLayers\.register\(\{[^}]*\bswatch:/, 'no layer registers a panel swatch');
+  assert.doesNotMatch(html, /^\s*swatch: /m, 'no layer registers a panel swatch');
+});
+
+test('the PF hatch for unsampled soil lives in the card only', () => {
+  assert.match(fn('_pfLegendHtml'), /map\.pfUnsampled/);
+});
