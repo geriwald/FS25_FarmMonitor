@@ -64,6 +64,13 @@ type husbandryRates struct {
 	FeedingRobot           bool             `json:"feedingRobot"`
 }
 
+// robotSpot is one unloading spot of a feeding robot (silage, hay, straw…).
+type robotSpot struct {
+	FillTypes list[string] `json:"fillTypes"`
+	Level     float64      `json:"level"`
+	Capacity  float64      `json:"capacity"`
+}
+
 type husbandry struct {
 	UniqueID   string            `json:"uniqueId"`
 	Name       string            `json:"name"`
@@ -76,6 +83,7 @@ type husbandry struct {
 	Straw      *level            `json:"straw"`
 	Outputs    list[outputLevel] `json:"outputs"`
 	Rates      *husbandryRates   `json:"rates"`
+	RobotStock list[robotSpot]   `json:"robotStock"`
 }
 
 type foodGroup struct {
@@ -247,25 +255,34 @@ type outputReport struct {
 	RevenuePerMonth float64 `json:"revenuePerMonth"`
 }
 
+type robotStockReport struct {
+	FillTypes []string `json:"fillTypes"`
+	Level     float64  `json:"level"`
+	Capacity  float64  `json:"capacity"`
+	// Days stays null until the robot recipe's ingredient shares are exported.
+	Days *float64 `json:"days"`
+}
+
 type husbandryReport struct {
-	UniqueID        string            `json:"uniqueId"`
-	Name            string            `json:"name"`
-	AnimalType      string            `json:"animalType"`
-	NumAnimals      int               `json:"numAnimals"`
-	MaxAnimals      int               `json:"maxAnimals"`
-	FreeSlots       int               `json:"freeSlots"`
-	Occupancy       float64           `json:"occupancy"`
-	FoodDays        *float64          `json:"foodDays"`
-	LimitingGroup   string            `json:"limitingGroup,omitempty"`
-	WaterDays       *float64          `json:"waterDays"`
-	WaterAutomatic  bool              `json:"waterAutomatic,omitempty"`
-	StrawDays       *float64          `json:"strawDays"`
-	FeedingRobot    bool              `json:"feedingRobot,omitempty"`
-	RobotStore      string            `json:"robotStore,omitempty"`
-	Outputs         []outputReport    `json:"outputs"`
-	RevenuePerMonth float64           `json:"revenuePerMonth"`
-	Sources         map[string]string `json:"sources"`
-	Mismatches      []string          `json:"mismatches,omitempty"`
+	UniqueID        string             `json:"uniqueId"`
+	Name            string             `json:"name"`
+	AnimalType      string             `json:"animalType"`
+	NumAnimals      int                `json:"numAnimals"`
+	MaxAnimals      int                `json:"maxAnimals"`
+	FreeSlots       int                `json:"freeSlots"`
+	Occupancy       float64            `json:"occupancy"`
+	FoodDays        *float64           `json:"foodDays"`
+	LimitingGroup   string             `json:"limitingGroup,omitempty"`
+	WaterDays       *float64           `json:"waterDays"`
+	WaterAutomatic  bool               `json:"waterAutomatic,omitempty"`
+	StrawDays       *float64           `json:"strawDays"`
+	FeedingRobot    bool               `json:"feedingRobot,omitempty"`
+	RobotStore      string             `json:"robotStore,omitempty"`
+	RobotStock      []robotStockReport `json:"robotStock,omitempty"`
+	Outputs         []outputReport     `json:"outputs"`
+	RevenuePerMonth float64            `json:"revenuePerMonth"`
+	Sources         map[string]string  `json:"sources"`
+	Mismatches      []string           `json:"mismatches,omitempty"`
 }
 
 type animalReport struct {
@@ -348,6 +365,12 @@ func buildHusbandryReport(in animalInputs, h husbandry) husbandryReport {
 	robot := r != nil && r.FeedingRobot
 	if robot {
 		rep.FeedingRobot, rep.RobotStore = true, "unknown"
+		if len(h.RobotStock) > 0 {
+			rep.RobotStore = "readable"
+			for _, s := range h.RobotStock {
+				rep.RobotStock = append(rep.RobotStock, robotStockReport{FillTypes: s.FillTypes, Level: s.Level, Capacity: s.Capacity})
+			}
+		}
 	}
 
 	// Food. A feeding robot refills the trough from its own store, so the

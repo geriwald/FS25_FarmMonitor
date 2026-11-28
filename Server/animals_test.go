@@ -339,3 +339,33 @@ func TestReportRobotBarnIgnoresTrough(t *testing.T) {
 }
 
 func levelPtr(v float64) *level { return &level{Value: v} }
+
+func TestReportRobotStock(t *testing.T) {
+	in := animalInputs{
+		DaysPerPeriod: 1,
+		Husbandries: []husbandry{{
+			UniqueID: "robot", AnimalType: "COW", NumAnimals: 20,
+			Rates: &husbandryRates{TimeAdjustment: 1, Food: f(291.67), FeedingRobot: true},
+			RobotStock: []robotSpot{
+				{FillTypes: []string{"SILAGE"}, Level: 74101, Capacity: 115000},
+				{FillTypes: []string{"STRAW"}, Level: 46119, Capacity: 49000},
+			},
+		}},
+	}
+	h := findHusbandry(t, buildAnimalReport(in), "robot")
+	if h.RobotStore != "readable" {
+		t.Errorf("robotStore = %q, want readable", h.RobotStore)
+	}
+	if len(h.RobotStock) != 2 || h.RobotStock[0].FillTypes[0] != "SILAGE" || h.RobotStock[1].Level != 46119 || h.RobotStock[1].Capacity != 49000 {
+		t.Errorf("robotStock = %+v", h.RobotStock)
+	}
+	// Days per product need the recipe's ingredient shares, not exported yet.
+	for _, s := range h.RobotStock {
+		if s.Days != nil {
+			t.Errorf("%v days = %v, want none until the recipe is known", s.FillTypes, *s.Days)
+		}
+	}
+	if h.FoodDays != nil {
+		t.Errorf("foodDays = %v, want none for a robot barn", *h.FoodDays)
+	}
+}
