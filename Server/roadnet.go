@@ -77,8 +77,8 @@ type roadArc struct {
 	m  float64
 }
 
-// roadNetwork: the lines workers drive on (map and placeable splines), their
-// cuts, and the graph between the cut nodes.
+// roadNetwork: every road spline (map, placeable and traffic), their cuts,
+// and the undirected graph between the cut nodes.
 type roadNetwork struct {
 	lines [][]aiPoint
 	cuts  [][]roadCut
@@ -88,7 +88,9 @@ type roadNetwork struct {
 func newRoadNetwork(f aiRoadsFile) *roadNetwork {
 	n := &roadNetwork{adj: map[int][]roadArc{}}
 	for _, s := range f.Splines {
-		if pts := parseAIPoints(s.Points); s.Kind != "traffic" && len(pts) >= 2 {
+		// Traffic splines included: the public roads join the farm and field
+		// networks. Driven both ways (the graph is undirected).
+		if pts := parseAIPoints(s.Points); len(pts) >= 2 {
 			n.lines = append(n.lines, pts)
 		}
 	}
@@ -123,20 +125,24 @@ func (n *roadNetwork) access(p contractPoint) (roadAccess, bool) {
 	return best, best.off <= contractMaxOffRoadM
 }
 
-// distance is the trip length in metres from a to b: off the road to the
-// nearest network point × contractDetourFactor, the shortest path on the
-// network, off the road again to b. ok is false when the road does not
-// apply (no network, too far from it, or no path between the two points).
-func (n *roadNetwork) distance(a, b contractPoint) (float64, bool) {
+// roadRoute is a trip on the network: the straight legs to and from it,
+// the path along it, and the straight line between its two ends.
+type roadRoute struct {
+	off, net, ends float64
+}
+
+// route finds the trip from a to b through the nearest network points.
+// ok is false when the road does not apply (no network, a point farther
+// than contractMaxOffRoadM from it, or no path between the two points).
+func (n *roadNetwork) route(a, b contractPoint) (roadRoute, bool) {
 	if n == nil || len(n.lines) == 0 {
-		return 0, false
+		return roadRoute{}, false
 	}
 	from, okA := n.access(a)
 	to, okB := n.access(b)
 	if !okA || !okB {
-		return 0, false
+		return roadRoute{}, false
 	}
-	offRoad := (from.off + to.off) * contractDetourFactor
 	best := math.Inf(1)
 	// Both points on the same stretch of one line: drive along it.
 	if from.line == to.line && n.segment(from) == n.segment(to) {
@@ -144,18 +150,58 @@ func (n *roadNetwork) distance(a, b contractPoint) (float64, bool) {
 	}
 	// Otherwise through the graph, from the two ends of the stretch at a to
 	// the two ends of the stretch at b.
-	starts := n.stretchEnds(from)
-	ends := n.stretchEnds(to)
-	dist := n.dijkstra(starts)
-	for node, m := range ends {
+	dist := n.dijkstra(n.stretchEnds(from))
+	for node, m := range n.stretchEnds(to) {
 		if d, ok := dist[node]; ok && d+m < best {
 			best = d + m
 		}
 	}
 	if math.IsInf(best, 1) {
-		return 0, false
+		return roadRoute{}, false
 	}
-	return offRoad + best, true
+	pa, pb := pointAt(n.lines[from.line], from.along), pointAt(n.lines[to.line], to.along)
+	return roadRoute{off: from.off + to.off, net: best, ends: aiDist(pa, pb)}, true
+}
+
+// distance is the trip length in metres: the legs off the road × detour,
+// plus the path on the network.
+func (n *roadNetwork) distance(a, b contractPoint, detour float64) (float64, bool) {
+	r, ok := n.route(a, b)
+	return r.off*detour + r.net, ok
+}
+
+// measuredDetour is the median, over the fields the road reaches from the
+// farm, of the path on the network over the straight line between its two
+// ends; contractDetourFactor when fewer than 3 trips can be measured.
+func (n *roadNetwork) measuredDetour(farm contractPoint, fields map[int]contractPoint) (float64, int) {
+	var ratios []float64
+	for _, f := range fields {
+		if r, ok := n.route(farm, f); ok && r.ends >= 1 {
+			ratios = append(ratios, r.net/r.ends)
+		}
+	}
+	if len(ratios) < 3 {
+		return contractDetourFactor, len(ratios)
+	}
+	sort.Float64s(ratios)
+	k := len(ratios) / 2
+	if len(ratios)%2 == 1 {
+		return ratios[k], len(ratios)
+	}
+	return (ratios[k-1] + ratios[k]) / 2, len(ratios)
+}
+
+// pointAt is the point at a distance along a polyline.
+func pointAt(pts []aiPoint, along float64) aiPoint {
+	for i := 1; i < len(pts); i++ {
+		seg := aiDist(pts[i-1], pts[i])
+		if along <= seg && seg > 0 {
+			f := along / seg
+			return aiPoint{pts[i-1][0] + (pts[i][0]-pts[i-1][0])*f, pts[i-1][1] + (pts[i][1]-pts[i-1][1])*f}
+		}
+		along -= seg
+	}
+	return pts[len(pts)-1]
 }
 
 // segment is the index of the stretch (between two cuts) holding an access point.

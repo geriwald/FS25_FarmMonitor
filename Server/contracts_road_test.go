@@ -19,7 +19,7 @@ func network(points ...string) *roadNetwork {
 func TestRoadDistanceHandOracle(t *testing.T) {
 	// Off the road 10 m × 1.3 at each end, on the road 100 m + 100 m.
 	n := network("0,0 100,0", "100,0 100,100")
-	m, ok := n.distance(contractPoint{X: 0, Z: 10}, contractPoint{X: 110, Z: 100})
+	m, ok := n.distance(contractPoint{X: 0, Z: 10}, contractPoint{X: 110, Z: 100}, 1.3)
 	if !ok || math.Abs(m-226) > 1e-9 {
 		t.Fatalf("distance = %v (ok %v), want 226", m, ok)
 	}
@@ -27,7 +27,7 @@ func TestRoadDistanceHandOracle(t *testing.T) {
 
 func TestRoadDistanceAlongOneSpline(t *testing.T) {
 	n := network("0,0 100,0")
-	m, ok := n.distance(contractPoint{X: 10, Z: 5}, contractPoint{X: 90, Z: 5})
+	m, ok := n.distance(contractPoint{X: 10, Z: 5}, contractPoint{X: 90, Z: 5}, 1.3)
 	if !ok || math.Abs(m-(6.5+80+6.5)) > 1e-9 {
 		t.Fatalf("distance = %v (ok %v), want 93", m, ok)
 	}
@@ -36,7 +36,7 @@ func TestRoadDistanceAlongOneSpline(t *testing.T) {
 func TestRoadDistanceTakesTheShortestPath(t *testing.T) {
 	// A long way round (300 m) and a short cut (100 m) between the same ends.
 	n := network("0,0 100,0", "0,0 0,100 100,100 100,0")
-	m, ok := n.distance(contractPoint{X: 0, Z: 0}, contractPoint{X: 100, Z: 0})
+	m, ok := n.distance(contractPoint{X: 0, Z: 0}, contractPoint{X: 100, Z: 0}, 1.3)
 	if !ok || math.Abs(m-100) > 1e-9 {
 		t.Fatalf("distance = %v (ok %v), want 100", m, ok)
 	}
@@ -44,26 +44,28 @@ func TestRoadDistanceTakesTheShortestPath(t *testing.T) {
 
 func TestRoadDistanceOffNetwork(t *testing.T) {
 	n := network("0,0 100,0", "500,0 600,0")
-	if _, ok := n.distance(contractPoint{X: 0, Z: 5}, contractPoint{X: 600, Z: 5}); ok {
+	if _, ok := n.distance(contractPoint{X: 0, Z: 5}, contractPoint{X: 600, Z: 5}, 1.3); ok {
 		t.Error("disconnected parts should not give a road distance")
 	}
-	if _, ok := n.distance(contractPoint{X: 0, Z: 800}, contractPoint{X: 100, Z: 5}); ok {
+	if _, ok := n.distance(contractPoint{X: 0, Z: 800}, contractPoint{X: 100, Z: 5}, 1.3); ok {
 		t.Error("a machine 800 m from the network should not give a road distance")
 	}
 	var none *roadNetwork
-	if _, ok := none.distance(contractPoint{}, contractPoint{X: 1}); ok {
+	if _, ok := none.distance(contractPoint{}, contractPoint{X: 1}, 1.3); ok {
 		t.Error("no network, no road distance")
 	}
 }
 
-func TestRoadDistanceIgnoresTraffic(t *testing.T) {
+func TestRoadDistanceUsesTrafficSplines(t *testing.T) {
+	// The public roads (traffic splines) join the farm and field networks.
 	n := newRoadNetwork(aiRoadsFile{Splines: []aiRoadSpline{
 		{ID: 1, Kind: "map", Points: "0,0 100,0"},
 		{ID: 2, Kind: "traffic", Points: "100,0 600,0"},
 		{ID: 3, Kind: "map", Points: "600,0 700,0"},
 	}})
-	if _, ok := n.distance(contractPoint{X: 0, Z: 0}, contractPoint{X: 700, Z: 0}); ok {
-		t.Error("workers do not drive on traffic splines")
+	m, ok := n.distance(contractPoint{X: 0, Z: 0}, contractPoint{X: 700, Z: 0}, 1.3)
+	if !ok || math.Abs(m-700) > 1e-9 {
+		t.Errorf("distance = %v (ok %v), want 700 through the traffic spline", m, ok)
 	}
 }
 
@@ -108,28 +110,48 @@ func TestContractTravelFallsBackOffTheNetwork(t *testing.T) {
 }
 
 // Field 8 with the real Alps network (aiRoads.json of 2026-11-28): the
-// machine stands on the farm's network (part 1, 2.4 m away) but the road
-// nearest the field centre (55.1 m away) belongs to part 5, which part 1
-// does not reach. An independent Python Dijkstra on the same rules finds no
-// path either, so the trip falls back to the version 2 estimate.
+// machine stands 2.4 m from the road, the field centre 55.1 m. With the
+// traffic splines, which join the farm's and the field's networks, an
+// independent Python Dijkstra on the same rules gives 1255.157424 m with
+// the 1.3 factor on the two legs off the road.
 func TestContractTravelField8OnTheRealNetwork(t *testing.T) {
 	in, err := loadContractInputs(filepath.Join("testdata", "contracts-road"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if in.Roads == nil {
-		t.Fatal("aiRoads.json not loaded")
+	m, ok := in.Roads.distance(in.Positions["268790"], in.Fields[8], 1.3)
+	if !ok || math.Abs(m-1255.157424) > 1e-3 {
+		t.Fatalf("field 8 road distance = %v (ok %v), want 1255.157424", m, ok)
 	}
-	var c contractRow
-	for _, r := range buildContractReport(in).Contracts {
-		if r.FarmlandID == 8 {
-			c = r
+	rep := buildContractReport(in)
+	if !rep.DetourMeasured || rep.DetourTrips < 3 {
+		t.Fatalf("detour measured %v on %d trips, want measured on at least 3", rep.DetourMeasured, rep.DetourTrips)
+	}
+	for _, r := range rep.Contracts {
+		if r.FarmlandID == 8 && r.TravelSource != "road" {
+			t.Errorf("field 8 source %q, want road", r.TravelSource)
 		}
 	}
-	if c.TravelSource != "estimated" || c.TravelNote != "off network" {
-		t.Fatalf("source %q note %q, want estimated and off network", c.TravelSource, c.TravelNote)
+}
+
+// The detour factor is the median, over the routable fields, of the network
+// path over the straight line between its two ends, from the farm (the mean
+// position of the farm's machines). Below 3 trips the 1.3 assumption stays.
+func TestMeasuredDetourFactor(t *testing.T) {
+	// From the farm at (0,0): three fields: an L of 200 m
+	// over 141.4), a straight road (ratio 1), and an L of 140 m over 100 m (1.4).
+	n := network("0,0 100,0", "100,0 100,100", "0,0 0,300", "0,0 -60,0 -60,80")
+	fields := map[int]contractPoint{
+		1: {X: 100, Z: 100}, // 200 m on the road for 141.42 m straight: 1.414
+		2: {X: 0, Z: 300},   // straight: 1
+		3: {X: -60, Z: 80},  // 140 m for 100 m straight: 1.4
 	}
-	if c.TravelKm == nil || math.Abs(*c.TravelKm-1.074487) > 1e-5 {
-		t.Errorf("travel km = %v, want the version 2 1.074487", c.TravelKm)
+	f, trips := n.measuredDetour(contractPoint{X: 0, Z: 0}, fields)
+	if trips != 3 || math.Abs(f-1.4) > 1e-9 {
+		t.Fatalf("detour = %v on %d trips, want the median 1.4 on 3", f, trips)
+	}
+	delete(fields, 3)
+	if f, trips := n.measuredDetour(contractPoint{X: 0, Z: 0}, fields); trips != 2 || f != contractDetourFactor {
+		t.Errorf("with 2 trips: %v on %d, want the 1.3 assumption", f, trips)
 	}
 }

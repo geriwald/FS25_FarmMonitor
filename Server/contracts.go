@@ -68,6 +68,8 @@ type contractReport struct {
 	DetourFactor    float64       `json:"detourFactor"`
 	RoadSpeedKmh    float64       `json:"roadSpeedKmh"`
 	RoadNetwork     bool          `json:"roadNetwork"`
+	DetourMeasured  bool          `json:"detourMeasured"`
+	DetourTrips     int           `json:"detourTrips"`
 	MaxOffRoadM     float64       `json:"maxOffRoadM"`
 	Contracts       []contractRow `json:"contracts"`
 }
@@ -124,7 +126,7 @@ func bestTool(tools []contractTool, accepted, products []string, leased bool) (b
 	return best, incomplete
 }
 
-func buildContractRow(in contractInputs, m contractMission) contractRow {
+func buildContractRow(in contractInputs, m contractMission, detour float64) contractRow {
 	row := contractRow{
 		UniqueID: m.UniqueID, Type: m.Type, FarmlandID: m.FarmlandID, AreaHa: m.AreaHa,
 		Reward: m.Reward, LeaseCost: m.LeaseCost, Net: m.Reward,
@@ -172,9 +174,9 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 		from = in.LeaseOrigin
 	}
 	if to, ok := in.Fields[m.FarmlandID]; ok && from != nil {
-		km := math.Hypot(to.X-from.X, to.Z-from.Z) * contractDetourFactor / 1000
+		km := math.Hypot(to.X-from.X, to.Z-from.Z) * detour / 1000
 		row.TravelSource = "estimated"
-		if m, ok := in.Roads.distance(*from, to); ok {
+		if m, ok := in.Roads.distance(*from, to, detour); ok {
 			km, row.TravelSource = m/1000, "road"
 		} else if in.Roads != nil {
 			row.TravelNote = "off network"
@@ -190,12 +192,33 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 	return row
 }
 
+// farmPoint is the mean position of the farm's own machines.
+func farmPoint(in contractInputs) (contractPoint, bool) {
+	var sum contractPoint
+	n := 0
+	for _, v := range in.Vehicles {
+		if p, ok := in.Positions[v.ID]; ok {
+			sum.X, sum.Z, n = sum.X+p.X, sum.Z+p.Z, n+1
+		}
+	}
+	if n == 0 {
+		return sum, false
+	}
+	return contractPoint{X: sum.X / float64(n), Z: sum.Z / float64(n)}, true
+}
+
 func buildContractReport(in contractInputs) contractReport {
+	// The detour factor is measured on the current map when the road
+	// network reaches at least 3 fields from the farm (version 3).
+	detour, trips := contractDetourFactor, 0
+	if farm, ok := farmPoint(in); ok && in.Roads != nil {
+		detour, trips = in.Roads.measuredDetour(farm, in.Fields)
+	}
 	rep := contractReport{SavegameID: in.SavegameID, FieldEfficiency: contractFieldEfficiency,
-		DetourFactor: contractDetourFactor, RoadSpeedKmh: contractRoadSpeedKmh,
+		DetourFactor: detour, DetourMeasured: trips >= 3, DetourTrips: trips, RoadSpeedKmh: contractRoadSpeedKmh,
 		RoadNetwork: in.Roads != nil, MaxOffRoadM: contractMaxOffRoadM, Contracts: []contractRow{}}
 	for _, m := range in.Missions {
-		rep.Contracts = append(rep.Contracts, buildContractRow(in, m))
+		rep.Contracts = append(rep.Contracts, buildContractRow(in, m, detour))
 	}
 	sort.SliceStable(rep.Contracts, func(i, j int) bool {
 		a, b := rep.Contracts[i], rep.Contracts[j]
