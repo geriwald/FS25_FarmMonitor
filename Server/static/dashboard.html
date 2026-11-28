@@ -3309,6 +3309,7 @@
 
 <script src="/lib/i18next.min.js"></script>
 <script src="/lib/maplayers.js"></script>
+<script src="/lib/viewstate.js"></script>
 <script src="/lib/airoads.js"></script>
 <script src="/lib/footprint.js"></script>
 <script src="/lib/format.js"></script>
@@ -4762,6 +4763,7 @@ function _fieldMiniMapHtml(f) {
 function openFieldOnMap(farmlandId) {
   const f = (appData?.fields?.fields || []).find(x => String(x.farmlandId) === String(farmlandId));
   const fr = FieldMiniMap.frame(_fieldRings(f || { farmlandId }), { size: 1, margin: 0.75 });
+  _mapFocusPending = !!fr;
   showView('map');
   // The field outlines may be switched off in the layers panel: switch them
   // on through the registry so the panel and the saved state stay in step.
@@ -4776,6 +4778,7 @@ function openFieldOnMap(farmlandId) {
     mapZoom = Math.min(40, Math.max(1, Math.min(c.clientWidth, c.clientHeight) / spanPx));
     mapPanX = c.clientWidth / 2 - p.x * mapZoom;
     mapPanY = c.clientHeight / 2 - p.y * mapZoom;
+    _mapFocusPending = false;
     applyMapTransform();
   }, 50);
 }
@@ -5805,11 +5808,23 @@ function renderGoods(data) {
 // View routing
 // ═══════════════════════════════════════════════════════════
 
-function showView(name) {
+// The views of the sidebar: the URL hash and the stored view name one of them.
+function _knownViews() {
+  return [...new Set([...document.querySelectorAll('.nav-btn[data-view]')].map(b => b.dataset.view))];
+}
+
+// opts.replace: rewrite the history entry (start-up); opts.fromHistory: the
+// browser already moved (Back, Forward, an edited hash), add no entry.
+function showView(name, opts = {}) {
   const wasTracking = currentView === 'map' || currentView === 'vehicles';
   const willTrack   = name === 'map' || name === 'vehicles';
   if (wasTracking && !willTrack) stopVehicleTracking();
   currentView = name;
+  _lsSet('fm_view', name);
+  if (!opts.fromHistory && location.hash !== '#' + name) {
+    if (opts.replace) history.replaceState(null, '', '#' + name);
+    else history.pushState(null, '', '#' + name);
+  }
   document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
   const el = document.getElementById(`view-${name}`);
   if (el) el.style.display = 'flex';
@@ -6369,6 +6384,7 @@ function applyMapTransform() {
   const inner = document.getElementById('map-inner');
   inner.style.transform = `translate(${mapPanX}px,${mapPanY}px) scale(${mapZoom})`;
   inner.style.setProperty('--map-zoom', String(mapZoom));
+  _saveMapViewSoon();
   const iconS = (1 / mapZoom).toFixed(4);
   document.querySelectorAll('.vehicle-scale').forEach(el => {
     const realPx = parseFloat(el.dataset.realPx);
@@ -6392,6 +6408,37 @@ function applyMapTransform() {
     el.style.transform = snapped(el);
     el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, cropMarkerPx()) ? '' : 'none';
   });
+}
+
+// The map's centre and zoom, kept per map (ViewState): restored when the map
+// first opens, unless a card is centring it on a field.
+let _mapFocusPending = false, _mapViewSavedAt = 0, _mapViewTimer = null;
+function _mapViewKeyNow() {
+  const m = appData?.mapMeta;
+  return ViewState.mapViewKey(m?.mapName || m?.savegameId);
+}
+
+function _restoreMapView() {
+  const c = document.getElementById('map-container');
+  const saved = ViewState.decodeMapView(_lsGet(_mapViewKeyNow()));
+  if (ViewState.mapStart(_mapFocusPending, saved) !== 'saved' || !c.clientWidth) { centerMap(); return; }
+  const p = ViewState.panFor(saved, c.clientWidth, c.clientHeight);
+  mapZoom = saved.zoom; mapPanX = p.panX; mapPanY = p.panY;
+  applyMapTransform();
+}
+
+// Throttled while panning and zooming; the last position is always written.
+function _saveMapViewSoon() {
+  if (!mapInitialized || currentView !== 'map') return;
+  const c = document.getElementById('map-container');
+  if (!c || !c.clientWidth) return;
+  const write = () => {
+    _mapViewSavedAt = Date.now();
+    _lsSet(_mapViewKeyNow(), ViewState.encodeMapView(ViewState.viewOf(mapPanX, mapPanY, mapZoom, c.clientWidth, c.clientHeight)));
+  };
+  clearTimeout(_mapViewTimer);
+  if (ViewState.shouldSave(Date.now(), _mapViewSavedAt, 500)) write();
+  else _mapViewTimer = setTimeout(write, 500);
 }
 
 function centerMap() {
@@ -10517,7 +10564,7 @@ function renderMap(data) {
     initMapInteraction();
     renderFieldPolygons(data.fields, terrainSize);
     renderHotspotPins(data.hotspots, terrainSize);
-    centerMap();
+    _restoreMapView();
     initMapLayers();
     refreshPF();
     refreshAIRoads();
@@ -10993,7 +11040,14 @@ async function sendAssistant(event) {
 (async () => {
   await initI18n();
   applyI18nLabels();
-  showView('home');
+  // Back to the view of the URL hash, else the last one shown.
+  showView(ViewState.startView(location.hash, _lsGet('fm_view'), _knownViews()), { replace: true });
+  const followHash = () => {
+    const v = ViewState.viewFromHash(location.hash, _knownViews());
+    if (v && v !== currentView) showView(v, { fromHistory: true });
+  };
+  window.addEventListener('popstate', followHash);
+  window.addEventListener('hashchange', followHash);
   loadGlobalSettings();
   loadData();
   connect();
