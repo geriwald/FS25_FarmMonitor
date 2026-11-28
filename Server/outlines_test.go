@@ -160,3 +160,23 @@ func TestOutlinesJSONRoundsToDecimetres(t *testing.T) {
 		t.Errorf("outlines = %v", o)
 	}
 }
+
+// A speck of worked ground smaller than one 8 m cell of the former grid
+// (64 m²) draws nothing, as the grid did not either.
+func TestOutlinesDropSpecksUnder64SquareMetres(t *testing.T) {
+	const size = 64 // 0.5 m pixels over a 32 m terrain
+	ids := make([]int, size*size)
+	set := func(id, x0, y0, n int) {
+		for y := y0; y < y0+n; y++ {
+			for x := x0; x < x0+n; x++ {
+				ids[y*size+x] = id
+			}
+		}
+	}
+	set(1, 2, 2, 15)   // 56 m²
+	set(2, 30, 30, 17) // 72 m²
+	o := outlinesByID(ids, size, 32, 1)
+	if len(o[1]) != 0 || len(o[2]) != 1 {
+		t.Errorf("outlines: speck %d rings, field %d rings", len(o[1]), len(o[2]))
+	}
+}

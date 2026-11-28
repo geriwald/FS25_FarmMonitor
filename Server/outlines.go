@@ -202,9 +202,10 @@ func selfIntersects(r []point2) bool {
 
 // outlinesByID traces, for every id, the pixels of a size × size id map
 // inside the id's bounding box, and returns smoothed rings in world
-// coordinates (metres, map centre at 0). Rings smaller than minPx pixels
-// are dropped: isolated specks of worked ground draw nothing useful.
-func outlinesByID(ids []int, size int, terrainSize, tol float64, minPx float64) map[int][][]point2 {
+// coordinates (metres, map centre at 0). Rings smaller than one cell of
+// the former 8 m grid (64 m²) are dropped, as the grid dropped them: specks
+// of worked ground and pinholes draw nothing useful.
+func outlinesByID(ids []int, size int, terrainSize, tol float64) map[int][][]point2 {
 	type box struct{ x0, y0, x1, y1 int }
 	boxes := map[int]*box{}
 	for p, id := range ids {
@@ -221,6 +222,7 @@ func outlinesByID(ids []int, size int, terrainSize, tol float64, minPx float64) 
 		b.x1, b.y1 = max(b.x1, x), max(b.y1, y)
 	}
 	m := terrainSize / float64(size)
+	minPx := 64 / (m * m)
 	res := map[int][][]point2{}
 	for id, b := range boxes {
 		w, h := b.x1-b.x0+1, b.y1-b.y0+1
@@ -263,7 +265,7 @@ func buildFieldOutlines(types []byte, gSize int, farmland []byte, fSize int, ter
 			ids[p] = int(id)
 		}
 	}
-	return outlinesByID(ids, gSize, terrainSize, 1, 16)
+	return outlinesByID(ids, gSize, terrainSize, 1)
 }
 
 // buildFarmlandOutlines outlines every farmland at the farmland map's
@@ -275,7 +277,7 @@ func buildFarmlandOutlines(farmland []byte, fSize int, terrainSize float64) map[
 			ids[p] = int(id)
 		}
 	}
-	return outlinesByID(ids, fSize, terrainSize, 0.75, 2)
+	return outlinesByID(ids, fSize, terrainSize, 0.75)
 }
 
 // outlinesJSON flattens the rings for the layer response, rounded to 0.1 m.
