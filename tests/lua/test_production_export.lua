@@ -13,6 +13,7 @@ end }
 dofile("FS25_FarmMonitor/FarmMonitor.lua")
 
 ProductionPoint = {
+    DIRECT_SELL_PRICE_FACTOR = 0.9,
     PROD_STATUS = { INACTIVE = 0, RUNNING = 1, MISSING_INPUTS = 2, NO_OUTPUT_SPACE = 3 },
     OUTPUT_MODE = { KEEP = 0, DIRECT_SELL = 1, AUTO_DELIVER = 2, STORE = 3 },
 }
@@ -22,6 +23,7 @@ g_fillTypeManager = { getFillTypeNameByIndex = function(_, i) return names[i] en
 FarmMonitor.fillTypeTitle = function(_, i) return names[i] end
 
 local pp = {
+    sharedThroughputCapacity = false,
     inputFillTypeIds = { [1] = true, [3] = true },
     outputFillTypeIdsArray = { 2, 4 },
     getFillLevel = function() return 0 end,
@@ -30,7 +32,8 @@ local pp = {
     getName = function() return "Plant" end,
     productions = {
         { id = "water", name = "Water", status = ProductionPoint.PROD_STATUS.RUNNING, cyclesPerMonth = 240,
-          inputs = { { type = 1, amount = 0.0416667 } }, outputs = { { type = 2, amount = 1000 } } },
+          cyclesPerMinute = 0.16666666666667, costsPerActiveMinute = 0.041666666666667,
+          inputs = { { type = 1, amount = 0.0416667 } }, outputs = { { type = 2, amount = 1000, sellDirectly = true } } },
         { id = "silage", name = "Silage", status = ProductionPoint.PROD_STATUS.MISSING_INPUTS, cyclesPerMonth = 4800,
           inputs = { { type = 3, amount = 150 } }, outputs = { { type = 4, amount = 150 } } },
         { id = "full", name = "Full", status = ProductionPoint.PROD_STATUS.NO_OUTPUT_SPACE, cyclesPerMonth = 10,
@@ -39,7 +42,20 @@ local pp = {
           inputs = {}, outputs = {} },
     },
 }
+local shop = {
+    getName = function() return "Shop" end,
+    isa = function(_, c) return c == BuyingStation end,
+    providedFillTypes = { [3] = true, [4] = true },
+    getEffectiveFillTypePrice = function(_, ft) return ({ [3] = 0.12, [4] = 0.2 })[ft] end,
+}
+local silo = { getName = function() return "Silo" end, isa = function() return false end }
+BuyingStation = {}
 g_currentMission = {
+    environment = { timeAdjustment = 0.5 },
+    storageSystem = {
+        getLoadingStations = function() return { shop, silo } end,
+        getUnloadingStations = function() return { silo, shop } end,
+    },
     getFarmId = function() return 1 end,
     placeableSystem = { placeables = { {
         ownerFarmId = 1,
@@ -71,6 +87,24 @@ eq(chains[3].status, "stopped", "no output space stays stopped")
 eq(chains[3].stopReason, "noOutputSpace", "no output space reason")
 eq(chains[4].status, "inactive", "inactive status")
 eq(chains[4].stopReason, nil, "inactive chain has no stop reason")
+
+-- Rates as the game stores them, and per point whether chains share throughput.
+local point = FarmMonitor:collectProductions()[1]
+eq(point.sharedThroughputCapacity, false, "shared throughput flag")
+eq(chains[1].cyclesPerMinute, 0.16666666666667, "cycles per minute")
+eq(chains[1].costsPerActiveMinute, 0.041666666666667, "costs per active minute")
+eq(chains[1].outputs[1].sellDirectly, true, "sell directly flag")
+eq(chains[2].outputs[1].sellDirectly, nil, "no sell directly flag when false")
+
+-- Top-level fields and buying stations, with effective prices by name.
+local meta = FarmMonitor:collectProductionsMeta()
+eq(meta.timeAdjustment, 0.5, "time adjustment")
+eq(meta.directSellFactor, 0.9, "direct sell factor")
+eq(#meta.buyingStations, 1, "only buying stations, each once")
+eq(meta.buyingStations[1].name, "Shop", "buying station name")
+eq(#meta.buyingStations[1].fillTypes, 2, "provided fill types")
+eq(meta.buyingStations[1].fillTypes[1].fillType, "GRASS_WINDROW", "fill type name, sorted")
+eq(meta.buyingStations[1].fillTypes[1].pricePerLiter, 0.12, "effective buy price")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

@@ -651,9 +651,13 @@ function FarmMonitor:collectAndSave()
             "timestamp", ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
             "silos",     FarmMonitor:collectSilos()
         ))
+        local productionsMeta = FarmMonitor:collectProductionsMeta()
         FarmMonitor:writeJSON(FarmMonitor.paths.productions, FarmMonitor.obj(
             "timestamp",   ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
-            "productions", FarmMonitor:collectProductions()
+            "productions", FarmMonitor:collectProductions(),
+            "timeAdjustment",   productionsMeta.timeAdjustment,
+            "directSellFactor", productionsMeta.directSellFactor,
+            "buyingStations",   productionsMeta.buyingStations
         ))
         FarmMonitor:writeJSON(FarmMonitor.paths.husbandries, FarmMonitor.obj(
             "timestamp",   ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
@@ -2491,6 +2495,40 @@ end
 -- Productions
 -- ---------------------------------------------------------------------------
 
+-- Values the industry report needs beside the production points: the game
+-- clock factor, the direct-sell price factor, and what buying stations sell
+-- at which price (FS25 field names confirmed at runtime).
+function FarmMonitor:collectProductionsMeta()
+    local meta = {
+        timeAdjustment   = g_currentMission.environment ~= nil and g_currentMission.environment.timeAdjustment or nil,
+        directSellFactor = ProductionPoint.DIRECT_SELL_PRICE_FACTOR,
+        buyingStations   = FarmMonitor.arr(),
+    }
+    local storage = g_currentMission.storageSystem
+    if storage == nil or BuyingStation == nil then return meta end
+    local seen = {}
+    for _, getter in ipairs({ "getLoadingStations", "getUnloadingStations" }) do
+        local ok, stations = pcall(function() return storage[getter](storage) end)
+        for _, station in pairs(ok and type(stations) == "table" and stations or {}) do
+            if not seen[station] and type(station.isa) == "function" and station:isa(BuyingStation) then
+                seen[station] = true
+                local fillTypes = FarmMonitor.arr()
+                for fillTypeIndex, provided in pairs(station.providedFillTypes or {}) do
+                    local name = provided and g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex) or nil
+                    local okPrice, price = pcall(function() return station:getEffectiveFillTypePrice(fillTypeIndex) end)
+                    if name ~= nil and okPrice and type(price) == "number" then
+                        table.insert(fillTypes, { fillType = name, pricePerLiter = price })
+                    end
+                end
+                table.sort(fillTypes, function(a, b) return a.fillType < b.fillType end)
+                local okName, stationName = pcall(function() return station:getName() end)
+                table.insert(meta.buyingStations, { name = okName and tostring(stationName) or "", fillTypes = fillTypes })
+            end
+        end
+    end
+    return meta
+end
+
 function FarmMonitor:collectProductions()
     local result = FarmMonitor.arr()
     local farmId = g_currentMission:getFarmId()
@@ -2631,7 +2669,8 @@ function FarmMonitor:collectProductions()
                         table.insert(chainOutputs, FarmMonitor.obj(
                             "fillType",       g_fillTypeManager:getFillTypeNameByIndex(output.type) or "UNKNOWN",
                             "title",          FarmMonitor:fillTypeTitle(output.type),
-                            "amountPerCycle", output.amount or 0
+                            "amountPerCycle", output.amount or 0,
+                            "sellDirectly",   output.sellDirectly == true or nil
                         ))
                     end
                 end
@@ -2641,6 +2680,11 @@ function FarmMonitor:collectProductions()
                     "status",         status,
                     "stopReason",     stopReason,
                     "cyclesPerMonth", MathUtil.round(prod.cyclesPerMonth or 0),
+                    -- The game runs cyclesPerMinute * timeAdjustment cycles per game
+                    -- minute (shared among active chains when sharedThroughputCapacity)
+                    -- and charges costsPerActiveMinute per minute while enabled.
+                    "cyclesPerMinute",      prod.cyclesPerMinute,
+                    "costsPerActiveMinute", prod.costsPerActiveMinute,
                     "inputs",         chainInputs,
                     "outputs",        chainOutputs
                 ))
@@ -2649,6 +2693,7 @@ function FarmMonitor:collectProductions()
             table.insert(result, FarmMonitor.obj(
                 "uniqueId",    placeable:getUniqueId() or "",
                 "name",        pp:getName() or "",
+                "sharedThroughputCapacity", pp.sharedThroughputCapacity,
                 "inputs",      inputs,
                 "outputs",     outputs,
                 "productions", chains
