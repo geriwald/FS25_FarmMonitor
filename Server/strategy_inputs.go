@@ -1,0 +1,272 @@
+package main
+
+// Inputs of the strategy module, read from the game's own files: prices and
+// period factors from the installation's maps_fillTypes.xml, crop
+// requirements, fertiliser nitrogen and lime usage from the PF mod's
+// PrecisionFarming.xml, and the economy's price multiplier derived from
+// FarmMonitor's goods.json. Spec: docs/specs/2026-11-28-strategy-module-design.md
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/xml"
+	"errors"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+)
+
+type gameFillType struct {
+	PricePerLiter float64
+	Factors       []float64 // 12 periods, March first; missing periods are 1
+	MassPerLiter  float64
+}
+
+func parseGameFillTypes(raw []byte) (map[string]gameFillType, error) {
+	var doc struct {
+		FillTypes []struct {
+			Name    string `xml:"name,attr"`
+			Physics struct {
+				MassPerLiter string `xml:"massPerLiter,attr"`
+			} `xml:"physics"`
+			Economy *struct {
+				PricePerLiter string `xml:"pricePerLiter,attr"`
+				Factors       []struct {
+					Period int     `xml:"period,attr"`
+					Value  float64 `xml:"value,attr"`
+				} `xml:"factors>factor"`
+			} `xml:"economy"`
+		} `xml:"fillTypes>fillType"`
+	}
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	out := map[string]gameFillType{}
+	for _, f := range doc.FillTypes {
+		if f.Economy == nil || f.Economy.PricePerLiter == "" {
+			continue
+		}
+		price, err := strconv.ParseFloat(f.Economy.PricePerLiter, 64)
+		if err != nil {
+			continue
+		}
+		ft := gameFillType{PricePerLiter: price, Factors: []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}}
+		for _, fac := range f.Economy.Factors {
+			if fac.Period >= 1 && fac.Period <= 12 {
+				ft.Factors[fac.Period-1] = fac.Value
+			}
+		}
+		ft.MassPerLiter, _ = strconv.ParseFloat(f.Physics.MassPerLiter, 64)
+		out[f.Name] = ft
+	}
+	return out, nil
+}
+
+type pfStrategyData struct {
+	Requirements map[string][4]pfRequirement
+	NShare       map[string]float64 // nitrogen share by mass per fertiliser fill type
+	LimeLPerStep float64
+}
+
+// parsePFStrategy reads the tags it needs wherever they are in the file.
+func parsePFStrategy(raw []byte) (pfStrategyData, error) {
+	d := pfStrategyData{Requirements: map[string][4]pfRequirement{}, NShare: map[string]float64{}}
+	dec := xml.NewDecoder(bytes.NewReader(raw))
+	fruit := ""
+	attr := func(se xml.StartElement, name string) string {
+		for _, a := range se.Attr {
+			if a.Name.Local == name {
+				return a.Value
+			}
+		}
+		return ""
+	}
+	num := func(se xml.StartElement, name string) float64 {
+		v, _ := strconv.ParseFloat(attr(se, name), 64)
+		return v
+	}
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			return d, nil
+		}
+		if err != nil {
+			return d, err
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			switch t.Name.Local {
+			case "fruitRequirement":
+				fruit = attr(t, "fruitTypeName")
+			case "soil":
+				if i, err := strconv.Atoi(attr(t, "soilTypeIndex")); err == nil && fruit != "" && i >= 1 && i <= 4 {
+					r := d.Requirements[fruit]
+					r[i-1] = pfRequirement{Target: num(t, "targetLevel"), Reduction: num(t, "reduction"), Potential: num(t, "yieldPotential")}
+					d.Requirements[fruit] = r
+				}
+			case "nAmount":
+				d.NShare[attr(t, "fillType")] = num(t, "amount")
+			case "limeUsage":
+				d.LimeLPerStep = num(t, "usagePerState")
+			}
+		case xml.EndElement:
+			if t.Name.Local == "fruitRequirement" {
+				fruit = ""
+			}
+		}
+	}
+}
+
+type goodsMaxPrice struct {
+	FillType string
+	MaxPrice float64
+}
+
+// priceMultiplierFromGoods recovers the economy's price multiplier: goods.json
+// gives maxPrice = pricePerLiter × best period factor × multiplier. The
+// median over goods leaves out fill types that a mod prices differently.
+func priceMultiplierFromGoods(goods []goodsMaxPrice, fts map[string]gameFillType) (float64, bool) {
+	var ratios []float64
+	for _, g := range goods {
+		ft, ok := fts[g.FillType]
+		if !ok || g.MaxPrice <= 0 {
+			continue
+		}
+		best := 0.0
+		for _, f := range ft.Factors {
+			best = max(best, f)
+		}
+		if base := ft.PricePerLiter * best; base > 0 {
+			ratios = append(ratios, g.MaxPrice/base)
+		}
+	}
+	if len(ratios) == 0 {
+		return 0, false
+	}
+	sort.Float64s(ratios)
+	return ratios[len(ratios)/2], true
+}
+
+type fruitTypeEntry struct {
+	Name            string  `json:"name"`
+	LiterPerSqm     float64 `json:"literPerSqm"`
+	SeedUsagePerSqm float64 `json:"seedUsagePerSqm"`
+	AllowsSeeding   bool    `json:"allowsSeeding"`
+}
+
+// strategyCrops keeps the seedable crops whose fill type has a price.
+func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strategyCrop {
+	var out []strategyCrop
+	for _, f := range fruits {
+		ft, ok := fts[f.Name]
+		if !f.AllowsSeeding || f.LiterPerSqm <= 0 || !ok {
+			continue
+		}
+		out = append(out, strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors})
+	}
+	return out
+}
+
+var errNoGameFolder = errors.New("strategy needs the game folder (start with -game <install folder>)")
+
+type strategyResponse struct {
+	SavegameID             string          `json:"savegameId"`
+	PriceMultiplier        float64         `json:"priceMultiplier"`
+	PriceMultiplierKnown   bool            `json:"priceMultiplierKnown"`
+	CareMultiplierMeasured bool            `json:"careMultiplierMeasured"`
+	CostMultiplierMeasured bool            `json:"costMultiplierMeasured"`
+	Fields                 []strategyField `json:"fields"`
+}
+
+// buildStrategy gathers the inputs from the store's snapshot, the game's
+// fill types, the PF mod and FarmMonitor's exports, and ranks the crops of
+// every own field.
+func buildStrategy(store *pfStore) (strategyResponse, error) {
+	var resp strategyResponse
+	snap, err := store.get()
+	if err != nil {
+		return resp, err
+	}
+	raw, err := os.ReadFile(filepath.Join(store.gameDir, "data", "maps", "maps_fillTypes.xml"))
+	if store.gameDir == "" || err != nil {
+		return resp, errNoGameFolder
+	}
+	fts, err := parseGameFillTypes(raw)
+	if err != nil {
+		return resp, err
+	}
+
+	pf := pfStrategyData{Requirements: map[string][4]pfRequirement{}, NShare: map[string]float64{}}
+	if zr, err := zip.OpenReader(filepath.Join(store.modsDir, "FS25_precisionFarming.zip")); err == nil {
+		m := &modFS{dir: "FS25_precisionFarming.zip", zip: zr}
+		if raw, err := m.read("PrecisionFarming.xml"); err == nil {
+			pf, _ = parsePFStrategy(raw)
+		}
+		m.close()
+	}
+
+	var fruits struct {
+		FruitTypes []fruitTypeEntry `json:"fruitTypes"`
+	}
+	pfReadJSON(filepath.Join(store.dataDir, "fruitTypes.json"), &fruits)
+	crops := strategyCrops(fruits.FruitTypes, fts)
+
+	var goods struct {
+		Goods []struct {
+			FillType string  `json:"fillType"`
+			MaxPrice float64 `json:"maxPrice"`
+		} `json:"goods"`
+	}
+	pfReadJSON(filepath.Join(store.dataDir, "goods.json"), &goods)
+	var gm []goodsMaxPrice
+	for _, g := range goods.Goods {
+		gm = append(gm, goodsMaxPrice{g.FillType, g.MaxPrice})
+	}
+	mult, known := priceMultiplierFromGoods(gm, fts)
+	if !known {
+		mult = 1
+	}
+
+	reqs := pf.Requirements
+	if len(reqs) == 0 {
+		// Without Precision Farming every soil yields the crop's base yield.
+		reqs = map[string][4]pfRequirement{}
+		for _, c := range crops {
+			reqs[c.Name] = [4]pfRequirement{{Potential: 1}, {Potential: 1}, {Potential: 1}, {Potential: 1}}
+		}
+	}
+	in := strategyInputs{
+		SeedPrice: fts["SEEDS"].PricePerLiter, FertilizerPrice: fts["FERTILIZER"].PricePerLiter,
+		FertilizerNPerLiter: pf.NShare["FERTILIZER"] * fts["FERTILIZER"].MassPerLiter,
+		LimePrice:           fts["LIME"].PricePerLiter, PriceMultiplier: mult, CostMultiplier: 1, Requirements: reqs,
+	}
+
+	fields := snap.fields
+	if !snap.hasPF {
+		fields = nil
+		for _, p := range snap.players {
+			if p.Owned {
+				fields = append(fields, pfFieldSummary{FarmlandID: p.FarmlandID, AreaHa: p.AreaHa})
+			}
+		}
+	}
+	rep := buildStrategyReport(fields, crops, in)
+	resp = strategyResponse{SavegameID: snap.savegameID, PriceMultiplier: mult, PriceMultiplierKnown: known,
+		CareMultiplierMeasured: rep.CareMultiplierMeasured, Fields: rep.Fields}
+	return resp, nil
+}
+
+func handleStrategy(store *pfStore) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := buildStrategy(store)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
+		writeJSON(w, resp)
+	}
+}

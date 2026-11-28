@@ -1,7 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -103,4 +106,16 @@ func TestStrategyRanksCropsPerField(t *testing.T) {
 	if rep.CareMultiplierMeasured {
 		t.Error("care multiplier reported as measured")
 	}
+}
+
+func getJSON(t *testing.T, h http.HandlerFunc, v any) int {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h(w, httptest.NewRequest(http.MethodGet, "/", nil))
+	if w.Code == 200 {
+		if err := json.Unmarshal(w.Body.Bytes(), v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return w.Code
 }
