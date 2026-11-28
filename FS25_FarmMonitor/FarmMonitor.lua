@@ -3688,6 +3688,23 @@ function FarmMonitor.operatingHours(operatingTime)
     return MathUtil.round(operatingTime / 3600000 * 10) / 10
 end
 
+-- Real bounding size of a vehicle, from vehicle.size (built by the game from
+-- <base><size> of the vehicle XML). The box is centred at (widthOffset,
+-- lengthOffset) in the root node frame (X sideways, Z forward).
+function FarmMonitor.vehicleSize(vehicle)
+    local s = vehicle and vehicle.size
+    if type(s) ~= "table" then return nil end
+    local w, l = tonumber(s.width), tonumber(s.length)
+    if w == nil or l == nil or w <= 0 or l <= 0 then return nil end
+    local function cm(v) return MathUtil.round((tonumber(v) or 0) * 100) / 100 end
+    return FarmMonitor.obj(
+        "width",        cm(w),
+        "length",       cm(l),
+        "widthOffset",  cm(s.widthOffset),
+        "lengthOffset", cm(s.lengthOffset)
+    )
+end
+
 function FarmMonitor:collectVehicleMeta()
     local result = FarmMonitor.arr()
     local farmId = g_currentMission:getFarmId()
@@ -3848,7 +3865,8 @@ function FarmMonitor:collectVehicleMeta()
                         "sowFruits", toolFruits and toolFruits.sowFruits or nil,
                         "harvestFruits", toolFruits and toolFruits.harvestFruits or nil,
                         "color1",    color1,
-                        "color2",    color2
+                        "color2",    color2,
+                        "size",      FarmMonitor.vehicleSize(vehicle)
                     ))
                 end
             end
