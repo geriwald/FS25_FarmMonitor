@@ -46,7 +46,15 @@
       + `<g transform="translate(7.6 7.6) scale(0.7)" color="${ink}" fill="currentColor">${glyph}</g>`;
   }
 
-  const api = { stateKey, cropMarkers, markerVisible, markerMarkup };
+  // The marker and the field label as one row centred on the label's point:
+  // horizontal offsets (screen px) of the marker's centre and the label's
+  // centre.
+  function labelRow(labelPx, markerPx, gapPx) {
+    const left = -(markerPx + gapPx + labelPx) / 2;
+    return { markerDx: left + markerPx / 2, textDx: left + markerPx + gapPx + labelPx / 2 };
+  }
+
+  const api = { stateKey, cropMarkers, markerVisible, markerMarkup, labelRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

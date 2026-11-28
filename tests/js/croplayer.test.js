@@ -52,3 +52,12 @@ test('markerMarkup draws the validated rounded diamond (Géraud chose B on 2026-
   // Off the map, no halo.
   assert.equal(C.markerMarkup('#ceab4f', '#1c1917', '', { halo: false }).match(/<rect /g).length, 1);
 });
+
+test('labelRow centres the marker and the field label as one row', () => {
+  // Marker 24 px, gap 4 px, label 40 px: the row is 68 px wide, centred on 0.
+  const r = C.labelRow(40, 24, 4);
+  assert.equal(r.markerDx, -22);
+  assert.equal(r.textDx, 14);
+  // Left edge of the marker and right edge of the label are symmetric.
+  assert.equal(r.markerDx - 12, -(r.textDx + 20));
+});
