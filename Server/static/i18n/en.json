@@ -408,7 +408,6 @@
       "hotspots": "Points of interest",
       "playerLabels": "Player names",
       "farmlands": "Farmlands",
-      "groundfields": "Worked ground",
       "pens": "Pens",
       "fences": "Fences",
       "vehiclesFootprint": "Footprint",
@@ -470,6 +469,8 @@
       "forSale": "For sale"
     },
     "legendItem": {
+      "workedOutline": "Outline of the worked ground",
+      "originalBoundaries": "Original boundaries",
       "building": "Building (outline: owner)",
       "pen": "Animal pen (owner colour)",
       "fence": "Decorative fence",

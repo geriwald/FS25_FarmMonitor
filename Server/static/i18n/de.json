@@ -408,7 +408,6 @@
       "hotspots": "Orte",
       "playerLabels": "Spielernamen",
       "farmlands": "Grundstücke",
-      "groundfields": "Bearbeiteter Boden",
       "pens": "Gehege",
       "fences": "Zäune",
       "vehiclesFootprint": "Abmessungen",
@@ -470,6 +469,8 @@
       "forSale": "Zu verkaufen"
     },
     "legendItem": {
+      "workedOutline": "Umriss des bearbeiteten Bodens",
+      "originalBoundaries": "Ursprüngliche Grenzen",
       "building": "Gebäude (Umriss: Besitzer)",
       "pen": "Tiergehege (Besitzerfarbe)",
       "fence": "Zierzaun",

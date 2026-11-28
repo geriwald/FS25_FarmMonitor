@@ -408,7 +408,6 @@
       "hotspots": "Érdekes helyek",
       "playerLabels": "Játékosnevek",
       "farmlands": "Földterületek",
-      "groundfields": "Megművelt talaj",
       "pens": "Karámok",
       "fences": "Kerítések",
       "vehiclesFootprint": "Helyigény",
@@ -470,6 +469,8 @@
       "forSale": "Eladó"
     },
     "legendItem": {
+      "workedOutline": "A megművelt talaj körvonala",
+      "originalBoundaries": "Eredeti határok",
       "building": "Épület (körvonal: tulajdonos)",
       "pen": "Állatkarám (tulajdonos színe)",
       "fence": "Díszkerítés",

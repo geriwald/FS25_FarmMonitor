@@ -408,7 +408,6 @@
       "hotspots": "Punkty zainteresowania",
       "playerLabels": "Nazwy graczy",
       "farmlands": "Działki",
-      "groundfields": "Uprawiona ziemia",
       "pens": "Wybiegi",
       "fences": "Ogrodzenia",
       "vehiclesFootprint": "Gabaryty",
@@ -470,6 +469,8 @@
       "forSale": "Na sprzedaż"
     },
     "legendItem": {
+      "workedOutline": "Obrys uprawianej ziemi",
+      "originalBoundaries": "Pierwotne granice",
       "building": "Budynek (obrys: właściciel)",
       "pen": "Wybieg (kolor właściciela)",
       "fence": "Ogrodzenie ozdobne",

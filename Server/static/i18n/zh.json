@@ -408,7 +408,6 @@
       "hotspots": "兴趣点",
       "playerLabels": "玩家名称",
       "farmlands": "地块",
-      "groundfields": "已耕作土地",
       "pens": "围栏区",
       "fences": "栅栏",
       "vehiclesFootprint": "占地尺寸",
@@ -470,6 +469,8 @@
       "forSale": "出售中"
     },
     "legendItem": {
+      "workedOutline": "耕作地块轮廓",
+      "originalBoundaries": "原始边界",
       "building": "建筑（轮廓：所有者）",
       "pen": "动物围栏（所有者颜色）",
       "fence": "装饰栅栏",

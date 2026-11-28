@@ -408,7 +408,6 @@
       "hotspots": "Points d'intérêt",
       "playerLabels": "Noms des joueurs",
       "farmlands": "Parcelles",
-      "groundfields": "Sol travaillé",
       "pens": "Enclos",
       "fences": "Clôtures",
       "vehiclesFootprint": "Encombrement",
@@ -470,6 +469,8 @@
       "forSale": "À vendre"
     },
     "legendItem": {
+      "workedOutline": "Contour du sol travaillé",
+      "originalBoundaries": "Limites d'origine",
       "building": "Bâtiment (contour : propriétaire)",
       "pen": "Enclos (couleur du propriétaire)",
       "fence": "Clôture décorative",

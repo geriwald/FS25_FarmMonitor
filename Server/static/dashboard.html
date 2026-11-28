@@ -10311,7 +10311,7 @@ mapLayers.register({
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
   apply: () => _applyFarmlandLabels(),
-  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:none;border:1.5px solid ${LandStyle.LAND_STYLE.field.stroke};border-radius:2px"></span><span>${t('map.layer.groundfields')}</span></div>`,
+  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:none;border:1.5px solid ${LandStyle.LAND_STYLE.field.stroke};border-radius:2px"></span><span>${t('map.legendItem.workedOutline')}</span></div>`,
 });
 mapLayers.register({
   id: 'crops', group: 'land', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
@@ -10325,7 +10325,7 @@ mapLayers.register({
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
   apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
-  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:repeating-linear-gradient(90deg,rgba(180,180,180,.8) 0 3px,transparent 3px 6px);height:2px"></span><span>${t('map.layer.fieldPolygons')}</span></div>`,
+  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:repeating-linear-gradient(90deg,rgba(180,180,180,.8) 0 3px,transparent 3px 6px);height:2px"></span><span>${t('map.legendItem.originalBoundaries')}</span></div>`,
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',

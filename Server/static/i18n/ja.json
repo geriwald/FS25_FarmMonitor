@@ -408,7 +408,6 @@
       "hotspots": "注目地点",
       "playerLabels": "プレイヤー名",
       "farmlands": "農地区画",
-      "groundfields": "耕作済みの土地",
       "pens": "囲い",
       "fences": "柵",
       "vehiclesFootprint": "占有サイズ",
@@ -470,6 +469,8 @@
       "forSale": "売り出し中"
     },
     "legendItem": {
+      "workedOutline": "耕作地の輪郭",
+      "originalBoundaries": "元の境界",
       "building": "建物（輪郭：所有者）",
       "pen": "動物の囲い（所有者の色）",
       "fence": "装飾用の柵",

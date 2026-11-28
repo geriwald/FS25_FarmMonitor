@@ -408,7 +408,6 @@
       "hotspots": "İlgi noktaları",
       "playerLabels": "Oyuncu adları",
       "farmlands": "Araziler",
-      "groundfields": "İşlenmiş toprak",
       "pens": "Ağıllar",
       "fences": "Çitler",
       "vehiclesFootprint": "Kapladığı alan",
@@ -470,6 +469,8 @@
       "forSale": "Satılık"
     },
     "legendItem": {
+      "workedOutline": "İşlenmiş toprağın sınırı",
+      "originalBoundaries": "Orijinal sınırlar",
       "building": "Bina (kontur: sahip)",
       "pen": "Hayvan ağılı (sahip rengi)",
       "fence": "Süs çiti",

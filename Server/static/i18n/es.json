@@ -408,7 +408,6 @@
       "hotspots": "Puntos de interés",
       "playerLabels": "Nombres de jugadores",
       "farmlands": "Parcelas",
-      "groundfields": "Suelo trabajado",
       "pens": "Cercados",
       "fences": "Vallas",
       "vehiclesFootprint": "Dimensiones",
@@ -470,6 +469,8 @@
       "forSale": "En venta"
     },
     "legendItem": {
+      "workedOutline": "Contorno del suelo trabajado",
+      "originalBoundaries": "Límites originales",
       "building": "Edificio (contorno: propietario)",
       "pen": "Cercado (color del propietario)",
       "fence": "Valla decorativa",

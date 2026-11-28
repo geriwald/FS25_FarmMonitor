@@ -408,7 +408,6 @@
       "hotspots": "관심 지점",
       "playerLabels": "플레이어 이름",
       "farmlands": "농지",
-      "groundfields": "작업한 땅",
       "pens": "우리",
       "fences": "울타리",
       "vehiclesFootprint": "차지 면적",
@@ -470,6 +469,8 @@
       "forSale": "판매 중"
     },
     "legendItem": {
+      "workedOutline": "경작지 윤곽",
+      "originalBoundaries": "원래 경계",
       "building": "건물(윤곽: 소유자)",
       "pen": "동물 우리(소유자 색)",
       "fence": "장식용 울타리",

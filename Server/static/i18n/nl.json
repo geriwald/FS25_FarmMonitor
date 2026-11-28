@@ -408,7 +408,6 @@
       "hotspots": "Interessante punten",
       "playerLabels": "Spelersnamen",
       "farmlands": "Percelen",
-      "groundfields": "Bewerkte grond",
       "pens": "Verblijven",
       "fences": "Hekken",
       "vehiclesFootprint": "Afmetingen",
@@ -470,6 +469,8 @@
       "forSale": "Te koop"
     },
     "legendItem": {
+      "workedOutline": "Omtrek van de bewerkte grond",
+      "originalBoundaries": "Oorspronkelijke grenzen",
       "building": "Gebouw (omtrek: eigenaar)",
       "pen": "Dierenverblijf (kleur eigenaar)",
       "fence": "Siersomheining",

@@ -408,7 +408,6 @@
       "hotspots": "Puncte de interes",
       "playerLabels": "Numele jucătorilor",
       "farmlands": "Parcele",
-      "groundfields": "Sol lucrat",
       "pens": "Țarcuri",
       "fences": "Garduri",
       "vehiclesFootprint": "Gabarit",
@@ -470,6 +469,8 @@
       "forSale": "De vânzare"
     },
     "legendItem": {
+      "workedOutline": "Conturul solului lucrat",
+      "originalBoundaries": "Limite originale",
       "building": "Clădire (contur: proprietar)",
       "pen": "Țarc (culoarea proprietarului)",
       "fence": "Gard decorativ",

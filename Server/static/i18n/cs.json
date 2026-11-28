@@ -408,7 +408,6 @@
       "hotspots": "Body zájmu",
       "playerLabels": "Jména hráčů",
       "farmlands": "Pozemky",
-      "groundfields": "Obdělaná půda",
       "pens": "Výběhy",
       "fences": "Ploty",
       "vehiclesFootprint": "Rozměry",
@@ -470,6 +469,8 @@
       "forSale": "Na prodej"
     },
     "legendItem": {
+      "workedOutline": "Obrys obdělané půdy",
+      "originalBoundaries": "Původní hranice",
       "building": "Budova (obrys: vlastník)",
       "pen": "Výběh (barva vlastníka)",
       "fence": "Ozdobný plot",

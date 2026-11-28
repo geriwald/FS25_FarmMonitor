@@ -68,3 +68,23 @@ test('the selection panel draws no legend element for any layer', () => {
 test('the PF hatch for unsampled soil lives in the card only', () => {
   assert.match(fn('_pfLegendHtml'), /map\.pfUnsampled/);
 });
+
+// Géraud via the Lead: a legend is titled with the exact name of its layer in
+// the panel, and its entries never use another layer's name.
+test('every legend is titled with its layer name, and names no other layer', () => {
+  assert.match(fn('_mapLayerRowHtml'), /<span>\$\{t\(l\.labelKey\)\}<\/span>/);
+  assert.match(fn('refreshMapLegend'), /<div class="ls-label">\$\{t\(item\.labelKey\)\}<\/div>/);
+  // The label is only left out for a shared legend titled by its own group.
+  assert.match(fn('refreshMapLegend'), /item\.labelKey !== 'map\.group\.' \+ g\.id/);
+  const names = new Set([...html.matchAll(/labelKey: '([\w.]+)'/g)].map(m => m[1]));
+  const blocks = html.split(/mapLayers\.register(?:Legend)?\(\{/).slice(1).map(b => b.slice(0, b.search(/\n\}\)\)?;/)));
+  assert.ok(blocks.length >= 20, `${blocks.length} registrations read`);
+  for (const block of blocks) {
+    const id = (block.match(/id: ('[\w-]+'|'soil-' \+ name|name)/) || [])[1];
+    const legend = (block.match(/legend: ([\s\S]*)/) || [])[1];
+    if (!legend) continue;
+    for (const [, key] of legend.matchAll(/t\('([\w.]+)'/g)) {
+      assert.ok(!key.startsWith('map.layer.') && !names.has(key), `${id}: its legend names a layer (${key})`);
+    }
+  }
+});
