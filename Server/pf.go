@@ -538,6 +538,7 @@ type pfSnapshot struct {
 	savegameID  string
 	terrainSize float64
 	hasPF       bool
+	live        bool // PF maps read from the mod's live export
 	savedAt     time.Time
 	layers      map[string]pfLayer
 	fields      []pfFieldSummary
@@ -562,6 +563,10 @@ type pfStore struct {
 func newPFStore(dataDir, modsDir string) *pfStore {
 	return &pfStore{dataDir: dataDir, modsDir: modsDir}
 }
+
+// pfLiveDir holds the live PF maps the mod writes while a browser shows PF
+// data, under the savegame's file names.
+const pfLiveDir = "pfLive"
 
 var pfSaveFiles = []string{"precisionFarming_soilMap.grle", "precisionFarming_phMap.grle", "precisionFarming_nitrogenMap.grle"}
 
@@ -603,7 +608,7 @@ func (s *pfStore) get() (*pfSnapshot, error) {
 	save := s.hostPath(meta.SavegameDir)
 	watched := []string{filepath.Join(s.dataDir, "mapMeta.json"), filepath.Join(s.dataDir, "fields.json"), filepath.Join(save, "farmland.xml"), filepath.Join(save, "densityMap_ground.gdm")}
 	for _, f := range pfSaveFiles {
-		watched = append(watched, filepath.Join(save, f))
+		watched = append(watched, filepath.Join(save, f), filepath.Join(s.dataDir, pfLiveDir, f))
 	}
 	var key strings.Builder
 	for _, f := range watched {
@@ -622,6 +627,33 @@ func (s *pfStore) get() (*pfSnapshot, error) {
 	}
 	s.snap, s.key = snap, key.String()
 	return snap, nil
+}
+
+// readPFMap reads one PF map, from the live copy when it is newer than the
+// savegame's and decodes at the farmland layer's width, else from the
+// savegame. It returns the pixels, their file time and whether they are live.
+func readPFMap(savePath, livePath string, w int) ([]byte, time.Time, bool, bool) {
+	read := func(p string) ([]byte, time.Time, bool) {
+		info, err := os.Stat(p)
+		if err != nil {
+			return nil, time.Time{}, false
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return nil, time.Time{}, false
+		}
+		fw, _, pix, err := decodeGRLE(data)
+		if err != nil || fw != w {
+			return nil, time.Time{}, false
+		}
+		return pix, info.ModTime(), true
+	}
+	savePix, saveAt, saveOK := read(savePath)
+	livePix, liveAt, liveOK := read(livePath)
+	if liveOK && (!saveOK || liveAt.After(saveAt)) {
+		return livePix, liveAt, true, true
+	}
+	return savePix, saveAt, false, saveOK
 }
 
 func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
@@ -655,20 +687,15 @@ func (s *pfStore) build(meta pfMapMeta, save string) (*pfSnapshot, error) {
 	maps := make([][]byte, len(pfSaveFiles))
 	snap.hasPF = true
 	for i, f := range pfSaveFiles {
-		p := filepath.Join(save, f)
-		data, err := os.ReadFile(p)
-		if err != nil {
-			snap.hasPF = false
-			break
-		}
-		fw, _, pix, err := decodeGRLE(data)
-		if err != nil || fw != w {
+		pix, at, live, ok := readPFMap(filepath.Join(save, f), filepath.Join(s.dataDir, pfLiveDir, f), w)
+		if !ok {
 			snap.hasPF = false
 			break
 		}
 		maps[i] = pix
-		if info, err := os.Stat(p); err == nil && info.ModTime().After(snap.savedAt) {
-			snap.savedAt = info.ModTime()
+		snap.live = snap.live || live
+		if at.After(snap.savedAt) {
+			snap.savedAt = at
 		}
 	}
 	if snap.hasPF {
@@ -814,6 +841,7 @@ func handleMapLayerWithPF(dataDir string, store *pfStore) http.HandlerFunc {
 		if l.AreaHa != nil {
 			resp["areaHa"] = l.AreaHa
 		}
+		resp["live"] = snap.live
 		if !snap.savedAt.IsZero() {
 			resp["savedAt"] = snap.savedAt.Format(time.RFC3339)
 		} else {
@@ -851,6 +879,7 @@ func handlePFFields(store *pfStore) http.HandlerFunc {
 		writeJSON(w, map[string]any{
 			"savegameId": snap.savegameID,
 			"savedAt":    snap.savedAt.Format(time.RFC3339),
+			"live":       snap.live,
 			"fields":     snap.fields,
 		})
 	}

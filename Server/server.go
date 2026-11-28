@@ -641,6 +641,9 @@ func handleCommand(dataDir string) http.HandlerFunc {
 var validSoilLayers = map[string]bool{
 	"weed": true, "stone": true, "plow": true, "spray": true,
 	"lime": true, "mulch": true, "roller": true,
+	// Not a soil layer: a browser shows PF data, so the mod exports the
+	// live PF maps (pf.go, pfLive/).
+	"pfLive": true,
 }
 
 const soilPresenceTTL = 45 * time.Second // a client expires after this without a heartbeat

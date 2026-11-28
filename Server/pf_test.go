@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // ---------------------------------------------------------------------------
@@ -683,5 +684,63 @@ func checkOutlines(t *testing.T, layer string, o map[string][][]float64, ids ...
 				}
 			}
 		}
+	}
+}
+
+// Live PF maps (pfLive/, written by the mod while a browser shows PF data)
+// replace the savegame's when they are newer; the responses say "live".
+func TestPFPrefersNewerLiveMaps(t *testing.T) {
+	dir := pfWorld(t, 30, 60, true)
+	live := filepath.Join(dir, "pfLive")
+	os.MkdirAll(live, 0755)
+	in := synthMaps(30, 60)
+	for i := range in.PH {
+		if in.Farmland[i] == 1 {
+			in.PH[i] = 17 // pH 6.5 live, 5.5 in the savegame
+		}
+	}
+	files := map[string][]byte{"precisionFarming_soilMap.grle": in.Soil, "precisionFarming_phMap.grle": in.PH, "precisionFarming_nitrogenMap.grle": in.N}
+	setTimes := func(t0 time.Time) {
+		for name, pix := range files {
+			p := filepath.Join(live, name)
+			os.WriteFile(p, encodeGRLE(sw, sw, pix), 0644)
+			os.Chtimes(p, t0, t0)
+		}
+	}
+	read := func() (float64, bool) {
+		_, body := pfGet(t, dir, "/api/pf/fields")
+		var r struct {
+			Live   bool             `json:"live"`
+			Fields []pfFieldSummary `json:"fields"`
+		}
+		json.Unmarshal(body, &r)
+		if len(r.Fields) == 0 || r.Fields[0].PHMean == nil {
+			t.Fatalf("no PF summary: %s", body)
+		}
+		return *r.Fields[0].PHMean, r.Live
+	}
+
+	setTimes(time.Now().Add(time.Hour))
+	if ph, live := read(); ph != 6.5 || !live {
+		t.Errorf("newer live maps: pH %v live %v, want 6.5 live", ph, live)
+	}
+	_, body := pfGet(t, dir, "/api/map/layer/pf_ph")
+	var layer struct {
+		Live bool `json:"live"`
+	}
+	json.Unmarshal(body, &layer)
+	if !layer.Live {
+		t.Error("the PF layer response must say live")
+	}
+
+	setTimes(time.Now().Add(-48 * time.Hour))
+	if ph, live := read(); ph != 5.5 || live {
+		t.Errorf("older live maps: pH %v live %v, want the savegame's 5.5", ph, live)
+	}
+}
+
+func TestPresenceAcceptsThePFLiveToken(t *testing.T) {
+	if !validSoilLayers["pfLive"] {
+		t.Error("the presence union must carry pfLive to the mod")
 	}
 }
