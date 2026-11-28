@@ -53,6 +53,7 @@ func parseFruitCategories(raw []byte) (map[string][]string, error) {
 
 type strategyTool struct {
 	Name          string   `json:"name"`
+	Category      string   `json:"category"` // shop category, as in vehicleMeta.json
 	SowFruits     []string `json:"sowFruits"`
 	HarvestFruits []string `json:"harvestFruits"`
 }
@@ -67,6 +68,17 @@ type cropEquipmentNeeds struct {
 	Sow             equipmentNeed `json:"sow"`
 	Harvest         equipmentNeed `json:"harvest"`
 	WithMyEquipment bool          `json:"withMyEquipment"`
+}
+
+// isHarvestingTool tells a harvesting tool by its shop category (combines,
+// forage harvesters, headers, mowers, beet or potato harvesters…), header
+// trailers aside.
+func isHarvestingTool(category string) bool {
+	c := strings.ToUpper(category)
+	if strings.HasSuffix(c, "TRAILERS") {
+		return false
+	}
+	return strings.Contains(c, "HARVESTER") || strings.Contains(c, "CUTTER") || strings.Contains(c, "MOWER")
 }
 
 func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, fleetKnown bool) cropEquipmentNeeds {
@@ -97,6 +109,18 @@ func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, 
 	harvest, harvestBy := find(func(t strategyTool) []string { return t.HarvestFruits })
 	n.Sow.Owned, n.Sow.By = &sow, sowBy
 	n.Harvest.Owned, n.Harvest.By = &harvest, harvestBy
-	n.WithMyEquipment = sow && harvest
+	// A harvesting tool that lists no crop (the mod could not read it) makes
+	// harvesting unknown rather than missing: the crop is not filtered out
+	// for it (Géraud's fleet, 2026-11-28).
+	harvestUnknown := false
+	for _, t := range fleet {
+		if isHarvestingTool(t.Category) && len(t.HarvestFruits) == 0 {
+			harvestUnknown = true
+		}
+	}
+	if !harvest && harvestUnknown {
+		n.Harvest.Owned = nil
+	}
+	n.WithMyEquipment = sow && (harvest || harvestUnknown)
 	return n
 }

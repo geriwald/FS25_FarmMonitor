@@ -92,3 +92,45 @@ func TestParseFruitCategoriesOfTheInstalledGame(t *testing.T) {
 		t.Errorf("carrot categories = %v, want [PLANTER_SMALL TOPLIFTINGHARVESTER]", c)
 	}
 }
+
+// Géraud's fleet on 2026-11-28: the mod filled sowFruits on the seeder but
+// left harvestFruits empty on every harvesting tool (combine, forage
+// harvester, mowers). Their harvesting is then unknown, not missing: the
+// filter must not hide every crop for it.
+func TestCropEquipmentHarvestUnknownWhenHarvestersListNothing(t *testing.T) {
+	cats, _ := parseFruitCategories([]byte(synthFruitCategoriesXML))
+	fleet := []strategyTool{
+		{Name: "HR 6040", Category: "SEEDERS", SowFruits: []string{"WHEAT", "BARLEY", "OAT", "PEA"}},
+		{Name: "TRION 750", Category: "HARVESTERS", HarvestFruits: []string{}},
+		{Name: "CONVIO FLEX 1080", Category: "CUTTERS", HarvestFruits: []string{}},
+		{Name: "N60-35", Category: "CUTTERTRAILERS"},
+		{Name: "DISCO 1100 C", Category: "MOWERS", HarvestFruits: []string{}},
+		{Name: "AXION 950", Category: "TRACTORSL"},
+	}
+	w := cropEquipment("WHEAT", cats, fleet, true)
+	if w.Sow.Owned == nil || !*w.Sow.Owned || w.Harvest.Owned != nil || !w.WithMyEquipment {
+		t.Errorf("wheat = %+v, want sowing owned, harvesting unknown, kept", w)
+	}
+	c := cropEquipment("CARROT", cats, fleet, true)
+	if c.WithMyEquipment || c.Sow.Owned == nil || *c.Sow.Owned {
+		t.Errorf("carrot = %+v, want filtered out for want of a planter", c)
+	}
+	// Without any harvesting tool, harvesting stays missing.
+	noHarvester := fleet[:1]
+	if h := cropEquipment("WHEAT", cats, noHarvester, true); h.Harvest.Owned == nil || *h.Harvest.Owned || h.WithMyEquipment {
+		t.Errorf("wheat without harvester = %+v", h)
+	}
+	// A header trailer is not a harvesting tool.
+	if h := cropEquipment("WHEAT", cats, []strategyTool{fleet[0], fleet[3]}, true); h.Harvest.Owned == nil || *h.Harvest.Owned {
+		t.Errorf("wheat with a header trailer only = %+v", h)
+	}
+}
+
+func TestStrategyFleetReadsTheCategory(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "vehicleMeta.json"), []byte(`{"vehicles":[{"name":"TRION 750","category":"HARVESTERS","sowFruits":[],"harvestFruits":[]}]}`), 0644)
+	fleet, known := strategyFleet(dir)
+	if !known || len(fleet) != 1 || fleet[0].Category != "HARVESTERS" {
+		t.Errorf("fleet %+v known %v", fleet, known)
+	}
+}

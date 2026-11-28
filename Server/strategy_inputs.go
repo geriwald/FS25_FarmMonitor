@@ -291,6 +291,7 @@ func strategyFleet(dataDir string) ([]strategyTool, bool) {
 	var meta struct {
 		Vehicles []struct {
 			Name          string    `json:"name"`
+			Category      string    `json:"category"`
 			SowFruits     *[]string `json:"sowFruits"`
 			HarvestFruits *[]string `json:"harvestFruits"`
 		} `json:"vehicles"`
@@ -301,7 +302,7 @@ func strategyFleet(dataDir string) ([]strategyTool, bool) {
 	var fleet []strategyTool
 	known := false
 	for _, v := range meta.Vehicles {
-		t := strategyTool{Name: v.Name}
+		t := strategyTool{Name: v.Name, Category: v.Category}
 		if v.SowFruits != nil {
 			known, t.SowFruits = true, *v.SowFruits
 		}
