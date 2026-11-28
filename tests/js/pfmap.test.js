@@ -164,9 +164,10 @@ test('presenceLayers claims the live PF export while PF data is on screen', () =
   assert.deepEqual(P.presenceLayers({ view: 'home', soilLayers: ['weed'], pfLayers: 1, fieldDetail: false }), []);
 });
 
-test('asOfKey says live or at the last save', () => {
+test('asOfKey says live, or the time of the newest map', () => {
   assert.equal(P.asOfKey(true), 'map.pfAsOfLive');
-  assert.equal(P.asOfKey(false), 'map.pfAsOf');
+  // Not live: "updated at HH:MM", live maps or savegame alike (Lead, 2026-11-28).
+  assert.equal(P.asOfKey(false), 'map.pfUpdatedAt');
 });
 
 test('legendColor and legendSpec take PF colour-blind colours when the setting is on', () => {

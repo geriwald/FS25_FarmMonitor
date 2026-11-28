@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "az utolsó mentés szerint, {{time}}",
     "pfAsOfLive": "élő, {{time}}",
+    "pfUpdatedAt": "frissítve: {{time}}",
     "pfPH": "pH",
     "pfPHTip": "6,5 alatt → 6,0 alatt → 5,5 alatt",
     "pfLime": "Mészigény",

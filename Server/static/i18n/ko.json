@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "마지막 저장 기준, {{time}}",
     "pfAsOfLive": "실시간, {{time}}",
+    "pfUpdatedAt": "{{time}} 업데이트",
     "pfPH": "pH",
     "pfPHTip": "6.5 미만 → 6.0 미만 → 5.5 미만",
     "pfLime": "석회 필요량",

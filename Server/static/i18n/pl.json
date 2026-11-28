@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "według ostatniego zapisu, {{time}}",
     "pfAsOfLive": "na żywo, {{time}}",
+    "pfUpdatedAt": "zaktualizowano o {{time}}",
     "pfPH": "pH",
     "pfPHTip": "poniżej 6,5 → poniżej 6,0 → poniżej 5,5",
     "pfLime": "Zapotrzebowanie na wapno",

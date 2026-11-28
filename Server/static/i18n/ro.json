@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "conform ultimei salvări, {{time}}",
     "pfAsOfLive": "în direct, {{time}}",
+    "pfUpdatedAt": "actualizat la {{time}}",
     "pfPH": "pH",
     "pfPHTip": "sub 6,5 → sub 6,0 → sub 5,5",
     "pfLime": "Necesar de var",

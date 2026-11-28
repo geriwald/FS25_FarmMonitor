@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "截至上次存档，{{time}}",
     "pfAsOfLive": "实时，{{time}}",
+    "pfUpdatedAt": "更新于 {{time}}",
     "pfPH": "pH",
     "pfPHTip": "低于 6.5 → 低于 6.0 → 低于 5.5",
     "pfLime": "石灰需求",

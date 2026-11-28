@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "à la dernière sauvegarde, {{time}}",
     "pfAsOfLive": "en direct, {{time}}",
+    "pfUpdatedAt": "mis à jour à {{time}}",
     "pfPH": "pH",
     "pfPHTip": "sous 6,5 → sous 6,0 → sous 5,5",
     "pfLime": "Besoin en chaux",

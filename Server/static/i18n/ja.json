@@ -348,6 +348,7 @@
     "pfSection": "Precision Farming",
     "pfAsOf": "最終セーブ時点、{{time}}",
     "pfAsOfLive": "ライブ、{{time}}",
+    "pfUpdatedAt": "{{time}} 更新",
     "pfPH": "pH",
     "pfPHTip": "6.5 未満 → 6.0 未満 → 5.5 未満",
     "pfLime": "石灰必要量",

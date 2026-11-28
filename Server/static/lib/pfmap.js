@@ -163,7 +163,7 @@
   }
 
   function asOfKey(live) {
-    return live ? 'map.pfAsOfLive' : 'map.pfAsOf';
+    return live ? 'map.pfAsOfLive' : 'map.pfUpdatedAt';
   }
 
   const api = { PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
