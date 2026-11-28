@@ -191,3 +191,23 @@ test('a farmland label hides when Fields shows a field there, and only then', ()
   assert.equal(M.farmlandLabelShown(false, true), true, 'Fields off: "Farmland N"');
   assert.equal(M.farmlandLabelShown(false, false), true, 'Fields off, no field: "Farmland N"');
 });
+
+// ── Legend card: the panel's groups as headings, Ownership first ──────────
+
+test('the legend card lists Ownership first, then the panel groups, layers in panel order', () => {
+  const r = M.createRegistry();
+  const L = () => [];
+  r.register({ id: 'background', group: 'land', order: 0, defaultOn: true, labelKey: 'b' });
+  r.register({ id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'f', legend: L });
+  r.register({ id: 'farmlands', group: 'land', order: 30, defaultOn: true, labelKey: 'fl', legend: L });
+  r.register({ id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, labelKey: 'c', legend: L });
+  r.register({ id: 'soil-weed', group: 'soil', order: 10, defaultOn: true, labelKey: 'w', legend: L });
+  r.register({ id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'bu', legend: L });
+  r.register({ id: 'vehicles', group: 'icons', order: 70, defaultOn: true, labelKey: 'v', legend: L });
+  r.register({ id: 'hidden', group: 'icons', order: 71, defaultOn: false, labelKey: 'h', legend: L });
+  r.registerLegend({ id: 'ownership', order: 29, labelKey: 'o', legend: L, when: ['farmlands', 'buildings'] });
+  const card = r.legendCard(r.defaults());
+  assert.deepEqual(card.map(g => [g.id, g.items.map(i => i.id)]), [
+    ['ownership', ['ownership']], ['land', ['farmlands', 'fields']], ['icons', ['vehicles']],
+    ['soil', ['crop-state', 'soil-weed']], ['buildings', ['buildings']]]);
+});

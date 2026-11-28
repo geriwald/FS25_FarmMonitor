@@ -27,7 +27,7 @@ test('pens are dashed with the LandStyle pen dash, 1 px on screen', () => {
   assert.match(fn, /pen\.style\.strokeWidth = LandStyle\.mapWidth\(LandStyle\.LAND_STYLE\.pen\.widthPx\)/);
 });
 
-test('the Pens toggle still hides them (hide-pens on #layer-buildings)', () => {
-  assert.match(html, /#layer-buildings\.hide-pens \.building-pen/);
+test('pens are drawn with the buildings, without a toggle of their own', () => {
+  assert.doesNotMatch(html, /hide-pens/);
   assert.match(fn, /pen\.classList\.add\('building-pen'\)/);
 });

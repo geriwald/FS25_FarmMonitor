@@ -384,11 +384,6 @@
     "pfNitrogenTip": "sous 120 → sous 80 → sous 40 kg/ha",
     "pfSoil": "Type de sol",
     "pfUnsampled": "hachuré : non échantillonné",
-    "pfLegend": {
-      "phBelow": "pH sous {{v}}",
-      "limeFrom": "à partir de {{l}} l/ha",
-      "nitrogenBelow": "sous {{kg}} kg N/ha"
-    },
     "farmlandNum": "Parcelle {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Zoom avant",
@@ -429,7 +424,7 @@
       "farmlands": "Parcelles",
       "pens": "Enclos",
       "fences": "Clôtures",
-      "vehiclesFootprint": "Encombrement",
+      "vehiclesFootprint": "Profil du véhicule",
       "yards": "Aires",
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers",
@@ -461,9 +456,7 @@
         "transport": "Transport et manutention",
         "forest": "Forêt",
         "misc": "Divers"
-      },
-      "hitch": "Outil attelé, derrière son véhicule",
-      "footprint": "Encombrement du véhicule"
+      }
     },
     "legendSheet": "Légende",
     "legendNothing": "Aucune couche visible n’a de légende.",
@@ -487,18 +480,11 @@
       "forSale": "À vendre"
     },
     "legendItem": {
-      "workedOutline": "Contour du sol travaillé",
+      "workedOutline": "Champ",
       "originalBoundaries": "Limites d’origine",
-      "building": "Bâtiment",
-      "pen": "Enclos",
-      "fence": "Clôture décorative",
-      "yard": "Aire : dépôt ou terrain nivelé",
-      "farmland": "Limite de parcelle"
+      "farmland": "Parcelle"
     },
     "aiRoads": {
-      "summary": "{{splines}} tracés en {{parts}} réseaux séparés",
-      "part": "Réseau {{n}} : {{count}} tracés",
-      "more": "+ {{count}} réseaux plus petits",
       "traffic": "Trafic (voitures PNJ, non utilisé par les ouvriers)",
       "tooltip": "{{name}} · réseau {{n}}"
     }

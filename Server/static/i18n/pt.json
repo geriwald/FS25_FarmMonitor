@@ -384,11 +384,6 @@
     "pfNitrogenTip": "abaixo de 120 → abaixo de 80 → abaixo de 40 kg/ha",
     "pfSoil": "Tipo de solo",
     "pfUnsampled": "tracejado: não amostrado",
-    "pfLegend": {
-      "phBelow": "pH abaixo de {{v}}",
-      "limeFrom": "a partir de {{l}} l/ha",
-      "nitrogenBelow": "abaixo de {{kg}} kg N/ha"
-    },
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Aproximar",
@@ -429,7 +424,7 @@
       "farmlands": "Parcelas",
       "pens": "Cercados",
       "fences": "Vedações",
-      "vehiclesFootprint": "Dimensões",
+      "vehiclesFootprint": "Contorno do veículo",
       "yards": "Áreas",
       "vehiclesIcons": "Ícones",
       "aiRoads": "Caminhos dos ajudantes IA",
@@ -461,9 +456,7 @@
         "transport": "Transporte e movimentação",
         "forest": "Floresta",
         "misc": "Outros"
-      },
-      "hitch": "Alfaia engatada, atrás do seu veículo",
-      "footprint": "Dimensões do veículo"
+      }
     },
     "legendSheet": "Legenda",
     "legendNothing": "Nenhuma camada visível tem legenda.",
@@ -487,18 +480,11 @@
       "forSale": "À venda"
     },
     "legendItem": {
-      "workedOutline": "Contorno do solo trabalhado",
+      "workedOutline": "Campo",
       "originalBoundaries": "Limites originais",
-      "building": "Edifício",
-      "pen": "Cercado",
-      "fence": "Vedação decorativa",
-      "yard": "Área: depósito ou terreno nivelado",
-      "farmland": "Limite da parcela"
+      "farmland": "Parcela"
     },
     "aiRoads": {
-      "summary": "{{splines}} splines em {{parts}} redes separadas",
-      "part": "Rede {{n}}: {{count}} splines",
-      "more": "+ {{count}} redes mais pequenas",
       "traffic": "Tráfego (carros NPC, não usado pelos ajudantes)",
       "tooltip": "{{name}} · rede {{n}}"
     }

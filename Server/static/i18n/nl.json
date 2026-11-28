@@ -384,11 +384,6 @@
     "pfNitrogenTip": "onder 120 → onder 80 → onder 40 kg/ha",
     "pfSoil": "Grondsoort",
     "pfUnsampled": "gearceerd: niet bemonsterd",
-    "pfLegend": {
-      "phBelow": "pH onder {{v}}",
-      "limeFrom": "vanaf {{l}} l/ha",
-      "nitrogenBelow": "onder {{kg}} kg N/ha"
-    },
     "farmlandNum": "Perceel {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Inzoomen",
@@ -429,7 +424,7 @@
       "farmlands": "Percelen",
       "pens": "Verblijven",
       "fences": "Hekken",
-      "vehiclesFootprint": "Afmetingen",
+      "vehiclesFootprint": "Voertuigomtrek",
       "yards": "Terreinen",
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
@@ -461,9 +456,7 @@
         "transport": "Transport & overslag",
         "forest": "Bosbouw",
         "misc": "Overig"
-      },
-      "hitch": "Aangekoppeld werktuig, achter zijn voertuig",
-      "footprint": "Afmetingen van het voertuig"
+      }
     },
     "legendSheet": "Legenda",
     "legendNothing": "Geen zichtbare laag heeft een legenda.",
@@ -487,18 +480,11 @@
       "forSale": "Te koop"
     },
     "legendItem": {
-      "workedOutline": "Omtrek van de bewerkte grond",
+      "workedOutline": "Veld",
       "originalBoundaries": "Oorspronkelijke grenzen",
-      "building": "Gebouw",
-      "pen": "Dierenverblijf",
-      "fence": "Siersomheining",
-      "yard": "Terrein: opslag of geëgaliseerde grond",
-      "farmland": "Perceelgrens"
+      "farmland": "Perceel"
     },
     "aiRoads": {
-      "summary": "{{splines}} splines in {{parts}} afzonderlijke netwerken",
-      "part": "Netwerk {{n}}: {{count}} splines",
-      "more": "+ {{count}} kleinere netwerken",
       "traffic": "Verkeer (NPC-auto's, niet gebruikt door helpers)",
       "tooltip": "{{name}} · netwerk {{n}}"
     }

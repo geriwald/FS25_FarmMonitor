@@ -384,11 +384,6 @@
     "pfNitrogenTip": "120 alatt → 80 alatt → 40 alatt kg/ha",
     "pfSoil": "Talajtípus",
     "pfUnsampled": "sraffozott: nincs mintavétel",
-    "pfLegend": {
-      "phBelow": "pH {{v}} alatt",
-      "limeFrom": "{{l}} l/ha-tól",
-      "nitrogenBelow": "{{kg}} kg N/ha alatt"
-    },
     "farmlandNum": "{{id}}. földterület",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Nagyítás",
@@ -429,7 +424,7 @@
       "farmlands": "Földterületek",
       "pens": "Karámok",
       "fences": "Kerítések",
-      "vehiclesFootprint": "Helyigény",
+      "vehiclesFootprint": "Járműkörvonal",
       "yards": "Területek",
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",
@@ -461,9 +456,7 @@
         "transport": "Szállítás és rakodás",
         "forest": "Erdészet",
         "misc": "Egyéb"
-      },
-      "hitch": "Csatolt munkagép a jármű mögött",
-      "footprint": "A jármű helyigénye"
+      }
     },
     "legendSheet": "Jelmagyarázat",
     "legendNothing": "Egyik látható rétegnek sincs jelmagyarázata.",
@@ -487,18 +480,11 @@
       "forSale": "Eladó"
     },
     "legendItem": {
-      "workedOutline": "A megművelt talaj körvonala",
+      "workedOutline": "Szántó",
       "originalBoundaries": "Eredeti határok",
-      "building": "Épület",
-      "pen": "Állatkarám",
-      "fence": "Díszkerítés",
-      "yard": "Terület: tároló vagy egyengetett talaj",
-      "farmland": "Földterület határa"
+      "farmland": "Földterület"
     },
     "aiRoads": {
-      "summary": "{{splines}} spline {{parts}} külön hálózatban",
-      "part": "{{n}}. hálózat: {{count}} spline",
-      "more": "+ {{count}} kisebb hálózat",
       "traffic": "Forgalom (NPC-autók, a segítők nem használják)",
       "tooltip": "{{name}} · {{n}}. hálózat"
     }

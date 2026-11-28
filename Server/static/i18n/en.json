@@ -384,11 +384,6 @@
     "pfNitrogenTip": "below 120 → below 80 → below 40 kg/ha",
     "pfSoil": "Soil type",
     "pfUnsampled": "hatched: not sampled",
-    "pfLegend": {
-      "phBelow": "pH below {{v}}",
-      "limeFrom": "from {{l}} l/ha",
-      "nitrogenBelow": "below {{kg}} kg N/ha"
-    },
     "farmlandNum": "Farmland {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Zoom in",
@@ -429,7 +424,7 @@
       "farmlands": "Farmlands",
       "pens": "Pens",
       "fences": "Fences",
-      "vehiclesFootprint": "Footprint",
+      "vehiclesFootprint": "Vehicle outline",
       "yards": "Yards",
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
@@ -461,9 +456,7 @@
         "transport": "Transport & handling",
         "forest": "Forestry",
         "misc": "Other"
-      },
-      "hitch": "Attached tool, behind its vehicle",
-      "footprint": "Vehicle footprint"
+      }
     },
     "legendSheet": "Legend",
     "legendNothing": "No visible layer has a legend.",
@@ -487,18 +480,11 @@
       "forSale": "For sale"
     },
     "legendItem": {
-      "workedOutline": "Outline of the worked ground",
+      "workedOutline": "Field",
       "originalBoundaries": "Original boundaries",
-      "building": "Building",
-      "pen": "Animal pen",
-      "fence": "Decorative fence",
-      "yard": "Yard: storage or levelled ground",
-      "farmland": "Farmland boundary"
+      "farmland": "Farmland"
     },
     "aiRoads": {
-      "summary": "{{splines}} splines in {{parts}} separate networks",
-      "part": "Network {{n}}: {{count}} splines",
-      "more": "+ {{count}} smaller networks",
       "traffic": "Traffic (NPC cars, not used by workers)",
       "tooltip": "{{name}} · network {{n}}"
     }

@@ -24,14 +24,6 @@ test('the legend sheet and the per-row fold are gone', () => {
   assert.doesNotMatch(html, /id="map-legend-sheet"/);
 });
 
-test('the card reads the registry, visible and available layers only', () => {
-  assert.match(html, /<div class="map-legend-card" id="map-legend-card"><\/div>/);
-  const card = fn('refreshMapLegend');
-  assert.match(card, /mapLayers\.legendSheet\(_mapLayerStateNow\(\)\)/);
-  assert.doesNotMatch(card, /all:/, 'visible layers only');
-  assert.match(card, /available/);
-  assert.match(card, /map\.legendNothing/);
-});
 
 test('the card follows every switch, the colour-blind toggle and the PF bands', () => {
   assert.match(fn('buildMapLayersPanel'), /refreshMapLegend\(\)/);
@@ -65,26 +57,69 @@ test('the selection panel draws no legend element for any layer', () => {
   assert.doesNotMatch(html, /^\s*swatch: /m, 'no layer registers a panel swatch');
 });
 
-test('the PF hatch for unsampled soil lives in the card only', () => {
-  assert.match(fn('_pfLegendHtml'), /map\.pfUnsampled/);
-});
 
 // Géraud via the Lead: a legend is titled with the exact name of its layer in
 // the panel, and its entries never use another layer's name.
-test('every legend is titled with its layer name, and names no other layer', () => {
-  assert.match(fn('_mapLayerRowHtml'), /<span>\$\{t\(l\.labelKey\)\}<\/span>/);
-  assert.match(fn('refreshMapLegend'), /<div class="ls-label">\$\{t\(item\.labelKey\)\}<\/div>/);
-  // The label is only left out for a shared legend titled by its own group.
-  assert.match(fn('refreshMapLegend'), /item\.labelKey !== 'map\.group\.' \+ g\.id/);
-  const names = new Set([...html.matchAll(/labelKey: '([\w.]+)'/g)].map(m => m[1]));
+
+// Géraud via the Lead, 2026-11-29 (decision 8 of the legend card spec): the
+// card takes the panel's groups as headings, Ownership first; under each, one
+// line per visible layer, a symbol and a name, and nothing else.
+const reg = id => {
+  const i = html.search(new RegExp(`mapLayers\\.register(Legend)?\\(\\{\\s*id: '${id}'`));
+  assert.ok(i >= 0, id);
+  const line = html.slice(i, html.indexOf('\n', i));
+  return line.trimEnd().endsWith('});') ? line : html.slice(i, html.indexOf('\n});', i));
+};
+
+test('the card reads legendCard: groups as headings, one line per layer', () => {
+  assert.match(html, /<div class="map-legend-card" id="map-legend-card"><\/div>/);
+  const card = fn('refreshMapLegend');
+  assert.match(card, /mapLayers\.legendCard\(_mapLayerStateNow\(\)\)/);
+  assert.match(card, /available/);
+  assert.match(card, /<h4>\$\{t\('map\.group\.' \+ g\.id\)\}<\/h4>/);
+  assert.match(card, /\.legend\(\)\.map\(\(\[sym, label\]\) => `<div class="legend-item">\$\{sym\}<span>\$\{label\}<\/span><\/div>`\)/);
+  assert.doesNotMatch(card, /ls-label|ls-item/, 'no layer title above its lines');
+  assert.match(card, /map\.legendNothing/);
+  assert.match(html, /\.mlc-body h4 \{[^}]*text-transform: uppercase;/);
+});
+
+test('every legend returns [symbol, name] lines; the name is its layer name or a short legend item', () => {
   const blocks = html.split(/mapLayers\.register(?:Legend)?\(\{/).slice(1).map(b => b.slice(0, b.search(/\n\}\)\)?;/)));
-  assert.ok(blocks.length >= 20, `${blocks.length} registrations read`);
+  assert.ok(blocks.length >= 15, `${blocks.length} registrations read`);
   for (const block of blocks) {
-    const id = (block.match(/id: ('[\w-]+'|'soil-' \+ name|name)/) || [])[1];
     const legend = (block.match(/legend: ([\s\S]*)/) || [])[1];
     if (!legend) continue;
-    for (const [, key] of legend.matchAll(/t\('([\w.]+)'/g)) {
-      assert.ok(!key.startsWith('map.layer.') && !names.has(key), `${id}: its legend names a layer (${key})`);
-    }
+    assert.doesNotMatch(legend, /legend-item|<div/, 'lines, not markup: ' + block.slice(0, 60));
+    for (const [, key] of legend.matchAll(/t\('([\w.]+)'/g))
+      assert.ok(/^map\.(legendItem|owner|vehicles\.family)/.test(key), `legend text ${key} in ${block.slice(0, 60)}`);
   }
+});
+
+test('Land: Farmland, Field, Original boundaries; no line for the background', () => {
+  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symSquare\(`1px dashed \$\{Ownership\.OWNERSHIP_COLORS\.own\}`, 'transparent'\), t\('map\.legendItem\.farmland'\)\]\]/);
+  assert.match(reg('fields'), /t\('map\.legendItem\.workedOutline'\)\]\]/);
+  assert.match(reg('field-polygons'), /t\('map\.legendItem\.originalBoundaries'\)\]\]/);
+  assert.doesNotMatch(reg('background'), /legend:/);
+  for (const [lang, want] of [['fr', ['Parcelle', 'Champ', 'Limites d’origine']], ['en', ['Farmland', 'Field', 'Original boundaries']]]) {
+    const li = JSON.parse(readFileSync(`Server/static/i18n/${lang}.json`, 'utf8')).map.legendItem;
+    assert.deepEqual([li.farmland, li.workedOutline, li.originalBoundaries], want, lang);
+  }
+});
+
+test('Buildings: one line, a building inside its dashed fence, named Buildings', () => {
+  assert.match(reg('buildings'), /legend: \(\) => \[\[_symBuilding\(\), _layerName\('buildings'\)\]\]/);
+  assert.match(fn('_symBuilding'), /stroke-dasharray/);
+});
+
+test('Icons: the vehicle families, one line per layer, no domain, hitch or player line', () => {
+  const v = reg('vehicles');
+  for (const f of ['auto', 'trailer', 'tool']) assert.match(v, new RegExp(`'${f}'`));
+  assert.doesNotMatch(v, /badgeMarkup|DOMAIN|legendPlayer/);
+  for (const id of ['vehicles-icons', 'player-labels']) assert.doesNotMatch(reg(id), /legend:/, id);
+});
+
+test('Soil and PF: one line per layer, its gradient or swatches and its name once', () => {
+  assert.match(html, /legend: \(\) => \[\[soilLayerSwatch\(name\), _layerName\('soil-' \+ name\)\]\]/);
+  assert.match(html, /legend: \(\) => \[\[_pfSwatch\(name\), _layerName\(name\)\]\]/);
+  assert.match(fn('_pfSwatch'), /_PF_HATCH/, 'the unsampled hatch is the last swatch');
 });

@@ -53,9 +53,10 @@ test('the original boundaries and the vehicle options sit at the level of their 
   assert.match(fn('_mapLayerRowHtml'), /l\.parent && !l\.flat \? ' sub' : ''/);
 });
 
-test('fences, pens and yards are shown by default; yards follow the new default where untouched', () => {
-  for (const id of ['pens', 'fences', 'yards']) assert.equal(field(id, 'defaultOn'), 'true', id);
-  assert.equal(field('yards', 'formerDefaultOn'), 'false');
+test('Buildings is one box: buildings, pens, fences and yards together, no sub-option', () => {
+  for (const id of ['pens', 'fences', 'yards']) assert.doesNotMatch(html, new RegExp(`mapLayers\\.register\\(\\{\\s*id: '${id}'`), id);
+  assert.doesNotMatch(html, /hide-pens|hide-fences|show-yards/);
+  assert.deepEqual(panel().find(g => g[0] === 'buildings')[1], ['buildings']);
 });
 
 test('yards are a very light fill in the owner colour, without a stroke', () => {
@@ -72,8 +73,8 @@ test('the soil scan scope button is gone, the scan stays on the owned fields', (
 });
 
 test('the farmland legend is a small dashed square', () => {
-  assert.match(reg('farmlands'), /legend: \(\) => _legendSquare\(`1px dashed /);
-  assert.match(html, /const _legendSquare = /);
+  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symSquare\(`1px dashed /);
+  assert.match(html, /const _symSquare = /);
 });
 
 test('legend entries carry no owner colour in brackets, in any language', () => {

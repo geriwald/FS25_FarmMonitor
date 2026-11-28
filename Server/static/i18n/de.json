@@ -384,11 +384,6 @@
     "pfNitrogenTip": "unter 120 → unter 80 → unter 40 kg/ha",
     "pfSoil": "Bodenart",
     "pfUnsampled": "schraffiert: keine Bodenprobe",
-    "pfLegend": {
-      "phBelow": "pH unter {{v}}",
-      "limeFrom": "ab {{l}} l/ha",
-      "nitrogenBelow": "unter {{kg}} kg N/ha"
-    },
     "farmlandNum": "Grundstück {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Hereinzoomen",
@@ -429,7 +424,7 @@
       "farmlands": "Grundstücke",
       "pens": "Gehege",
       "fences": "Zäune",
-      "vehiclesFootprint": "Abmessungen",
+      "vehiclesFootprint": "Fahrzeugumriss",
       "yards": "Flächen",
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",
@@ -461,9 +456,7 @@
         "transport": "Transport & Umschlag",
         "forest": "Forst",
         "misc": "Sonstiges"
-      },
-      "hitch": "Angehängtes Gerät, hinter seinem Fahrzeug",
-      "footprint": "Fahrzeugabmessungen"
+      }
     },
     "legendSheet": "Legende",
     "legendNothing": "Keine sichtbare Ebene hat eine Legende.",
@@ -487,18 +480,11 @@
       "forSale": "Zu verkaufen"
     },
     "legendItem": {
-      "workedOutline": "Umriss des bearbeiteten Bodens",
+      "workedOutline": "Feld",
       "originalBoundaries": "Ursprüngliche Grenzen",
-      "building": "Gebäude",
-      "pen": "Tiergehege",
-      "fence": "Zierzaun",
-      "yard": "Fläche: Lager oder planierter Boden",
-      "farmland": "Grundstücksgrenze"
+      "farmland": "Grundstück"
     },
     "aiRoads": {
-      "summary": "{{splines}} Splines in {{parts}} getrennten Netzen",
-      "part": "Netz {{n}}: {{count}} Splines",
-      "more": "+ {{count}} kleinere Netze",
       "traffic": "Verkehr (NPC-Autos, nicht von Helfern genutzt)",
       "tooltip": "{{name}} · Netz {{n}}"
     }

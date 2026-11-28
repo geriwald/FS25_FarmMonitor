@@ -384,11 +384,6 @@
     "pfNitrogenTip": "pod 120 → pod 80 → pod 40 kg/ha",
     "pfSoil": "Typ půdy",
     "pfUnsampled": "šrafováno: neodebráno",
-    "pfLegend": {
-      "phBelow": "pH pod {{v}}",
-      "limeFrom": "od {{l}} l/ha",
-      "nitrogenBelow": "pod {{kg}} kg N/ha"
-    },
     "farmlandNum": "Pozemek {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Přiblížit",
@@ -429,7 +424,7 @@
       "farmlands": "Pozemky",
       "pens": "Výběhy",
       "fences": "Ploty",
-      "vehiclesFootprint": "Rozměry",
+      "vehiclesFootprint": "Obrys vozidla",
       "yards": "Plochy",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
@@ -461,9 +456,7 @@
         "transport": "Doprava a manipulace",
         "forest": "Lesnictví",
         "misc": "Ostatní"
-      },
-      "hitch": "Připojené nářadí za vozidlem",
-      "footprint": "Rozměry vozidla"
+      }
     },
     "legendSheet": "Legenda",
     "legendNothing": "Žádná viditelná vrstva nemá legendu.",
@@ -487,18 +480,11 @@
       "forSale": "Na prodej"
     },
     "legendItem": {
-      "workedOutline": "Obrys obdělané půdy",
+      "workedOutline": "Pole",
       "originalBoundaries": "Původní hranice",
-      "building": "Budova",
-      "pen": "Výběh",
-      "fence": "Ozdobný plot",
-      "yard": "Plocha: sklad nebo urovnaný terén",
-      "farmland": "Hranice pozemku"
+      "farmland": "Pozemek"
     },
     "aiRoads": {
-      "summary": "{{splines}} splinů v {{parts}} oddělených sítích",
-      "part": "Síť {{n}}: {{count}} splinů",
-      "more": "+ {{count}} menších sítí",
       "traffic": "Doprava (auta NPC, pomocníci ji nepoužívají)",
       "tooltip": "{{name}} · síť {{n}}"
     }

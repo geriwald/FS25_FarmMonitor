@@ -384,11 +384,6 @@
     "pfNitrogenTip": "menos de 120 → menos de 80 → menos de 40 kg/ha",
     "pfSoil": "Tipo de suelo",
     "pfUnsampled": "rayado: sin muestrear",
-    "pfLegend": {
-      "phBelow": "pH por debajo de {{v}}",
-      "limeFrom": "desde {{l}} l/ha",
-      "nitrogenBelow": "por debajo de {{kg}} kg N/ha"
-    },
     "farmlandNum": "Parcela {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Acercar",
@@ -429,7 +424,7 @@
       "farmlands": "Parcelas",
       "pens": "Cercados",
       "fences": "Vallas",
-      "vehiclesFootprint": "Dimensiones",
+      "vehiclesFootprint": "Contorno del vehículo",
       "yards": "Zonas",
       "vehiclesIcons": "Iconos",
       "aiRoads": "Caminos de los ayudantes IA",
@@ -461,9 +456,7 @@
         "transport": "Transporte y manipulación",
         "forest": "Forestal",
         "misc": "Otros"
-      },
-      "hitch": "Apero enganchado, detrás de su vehículo",
-      "footprint": "Dimensiones del vehículo"
+      }
     },
     "legendSheet": "Leyenda",
     "legendNothing": "Ninguna capa visible tiene leyenda.",
@@ -487,18 +480,11 @@
       "forSale": "En venta"
     },
     "legendItem": {
-      "workedOutline": "Contorno del suelo trabajado",
+      "workedOutline": "Campo",
       "originalBoundaries": "Límites originales",
-      "building": "Edificio",
-      "pen": "Cercado",
-      "fence": "Valla decorativa",
-      "yard": "Zona: almacén o terreno nivelado",
-      "farmland": "Límite de parcela"
+      "farmland": "Parcela"
     },
     "aiRoads": {
-      "summary": "{{splines}} splines en {{parts}} redes separadas",
-      "part": "Red {{n}}: {{count}} splines",
-      "more": "+ {{count}} redes más pequeñas",
       "traffic": "Tráfico (coches PNJ, no lo usan los ayudantes)",
       "tooltip": "{{name}} · red {{n}}"
     }

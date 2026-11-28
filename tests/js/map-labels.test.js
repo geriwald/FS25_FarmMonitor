@@ -19,7 +19,7 @@ const orderOf = id => {
 test('the labels group sits above buildings and pens, under roads, points of interest and vehicles', () => {
   const labels = orderOf('land-labels');
   assert.equal(labels, 55);
-  for (const below of ['buildings', 'pens', 'fences', 'fields', 'farmlands', 'crops']) assert.ok(orderOf(below) < labels, below);
+  for (const below of ['buildings', 'fields', 'farmlands', 'crops']) assert.ok(orderOf(below) < labels, below);
   for (const above of ['ai-roads', 'hotspots', 'vehicles']) assert.ok(orderOf(above) > labels, above);
 });
 

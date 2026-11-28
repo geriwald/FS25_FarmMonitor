@@ -2769,7 +2769,6 @@
   /* One screen-pixel-ish outline at any zoom (--map-zoom comes from applyMapTransform). */
   #layer-buildings path.building-body { fill-opacity: 0.85; stroke-opacity: 0.95; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
   #layer-buildings path.building-yards { fill-opacity: 0.1; stroke: none; }
-  #layer-buildings:not(.show-yards) path.building-yards { display: none; }
   /* Animal pens in their building's colour, decorative fences in quiet grey. */
   #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; }
   #layer-buildings path.deco-fence { fill: none; stroke: rgba(203,213,225,0.45); stroke-width: calc(0.6px / var(--map-zoom, 1)); }
@@ -2802,7 +2801,7 @@
   .mlc-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 10px; }
   .map-legend-card.collapsed .mlc-body { display: none; }
   .ls-group { display: flex; flex-direction: column; gap: 4px; }
-  .ls-group h4 { margin: 0 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
+  .mlc-body h4 { margin: 0 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
   .ls-item { display: flex; flex-direction: column; gap: 3px; }
   .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
   .ls-empty { color: #9ca3af; margin: 0; }
@@ -2811,7 +2810,6 @@
   .layer-row.sub { padding-left: 16px; }
   .layer-row input:disabled + * { opacity: .45; }
   .layer-opacity { width: 56px; accent-color: #4ade80; }
-  #layer-buildings.hide-pens .building-pen, #layer-buildings.hide-fences .deco-fence { display: none; }
   .layer-dot {
     width: 10px; height: 10px;
     border-radius: 50%;
@@ -7249,24 +7247,14 @@ function renderPFLayer(name, layer) {
 // in real units (pH, l/ha, kg N/ha) or each soil type by name, then the
 // hatching of unsampled soil.
 const _PF_HATCH = `url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')`;
-function _pfLegendHtml(name) {
+// A PF layer's line: its bands (or soil types) as swatches, the unsampled hatch last.
+function _pfSwatch(name) {
   const cached = pfState.layers[name];
   if (!cached) return '';
   const spec = PFMap.legendSpec(name, cached.legend, cached.limeLPerHaPerStep, colorBlindOn());
-  const fmt = v => v.toLocaleString(i18next.language || undefined, { maximumFractionDigits: 2 });
-  const item = (color, text, opacity = 1) => `<div class="legend-item"><span class="legend-bar" style="background:${color};opacity:${opacity}"></span><span>${text}</span></div>`;
-  let html = '';
-  if (spec.kind === 'categories') {
-    html = spec.items.map(e => item(e.color, _soilTypeName(e.value), 0.8)).join('');
-  } else {
-    const label = {
-      pf_ph: b => t('map.pfLegend.phBelow', { v: fmt(b.bound) }),
-      pf_lime: b => t('map.pfLegend.limeFrom', { l: fmt(b.bound) }),
-      pf_nitrogen: b => t('map.pfLegend.nitrogenBelow', { kg: fmt(b.bound) }),
-    }[name];
-    html = spec.bands.map(b => item(b.color || PF_LIME_COLOR, label(b), 0.6)).join('');
-  }
-  return html + item(_PF_HATCH, t('map.pfUnsampled'));
+  const colors = spec.kind === 'categories' ? spec.items.map(e => e.color) : spec.bands.map(b => b.color || PF_LIME_COLOR);
+  return `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}`
+    + `<span class="legend-step" style="background:${_PF_HATCH}" title="${t('map.pfUnsampled')}"></span></span>`;
 }
 
 // PF layers are clipped to the fields when the Fields layer is on, and to
@@ -10282,32 +10270,38 @@ function initMapLayers() {
   for (const l of mapLayers.layers()) if (l.onToggle && mapLayerVisible(l.id)) l.onToggle(true);
 }
 
-const _legendBar = (color, key) => `<div class="legend-item"><span class="legend-bar" style="background:${color}"></span><span>${t(key)}</span></div>`;
-const _legendDot = (color, key) => `<div class="legend-item"><span class="legend-dot" style="background:${color}"></span><span>${t(key)}</span></div>`;
-// A small square: `border` is a CSS border value, `fill` its background.
-const _legendSquare = (border, fill, key) => `<div class="legend-item"><span style="display:inline-block;width:10px;height:10px;box-sizing:border-box;border:${border};background:${fill};flex:none"></span><span>${t(key)}</span></div>`;
-// A legend line drawn as a short stroke: `stroke` is a CSS border-top value.
-const _legendStroke = (stroke, key) => `<div class="legend-item"><span style="display:inline-block;width:18px;height:0;border-top:${stroke};flex:none"></span><span>${t(key)}</span></div>`;
+// Legend card symbols (spec map-legend-card, decision 8): a legend returns
+// [symbol, name] lines; the name is the layer's own unless a short item says more.
+const _layerName = id => t(mapLayers.get(id).labelKey);
+const _symSquare = (border, fill) => `<span style="display:inline-block;width:12px;height:12px;box-sizing:border-box;border:${border};background:${fill};flex:none"></span>`;
+const _symLine = stroke => `<span style="display:inline-block;width:18px;height:0;border-top:${stroke};flex:none"></span>`;
+// A building inside its fence: the neutral building fill, a dashed fence around it.
+function _symBuilding() {
+  return `<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">`
+    + `<rect x="0.5" y="0.5" width="17" height="13" rx="1" fill="none" stroke="rgba(203,213,225,0.75)" stroke-width="1" stroke-dasharray="2 1.5"/>`
+    + `<rect x="4" y="3.5" width="10" height="7" fill="${Buildings.BUILDING_FILL}" stroke="#57534e" stroke-width="0.8"/></svg>`;
+}
+const _symSteps = colors => `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}</span>`;
 
 mapLayers.register({ id: 'background', group: 'land', order: 0, defaultOn: true, labelKey: 'map.layer.background', opacity: true });
 Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
   id: 'soil-' + name, group: 'soil', order: 10 + i / 10, defaultOn: false, opacity: true,
   labelKey: SOIL_LAYER_META[name].labelKey,
   tipKey: SOIL_LAYER_META[name].tooltipKey,
-  legend: () => `<div class="legend-item">${soilLayerSwatch(name)}${SOIL_LAYER_META[name].tooltipKey ? `<span>${t(SOIL_LAYER_META[name].tooltipKey)}</span>` : ''}</div>`,
+  legend: () => [[soilLayerSwatch(name), _layerName('soil-' + name)]],
   onToggle: on => setSoilLayerActive(name, on),
 }));
 Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
   id: name, group: 'pf', order: 20 + i / 10, defaultOn: false, opacity: true,
   labelKey: PF_LAYER_META[name].labelKey,
   available: () => pfState.available,
-  legend: () => _pfLegendHtml(name),
+  legend: () => [[_pfSwatch(name), _layerName(name)]],
   tipKey: PF_LAYER_META[name].tooltipKey,
   onToggle: on => setPFLayerActive(name, on && pfState.available),
 }));
 mapLayers.register({
   id: 'farmlands', group: 'land', order: 30, defaultOn: false, labelKey: 'map.layer.farmlands',
-  legend: () => _legendSquare(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'transparent', 'map.legendItem.farmland'),
+  legend: () => [[_symSquare(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'transparent'), t('map.legendItem.farmland')]],
   available: () => !!pfState.farmlands,
   onToggle: on => { if (on) { _farmlandSig = null; renderFarmlandOutlines(); } },
 });
@@ -10350,20 +10344,19 @@ function renderCropStateFill(g, ctx) {
 mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropStateFill(g, ctx),
-  legend: () => _legendBar('linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))', 'map.legendGrowing')
-    + _legendBar('#f59e0b', 'map.legendHarvestReady') + _legendBar('#f97316', 'map.legendPreparation')
-    + _legendBar('#ef4444', 'map.legendWithered') + _legendBar('#6b7280', 'map.legendEmpty'),
+  legend: () => [[_symSteps(['hsl(110,65%,28%)', 'hsl(52,85%,44%)', '#f59e0b', '#f97316', '#ef4444', '#6b7280']), _layerName('crop-state')]],
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
   apply: () => _applyFarmlandLabels(),
-  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:none;border:1.5px solid ${LandStyle.LAND_STYLE.field.stroke};border-radius:2px"></span><span>${t('map.legendItem.workedOutline')}</span></div>`,
+  legend: () => [[_symSquare(`1.5px solid ${LandStyle.LAND_STYLE.field.stroke}`, 'transparent'), t('map.legendItem.workedOutline')]],
 });
 mapLayers.register({
   id: 'crops', group: 'icons', order: 42, defaultOn: false, labelKey: 'map.layer.crops',
   render: (g, data, ctx) => renderCrops(g, ctx),
   // Markers persist while hidden, so a toggle realigns without a re-render.
   onToggle: () => _alignCropLabels(),
+  legend: () => [[`<svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), { halo: false })}</svg>`, _layerName('crops')]],
 });
 mapLayers.register({
   id: 'field-polygons', group: 'land', order: 41, defaultOn: false, labelKey: 'map.layer.fieldPolygons', parent: 'fields', flat: true,
@@ -10371,46 +10364,21 @@ mapLayers.register({
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
   apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
-  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:repeating-linear-gradient(90deg,rgba(180,180,180,.8) 0 3px,transparent 3px 6px);height:2px"></span><span>${t('map.legendItem.originalBoundaries')}</span></div>`,
+  legend: () => [[_symLine('2px dashed rgba(180,180,180,.8)'), t('map.legendItem.originalBoundaries')]],
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
   // Fill = building, outline = owner (see the Ownership section).
-  legend: () => `<div class="legend-item"><span class="legend-dot" style="background:${Buildings.BUILDING_FILL};border:1.5px solid ${Ownership.OWNERSHIP_COLORS.own};border-radius:2px"></span><span>${t('map.legendItem.building')}</span></div>`,
-  // Redraw only when the drawn content changed, not on every SSE update.
+  legend: () => [[_symBuilding(), _layerName('buildings')]],
   render: (g, data, ctx) => { if (Buildings.signature(data.buildings) !== _buildingsSig) renderBuildings(data.buildings, ctx.terrainSize); },
-});
-mapLayers.register({
-  id: 'pens', group: 'buildings', order: 51, defaultOn: true, labelKey: 'map.layer.pens', parent: 'buildings',
-  legend: () => _legendStroke(`1.5px solid ${Ownership.OWNERSHIP_COLORS.own}`, 'map.legendItem.pen'),
-  apply: vis => document.getElementById('layer-buildings').classList.toggle('hide-pens', !vis),
-});
-mapLayers.register({
-  id: 'fences', group: 'buildings', order: 52, defaultOn: true, labelKey: 'map.layer.fences', parent: 'buildings',
-  legend: () => _legendStroke('1px solid rgba(203,213,225,0.6)', 'map.legendItem.fence'),
-  apply: vis => document.getElementById('layer-buildings').classList.toggle('hide-fences', !vis),
 });
 // Yards: the clear and level areas around a building that has indoor areas
 // (material stores, levelled ground); off by default.
 mapLayers.register({
-  id: 'yards', group: 'buildings', order: 53, defaultOn: true, formerDefaultOn: false, labelKey: 'map.layer.yards', parent: 'buildings',
-  legend: () => _legendSquare('none', `${Ownership.OWNERSHIP_COLORS.own}26`, 'map.legendItem.yard'),
-  apply: vis => document.getElementById('layer-buildings').classList.toggle('show-yards', vis),
-});
-// One example pictogram per work domain for the legend: [family, glyph].
-const VEHICLE_DOMAIN_EXAMPLE = {
-  soil: ['tool', 'plough'], seeding: ['tool', 'seeder'], care: ['tool', 'sprayer'], forage: ['tool', 'mower'],
-  harvest: ['auto', 'harvester'], transport: ['auto', 'tractor'], forest: ['auto', 'tree'], misc: ['tool', 'weight'],
-};
-const _legendBadge = (family, glyph, domain, key) => `<div class="legend-item"><svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">`
-  + `${VehicleIcons.badgeMarkup({ family, domain, glyph })}</svg><span>${t(key)}</span></div>`;
-mapLayers.register({
   id: 'vehicles', group: 'icons', order: 70, defaultOn: true, labelKey: 'fleet.legendSection',
   // Shape = family, colour = work domain (lib/vehicleicons.js).
   legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
-      .map(([f, label]) => `<div class="legend-item">${VehicleIcons.legendShape(f)}<span>${label}</span></div>`).join('')
-    + Object.keys(VehicleIcons.DOMAINS).map(d => _legendBadge(...VEHICLE_DOMAIN_EXAMPLE[d], d, 'map.vehicles.domain.' + d)).join('')
-    + _legendDot('#3b82f6', 'fleet.legendPlayer'),
+    .map(([f, label]) => [VehicleIcons.legendShape(f), label]),
 });
 mapLayers.register({
   id: 'player-labels', group: 'icons', order: 71, defaultOn: false, labelKey: 'map.layer.playerLabels', parent: 'vehicles', flat: true,
@@ -10419,20 +10387,14 @@ mapLayers.register({
 mapLayers.register({
   id: 'vehicles-footprint', group: 'icons', order: 72, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint', parent: 'vehicles', flat: true,
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
-  legend: () => '<div class="legend-item"><svg width="22" height="12" viewBox="0 0 22 12">'
+  legend: () => [['<svg width="22" height="12" viewBox="0 0 22 12">'
     + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
-    + '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/></svg>'
-    + `<span>${t('map.vehicles.footprint')}</span></div>`,
+    + '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/></svg>', _layerName('vehicles-footprint')]],
 });
 mapLayers.register({
   id: 'vehicles-icons', group: 'icons', order: 73, defaultOn: true, labelKey: 'map.layer.vehiclesIcons', parent: 'vehicles', flat: true,
   // Badges stay the fallback when this is off (see badgesAlways): refresh, never hide the layer.
   apply: () => refreshVehicleMarkers(),
-  legend: () => '<div class="legend-item"><svg width="34" height="16" viewBox="0 0 34 16" overflow="visible">'
-    + '<line x1="8" y1="8" x2="26" y2="8" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>'
-    + `<svg x="20" y="2" width="12" height="12" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'tool', domain: 'forage', glyph: 'mower' })}</svg>`
-    + `<svg x="0" y="0" width="16" height="16" viewBox="0 0 32 32" overflow="visible">${VehicleIcons.badgeMarkup({ family: 'auto', domain: 'transport', glyph: 'tractor' })}</svg>`
-    + `</svg><span>${t('map.vehicles.hitch')}</span></div>`,
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
 // One marker per field with a crop: the game's map colour of the crop, the
@@ -10549,24 +10511,18 @@ mapLayers.register({
   id: 'ai-roads', group: 'transport', order: 60, defaultOn: false, labelKey: 'map.layer.aiRoads',
   available: () => !!aiRoadsState.data,
   render: (g, data, ctx) => renderAIRoads(g, ctx),
-  legend: () => {
-    const l = AIRoads.legendParts(aiRoadsState.data?.parts, 8);
-    return `<div class="legend-item"><span>${t('map.aiRoads.summary', { splines: l.splines, parts: l.shown.length + l.more })}</span></div>`
-      + l.shown.map(p => `<div class="legend-item"><span class="legend-bar" style="background:${p.color}"></span><span>${t('map.aiRoads.part', { n: p.id, count: p.splines })}</span></div>`).join('')
-      + (l.more ? `<div class="legend-item"><span>${t('map.aiRoads.more', { count: l.more })}</span></div>` : '');
-  },
+  legend: () => [[_symSteps(AIRoads.legendParts(aiRoadsState.data?.parts, 6).shown.map(p => p.color)), _layerName('ai-roads')]],
 });
 mapLayers.register({
   id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads',
   available: () => !!aiRoadsState.data,
   apply: vis => mapLayerG('ai-roads').classList.toggle('hide-traffic', !vis),
-  legend: () => `<div class="legend-item"><span class="legend-bar" style="background:${AIRoads.TRAFFIC_COLOR}"></span><span>${t('map.aiRoads.traffic')}</span></div>`,
+  legend: () => [[_symLine(`2px solid ${AIRoads.TRAFFIC_COLOR}`), _layerName('ai-traffic')]],
 });
 mapLayers.register({
   id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, defaultOn: true, labelKey: 'map.layer.hotspots',
   // The same pin as on the map: colour by kind of place, pictogram by type.
-  legend: () => ['SELLING_STATION', 'PRODUCTION_POINT', 'COW', 'PIG', 'SHEEP', 'CHICKEN', 'HORSE', 'GOOSE', 'RABBIT', 'BEE']
-    .map(type => `<div class="legend-item">${poiPin(type, ICON_PX.nav)}<span>${t('map.poi.' + _camel(type))}</span></div>`).join(''),
+  legend: () => [[poiPin('SELLING_STATION', ICON_PX.nav), _layerName('hotspots')]],
 });
 
 const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -10581,11 +10537,11 @@ function toggleMapLegend() {
 function refreshMapLegend() {
   const card = document.getElementById('map-legend-card');
   if (!card) return;
-  const groups = mapLayers.legendSheet(_mapLayerStateNow())
+  const groups = mapLayers.legendCard(_mapLayerStateNow())
     .map(g => ({ ...g, items: g.items.filter(item => !item.available || item.available()) }))
     .filter(g => g.items.length);
   const body = groups.map(g => `<section class="ls-group"><h4>${t('map.group.' + g.id)}</h4>`
-    + g.items.map(item => `<div class="ls-item">${g.items.length > 1 || item.labelKey !== 'map.group.' + g.id ? `<div class="ls-label">${t(item.labelKey)}</div>` : ''}${item.legend(t)}</div>`).join('')
+    + g.items.flatMap(item => item.legend().map(([sym, label]) => `<div class="legend-item">${sym}<span>${label}</span></div>`)).join('')
     + '</section>').join('');
   const collapsed = _mapUi.legendCollapsed;
   card.classList.toggle('collapsed', collapsed);
@@ -10596,9 +10552,9 @@ function refreshMapLegend() {
 
 // Ownership: the shared palette of farmlands, buildings and pens.
 mapLayers.registerLegend({
-  id: 'ownership', order: 29, labelKey: 'map.group.ownership', when: ['farmlands', 'buildings', 'pens'],
+  id: 'ownership', order: 29, labelKey: 'map.group.ownership', when: ['farmlands', 'buildings'],
   legend: () => [['own', 'map.owner.own'], ['other', 'map.owner.other'], ['map', 'map.owner.map'], ['forSale', 'map.owner.forSale']]
-    .map(([k, key]) => _legendStroke(`2px solid ${Ownership.OWNERSHIP_COLORS[k]}`, key)).join(''),
+    .map(([k, key]) => [_symLine(`2px solid ${Ownership.OWNERSHIP_COLORS[k]}`), t(key)]),
 });
 
 function renderMap(data) {

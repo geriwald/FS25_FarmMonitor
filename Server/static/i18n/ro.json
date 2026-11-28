@@ -384,11 +384,6 @@
     "pfNitrogenTip": "sub 120 → sub 80 → sub 40 kg/ha",
     "pfSoil": "Tip de sol",
     "pfUnsampled": "hașurat: neeșantionat",
-    "pfLegend": {
-      "phBelow": "pH sub {{v}}",
-      "limeFrom": "de la {{l}} l/ha",
-      "nitrogenBelow": "sub {{kg}} kg N/ha"
-    },
     "farmlandNum": "Teren {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Mărire",
@@ -429,7 +424,7 @@
       "farmlands": "Parcele",
       "pens": "Țarcuri",
       "fences": "Garduri",
-      "vehiclesFootprint": "Gabarit",
+      "vehiclesFootprint": "Conturul vehiculului",
       "yards": "Zone",
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",
@@ -461,9 +456,7 @@
         "transport": "Transport și manipulare",
         "forest": "Silvicultură",
         "misc": "Altele"
-      },
-      "hitch": "Utilaj atașat, în spatele vehiculului",
-      "footprint": "Gabaritul vehiculului"
+      }
     },
     "legendSheet": "Legendă",
     "legendNothing": "Niciun strat vizibil nu are legendă.",
@@ -487,18 +480,11 @@
       "forSale": "De vânzare"
     },
     "legendItem": {
-      "workedOutline": "Conturul solului lucrat",
+      "workedOutline": "Câmp",
       "originalBoundaries": "Limite originale",
-      "building": "Clădire",
-      "pen": "Țarc",
-      "fence": "Gard decorativ",
-      "yard": "Zonă: depozit sau teren nivelat",
-      "farmland": "Limita parcelei"
+      "farmland": "Parcelă"
     },
     "aiRoads": {
-      "summary": "{{splines}} spline-uri în {{parts}} rețele separate",
-      "part": "Rețeaua {{n}}: {{count}} spline-uri",
-      "more": "+ {{count}} rețele mai mici",
       "traffic": "Trafic (mașini NPC, nefolosit de ajutoare)",
       "tooltip": "{{name}} · rețeaua {{n}}"
     }

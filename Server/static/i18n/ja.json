@@ -384,11 +384,6 @@
     "pfNitrogenTip": "120 未満 → 80 未満 → 40 未満 kg/ha",
     "pfSoil": "土壌タイプ",
     "pfUnsampled": "斜線: 未サンプリング",
-    "pfLegend": {
-      "phBelow": "pH {{v}} 未満",
-      "limeFrom": "{{l}} l/ha 以上",
-      "nitrogenBelow": "{{kg}} kg N/ha 未満"
-    },
     "farmlandNum": "農地 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "拡大",
@@ -429,7 +424,7 @@
       "farmlands": "農地区画",
       "pens": "囲い",
       "fences": "柵",
-      "vehiclesFootprint": "占有サイズ",
+      "vehiclesFootprint": "車両の輪郭",
       "yards": "区域",
       "vehiclesIcons": "アイコン",
       "aiRoads": "AIヘルパーの道",
@@ -461,9 +456,7 @@
         "transport": "輸送・荷役",
         "forest": "林業",
         "misc": "その他"
-      },
-      "hitch": "車両の後ろに連結された作業機",
-      "footprint": "車両の占有サイズ"
+      }
     },
     "legendSheet": "凡例",
     "legendNothing": "表示中のレイヤーに凡例はありません。",
@@ -487,18 +480,11 @@
       "forSale": "売り出し中"
     },
     "legendItem": {
-      "workedOutline": "耕作地の輪郭",
+      "workedOutline": "畑",
       "originalBoundaries": "元の境界",
-      "building": "建物",
-      "pen": "動物の囲い",
-      "fence": "装飾用の柵",
-      "yard": "区域：資材置き場または整地",
-      "farmland": "農地区画の境界"
+      "farmland": "農地区画"
     },
     "aiRoads": {
-      "summary": "{{parts}} 個の独立したネットワークに {{splines}} 本のスプライン",
-      "part": "ネットワーク {{n}}：{{count}} 本のスプライン",
-      "more": "+ さらに小さなネットワーク {{count}} 個",
       "traffic": "交通（NPCの車、ヘルパーは使用しない）",
       "tooltip": "{{name}} · ネットワーク {{n}}"
     }

@@ -28,7 +28,7 @@ test('Crop state is its own soil layer, on by default, with opacity and the grow
   assert.match(b, /defaultOn: true/);
   assert.match(b, /opacity: true/);
   assert.doesNotMatch(b, /parent:/);
-  assert.match(b, /map\.legendHarvestReady/);
+  assert.match(b, /legend: \(\) => \[\[_symSteps\(/);
   assert.match(fnBlock('renderCropStateFill'), /LandStyle\.fieldFill\(/);
 });
 

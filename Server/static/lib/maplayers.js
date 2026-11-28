@@ -100,7 +100,20 @@
       return out;
     }
 
-    return { register, registerLegend, legendSheet, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
+    // The legend card: the Ownership palette first when it applies, then the
+    // panel's groups in panel order, each with its visible layers that have a
+    // legend (spec map-legend-card, decision 8).
+    function legendCard(state) {
+      const out = legendEntries.filter(e => e.when.some(id => isVisible(state, id)))
+        .map(e => ({ id: e.id, items: [e] }));
+      for (const g of groups()) {
+        const items = g.layers.filter(l => l.legend && isVisible(state, l.id));
+        if (items.length) out.push({ id: g.id, items });
+      }
+      return out;
+    }
+
+    return { register, registerLegend, legendSheet, legendCard, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
   // Order of the groups in the layer panel (spec map-layers-panel, decision 13).

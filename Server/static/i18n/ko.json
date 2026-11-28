@@ -384,11 +384,6 @@
     "pfNitrogenTip": "120 미만 → 80 미만 → 40 미만 kg/ha",
     "pfSoil": "토양 유형",
     "pfUnsampled": "빗금: 샘플링 안 됨",
-    "pfLegend": {
-      "phBelow": "pH {{v}} 미만",
-      "limeFrom": "{{l}} l/ha 이상",
-      "nitrogenBelow": "{{kg}} kg N/ha 미만"
-    },
     "farmlandNum": "농지 {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "확대",
@@ -429,7 +424,7 @@
       "farmlands": "농지",
       "pens": "우리",
       "fences": "울타리",
-      "vehiclesFootprint": "차지 면적",
+      "vehiclesFootprint": "차량 윤곽",
       "yards": "구역",
       "vehiclesIcons": "아이콘",
       "aiRoads": "AI 일꾼 도로",
@@ -461,9 +456,7 @@
         "transport": "운송 및 하역",
         "forest": "임업",
         "misc": "기타"
-      },
-      "hitch": "차량 뒤에 연결된 작업기",
-      "footprint": "차량 차지 면적"
+      }
     },
     "legendSheet": "범례",
     "legendNothing": "표시된 레이어에 범례가 없습니다.",
@@ -487,18 +480,11 @@
       "forSale": "판매 중"
     },
     "legendItem": {
-      "workedOutline": "경작지 윤곽",
+      "workedOutline": "밭",
       "originalBoundaries": "원래 경계",
-      "building": "건물",
-      "pen": "동물 우리",
-      "fence": "장식용 울타리",
-      "yard": "구역: 적재장 또는 평탄지",
-      "farmland": "농지 경계"
+      "farmland": "농지"
     },
     "aiRoads": {
-      "summary": "분리된 네트워크 {{parts}}개에 스플라인 {{splines}}개",
-      "part": "네트워크 {{n}}: 스플라인 {{count}}개",
-      "more": "+ 더 작은 네트워크 {{count}}개",
       "traffic": "교통(NPC 차량, 일꾼은 사용하지 않음)",
       "tooltip": "{{name}} · 네트워크 {{n}}"
     }

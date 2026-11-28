@@ -384,11 +384,6 @@
     "pfNitrogenTip": "poniżej 120 → poniżej 80 → poniżej 40 kg/ha",
     "pfSoil": "Typ gleby",
     "pfUnsampled": "kreskowane: bez próbek",
-    "pfLegend": {
-      "phBelow": "pH poniżej {{v}}",
-      "limeFrom": "od {{l}} l/ha",
-      "nitrogenBelow": "poniżej {{kg}} kg N/ha"
-    },
     "farmlandNum": "Działka {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Przybliż",
@@ -429,7 +424,7 @@
       "farmlands": "Działki",
       "pens": "Wybiegi",
       "fences": "Ogrodzenia",
-      "vehiclesFootprint": "Gabaryty",
+      "vehiclesFootprint": "Obrys pojazdu",
       "yards": "Place",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
@@ -461,9 +456,7 @@
         "transport": "Transport i przeładunek",
         "forest": "Leśnictwo",
         "misc": "Inne"
-      },
-      "hitch": "Doczepione narzędzie za pojazdem",
-      "footprint": "Gabaryty pojazdu"
+      }
     },
     "legendSheet": "Legenda",
     "legendNothing": "Żadna widoczna warstwa nie ma legendy.",
@@ -487,18 +480,11 @@
       "forSale": "Na sprzedaż"
     },
     "legendItem": {
-      "workedOutline": "Obrys uprawianej ziemi",
+      "workedOutline": "Pole",
       "originalBoundaries": "Pierwotne granice",
-      "building": "Budynek",
-      "pen": "Wybieg",
-      "fence": "Ogrodzenie ozdobne",
-      "yard": "Plac: skład lub zniwelowany teren",
-      "farmland": "Granica działki"
+      "farmland": "Działka"
     },
     "aiRoads": {
-      "summary": "{{splines}} splajnów w {{parts}} oddzielnych sieciach",
-      "part": "Sieć {{n}}: {{count}} splajnów",
-      "more": "+ {{count}} mniejszych sieci",
       "traffic": "Ruch (auta NPC, nieużywany przez pomocników)",
       "tooltip": "{{name}} · sieć {{n}}"
     }

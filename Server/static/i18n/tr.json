@@ -384,11 +384,6 @@
     "pfNitrogenTip": "120 altı → 80 altı → 40 altı kg/ha",
     "pfSoil": "Toprak türü",
     "pfUnsampled": "taralı: numune yok",
-    "pfLegend": {
-      "phBelow": "pH {{v}} altında",
-      "limeFrom": "{{l}} l/ha ve üzeri",
-      "nitrogenBelow": "{{kg}} kg N/ha altında"
-    },
     "farmlandNum": "Arazi {{id}}",
     "areaApprox": "≈ {{ha}} ha",
     "zoomIn": "Yakınlaştır",
@@ -429,7 +424,7 @@
       "farmlands": "Araziler",
       "pens": "Ağıllar",
       "fences": "Çitler",
-      "vehiclesFootprint": "Kapladığı alan",
+      "vehiclesFootprint": "Araç ana hatları",
       "yards": "Alanlar",
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
@@ -461,9 +456,7 @@
         "transport": "Taşıma ve elleçleme",
         "forest": "Ormancılık",
         "misc": "Diğer"
-      },
-      "hitch": "Aracının arkasındaki bağlı ekipman",
-      "footprint": "Aracın kapladığı alan"
+      }
     },
     "legendSheet": "Lejant",
     "legendNothing": "Görünür hiçbir katmanın lejantı yok.",
@@ -487,18 +480,11 @@
       "forSale": "Satılık"
     },
     "legendItem": {
-      "workedOutline": "İşlenmiş toprağın sınırı",
+      "workedOutline": "Tarla",
       "originalBoundaries": "Orijinal sınırlar",
-      "building": "Bina",
-      "pen": "Hayvan ağılı",
-      "fence": "Süs çiti",
-      "yard": "Alan: depolama veya düzlenmiş zemin",
-      "farmland": "Arazi sınırı"
+      "farmland": "Arazi"
     },
     "aiRoads": {
-      "summary": "{{parts}} ayrı ağda {{splines}} spline",
-      "part": "Ağ {{n}}: {{count}} spline",
-      "more": "+ {{count}} daha küçük ağ",
       "traffic": "Trafik (NPC arabaları, yardımcılar kullanmaz)",
       "tooltip": "{{name}} · ağ {{n}}"
     }
