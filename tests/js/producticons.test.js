@@ -80,3 +80,9 @@ test('a contract names its product from the mission type; soil work has none', (
   for (const m of ['plowMission', 'cultivateMission', 'stonePickMission', 'destructibleRockMission', 'harvestMission', 'nope'])
     assert.equal(P.missionFillType(m), null, m);
 });
+
+test('a titled product tag carries <title> and aria-label', () => {
+  const s = P.productBadge('CHEESE', 24, 'Product · Processed · Cheese');
+  assert.match(s, /role="img" aria-label="Product · Processed · Cheese"/);
+  assert.match(s, /<title>Product · Processed · Cheese<\/title>/);
+});

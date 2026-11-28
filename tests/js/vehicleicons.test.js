@@ -347,3 +347,17 @@ test('the player name on the map is drawn in its farm colour, made readable', ()
   assert.match(html, /txt\.setAttribute\('fill', VehicleIcons\.readableOn\(color, '#0b0f0b'\)\);/);
   assert.match(html, /txt\.setAttribute\('stroke', '#0b0f0b'\);/);
 });
+
+// Family tooltips (spec 2026-11-29-icon-family-tooltips-design.md).
+test('a titled badge carries <title> and aria-label, an untitled one stays hidden from readers', () => {
+  const t = V.vehicleBadge({ category: 'SPRAYERS' }, 24, 'Tool · Crop care · Sprayers & <co>');
+  assert.match(t, /<svg[^>]*role="img" aria-label="Tool · Crop care · Sprayers &amp; &lt;co&gt;"/);
+  assert.match(t, /<title>Tool · Crop care · Sprayers &amp; &lt;co&gt;<\/title>/);
+  assert.doesNotMatch(t, /aria-hidden/);
+  assert.match(V.vehicleBadge({ category: 'SPRAYERS' }, 24), /aria-hidden="true"/);
+});
+
+test('vehicleBadgeByName titles the found machine through a callback', () => {
+  const meta = [{ name: 'K105', category: 'MOWERS' }];
+  assert.match(V.vehicleBadgeByName('K105', meta, 16, m => `cat ${m.category}`), /<title>cat MOWERS<\/title>/);
+});

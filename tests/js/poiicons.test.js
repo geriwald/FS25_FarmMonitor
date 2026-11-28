@@ -49,3 +49,9 @@ test('the dashboard draws every place with the same pin component', () => {
   assert.ok(!/setAttribute\('rx'/.test(fn), 'no more square tiles');
   assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, ICON_PX\.\w+\);/);
 });
+
+test('a titled place pin carries <title> and aria-label', () => {
+  const s = P.pinSvg('CHICKEN', 32, '', 'Place · Livestock · Chickens');
+  assert.match(s, /role="img" aria-label="Place · Livestock · Chickens"/);
+  assert.match(s, /<title>Place · Livestock · Chickens<\/title>/);
+});
