@@ -17,10 +17,11 @@ without the assistant inventing numbers.
    the conversation to `POST /api/assistant/chat`; the server calls the
    backend and returns the reply. The server keeps no conversation state.
 2. **Two backends, chosen by the player:**
-   - `api`: the Anthropic Messages API through the official Go SDK
-     (`anthropic-sdk-go/v2`), with the beta tool runner. Model
-     `claude-opus-5-5` by default (configurable), effort `medium`, adaptive
-     thinking, server-side refusal fallback (`fallbacks: "default"`).
+   - `api`: the Anthropic Messages API over plain HTTP (`net/http`, no SDK,
+     so the server keeps its near-zero dependencies and Go 1.22), with a
+     tool-use loop written in the server. Model `claude-sonnet-5-5` by
+     default (configurable), effort `medium`, server-side refusal fallback
+     (`fallbacks: "default"`). Assistant turns are sent back unchanged.
    - `claude-cli`: a local `claude -p` (Claude Code headless), already logged
      in by the player.
 3. **Golden rule (parent spec, decision 1): the model computes no figure.**
@@ -79,8 +80,11 @@ error `{"error": "…"}` with 4xx/5xx. `GET /api/assistant/status` gives
   - `claude-cli` backend runs a fake `claude` from `PATH` with the exact
     argument list (no tools), honours the timeout, and returns its text;
   - `api` backend against a fake HTTP server: a tool round
-    (`read_farm_data`) then a final answer; the key goes in the request
-    header and nowhere in the reply or the logs; the round cap holds.
+    (`read_farm_data`, `tool_use` then `tool_result`, the assistant turn
+    echoed unchanged) then a final answer; an unknown source comes back as
+    an `is_error` result; a refusal and an HTTP error give a clear message;
+    the key goes in the `x-api-key` header and nowhere in the reply or the
+    logs; the round cap holds.
 - JS unit tests for the panel helpers (message list, request body, status).
 - New i18n keys in all 14 languages.
 - Manual check (on Géraud's decision, not in the suite): one real question
@@ -94,9 +98,9 @@ error `{"error": "…"}` with 4xx/5xx. `GET /api/assistant/status` gives
   could load them later, once they exist.
 - Cost tracking and spend limits beyond the round cap.
 
-## Cost of the choice
+## Dependencies
 
-The official Go SDK raises the module's Go version to 1.25 and adds
-dependencies (OpenTelemetry, jsonschema, YAML). The release workflow pins
-Go 1.23 and must move to 1.25 before a release; that CI change needs Géraud's
-go-ahead.
+No new dependency: the API backend uses `net/http`. An earlier draft used the
+official Go SDK; it raised the module to Go 1.25 and pulled OpenTelemetry,
+jsonschema and YAML, which the Lead judged too heavy for an optional panel in
+an upstream contribution (2026-11-28).
