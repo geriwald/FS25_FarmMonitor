@@ -13,12 +13,34 @@
 
   const pt = p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 
-  // One SVG points string per footprint quadrilateral. A building without
-  // areas gets a square of 2*half metres around its position, if it has one.
+  // Convex hull of [x, z] points (monotone chain), without duplicate or
+  // collinear points, starting from the lowest x then z.
+  function convexHull(points) {
+    const pts = [...new Map(points.map(p => [`${p[0]},${p[1]}`, p])).values()]
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (pts.length < 3) return pts;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = list => {
+      const out = [];
+      for (const p of list) {
+        while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+        out.push(p);
+      }
+      out.pop();
+      return out;
+    };
+    return [...half(pts), ...half([...pts].reverse())];
+  }
+
+  // One SVG points string per building: the convex hull of all its footprint
+  // quads, so overlapping clear/level areas and the radial quads of a round
+  // silo draw as one outline. A building without areas gets a square of
+  // 2*half metres around its position, if it has one.
   function shapes(building, toMap, half = 5) {
     const areas = building.areas || [];
     if (areas.length > 0) {
-      return areas.map(q => [0, 2, 4, 6].map(i => pt(toMap(q[i], q[i + 1]))).join(' '));
+      const corners = areas.flatMap(q => [0, 2, 4, 6].map(i => [q[i], q[i + 1]]));
+      return [convexHull(corners).map(([x, z]) => pt(toMap(x, z))).join(' ')];
     }
     if (building.x == null || building.z == null) return [];
     const { x, z } = building;
@@ -40,7 +62,7 @@
       .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${b.x},${b.z}`).join('|');
   }
 
-  const api = { OWNER_COLORS, ownerOf, shapes, tooltip, signature };
+  const api = { OWNER_COLORS, ownerOf, convexHull, shapes, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

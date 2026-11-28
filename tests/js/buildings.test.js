@@ -16,10 +16,34 @@ test('each owner has its colour', () => {
   assert.equal(B.OWNER_COLORS.map, '#94a3b8');
 });
 
-test('shapes gives one polygon per area, in map coordinates', () => {
+test('shapes draws one convex hull per building, in map coordinates', () => {
   const toMap = (x, z) => ({ x: x / 2, y: z / 2 });
   const shapes = B.shapes({ areas: [[0, 0, 10, 0, 10, 4, 0, 4], [20, 20, 22, 20, 22, 22, 20, 22]] }, toMap);
-  assert.deepEqual(shapes, ['0.0,0.0 5.0,0.0 5.0,2.0 0.0,2.0', '10.0,10.0 11.0,10.0 11.0,11.0 10.0,11.0']);
+  assert.equal(shapes.length, 1);
+  assert.equal(shapes[0], '0.0,0.0 5.0,0.0 11.0,10.0 11.0,11.0 10.0,11.0 0.0,2.0');
+});
+
+test('convexHull turns an L of two quads into its outline', () => {
+  // A 10x2 bar and a 2x8 bar sharing the corner (0,0).
+  const hull = B.convexHull([[0, 0], [10, 0], [10, 2], [0, 2], [0, 0], [2, 0], [2, 8], [0, 8]]);
+  assert.deepEqual(hull, [[0, 0], [10, 0], [10, 2], [2, 8], [0, 8]]);
+});
+
+test('convexHull turns a round silo made of radial quads into one octagon', () => {
+  // Eight thin quads from the centre to the rim: drawn one by one they make a star.
+  const rim = k => [Math.round(10 * Math.cos(k * Math.PI / 4) * 1000) / 1000, Math.round(10 * Math.sin(k * Math.PI / 4) * 1000) / 1000];
+  const pts = [];
+  for (let k = 0; k < 8; k++) pts.push([0, 0], rim(k), rim(k + 1), [0, 0]);
+  const hull = B.convexHull(pts);
+  assert.equal(hull.length, 8);
+  assert.ok(!hull.some(([x, z]) => x === 0 && z === 0), 'the centre is not on the outline');
+});
+
+test('convexHull of identical quads is that quad, and degenerate input is safe', () => {
+  const q = [[0, 0], [4, 0], [4, 3], [0, 3]];
+  assert.deepEqual(B.convexHull([...q, ...q, ...q]), q);
+  assert.deepEqual(B.convexHull([[1, 1]]), [[1, 1]]);
+  assert.deepEqual(B.convexHull([]), []);
 });
 
 test('a building without areas gets a fallback square around its position', () => {
