@@ -2649,6 +2649,7 @@
   }
   .legend-steps { display: flex; gap: 2px; flex-shrink: 0; }
   .outline-toggle { display: flex; gap: 0; margin-bottom: 6px; }
+  .outline-toggle[hidden] { display: none; }
   .outline-toggle button { flex: 1; font-size: 11px; padding: 3px 8px; border: 1px solid #374151; background: #1f2937; color: #9ca3af; cursor: pointer; }
   .outline-toggle button:first-child { border-radius: 4px 0 0 4px; }
   .outline-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
@@ -3075,7 +3076,7 @@
         <button class="map-btn" id="map-center"   data-i18n-title="map.center" title="Zentrieren">⌖</button>
       </div>
       <div class="map-legend">
-        <div class="outline-toggle" role="group">
+        <div class="outline-toggle" role="group" hidden>
           <button type="button" id="outline-btn-fields" onclick="setOutlineMode('fields')" data-i18n-text="map.outlineFields">Felder</button>
           <button type="button" id="outline-btn-farmlands" onclick="setOutlineMode('farmlands')" data-i18n-text="map.outlineFarmlands">Grundstücke</button>
         </div>
@@ -6411,9 +6412,16 @@ async function refreshPF() {
       pfState.available = false;
       pfState.fieldsById = {};
     }
+    const toggle = document.querySelector('.outline-toggle');
     if (fl && fl.ok) {
       pfState.farmlands = await fl.json();
+      if (toggle) toggle.hidden = false;
       if (currentView === 'map') renderFarmlandOutlines();
+    } else {
+      // No farmland layer (e.g. a base map without the game folder): only
+      // the field outlines can be shown.
+      pfState.farmlands = null;
+      if (toggle && !toggle.hidden) { toggle.hidden = true; setOutlineMode('fields', false); }
     }
     if (wasAvailable !== pfState.available) buildPFLegend();
     if (prevSaved !== pfState.savedAt) {
