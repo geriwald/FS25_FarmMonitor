@@ -156,6 +156,13 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" overflow="visible" aria-hidden="true">${badgeMarkup(fn)}</svg>`;
   }
 
+  // Badge of a farm machine known only by its name (contracts, strategy), from
+  // the vehicleMeta list; '' when the farm has no machine of that name.
+  function vehicleBadgeByName(name, metaList, size = 20) {
+    const m = name ? (metaList || []).find(v => v.name === name) : null;
+    return m ? vehicleBadge(m, size) : '';
+  }
+
   // Badge of a group of shop categories (fleet filter buttons), or '' when the
   // categories do not share one badge: a mixed group gets no misleading icon.
   function groupBadge(categories, size = 16) {
@@ -210,7 +217,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, groupBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);

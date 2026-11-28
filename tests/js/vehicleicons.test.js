@@ -253,3 +253,13 @@ test('groupBadge: one badge only when every category of a filter group looks the
   assert.equal(V.groupBadge(['PLOWS', 'SPRAYERS', 'PLANTERS'], 16), '', 'mixed group: no misleading badge');
   assert.equal(V.groupBadge([], 16), '');
 });
+
+test('vehicleBadgeByName finds the farm machine by name, or gives nothing', () => {
+  const meta = [{ name: 'K105', category: 'FERTILIZERSPREADERS' }, { name: 'AXION 950', category: 'TRACTORSL' }];
+  const b = V.vehicleBadgeByName('K105', meta, 20);
+  assert.ok(b.includes(V.DOMAINS.care.color));
+  assert.match(b, /width="20"/);
+  assert.equal(V.vehicleBadgeByName('Unknown 3000', meta, 20), '');
+  assert.equal(V.vehicleBadgeByName('K105', undefined, 20), '');
+  assert.equal(V.vehicleBadgeByName(null, meta, 20), '');
+});
