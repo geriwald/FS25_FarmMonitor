@@ -16,7 +16,6 @@ test('the helpers build "Family · Domain · Function" from the taxonomy names',
   assert.match(v, /VehicleIcons\.classify\(category, motorized\)/);
   assert.match(v, /VEHICLE_FAMILY_KEYS\[f\.family\]/);
   assert.match(v, /VEHICLE_DOMAIN_KEYS\[f\.domain\]/);
-  assert.match(v, /fleetCategoryLabel\(category, appData\)/);
   assert.match(fn('productTitle'), /t\('icons\.product'\)[\s\S]*PRODUCT_FAMILY_KEYS\[c\.family\]/);
   assert.match(fn('cropTitle'), /t\('icons\.crop'\)/);
   assert.match(fn('placeTitle'), /t\('icons\.place'\)[\s\S]*PLACE_KIND_KEYS\[PoiIcons\.kindOf\(type\)\][\s\S]*map\.poi\./);
@@ -49,4 +48,18 @@ test('the words exist in the 14 languages', () => {
     for (const k of ['animal', 'processed', 'input', 'fodder', 'wood']) assert.ok(i.productFamily?.[k], `${f} productFamily.${k}`);
     for (const k of ['sell', 'prod', 'farm', 'other']) assert.ok(i.placeKind?.[k], `${f} placeKind.${k}`);
   }
+});
+
+// Lead's reader review: one object, one singular function name from our taxonomy
+// (not the game's plural shop category), and the badge's own domain.
+test('the function is the taxonomy\'s singular name, in the 14 languages', () => {
+  const V = require('../../Server/static/lib/vehicleicons.js');
+  assert.match(fn('vehicleTitle'), /t\('icons\.function\.' \+ f\.glyph\)/);
+  assert.doesNotMatch(fn('vehicleTitle'), /fleetCategoryLabel/);
+  for (const f of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const fns = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).icons.function;
+    for (const g of Object.keys(V.GLYPHS)) assert.ok(fns?.[g], `${f} icons.function.${g}`);
+  }
+  const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).icons.function;
+  assert.deepEqual([fr.header, fr.sprayer, fr.tipper], ['Barre de coupe', 'Pulvérisateur', 'Benne']);
 });

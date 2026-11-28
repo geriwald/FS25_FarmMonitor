@@ -3943,7 +3943,8 @@ const PLACE_KIND_KEYS = { sell: 'icons.placeKind.sell', prod: 'icons.placeKind.p
 
 function vehicleTitle(category, motorized) {
   const f = VehicleIcons.classify(category, motorized);
-  return _titleLine([t(VEHICLE_FAMILY_KEYS[f.family]), t(VEHICLE_DOMAIN_KEYS[f.domain]), category ? fleetCategoryLabel(category, appData) : '']);
+  // The badge's own classification (same classify), and our singular function name, not the game's plural category.
+  return _titleLine([t(VEHICLE_FAMILY_KEYS[f.family]), t(VEHICLE_DOMAIN_KEYS[f.domain]), t('icons.function.' + f.glyph)]);
 }
 const vehicleTitleOf = meta => vehicleTitle(meta.category, meta.motorized);
 
