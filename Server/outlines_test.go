@@ -88,12 +88,17 @@ func disk(r int) ([]bool, int, int, int) {
 func TestSmoothOutlineKeepsAreaAndShape(t *testing.T) {
 	m, w, h, n := disk(60)
 	raw := traceRings(m, w, h)
-	smooth := smoothRings(raw, 0.75, 2)
+	smooth := smoothRings(raw, 0.75, 2, 0.3)
 	if a := ringsArea(smooth); math.Abs(a-float64(n))/float64(n) > 0.02 {
 		t.Errorf("smoothed area %v vs raster %d: more than 2 %% apart", a, n)
 	}
 	if s := simplifyRing(raw[0], 0.75); len(smooth) != 1 || len(s)*2 > len(raw[0]) {
 		t.Errorf("vertices: raw %d, simplified %d — the staircase should be simplified", len(raw[0]), len(s))
+	}
+	// A last Douglas-Peucker pass drops most of the points Chaikin added on
+	// near-straight stretches (requested by Géraud on 2026-11-28).
+	if s := simplifyRing(raw[0], 0.75); len(smooth[0])*2 > len(s)*4 {
+		t.Errorf("vertices: simplified %d, smoothed %d — Chaikin's points should be thinned", len(s), len(smooth[0]))
 	}
 	if selfIntersects(smooth[0]) {
 		t.Error("smoothed disk self-intersects")

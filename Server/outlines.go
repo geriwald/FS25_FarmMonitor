@@ -13,6 +13,10 @@ import (
 
 type point2 struct{ X, Y float64 }
 
+// smoothFinalTolM is the tolerance of the last thinning pass, in metres:
+// below what the map shows even zoomed in.
+const smoothFinalTolM = 0.15
+
 // signedArea is positive for outer rings and negative for holes, as traced.
 func signedArea(r []point2) float64 {
 	a := 0.0
@@ -154,8 +158,11 @@ func chaikin(r []point2) []point2 {
 	return s
 }
 
-// smoothRings simplifies then smooths each ring.
-func smoothRings(rings [][]point2, tol float64, passes int) [][]point2 {
+// smoothRings simplifies, smooths, then thins each ring: each Chaikin pass
+// doubles the points, and on near-straight stretches most of them carry
+// nothing, so a last Douglas-Peucker pass at a small tolerance (finalTol)
+// removes them without bringing corners back.
+func smoothRings(rings [][]point2, tol float64, passes int, finalTol float64) [][]point2 {
 	out := make([][]point2, 0, len(rings))
 	for _, r := range rings {
 		s := simplifyRing(r, tol)
@@ -165,7 +172,7 @@ func smoothRings(rings [][]point2, tol float64, passes int) [][]point2 {
 		for i := 0; i < passes; i++ {
 			s = chaikin(s)
 		}
-		out = append(out, s)
+		out = append(out, simplifyRing(s, finalTol))
 	}
 	return out
 }
@@ -223,6 +230,7 @@ func outlinesByID(ids []int, size int, terrainSize float64, tol func(id int) flo
 	}
 	m := terrainSize / float64(size)
 	minPx := 64 / (m * m)
+	finalTol := smoothFinalTolM / m
 	res := map[int][][]point2{}
 	for id, b := range boxes {
 		w, h := b.x1-b.x0+1, b.y1-b.y0+1
@@ -239,7 +247,7 @@ func outlinesByID(ids []int, size int, terrainSize float64, tol func(id int) flo
 				kept = append(kept, r)
 			}
 		}
-		rings := smoothRings(kept, tol(id), 2)
+		rings := smoothRings(kept, tol(id), 2, finalTol)
 		for _, r := range rings {
 			for i, p := range r {
 				r[i] = point2{(float64(b.x0)+p.X)*m - terrainSize/2, (float64(b.y0)+p.Y)*m - terrainSize/2}
