@@ -31,6 +31,7 @@ FarmMonitor.contractDebugExported = false
 FarmMonitor.strategyDebugExported = false
 FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.pfLiveDebugExported = false
+FarmMonitor.cropLiveDebugExported = false
 FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
@@ -292,6 +293,8 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
     FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
     FarmMonitor.paths.pfLiveDebug = outputDir .. "pfLiveDebug.json"
+    FarmMonitor.paths.cropLiveDebug = outputDir .. "cropLiveDebug.json"
+    FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
@@ -449,6 +452,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.strategyDebugExported = false
         FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.pfLiveDebugExported = false
+        FarmMonitor.cropLiveDebugExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
@@ -543,6 +547,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.pfLiveDebugExported then
         FarmMonitor:exportPFLiveDebug()
+    end
+    if not FarmMonitor.cropLiveDebugExported then
+        FarmMonitor:exportCropLiveDebug()
     end
     if not FarmMonitor.storeCatalogDebugExported then
         FarmMonitor:exportStoreCatalogDebug()
@@ -5158,6 +5165,118 @@ function FarmMonitor:exportPFLiveDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.pfLiveDebug, FarmMonitor:collectPFLiveDebug())
     end)
     if not ok then print("[FarmMonitor] PF live debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic for the per-pixel crop state (cropLiveDebug.json,
+-- spec: docs/specs/2026-11-28-map-crop-state-pixels-design.md): where the
+-- crop density map is, each fruit type's channels, the class of every
+-- growth state through the game's own methods, the colours the game
+-- exposes, and one timed save of the candidate map. Nothing is guessed:
+-- the live crop export will be written from this dump.
+local CROP_GLOBALS = { "saveBitVectorMapToFile", "getDensityMapSize", "getBitVectorMapSize",
+    "getTerrainDataPlaneByName", "getDensityMapFilename", "FSDensityMapUtil", "DensityMapModifier" }
+local CROP_MAX_STATES = 32
+
+local function cropMentions(key)
+    local k = tostring(key):lower()
+    for _, w in ipairs({ "fruit", "density", "terraindetail", "foliage" }) do
+        if k:find(w, 1, true) then return true end
+    end
+    return false
+end
+
+local function cropClass(ft, s)
+    local function is(m) local fn = ft[m]; if type(fn) ~= "function" then return false end
+        local ok, v = pcall(fn, ft, s); return ok and v == true end
+    if s == 0 then return "empty" end
+    if is("getIsWithered") then return "withered" end
+    if is("getIsCut") then return "cut" end
+    if is("getIsHarvestReady") then return "harvestReady" end
+    if is("getIsPreparable") then return "preparation" end
+    if is("getIsGrowing") then return "growing" end
+    return "unknown"
+end
+
+local function cropFruitTypes()
+    local m = g_fruitTypeManager
+    if m == nil then return {} end
+    if type(m.getFruitTypes) == "function" then
+        local ok, list = pcall(m.getFruitTypes, m)
+        if ok and type(list) == "table" then return list end
+    end
+    return m.fruitTypes or {}
+end
+
+function FarmMonitor:collectCropLiveDebug()
+    local mission = g_currentMission
+    local info = mission.missionInfo or {}
+    local d = {
+        terrainSize = mission.terrainSize, mapXML = info.mapXMLFilename, baseDirectory = info.baseDirectory,
+        globals = {}, missionKeys = {}, fruitTypes = FarmMonitor.arr(),
+    }
+    for _, name in ipairs(CROP_GLOBALS) do
+        local ok, v = pcall(function() return _G[name] end)
+        d.globals[name] = ok and type(v) or "error"
+    end
+    for k, v in pairs(mission) do
+        if cropMentions(k) then
+            local t = type(v)
+            d.missionKeys[tostring(k)] = (t == "table") and FarmMonitor:dumpValue(v, 1) or (t == "function" and "function" or v)
+        end
+    end
+    local candidate
+    for _, ft in pairs(cropFruitTypes()) do
+        if type(ft) == "table" then
+            local row = { name = ft.name, index = ft.index, numGrowthStates = ft.numGrowthStates, fields = {}, classes = {} }
+            for k, v in pairs(ft) do
+                local key = tostring(k):lower()
+                if (type(v) == "number" or type(v) == "boolean") and (key:find("channel", 1, true) or key:find("plane", 1, true)
+                    or key:find("layer", 1, true) or key:find("state", 1, true) or key:find("map", 1, true)) then
+                    row.fields[tostring(k)] = v
+                elseif type(v) == "table" and key:find("color", 1, true) then
+                    row.fields[tostring(k)] = FarmMonitor:dumpValue(v, 2)
+                end
+            end
+            local n = ft.numStateChannels and (2 ^ ft.numStateChannels - 1) or (ft.numGrowthStates or 0) + 4
+            for s = 0, math.min(n, CROP_MAX_STATES - 1) do row.classes[tostring(s)] = cropClass(ft, s) end
+            if candidate == nil and type(ft.terrainDataPlaneId) == "number" then candidate = ft.terrainDataPlaneId end
+            table.insert(d.fruitTypes, row)
+        end
+    end
+    table.sort(d.fruitTypes, function(a, b) return (a.index or 0) < (b.index or 0) end)
+    -- One timed save of the candidate map, to measure before any live loop.
+    candidate = candidate or mission.fruitTypeDensityMapId or mission.terrainDetailId
+    if type(candidate) == "number" then
+        local try = { handle = candidate }
+        for _, fn in ipairs({ "getDensityMapSize", "getBitVectorMapSize" }) do
+            local ok, a, b = pcall(function() return _G[fn](candidate) end)
+            try[fn] = ok and { a, b } or nil
+        end
+        local ok, f = pcall(function() return _G.saveBitVectorMapToFile end)
+        if ok and type(f) == "function" and FarmMonitor.paths.cropLiveDir ~= nil then
+            createFolder(FarmMonitor.paths.cropLiveDir)
+            local path = FarmMonitor.paths.cropLiveDir .. "probe_fruits.gdm"
+            local t0 = getTimeSec()
+            local saved, err = pcall(f, candidate, path)
+            try.ms = MathUtil.round((getTimeSec() - t0) * 1000)
+            try.ok = saved and err ~= false
+            if not saved then try.error = tostring(err) end
+            local file = io.open(path, "rb")
+            if file then try.bytes = file:seek("end"); file:close() end
+        end
+        d.saveTry = try
+    end
+    return d
+end
+
+function FarmMonitor:exportCropLiveDebug()
+    local types = cropFruitTypes()
+    if next(types) == nil then return end
+    FarmMonitor.cropLiveDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.cropLiveDebug, FarmMonitor:collectCropLiveDebug())
+    end)
+    if not ok then print("[FarmMonitor] crop live debug failed: " .. tostring(err)) end
 end
 
 -- One-shot diagnostic of the shop catalogue (storeCatalogDebug.json): item
