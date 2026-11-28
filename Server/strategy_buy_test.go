@@ -136,11 +136,11 @@ func TestApplyEquipmentCostRanksByAmortisedMargin(t *testing.T) {
 }
 
 func TestStrategyHorizonSetting(t *testing.T) {
-	if h := strategyHorizon([]byte(`{"strategy":{"horizon":8}}`)); h != 8 {
+	if h := strategyHorizon("8"); h != 8 {
 		t.Errorf("horizon %d, want 8", h)
 	}
-	for _, raw := range []string{``, `{}`, `{"strategy":{"horizon":0}}`} {
-		if h := strategyHorizon([]byte(raw)); h != 5 {
+	for _, raw := range []string{"", "0", "-3", "51", "x"} {
+		if h := strategyHorizon(raw); h != 5 {
 			t.Errorf("%q: horizon %d, want the default 5", raw, h)
 		}
 	}

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -202,16 +203,12 @@ func applyEquipmentCost(rep *strategyReport, fleet []strategyTool, catalog []sto
 	}
 }
 
-// strategyHorizon reads the amortisation horizon, in harvests, from
-// settings.json (strategy.horizon); 5 by default.
-func strategyHorizon(settings []byte) int {
-	var s struct {
-		Strategy struct {
-			Horizon int `json:"horizon"`
-		} `json:"strategy"`
-	}
-	if json.Unmarshal(settings, &s) != nil || s.Strategy.Horizon <= 0 {
+// strategyHorizon reads the amortisation horizon, in harvests, from the
+// request's horizon parameter (the dashboard's setting): 1 to 50, else 5.
+func strategyHorizon(param string) int {
+	h, err := strconv.Atoi(param)
+	if err != nil || h < 1 || h > 50 {
 		return 5
 	}
-	return s.Strategy.Horizon
+	return h
 }

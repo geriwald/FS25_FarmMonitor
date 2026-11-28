@@ -213,13 +213,15 @@ type strategyResponse struct {
 	CostMultiplier         float64         `json:"costMultiplier"`
 	CostMultiplierMeasured bool            `json:"costMultiplierMeasured"`
 	FleetKnown             bool            `json:"fleetKnown"`
+	EquipmentCostKnown     bool            `json:"equipmentCostKnown"` // storeCatalog.json read
+	Horizon                int             `json:"horizon"`            // harvests the equipment is amortised over
 	Fields                 []strategyField `json:"fields"`
 }
 
 // buildStrategy gathers the inputs from the store's snapshot, the game's
 // fill types, the PF mod and FarmMonitor's exports, and ranks the crops of
 // every own field.
-func buildStrategy(store *pfStore) (strategyResponse, error) {
+func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 	var resp strategyResponse
 	snap, err := store.get()
 	if err != nil {
@@ -309,7 +311,14 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 			c.Equipment = cropEquipment(c.Crop, cats, fleet, fleetKnown)
 		}
 	}
-	resp = strategyResponse{SavegameID: snap.savegameID, PriceMultiplier: mult, PriceMultiplierKnown: known,
+	equipKnown := false
+	if raw, err := os.ReadFile(filepath.Join(store.dataDir, "storeCatalog.json")); err == nil && fleetKnown {
+		if catalog, err := parseStoreCatalog(raw, cats); err == nil {
+			applyEquipmentCost(&rep, fleet, catalog, horizon)
+			equipKnown = true
+		}
+	}
+	resp = strategyResponse{EquipmentCostKnown: equipKnown, Horizon: horizon, SavegameID: snap.savegameID, PriceMultiplier: mult, PriceMultiplierKnown: known,
 		CareMultiplier: care, CareMultiplierMeasured: rep.CareMultiplierMeasured,
 		CostMultiplier: cost, CostMultiplierMeasured: costKnown, FleetKnown: fleetKnown, Fields: rep.Fields}
 	return resp, nil
@@ -317,7 +326,7 @@ func buildStrategy(store *pfStore) (strategyResponse, error) {
 
 func handleStrategy(store *pfStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := buildStrategy(store)
+		resp, err := buildStrategy(store, strategyHorizon(r.URL.Query().Get("horizon")))
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusNotFound)
 			return

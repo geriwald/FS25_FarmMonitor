@@ -1,7 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -239,5 +242,52 @@ func TestStrategyInputsAtBasePriceOnEasy(t *testing.T) {
 	// Seeds at their base price: 0.0308 l/m² x 10,000 x 0.90 €/l.
 	if w := body.Fields[0].Crops[0]; math.Abs(w.SeedCostPerHa-277.2) > 0.01 {
 		t.Errorf("seed cost %v €/ha, want 277.2 at the base price", w.SeedCostPerHa)
+	}
+}
+
+// With the shop catalogue, each crop carries the equipment to buy, and the
+// horizon comes from the request (the dashboard's setting, 5 by default).
+func TestStrategyEndpointEquipmentCost(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	mods := filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods")
+	writeZip(t, filepath.Join(mods, "FS25_precisionFarming.zip"), map[string]string{"PrecisionFarming.xml": synthPFStrategyXML})
+	game := t.TempDir()
+	os.MkdirAll(filepath.Join(game, "data", "maps"), 0755)
+	os.WriteFile(filepath.Join(game, "data", "maps", "maps_fillTypes.xml"), []byte(synthFillTypesXML), 0644)
+	os.WriteFile(filepath.Join(game, "data", "maps", "maps_fruitTypes.xml"), []byte(synthFruitCategoriesXML), 0644)
+	os.WriteFile(filepath.Join(dir, "fruitTypes.json"), []byte(`{"fruitTypes":[{"name":"WHEAT","literPerSqm":0.89,"seedUsagePerSqm":0.0308,"allowsSeeding":true}]}`), 0644)
+	os.WriteFile(filepath.Join(dir, "vehicleMeta.json"), []byte(`{"vehicles":[{"name":"HR 6040","sowFruits":["WHEAT"],"harvestFruits":[]}]}`), 0644)
+	store := newPFStore(dir, mods)
+	store.gameDir = game
+	type body struct {
+		Horizon            int             `json:"horizon"`
+		EquipmentCostKnown bool            `json:"equipmentCostKnown"`
+		Fields             []strategyField `json:"fields"`
+	}
+	get := func(url string) body {
+		var b body
+		w := httptest.NewRecorder()
+		handleStrategy(store)(w, httptest.NewRequest(http.MethodGet, url, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s: status %d", url, w.Code)
+		}
+		json.Unmarshal(w.Body.Bytes(), &b)
+		return b
+	}
+	if b := get("/"); b.EquipmentCostKnown || b.Fields[0].Crops[0].ToBuy != nil {
+		t.Errorf("no catalogue: %+v", b)
+	}
+	os.WriteFile(filepath.Join(dir, "storeCatalog.json"), []byte(`{"items":[
+		{"name":"Header","category":"CUTTERS","price":30000,"xml":"h.xml","harvestCategories":["GRAINHEADER"],"combinations":["c.xml"]},
+		{"name":"Combine","category":"HARVESTERS","price":104500,"xml":"c.xml"}]}`), 0644)
+	b := get("/?horizon=10")
+	w := b.Fields[0].Crops[0]
+	if !b.EquipmentCostKnown || b.Horizon != 10 || w.ToBuy == nil || w.ToBuy.Cost != 134500 {
+		t.Errorf("known %v horizon %d wheat %+v", b.EquipmentCostKnown, b.Horizon, w.ToBuy)
+	}
+	for _, q := range []string{"/", "/?horizon=0", "/?horizon=x", "/?horizon=500"} {
+		if h := get(q).Horizon; h != 5 {
+			t.Errorf("%s: horizon %d, want 5", q, h)
+		}
 	}
 }
