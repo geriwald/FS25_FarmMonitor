@@ -173,6 +173,20 @@
     return vehicleBadge({ category: [...categories][0], motorized: true }, size);
   }
 
+  // Pictogram colour on a background: white or dark, whichever contrasts more
+  // (WCAG relative luminance), so a pale background gets a dark pictogram.
+  const INK_DARK = '#1c1917';
+  function luminance(hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function inkOn(bg) {
+    const l = luminance(bg);
+    const onWhite = 1.05 / (l + 0.05), onDark = (l + 0.05) / (luminance(INK_DARK) + 0.05);
+    return onWhite >= onDark ? '#ffffff' : INK_DARK;
+  }
+
   // The family shape alone (neutral grey), for the map legend.
   function legendShape(family) {
     return `<svg width="14" height="14" viewBox="0 0 32 32">${shapeMarkup(family, '#9ca3af', '#4b5563', 2)}</svg>`;
@@ -217,7 +231,7 @@
     return { own, hitch, hitchTool };
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, groupBadge, inkOn, legendShape, hitchOffsets, badgesAlways, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);

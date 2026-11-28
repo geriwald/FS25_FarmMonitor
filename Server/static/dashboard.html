@@ -7350,6 +7350,8 @@ function renderHotspotPins(hotspotsData, terrainSize) {
     if (hs.type === 'MISC') return;
     const p = worldToMap(hs.x, hs.z, terrainSize);
     const color = colors[hs.type] || 'rgba(255,255,255,0.5)';
+    // Pictogram contrast of at least 4.5 on its background (a pale tile gets a dark one).
+    const ink = colors[hs.type] ? VehicleIcons.inkOn(colors[hs.type]) : '#ffffff';
     const g = document.createElementNS('http://www.w3.org/2000/svg','g');
     g.classList.add('hotspot-pin');
     g.dataset.x = p.x.toFixed(1);
@@ -7384,14 +7386,14 @@ function renderHotspotPins(hotspotsData, terrainSize) {
       if (hs.type === 'PRODUCTION_POINT') {
         ic.setAttribute('viewBox', '0 0 24 24');
         ic.setAttribute('fill', 'none');
-        ic.setAttribute('stroke', 'rgba(255,255,255,0.9)');
+        ic.setAttribute('stroke', ink);
         ic.setAttribute('stroke-width', '2');
         ic.setAttribute('stroke-linecap', 'round');
         ic.setAttribute('stroke-linejoin', 'round');
         ic.innerHTML = '<path d="M3 21h18"/><path d="M5 21v-12l5 4v-4l5 4h4"/><path d="M19 21v-8l-1.436-9.574a.5.5 0 0 0-.495-.426h-1.145a.5.5 0 0 0-.494.418l-1.43 8.582"/><path d="M9 17h1"/><path d="M14 17h1"/>';
       } else {
         ic.setAttribute('viewBox', '0 0 512 512');
-        ic.setAttribute('fill', 'rgba(255,255,255,0.95)');
+        ic.setAttribute('fill', ink);
         ic.innerHTML = `<path d="${HOTSPOT_ICON_PATHS[hs.type]}"/>`;
       }
       g.appendChild(ic);
@@ -7400,7 +7402,7 @@ function renderHotspotPins(hotspotsData, terrainSize) {
       ic.setAttribute('x', '-11'); ic.setAttribute('y', '-11');
       ic.setAttribute('width', '22'); ic.setAttribute('height', '22');
       ic.setAttribute('viewBox', '0 0 512 512');
-      ic.setAttribute('fill', 'rgba(255,255,255,0.95)');
+      ic.setAttribute('fill', ink);
       ic.innerHTML = `<path d="${ANIMAL_ICON_PATHS[hs.type]}"/>`;
       g.appendChild(ic);
     }

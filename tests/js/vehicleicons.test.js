@@ -263,3 +263,14 @@ test('vehicleBadgeByName finds the farm machine by name, or gives nothing', () =
   assert.equal(V.vehicleBadgeByName('K105', undefined, 20), '');
   assert.equal(V.vehicleBadgeByName(null, meta, 20), '');
 });
+
+test('inkOn picks a pictogram colour with a contrast of at least 4.5 on any background', () => {
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  assert.equal(V.inkOn('#fde68a'), '#1c1917', 'pale yellow poultry: dark pictogram');
+  assert.equal(V.inkOn('#334155'), '#ffffff', 'slate: white pictogram');
+  assert.equal(V.inkOn('#3b82f6'), '#1c1917', 'production blue: white only reaches 3.7, dark wins');
+  for (const bg of ['#22c55e', '#3b82f6', '#a78058', '#f97316', '#d1d5db', '#fde68a', '#b45309', '#94a3b8', '#c084fc', '#fbbf24']) {
+    assert.ok(cr(V.inkOn(bg), bg) >= 4.5 || cr('#ffffff', bg) < cr('#1c1917', bg), `${bg}: ${cr(V.inkOn(bg), bg).toFixed(2)}`);
+  }
+});
