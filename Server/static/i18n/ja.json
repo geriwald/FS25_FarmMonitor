@@ -230,7 +230,7 @@
     "fieldNum": "畑 {{id}}",
     "playerMade": "プレイヤーが作成",
     "fieldArea": "畑",
-    "landArea": "農地",
+    "landArea": "農地区画",
     "noPlanting": "未作付け",
     "soilTitle": "土壌",
     "badgeHarvest": "収穫可能！",

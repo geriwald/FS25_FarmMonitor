@@ -1588,8 +1588,10 @@
     flex-direction: column;
     gap: 8px;
   }
-  .field-minimap { display: block; margin: 8px auto 4px; cursor: pointer; border-radius: 6px;
+  .field-minimap { flex: none; width: 104px; height: 104px; cursor: pointer; border-radius: 6px;
     background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); }
+  .field-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  @media (max-width: 480px) { .field-minimap { width: 80px; height: 80px; } }
   .field-minimap:hover { border-color: rgba(134,239,172,.4); }
   .field-card-head {
     display: flex;
@@ -1601,6 +1603,8 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1;
+    min-width: 0;
   }
   .field-num {
     font-size: 19px;
@@ -4597,10 +4601,12 @@ function _playerFieldCardHtml(f) {
         <div class="field-card-head">
           <div class="field-id-area">
             <span class="field-num">${t('fields.fieldNum', { id: f.farmlandId })}</span>
-            <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(f.areaHa)}<br><span style="opacity:.6">${t('fields.playerMade')}</span></span>
+            <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(f.areaHa)}</span>
+            ${_farmlandAreaHtml(f.farmlandId)}
+            <div class="field-pills"><span class="field-area-label" style="opacity:.7">${t('fields.playerMade')}</span></div>
           </div>
+          ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         </div>
-        ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         ${_pfFieldBlockHtml(f.farmlandId)}
         ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
@@ -4657,6 +4663,12 @@ function _strategyBlockHtml(farmlandId) {
 // farmland's outline (dashed) cropped to the field's frame. North up, one
 // scale for both, thin strokes in the Map view's colours.
 const FIELD_MINIMAP_PX = 140;
+
+// "Farmland 1.8 ha": the farmland the field lies in, as named on the map.
+function _farmlandAreaHtml(farmlandId, fallbackHa) {
+  const ha = pfState.farmlands?.areaHa?.[String(farmlandId)] ?? fallbackHa;
+  return ha ? `<span class="field-area-label">${t('fields.landArea')} ${fmtArea(ha)}</span>` : '';
+}
 
 function _fieldRings(f) {
   const key = String(f.farmlandId);
@@ -4852,11 +4864,12 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
         <div class="field-card-head">
           <div class="field-id-area">
             <span class="field-num">${_plotTitle(f)}</span>
-            <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(pfState.workedArea[f.farmlandId] ?? f.fieldArea ?? f.area)}${(f.fieldArea || pfState.workedArea[f.farmlandId]) && (pfState.workedArea[f.farmlandId] ?? f.fieldArea) !== f.area ? `<br><span style="opacity:.6">${t('fields.landArea')} ${fmtArea(f.area)}</span>` : ''}</span>
+            <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(pfState.workedArea[f.farmlandId] ?? f.fieldArea ?? f.area)}</span>
+            ${_farmlandAreaHtml(f.farmlandId, f.area)}
+            <div class="field-pills">${visFieldBtn(f.farmlandId)}${badges}</div>
           </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center">${visFieldBtn(f.farmlandId)}${badges}</div>
+          ${_fieldMiniMapHtml(f)}
         </div>
-        ${_fieldMiniMapHtml(f)}
         ${cropSection}
         <div class="need-title" style="margin-top:8px">${t('fields.soilTitle')}</div>
         <div class="soil-bars">${chipsMain}</div>
