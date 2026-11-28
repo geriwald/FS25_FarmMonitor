@@ -9435,25 +9435,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// Icons keyed on broad group — unknown categories fall back to wrench
-function fleetCategoryIcon(cat) {
-  const tractor  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><circle cx="16.5" cy="17" r="3"/><circle cx="7" cy="18.5" r="2"/><path d="M9.5 9h5.5l2.5 4.5"/><path d="M4 13.5h5.5V9"/><path d="M2 13.5a2 2 0 0 0-1 1.7V17h5.5"/><path d="M9.5 18.5h4.8"/><path d="M12 6v3"/></svg>`;
-  const harvester= `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><circle cx="6" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M3 17H2V9l5-5h3l5 5v3"/><path d="M9 4v6h9v-1"/><path d="M14 14h6"/></svg>`;
-  const trailer  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><rect x="3" y="8" width="18" height="9" rx="1"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M1 12h2"/></svg>`;
-  const truck    = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M1 7h12v10H1z"/><path d="M13 10h7l2 5v2h-9V10Z"/><circle cx="5.5" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/></svg>`;
-  const tool     = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
-  const loader   = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><circle cx="5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M3 18V9l4-5h6l4 5v4h-6V9"/><path d="M14 13h5"/></svg>`;
-  const car      = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M5 17H3a2 2 0 0 1-2-2V9l3-6h12l3 6v6a2 2 0 0 1-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>`;
-
-  const map = {
-    tractors: tractor, combines: harvester, harvesters: harvester,
-    forageHarvesters: harvester, cottonHarvesters: harvester,
-    trailers: trailer, tipper: trailer, liquidManureTanks: trailer, manureSpreaders: trailer,
-    loaders: loader, telehandlers: loader,
-    trucks: truck, cars: car,
-  };
-  return map[cat] || tool;
-}
 
 const _nearestHotspotCache = new Map(); // vehicleId → { x, z, result }
 
