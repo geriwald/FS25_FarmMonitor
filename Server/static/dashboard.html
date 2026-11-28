@@ -4499,7 +4499,13 @@ function fieldNeedsAttention(f) {
       || (f.fertPct  ?? 0) < t.fieldFertWarn;
 }
 
+// The PF data (field and farmland outlines, PF summaries) is otherwise first
+// fetched when the Map view opens: the Fields view asks for it once itself,
+// so its mini-maps and PF blocks do not wait for the 10 s refresh.
+let _pfFirstLoadAsked = false;
+
 function renderFields(data) {
+  if (!_pfFirstLoadAsked) { _pfFirstLoadAsked = true; refreshPF(); }
   const el  = document.getElementById('fields-content');
   const nav = document.getElementById('fields-quicknav');
   const fields = Array.isArray(data?.fields) ? data.fields : [];
