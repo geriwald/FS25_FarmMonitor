@@ -167,6 +167,11 @@ type sample struct {
 // last whole day of history. The window must keep the same herd size and move
 // in one direction (down for an input, up for an output); a refill, a sale or a
 // feeding robot topping up the trough makes the measure invalid.
+//
+// The game books consumption once per in-game hour, and some hours catch up
+// several ticks at once (seen at a month change: five ticks in one hour).
+// Taking the window's endpoints would count those as real consumption, so the
+// rate is the median amount per hourly tick, times 24.
 func measureDailyRate(rows []historyRow, uniqueID string, series func(husbandry) (float64, bool), increasing bool) (float64, bool) {
 	sorted := append([]historyRow(nil), rows...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].minute() < sorted[j].minute() })
@@ -208,11 +213,25 @@ func measureDailyRate(rows []historyRow, uniqueID string, series func(husbandry)
 			return 0, false
 		}
 	}
-	delta := math.Abs(last.v - first.v)
-	if delta == 0 {
+	var perTick []float64
+	for i := start + 1; i < len(pts); i++ {
+		ticks := math.Floor(pts[i].t/60) - math.Floor(pts[i-1].t/60)
+		if ticks > 0 {
+			perTick = append(perTick, math.Abs(pts[i].v-pts[i-1].v)/ticks)
+		}
+	}
+	if len(perTick) == 0 {
 		return 0, false
 	}
-	return delta / span * minutesPerDay, true
+	sort.Float64s(perTick)
+	m := perTick[len(perTick)/2]
+	if len(perTick)%2 == 0 {
+		m = (perTick[len(perTick)/2-1] + m) / 2
+	}
+	if m == 0 {
+		return 0, false
+	}
+	return m * 24, true
 }
 
 // ---------------------------------------------------------------------------

@@ -62,22 +62,51 @@ func foodLevel(h husbandry) (float64, bool) {
 }
 
 func TestMeasureCowStrawOverLastDay(t *testing.T) {
-	// Day 7 07:02 → day 8 07:01: 19,747 → 17,530 L, i.e. 2,217 L in 1,439 min.
+	// Hourly ticks remove about 79 L (the mod later exported 79.17 L/h). The
+	// endpoints of the window give 2,217 L/day because one hour caught up five
+	// ticks; the median tick ignores that.
 	rate, ok := measureDailyRate(fixtureHistory(t), cowBarnID, strawLevel, false)
 	if !ok {
 		t.Fatal("straw rate not measured")
 	}
-	near(t, "cow straw per day", rate, 2217.0*1440/1439, 0.5)
+	near(t, "cow straw per day", rate, 79.17*24, 25)
 }
 
 func TestMeasureChickenFoodOverWholeDay(t *testing.T) {
-	// Day 6 23:00 → day 7 23:01, 101 chickens: 7,787 → 7,282 L.
+	// Day 6 23:00 → day 7 23:01, 101 chickens: 21 L per hourly tick.
 	rows := upTo(fixtureHistory(t), 7, 23, 1)
 	rate, ok := measureDailyRate(rows, chickenID, foodLevel, false)
 	if !ok {
 		t.Fatal("chicken food rate not measured")
 	}
-	near(t, "chicken food per day", rate, 505.0*1440/1441, 0.5)
+	near(t, "chicken food per day", rate, 21*24, 1)
+}
+
+func TestMeasureIgnoresCatchUpHour(t *testing.T) {
+	// 10 L per hourly tick, except one hour that books five ticks at once.
+	// The window's endpoints would say 280 L/day; the game's rate is 240.
+	var rows []historyRow
+	level := 1000.0
+	for hour := 0; hour <= 24; hour++ {
+		day := 5 + hour/24
+		if hour > 0 {
+			if hour == 12 {
+				level -= 50
+			} else {
+				level -= 10
+			}
+		}
+		d := day
+		rows = append(rows, historyRow{
+			GameTime: gameTime{MonotonicDay: &d, Hour: hour % 24, Minute: 1},
+			Data:     []husbandry{{UniqueID: "h", NumAnimals: 10, Straw: levelPtr(level)}},
+		})
+	}
+	rate, ok := measureDailyRate(rows, "h", strawLevel, false)
+	if !ok {
+		t.Fatal("rate not measured")
+	}
+	near(t, "rate with a catch-up hour", rate, 240, 1e-9)
 }
 
 func TestMeasureRejectsHerdChange(t *testing.T) {
@@ -136,7 +165,7 @@ func TestReportCowBarnFromRealData(t *testing.T) {
 	if cow.StrawDays == nil {
 		t.Fatal("strawDays missing")
 	}
-	near(t, "cow straw days", *cow.StrawDays, 17530/(2217.0*1440/1439), 0.01)
+	near(t, "cow straw days", *cow.StrawDays, 17530/(79.17*24), 0.15)
 	if cow.Sources["straw"] != "measured" {
 		t.Errorf("straw source = %q, want measured", cow.Sources["straw"])
 	}
@@ -155,13 +184,13 @@ func TestReportCowBarnFromRealData(t *testing.T) {
 	if milk == nil {
 		t.Fatal("milk output missing")
 	}
-	milkPerDay := 3500.0 * 1440 / 1439
-	near(t, "milk per month", milk.PerMonth, milkPerDay, 0.5)
+	milkPerDay := 125.0 * 24 // 125 L per hourly tick
+	near(t, "milk per month", milk.PerMonth, milkPerDay, 20)
 	if milk.Station != "Fromagerie Erlengrat" || milk.PricePerLiter != milkPriceErl {
 		t.Errorf("milk station = %q at %v", milk.Station, milk.PricePerLiter)
 	}
-	near(t, "milk revenue per month", milk.RevenuePerMonth, milkPerDay*milkPriceErl, 1)
-	near(t, "barn revenue per month", cow.RevenuePerMonth, milkPerDay*milkPriceErl, 1)
+	near(t, "milk revenue per month", milk.RevenuePerMonth, milkPerDay*milkPriceErl, 20*milkPriceErl)
+	near(t, "barn revenue per month", cow.RevenuePerMonth, milkPerDay*milkPriceErl, 20*milkPriceErl)
 	for _, o := range cow.Outputs {
 		if (o.FillType == "MANURE" || o.FillType == "LIQUIDMANURE") && o.RevenuePerMonth != 0 {
 			t.Errorf("%s counted as revenue", o.FillType)
@@ -236,7 +265,7 @@ func TestReportFlagsMeasuredNominalGap(t *testing.T) {
 	}
 	for i := range in.Husbandries {
 		if in.Husbandries[i].UniqueID == cowBarnID {
-			// Nominal straw 3,000 L/day against ~2,218 L/day measured.
+			// Nominal straw 3,000 L/day against ~1,900 L/day measured.
 			in.Husbandries[i].Rates = &husbandryRates{TimeAdjustment: 1, Straw: f(125)}
 		}
 	}
@@ -308,3 +337,5 @@ func TestReportRobotBarnIgnoresTrough(t *testing.T) {
 		t.Errorf("food source = %q, want none", h.Sources["food"])
 	}
 }
+
+func levelPtr(v float64) *level { return &level{Value: v} }
