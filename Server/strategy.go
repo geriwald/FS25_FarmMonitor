@@ -47,6 +47,10 @@ type strategyCropResult struct {
 	MarginField       float64            `json:"marginField"`
 	SoilStateUnknown  bool               `json:"soilStateUnknown,omitempty"`
 	Equipment         cropEquipmentNeeds `json:"equipment"`
+	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
+	ToBuy                *buyList `json:"toBuy,omitempty"`
+	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
+	AmortisedMarginPerHa float64  `json:"amortisedMarginPerHa,omitempty"`
 }
 
 func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {

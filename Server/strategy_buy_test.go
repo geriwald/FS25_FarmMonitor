@@ -108,3 +108,40 @@ func TestCatalogFromTheModExport(t *testing.T) {
 		t.Errorf("wheat from scratch = %+v, want Versa + MF 8570 header + MF 8570 (160,000 €)", w)
 	}
 }
+
+// The report gains, per crop, the equipment to buy, the payback and the
+// amortised margin, and ranks by the latter; crops the catalogue cannot
+// cover go last.
+func TestApplyEquipmentCostRanksByAmortisedMargin(t *testing.T) {
+	fleet := []strategyTool{{Name: "Own seeder", Category: "SEEDERS", SowFruits: []string{"WHEAT", "BARLEY"}}}
+	rep := strategyReport{Fields: []strategyField{{FarmlandID: 55, AreaHa: 2.92, Crops: []strategyCropResult{
+		{Crop: "SUGARBEET", MarginPerHa: 30000},
+		{Crop: "WHEAT", MarginPerHa: 20000},
+		{Crop: "OLIVE", MarginPerHa: 50000},
+	}}}}
+	applyEquipmentCost(&rep, fleet, synthCatalog, 5)
+	crops := rep.Fields[0].Crops
+	// Wheat: 225,000 € (header + small combine) -> 20,000 - 225,000/(5*2.92) = 4,589.04.
+	// Sugar beet: 345,000 € -> 30,000 - 345,000/14.6 = 6,369.86.
+	if crops[0].Crop != "SUGARBEET" || crops[1].Crop != "WHEAT" || crops[2].Crop != "OLIVE" {
+		t.Fatalf("order = %s, %s, %s", crops[0].Crop, crops[1].Crop, crops[2].Crop)
+	}
+	w := crops[1]
+	if w.ToBuy == nil || w.ToBuy.Cost != 225000 || w.PaybackHarvests != 4 || math.Abs(w.AmortisedMarginPerHa-4589.04) > 0.01 {
+		t.Errorf("wheat = %+v / %+v", w, w.ToBuy)
+	}
+	if o := crops[2]; o.ToBuy == nil || o.ToBuy.Available {
+		t.Errorf("olive = %+v, want flagged as not available", o.ToBuy)
+	}
+}
+
+func TestStrategyHorizonSetting(t *testing.T) {
+	if h := strategyHorizon([]byte(`{"strategy":{"horizon":8}}`)); h != 8 {
+		t.Errorf("horizon %d, want 8", h)
+	}
+	for _, raw := range []string{``, `{}`, `{"strategy":{"horizon":0}}`} {
+		if h := strategyHorizon([]byte(raw)); h != 5 {
+			t.Errorf("%q: horizon %d, want the default 5", raw, h)
+		}
+	}
+}

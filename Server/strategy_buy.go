@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/json"
 	"math"
+	"sort"
 	"strings"
 )
 
@@ -175,4 +176,42 @@ func amortisedMarginPerHa(marginPerHa, cost float64, horizon int, areaHa float64
 		return marginPerHa
 	}
 	return marginPerHa - cost/(float64(horizon)*areaHa)
+}
+
+// applyEquipmentCost adds to every crop of the report the equipment to buy,
+// its payback on the field and the margin amortised over horizon harvests,
+// then ranks the crops by that margin; crops the catalogue cannot cover go
+// last.
+func applyEquipmentCost(rep *strategyReport, fleet []strategyTool, catalog []storeItem, horizon int) {
+	for i := range rep.Fields {
+		f := &rep.Fields[i]
+		for j := range f.Crops {
+			c := &f.Crops[j]
+			buy := equipmentToBuy(c.Crop, fleet, catalog)
+			c.ToBuy = &buy
+			c.PaybackHarvests = paybackHarvests(buy.Cost, c.MarginPerHa, f.AreaHa)
+			c.AmortisedMarginPerHa = amortisedMarginPerHa(c.MarginPerHa, buy.Cost, horizon, f.AreaHa)
+		}
+		sort.SliceStable(f.Crops, func(a, b int) bool {
+			ca, cb := f.Crops[a], f.Crops[b]
+			if ca.ToBuy.Available != cb.ToBuy.Available {
+				return ca.ToBuy.Available
+			}
+			return ca.AmortisedMarginPerHa > cb.AmortisedMarginPerHa
+		})
+	}
+}
+
+// strategyHorizon reads the amortisation horizon, in harvests, from
+// settings.json (strategy.horizon); 5 by default.
+func strategyHorizon(settings []byte) int {
+	var s struct {
+		Strategy struct {
+			Horizon int `json:"horizon"`
+		} `json:"strategy"`
+	}
+	if json.Unmarshal(settings, &s) != nil || s.Strategy.Horizon <= 0 {
+		return 5
+	}
+	return s.Strategy.Horizon
 }
