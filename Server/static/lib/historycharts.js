@@ -65,12 +65,11 @@
     });
   }
 
-  // Prices in € per 1,000 l, as in the Goods view.
+  // Prices in € per litre, as in the Goods view.
   function priceSeries(records) {
-    const r = keyedSeries(records, data => (Array.isArray(data) ? data : [])
+    return keyedSeries(records, data => (Array.isArray(data) ? data : [])
       .filter(g => typeof g.bestPrice === 'number')
-      .map(g => [g.fillType, null, g.bestPrice * 1000]));
-    return r;
+      .map(g => [g.fillType, null, g.bestPrice]));
   }
 
   // One entry per barn, with food, straw (when the barn uses it) and health
@@ -156,7 +155,7 @@
 
   function lineChartSVG(series, opts) {
     const { width, height } = opts;
-    const head = `<svg class="hc-chart" viewBox="0 0 ${width} ${height}" width="100%" preserveAspectRatio="none" role="img">`;
+    const head = `<svg class="hc-chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">`;
     const visible = series.filter(s => s.points.length >= 2);
     if (!visible.length) {
       return `${head}<text class="hc-empty" x="${width / 2}" y="${height / 2}" text-anchor="middle">${esc(opts.emptyText || '')}</text></svg>`;
@@ -191,7 +190,15 @@
     return best;
   }
 
-  const api = { recordX, moneySeries, stockSeries, priceSeries, barnSeries, defaultSelection, niceTicks, dayTicks, chartFrame, lineChartSVG, nearestIndex };
+  // The points of the last `days` game days before the newest point of any
+  // series; every point when days is null.
+  function sinceDays(series, days) {
+    if (days == null) return series;
+    const last = Math.max(...series.flatMap(s => s.points.map(p => p.x)));
+    return series.map(s => ({ ...s, points: s.points.filter(p => p.x >= last - days) }));
+  }
+
+  const api = { recordX, sinceDays, moneySeries, stockSeries, priceSeries, barnSeries, defaultSelection, niceTicks, dayTicks, chartFrame, lineChartSVG, nearestIndex };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HistoryCharts = api;
 })(this);

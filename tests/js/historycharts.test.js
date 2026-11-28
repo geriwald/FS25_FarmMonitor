@@ -47,13 +47,13 @@ test('stockSeries counts a product absent from a record as 0 there', () => {
   assert.deepEqual(r.series[0].points, [{ x: 1, y: 4 }, { x: 2, y: 0 }]);
 });
 
-test('priceSeries keeps priced products only, in € per 1,000 l', () => {
+test('priceSeries keeps priced products only, in € per litre as in the Goods view', () => {
   const r = H.priceSeries([
     rec(gt(1), [{ fillType: 'WATER' }, { fillType: 'OAT', bestPrice: 1.6593 }]),
     rec(gt(2), [{ fillType: 'WATER' }, { fillType: 'OAT', bestPrice: 1.7 }]),
   ]);
   assert.deepEqual(r.series.map(s => s.key), ['OAT']);
-  assert.deepEqual(r.series[0].points.map(p => Math.round(p.y * 10) / 10), [1659.3, 1700]);
+  assert.deepEqual(r.series[0].points.map(p => p.y), [1.6593, 1.7]);
 });
 
 test('barnSeries gives food, straw (when used) and health in percent per barn', () => {
@@ -120,4 +120,11 @@ test('nearestIndex finds the record under the pointer', () => {
 test('barnSeries leaves straw out for a barn with no straw capacity', () => {
   const b = { uniqueId: 'x', name: 'Coop', health: 100, foodTotal: { ratio: 0.5 }, straw: { value: 0, capacity: 0 } };
   assert.deepEqual(H.barnSeries([rec(gt(1), [b])])[0].series.map(s => s.key), ['food', 'health']);
+});
+
+test('sinceDays keeps the points of the last days, counted from the newest record', () => {
+  const series = [{ key: 'a', points: [{ x: 1, y: 1 }, { x: 5, y: 2 }, { x: 9.5, y: 3 }] }, { key: 'b', points: [{ x: 2, y: 0 }] }];
+  assert.deepEqual(H.sinceDays(series, 7)[0].points.map(p => p.x), [5, 9.5]);
+  assert.deepEqual(H.sinceDays(series, 7)[1].points, []);
+  assert.equal(H.sinceDays(series, null), series);
 });
