@@ -34,6 +34,7 @@ var contractUntimedTypes = map[string]string{
 type contractMachine struct {
 	Source    string  `json:"source"` // "own" or "lease"
 	Name      string  `json:"name"`
+	Category  string  `json:"category,omitempty"` // shop category, for the function badge
 	WorkWidth float64 `json:"workWidth"`
 	WorkSpeed float64 `json:"workSpeed"`
 }
@@ -172,7 +173,7 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 	}
 	eurPerHour := row.Net / total
 	row.Timed = true
-	row.Machine = &contractMachine{Source: source, Name: tool.Name, WorkWidth: *tool.WorkWidth, WorkSpeed: *tool.WorkSpeed}
+	row.Machine = &contractMachine{Source: source, Name: tool.Name, Category: tool.Category, WorkWidth: *tool.WorkWidth, WorkSpeed: *tool.WorkSpeed}
 	row.WorkHours, row.EurPerHour = &hours, &eurPerHour
 	return row
 }

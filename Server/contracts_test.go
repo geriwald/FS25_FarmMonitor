@@ -312,10 +312,14 @@ func TestContractLeasedToolWithoutWorkAreaTypes(t *testing.T) {
 	in := contractInputs{
 		Missions: []contractMission{{UniqueID: "p", Type: "plowMission", FarmlandID: 58, AreaHa: 1.0322935582235, Reward: 3468.506355631, LeaseCost: 600,
 			WorkAreaTypes: jsonList[string]{"PLOW"},
-			LeaseVehicles: jsonList[contractTool]{{Name: "M8"}, {Name: "Pov 5 XL", WorkWidth: f64(2.5), WorkSpeed: f64(12)}, {Name: "Weight"}}}},
+			LeaseVehicles: jsonList[contractTool]{{Name: "M8"}, {Name: "Pov 5 XL", Category: "PLOWS", WorkWidth: f64(2.5), WorkSpeed: f64(12)}, {Name: "Weight"}}}},
 	}
 	c := buildContractReport(in).Contracts[0]
 	if !c.Timed || c.Machine == nil || c.Machine.Name != "Pov 5 XL" || c.Machine.Source != "lease" || !nearly(c.Net, 3468.506355631-600) {
 		t.Errorf("contract = %+v, machine %+v", c, c.Machine)
+	}
+	// The shop category travels with the machine, for its function badge.
+	if c.Machine != nil && c.Machine.Category != "PLOWS" {
+		t.Errorf("machine category = %q, want PLOWS", c.Machine.Category)
 	}
 }
