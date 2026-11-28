@@ -4661,7 +4661,7 @@ function _strategyBlockHtml(farmlandId) {
     : `${label}${owned === false ? ` <span class="missing">(${t('strategy.notOwned')})</span>` : ''}`;
   // Badge of the owned tool (known by name); none for a missing or generic need.
   const toolBadge = (label, owned) => {
-    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, 18) : '';
+    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, 16) : '';
     return b ? `<span class="vbadge inline">${b}</span>` : '';
   };
   const rows = crops.map(c => {
@@ -10395,8 +10395,8 @@ async function renderContracts() {
   const rows = FarmContracts.rows(_contractsReport).map(c => {
     const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
     const mBadge = !c.machine ? ''
-      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, 20)
-      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, 20);
+      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, 24)
+      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, 24);
     const machine = c.machine
       ? `${mBadge ? `<span class="vbadge inline">${mBadge}</span>` : ''}${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
       : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;
