@@ -7346,12 +7346,15 @@ function _pfLegend(name) {
   return { sub: _layerName(name), lines: [...lines, [_symBar(_PF_HATCH), t('map.pfUnsampled')]] };
 }
 
+// A legend value starts with a capital (the tooltips they come from do not).
+const _capital = s => s.charAt(0).toLocaleUpperCase(getCurrentLang()) + s.slice(1);
+
 // A soil layer: one line per band, labelled from its tooltip ("young → penalizing → heavy").
 function _soilLegend(name) {
   const bands = SOIL_LAYER_BANDS[name] || [];
   const tipKey = SOIL_LAYER_META[name].tooltipKey;
   if (bands.length < 2 || !tipKey) return [[soilLayerSwatch(name), _layerName('soil-' + name)]];
-  const labels = t(tipKey).split('→').map(x => x.trim());
+  const labels = t(tipKey).split('→').map(x => x.trim()).map(_capital);
   const hex = SOIL_LAYER_COLORS[name] || '#ffffff';
   const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
   let rest = 1;

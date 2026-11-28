@@ -162,3 +162,8 @@ test('Land symbols are rectangles in the map style; Buildings a filled block wit
   assert.match(b, /<rect x="0\.5" y="1\.5" width="11" height="9"[^>]*fill="\$\{Buildings\.BUILDING_FILL\}"/);
   assert.match(b, /<rect x="11\.5" y="2\.5" width="10" height="7"[^>]*fill="none"[^>]*stroke-dasharray/);
 });
+
+test('every legend value starts with a capital, whatever the language', () => {
+  assert.match(fn('_soilLegend'), /\.map\(x => x\.trim\(\)\)\.map\(_capital\)/);
+  assert.match(html, /const _capital = s => s\.charAt\(0\)\.toLocaleUpperCase\(getCurrentLang\(\)\) \+ s\.slice\(1\);/);
+});
