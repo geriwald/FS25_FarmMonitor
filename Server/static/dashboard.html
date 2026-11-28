@@ -6576,6 +6576,18 @@ function _fieldsSignature(fieldsData) {
   return s;
 }
 
+// One label per plot: with Fields on, a farmland holding a field leaves the
+// label to "Field N" (MapLayers.farmlandLabelShown, decision 12).
+function _applyFarmlandLabels() {
+  const root = document.getElementById('layer-land-labels');
+  if (!root) return;
+  const fieldsOn = mapLayerVisible('fields');
+  const withField = new Set([...root.querySelectorAll('.ground-label, .poly-label')].map(el => el.dataset.farmland));
+  root.querySelectorAll('.farmland-label').forEach(el => {
+    el.style.display = MapLayers.farmlandLabelShown(fieldsOn, withField.has(el.dataset.farmland)) ? '' : 'none';
+  });
+}
+
 // Labels of the land layers draw in one group above the buildings (rank
 // 55); each layer writes into its own sub-group, shown and hidden with it.
 function mapLabelG(id) {
@@ -6630,6 +6642,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
     const cx = _pole[0], cy = _pole[1];
     const lg = document.createElementNS('http://www.w3.org/2000/svg','g');
     lg.classList.add('field-label', 'poly-label');
+    lg.dataset.farmland = f.farmlandId;
     lg.dataset.x = cx.toFixed(2);
     lg.dataset.y = cy.toFixed(2);
     lg.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) scale(${(1/mapZoom).toFixed(4)})`;
@@ -6656,6 +6669,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
       labels.appendChild(lg);
     }
   }
+  _applyFarmlandLabels();
 }
 
 // Base color per layer (opacity is defined per band below)
@@ -7266,6 +7280,7 @@ function renderGroundFields() {
     labels.appendChild(lg);
   }
   _alignCropLabels();
+  _applyFarmlandLabels();
 }
 
 let _farmlandSig = null;
@@ -7311,7 +7326,8 @@ function renderFarmlandOutlines() {
     const largest = loops[0];
     const pole = polylabel([largest.map(p => [p.x, p.y])], 1.0);
     const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    lg.classList.add('field-label');
+    lg.classList.add('field-label', 'farmland-label');
+    lg.dataset.farmland = id;
     lg.dataset.x = pole[0].toFixed(2);
     lg.dataset.y = pole[1].toFixed(2);
     lg.style.transform = `translate3d(${pole[0].toFixed(2)}px,${pole[1].toFixed(2)}px,0) scale(${(1 / mapZoom).toFixed(4)})`;
@@ -7322,6 +7338,7 @@ function renderFarmlandOutlines() {
     _wireFieldClick(lg, id);
     labels.appendChild(lg);
   }
+  _applyFarmlandLabels();
 }
 
 function refreshActiveSoilLayers() {
@@ -10261,6 +10278,7 @@ mapLayers.register({
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
+  apply: () => _applyFarmlandLabels(),
   legend: () => `<div class="legend-item"><span class="legend-dot" style="background:none;border:1.5px solid ${LandStyle.LAND_STYLE.field.stroke};border-radius:2px"></span><span>${t('map.layer.groundfields')}</span></div>`,
 });
 mapLayers.register({

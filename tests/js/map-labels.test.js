@@ -37,3 +37,9 @@ test('a click on a label opens the field', () => {
   assert.match(fnBlock('renderGroundFields'), /_wireFieldClick\(lg, id\)/);
   assert.match(fnBlock('renderFarmlandOutlines'), /_wireFieldClick\(lg, id\)/);
 });
+
+test('farmland labels follow the one-label rule whenever fields or farmlands redraw or Fields toggles', () => {
+  assert.match(fnBlock('_applyFarmlandLabels'), /MapLayers\.farmlandLabelShown\(fieldsOn, withField\.has\(el\.dataset\.farmland\)\)/);
+  for (const fn of ['renderFarmlandOutlines', 'renderGroundFields', 'renderFieldPolygons']) assert.match(fnBlock(fn), /_applyFarmlandLabels\(\)/, fn);
+  assert.match(html, /id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map\.legendFields',\n  apply: \(\) => _applyFarmlandLabels\(\)/);
+});
