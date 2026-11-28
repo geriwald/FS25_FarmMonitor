@@ -120,7 +120,7 @@ func localFixture(t *testing.T, name string) string {
 	t.Helper()
 	p := filepath.Join("testdata", "local", name)
 	if _, err := os.Stat(p); err != nil {
-		t.Skipf("%s is absent: copy maps/data/infoLayer_farmlands.grle from FS25_Alpine.zip into Server/testdata/local/ to run this test", p)
+		t.Skipf("%s is absent: see Server/testdata/README.md to run this test", p)
 	}
 	return p
 }
