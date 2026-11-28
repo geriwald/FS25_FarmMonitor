@@ -13,7 +13,7 @@ end }
 
 dofile("FS25_FarmMonitor/FarmMonitor.lua")
 
-local fillTypeNames = { [10] = "MILK", [20] = "EGG", [30] = "WOOL" }
+local fillTypeNames = { [10] = "MILK", [20] = "EGG", [30] = "WOOL", [25] = "STRAW", [31] = "SILAGE", [152] = "MINERAL_FEED" }
 g_fillTypeManager = {
     getFillTypeNameByIndex = function(_, idx) return fillTypeNames[idx] end,
 }
@@ -49,7 +49,12 @@ local barn = {
     spec_husbandryStraw = { inputLitersPerHour = 79.0, outputLitersPerHour = 166.7 },
     spec_husbandryLiquidManure = { litersPerHour = 208.3 },
     spec_husbandryMilk = { litersPerHour = { [10] = 125.0 } },
-    spec_husbandryFeedingRobot = { feedingRobot = {} },
+    spec_husbandryFeedingRobot = { feedingRobot = { unloadingSpots = {
+        { fillLevel = 74101.4, capacity = 115000, fillTypes = { 31 } },
+        { fillLevel = 46119, capacity = 49000, fillTypes = { 25 } },
+        { fillLevel = 6475, capacity = 49000, fillTypes = { 152, 999 } },
+        { fillLevel = 100, capacity = 49000, fillTypes = { [25] = true } },
+    } } },
     spec_husbandryAnimals = { clusterSystem = { getClusters = function()
         return { cluster(1, 20, 30, 100) }
     end } },
@@ -76,6 +81,16 @@ eq(c[1].subType, "COW_HOLSTEIN", "cluster subType")
 eq(c[1].numAnimals, 20, "cluster numAnimals")
 eq(c[1].age, 30, "cluster age")
 eq(c[1].health, 100, "cluster health")
+
+local stock = FarmMonitor:getFeedingRobotStock(barn)
+eq(#stock, 4, "robot stock spots")
+eq(stock[4].fillTypes[1], "STRAW", "set-style fillTypes read by key")
+eq(stock[1].fillTypes[1], "SILAGE", "spot fill type name")
+eq(stock[1].level, 74101, "spot level rounded")
+eq(stock[1].capacity, 115000, "spot capacity")
+eq(#stock[3].fillTypes, 1, "unknown fill type index skipped")
+eq(FarmMonitor:getFeedingRobotStock({}), nil, "no robot gives nil stock")
+eq(FarmMonitor:getFeedingRobotStock({ spec_husbandryFeedingRobot = { feedingRobot = {} } }), nil, "robot without spots gives nil")
 
 -- Chicken coop: food and egg pallets only, no water, straw or robot spec.
 local coop = {
@@ -122,6 +137,7 @@ local entries = FarmMonitor:collectHusbandries()
 eq(#entries, 1, "collect entries count")
 eq(entries[1].rates ~= nil and entries[1].rates.food, 146.0, "collect entry rates.food")
 eq(entries[1].clusters ~= nil and #entries[1].clusters, 1, "collect entry clusters")
+eq(entries[1].robotStock ~= nil and #entries[1].robotStock, 4, "collect entry robotStock")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
