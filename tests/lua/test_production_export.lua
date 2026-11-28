@@ -63,6 +63,14 @@ eq(chains[1].inputs[1].amountPerCycle, 0.0416667, "small amount per cycle is not
 eq(chains[4].outputs[1] == nil, true, "inactive chain has no outputs")
 eq(chains[3].outputs[1].amountPerCycle, 2.5, "fractional output amount kept")
 
+eq(chains[1].status, "running", "running status")
+eq(chains[1].stopReason, nil, "running chain has no stop reason")
+eq(chains[2].status, "stopped", "missing inputs stays stopped")
+eq(chains[2].stopReason, "missingInputs", "missing inputs reason")
+eq(chains[3].status, "stopped", "no output space stays stopped")
+eq(chains[3].stopReason, "noOutputSpace", "no output space reason")
+eq(chains[4].status, "inactive", "inactive status")
+eq(chains[4].stopReason, nil, "inactive chain has no stop reason")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

@@ -2587,6 +2587,7 @@ function FarmMonitor:collectProductions()
             local chains = FarmMonitor.arr()
             for _, prod in ipairs(pp.productions) do
                 local status = "unknown"
+                local stopReason = nil
                 if prod.status ~= nil then
                     if prod.status == ProductionPoint.PROD_STATUS.RUNNING then
                         status = "running"
@@ -2594,6 +2595,11 @@ function FarmMonitor:collectProductions()
                         status = "inactive"
                     else
                         status = "stopped"
+                        if prod.status == ProductionPoint.PROD_STATUS.MISSING_INPUTS then
+                            stopReason = "missingInputs"
+                        elseif prod.status == ProductionPoint.PROD_STATUS.NO_OUTPUT_SPACE then
+                            stopReason = "noOutputSpace"
+                        end
                     end
                 end
                 local chainInputs = FarmMonitor.arr()
@@ -2620,6 +2626,7 @@ function FarmMonitor:collectProductions()
                     "id",             prod.id or "",
                     "name",           prod.name or "",
                     "status",         status,
+                    "stopReason",     stopReason,
                     "cyclesPerMonth", MathUtil.round(prod.cyclesPerMonth or 0),
                     "inputs",         chainInputs,
                     "outputs",        chainOutputs
