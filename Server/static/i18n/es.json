@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Producto",
+    "crop": "Cultivo",
+    "place": "Lugar",
+    "productFamily": {
+      "animal": "Animal",
+      "processed": "Transformado",
+      "input": "Insumo",
+      "fodder": "Forraje",
+      "wood": "Madera"
+    },
+    "placeKind": {
+      "sell": "Venta",
+      "prod": "Producción",
+      "farm": "Ganadería",
+      "other": "Otro"
+    }
+  },
   "nav": {
     "history": "Historial",
     "contracts": "Contratos",

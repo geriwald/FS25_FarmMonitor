@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "제품",
+    "crop": "작물",
+    "place": "장소",
+    "productFamily": {
+      "animal": "축산",
+      "processed": "가공품",
+      "input": "투입재",
+      "fodder": "사료",
+      "wood": "목재"
+    },
+    "placeKind": {
+      "sell": "판매",
+      "prod": "생산",
+      "farm": "축산",
+      "other": "기타"
+    }
+  },
   "nav": {
     "history": "기록",
     "contracts": "계약",

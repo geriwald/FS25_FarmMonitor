@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 
 const html = readFileSync('Server/static/dashboard.html', 'utf8');
-const HELPERS = ['fillTypeIcon', 'cropIconHtml', 'placeIconHtml', 'poiPin',
+const HELPERS = ['fillTypeIcon', 'cropIconHtml', 'placeIconHtml', 'poiPin', 'vehicleBadgeHtml',
   'VehicleIcons.vehicleBadge', 'VehicleIcons.vehicleBadgeByName', 'ProductIcons.productBadge'];
 
 // Every call of a helper with its argument text (not its definition).
@@ -67,5 +67,5 @@ test('a 24 px icon heading an alert or a crop line stays centred on its text', (
 });
 
 test('a fleet card shows its vehicle at title size, a hitched tool at row size', () => {
-  assert.match(html, /<span class="vbadge">\$\{VehicleIcons\.vehicleBadge\(\{ category: meta\.category, motorized: state\.motorized \}, isAttached \? ICON_PX\.row : ICON_PX\.title\)\}<\/span>/);
+  assert.match(html, /<span class="vbadge">\$\{vehicleBadgeHtml\(\{ category: meta\.category, motorized: state\.motorized \}, isAttached \? ICON_PX\.row : ICON_PX\.title\)\}<\/span>/);
 });

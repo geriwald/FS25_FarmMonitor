@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Product",
+    "crop": "Gewas",
+    "place": "Plaats",
+    "productFamily": {
+      "animal": "Dierlijk",
+      "processed": "Verwerkt",
+      "input": "Input",
+      "fodder": "Voer",
+      "wood": "Hout"
+    },
+    "placeKind": {
+      "sell": "Verkoop",
+      "prod": "Productie",
+      "farm": "Veehouderij",
+      "other": "Overig"
+    }
+  },
   "nav": {
     "history": "Geschiedenis",
     "contracts": "Opdrachten",

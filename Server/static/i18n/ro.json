@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Produs",
+    "crop": "Cultură",
+    "place": "Loc",
+    "productFamily": {
+      "animal": "Animal",
+      "processed": "Procesat",
+      "input": "Input",
+      "fodder": "Furaj",
+      "wood": "Lemn"
+    },
+    "placeKind": {
+      "sell": "Vânzare",
+      "prod": "Producție",
+      "farm": "Zootehnie",
+      "other": "Altele"
+    }
+  },
   "nav": {
     "history": "Istoric",
     "contracts": "Contracte",

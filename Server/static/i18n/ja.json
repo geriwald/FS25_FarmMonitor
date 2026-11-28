@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "製品",
+    "crop": "作物",
+    "place": "場所",
+    "productFamily": {
+      "animal": "畜産",
+      "processed": "加工品",
+      "input": "資材",
+      "fodder": "飼料",
+      "wood": "木材"
+    },
+    "placeKind": {
+      "sell": "販売",
+      "prod": "生産",
+      "farm": "畜産",
+      "other": "その他"
+    }
+  },
   "nav": {
     "history": "履歴",
     "contracts": "契約",

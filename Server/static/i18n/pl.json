@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Produkt",
+    "crop": "Uprawa",
+    "place": "Miejsce",
+    "productFamily": {
+      "animal": "Zwierzęcy",
+      "processed": "Przetworzony",
+      "input": "Środek produkcji",
+      "fodder": "Pasza",
+      "wood": "Drewno"
+    },
+    "placeKind": {
+      "sell": "Sprzedaż",
+      "prod": "Produkcja",
+      "farm": "Hodowla",
+      "other": "Inne"
+    }
+  },
   "nav": {
     "history": "Historia",
     "contracts": "Zlecenia",

@@ -3927,13 +3927,49 @@ const ICON_PX = IconScale.CARD;
 
 // A crop's diamond (as on the map's Crops layer) for a fruit or fill type
 // name; '' when the name is no crop (diesel, milk, a cut product…).
+// ── Icon tooltips (spec 2026-11-29-icon-family-tooltips): "Family · Domain · Function",
+// built here from the taxonomy names and handed to the components; no view builds one.
+// Parts joined by a middle dot; a part repeating the one before ("Production · Production") is dropped.
+const _titleLine = parts => parts.filter(Boolean).filter((p, i, a) => p !== a[i - 1]).join(' · ');
+const VEHICLE_FAMILY_KEYS = { auto: 'map.vehicles.familyAuto', trailer: 'map.vehicles.familyTrailer', tool: 'map.vehicles.familyTool' };
+const VEHICLE_DOMAIN_KEYS = {
+  soil: 'map.vehicles.domain.soil', seeding: 'map.vehicles.domain.seeding', care: 'map.vehicles.domain.care', forage: 'map.vehicles.domain.forage',
+  harvest: 'map.vehicles.domain.harvest', transport: 'map.vehicles.domain.transport', forest: 'map.vehicles.domain.forest', misc: 'map.vehicles.domain.misc',
+};
+const PRODUCT_FAMILY_KEYS = { animal: 'icons.productFamily.animal', processed: 'icons.productFamily.processed', input: 'icons.productFamily.input', fodder: 'icons.productFamily.fodder', wood: 'icons.productFamily.wood' };
+const PLACE_KIND_KEYS = { sell: 'icons.placeKind.sell', prod: 'icons.placeKind.prod', farm: 'icons.placeKind.farm', other: 'icons.placeKind.other' };
+
+function vehicleTitle(category, motorized) {
+  const f = VehicleIcons.classify(category, motorized);
+  return _titleLine([t(VEHICLE_FAMILY_KEYS[f.family]), t(VEHICLE_DOMAIN_KEYS[f.domain]), category ? fleetCategoryLabel(category, appData) : '']);
+}
+const vehicleTitleOf = meta => vehicleTitle(meta.category, meta.motorized);
+
+function productTitle(fillType) {
+  const c = ProductIcons.classify(fillType);
+  return _titleLine([t('icons.product'), c.family ? t(PRODUCT_FAMILY_KEYS[c.family]) : '', appData?.fillTypesByName?.[fillType]?.title || fillType]);
+}
+
+function cropTitle(name) {
+  return _titleLine([t('icons.crop'), appData?.fillTypesByName?.[name]?.title || _cropTitle(name)]);
+}
+
+function placeTitle(type) {
+  return _titleLine([t('icons.place'), t(PLACE_KIND_KEYS[PoiIcons.kindOf(type)]), t('map.poi.' + _camel(type))]);
+}
+
+// A vehicle badge with its family tooltip.
+function vehicleBadgeHtml(vehicle, size) {
+  return VehicleIcons.vehicleBadge(vehicle, size, vehicleTitle(vehicle?.category, vehicle?.motorized));
+}
+
 function cropIconHtml(name, px) {
   const key = CropIcons.keyFor(name);
   if (key === 'generic') return '';
   if (cropState.colors === null) refreshCropColors();
   const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
   const bg = colors?.default || '#9ca3af';
-  return `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
+  return `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" role="img" aria-label="${_esc(cropTitle(name))}"><title>${_esc(cropTitle(name))}</title>`
     + CropLayer.markerMarkup(bg, VehicleIcons.inkOn(bg), CropIcons.glyph(key), { halo: false }) + '</svg>';
 }
 
@@ -3947,7 +3983,7 @@ function fillTypeIcon(fillType, px) {
       || `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
        + CropLayer.markerMarkup('#9ca3af', VehicleIcons.inkOn('#9ca3af'), CropIcons.glyph('generic'), { halo: false }) + '</svg>';
   }
-  if (r.kind === 'product') return `<span class="inline-icon" aria-hidden="true">${ProductIcons.productBadge(r.type, px)}</span>`;
+  if (r.kind === 'product') return `<span class="inline-icon" aria-hidden="true">${ProductIcons.productBadge(r.type, px, productTitle(r.type))}</span>`;
   if (r.kind === 'place') return placeIconHtml(r.type, px);
   return '';
 }
@@ -4786,7 +4822,7 @@ function _strategyBlockHtml(farmlandId) {
     : `${label}${owned === false ? ` <span class="missing">(${t('strategy.notOwned')})</span>` : ''}`;
   // Badge of the owned tool (known by name); none for a missing or generic need.
   const toolBadge = (label, owned) => {
-    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, ICON_PX.nav) : '';
+    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, ICON_PX.nav, vehicleTitleOf) : '';
     return b ? `<span class="vbadge inline">${b}</span>` : '';
   };
   const rows = crops.map(c => {
@@ -7630,8 +7666,9 @@ function poiPicto(type, ink) {
 }
 
 // The pin of a place, anywhere in the webapp (map, husbandry cards, legend).
-function poiPin(type, size) {
-  return PoiIcons.pinSvg(type, size, poiPicto(type, PoiIcons.inkOf(type)));
+// A place pin with its family tooltip; the map passes titled = false, its pin group has the tooltip.
+function poiPin(type, size, titled) {
+  return PoiIcons.pinSvg(type, size, poiPicto(type, PoiIcons.inkOf(type)), titled === false ? undefined : placeTitle(type));
 }
 
 function renderHotspotPins(hotspotsData, terrainSize) {
@@ -7653,9 +7690,9 @@ function renderHotspotPins(hotspotsData, terrainSize) {
       g.style.cursor = 'pointer';
       addTapListener(g, () => openMapDetail('hotspot', hsIdx));
     }
-    g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(hs.type, pinPx)}</g>`;
+    g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(hs.type, pinPx, false)}</g>`;
     const t = document.createElementNS('http://www.w3.org/2000/svg','title');
-    t.textContent = `${hs.name} (${hs.type})`;
+    t.textContent = `${hs.name}\n${placeTitle(hs.type)}`;
     g.appendChild(t);
     layer.appendChild(g);
   });
@@ -7969,6 +8006,7 @@ function updateVehicles(vehiclesData, terrainSize) {
     if (title) {
       let txt = v.name || v.type;
       if (v.fillPct != null) txt += ` (${v.fillPct}%)`;
+      if (v.type !== 'PLAYER' && catById[String(v.id)] !== undefined) txt += '\n' + vehicleTitle(catById[String(v.id)], v.motorized);
       title.textContent = txt;
     }
   }
@@ -9263,7 +9301,7 @@ function _renderImplCard(implId, implMeta, implState) {
   }
 
   const miniHeader = `<div class="vd-impl-mini-header">
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: implMeta.category, motorized: implState.motorized }, ICON_PX.title)}</span>
+    <span class="vbadge">${vehicleBadgeHtml({ category: implMeta.category, motorized: implState.motorized }, ICON_PX.title)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -9420,7 +9458,7 @@ function _renderVehicleDetail(id) {
 
   document.getElementById('vd-header').innerHTML = `
     ${speedBlock}
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: rootMeta.category, motorized: rootState.motorized }, ICON_PX.header)}</span>
+    <span class="vbadge">${vehicleBadgeHtml({ category: rootMeta.category, motorized: rootState.motorized }, ICON_PX.header)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -10132,7 +10170,7 @@ function renderVehicleFleet(appData) {
         ${speedBlock}
         <div class="fleet-cell-body">
           <div class="fleet-cell-top">
-            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, isAttached ? ICON_PX.row : ICON_PX.title)}</span>
+            <span class="vbadge">${vehicleBadgeHtml({ category: meta.category, motorized: state.motorized }, isAttached ? ICON_PX.row : ICON_PX.title)}</span>
             <div class="fleet-identity">
               ${driverTag}
               <div class="fleet-brand-row">
@@ -10484,7 +10522,7 @@ function renderCrops(g, ctx) {
     el.innerHTML = `<svg x="${-h}" y="${-h}" width="${cropMarkerPx()}" height="${cropMarkerPx()}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
       + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop)), { planned: !!m.planned }) + '</svg>';
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = `${m.planned ? _cropTitle(m.title) : m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
+    title.textContent = `${t('icons.crop')} · ${m.planned ? _cropTitle(m.title) : m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
     el.appendChild(title);
     _wireFieldClick(el, m.farmlandId);
     labels.appendChild(el);
@@ -10784,8 +10822,8 @@ async function renderContracts() {
   const rows = FarmContracts.rows(_contractsReport).map(c => {
     const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
     const mBadge = !c.machine ? ''
-      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, ICON_PX.row)
-      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, ICON_PX.row);
+      : c.machine.category ? vehicleBadgeHtml({ category: c.machine.category }, ICON_PX.row)
+      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, ICON_PX.row, vehicleTitleOf);
     const machine = c.machine
       ? `${mBadge ? `<span class="vbadge inline">${mBadge}</span>` : ''}${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
       : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;

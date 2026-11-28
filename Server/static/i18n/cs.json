@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Produkt",
+    "crop": "Plodina",
+    "place": "Místo",
+    "productFamily": {
+      "animal": "Živočišný",
+      "processed": "Zpracovaný",
+      "input": "Vstup",
+      "fodder": "Krmivo",
+      "wood": "Dřevo"
+    },
+    "placeKind": {
+      "sell": "Prodej",
+      "prod": "Výroba",
+      "farm": "Chov",
+      "other": "Ostatní"
+    }
+  },
   "nav": {
     "history": "Historie",
     "contracts": "Zakázky",

@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Produkt",
+    "crop": "Kultur",
+    "place": "Ort",
+    "productFamily": {
+      "animal": "Tierisch",
+      "processed": "Verarbeitet",
+      "input": "Betriebsmittel",
+      "fodder": "Futter",
+      "wood": "Holz"
+    },
+    "placeKind": {
+      "sell": "Verkauf",
+      "prod": "Produktion",
+      "farm": "Tierhaltung",
+      "other": "Sonstiges"
+    }
+  },
   "nav": {
     "history": "Verlauf",
     "contracts": "Aufträge",

@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "产品",
+    "crop": "作物",
+    "place": "地点",
+    "productFamily": {
+      "animal": "畜产品",
+      "processed": "加工品",
+      "input": "农资",
+      "fodder": "饲料",
+      "wood": "木材"
+    },
+    "placeKind": {
+      "sell": "销售",
+      "prod": "生产",
+      "farm": "畜牧",
+      "other": "其他"
+    }
+  },
   "nav": {
     "history": "历史",
     "contracts": "合同",

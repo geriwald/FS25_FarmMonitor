@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Termék",
+    "crop": "Növény",
+    "place": "Hely",
+    "productFamily": {
+      "animal": "Állati",
+      "processed": "Feldolgozott",
+      "input": "Input",
+      "fodder": "Takarmány",
+      "wood": "Fa"
+    },
+    "placeKind": {
+      "sell": "Értékesítés",
+      "prod": "Termelés",
+      "farm": "Állattartás",
+      "other": "Egyéb"
+    }
+  },
   "nav": {
     "history": "Előzmények",
     "contracts": "Megbízások",

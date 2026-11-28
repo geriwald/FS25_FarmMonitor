@@ -1,4 +1,22 @@
 {
+  "icons": {
+    "product": "Ürün",
+    "crop": "Ekin",
+    "place": "Yer",
+    "productFamily": {
+      "animal": "Hayvansal",
+      "processed": "İşlenmiş",
+      "input": "Girdi",
+      "fodder": "Yem",
+      "wood": "Odun"
+    },
+    "placeKind": {
+      "sell": "Satış",
+      "prod": "Üretim",
+      "farm": "Hayvancılık",
+      "other": "Diğer"
+    }
+  },
   "nav": {
     "history": "Geçmiş",
     "contracts": "Sözleşmeler",
