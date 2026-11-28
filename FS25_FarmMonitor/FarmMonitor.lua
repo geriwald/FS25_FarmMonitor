@@ -2666,6 +2666,7 @@ function FarmMonitor:collectHusbandries()
                 rates       = FarmMonitor:getHusbandryRates(placeable),
                 clusters    = FarmMonitor:getHusbandryClusters(placeable),
                 robotStock  = FarmMonitor:getFeedingRobotStock(placeable),
+                robotRecipe = FarmMonitor:getFeedingRobotRecipe(placeable),
             }
 
             -- Husbandry output storage (milk, eggs, wool, manure, …)
@@ -4121,6 +4122,19 @@ function FarmMonitor:exportFeedingRobotDebug()
     if not ok then print("[FarmMonitor] feeding robot debug failed: " .. tostring(err)) end
 end
 
+-- Fill type names from a robot table, which holds either a list of indices
+-- or a set {[index] = true}.
+local function robotFillTypeNames(fillTypes)
+    local names = FarmMonitor.arr()
+    for k, v in pairs(fillTypes or {}) do
+        local fillTypeIndex = (v == true) and k or v
+        local name = type(fillTypeIndex) == "number" and g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex) or nil
+        if name ~= nil then table.insert(names, name) end
+    end
+    table.sort(names)
+    return names
+end
+
 -- Stock of a feeding robot, one entry per unloading spot (silage, hay,
 -- straw, mineral feed…). Field names found with feedingRobotDebug.json.
 function FarmMonitor:getFeedingRobotStock(placeable)
@@ -4129,21 +4143,29 @@ function FarmMonitor:getFeedingRobotStock(placeable)
     if robot == nil or type(robot.unloadingSpots) ~= "table" then return nil end
     local stock = FarmMonitor.arr()
     for _, spot in ipairs(robot.unloadingSpots) do
-        local names = FarmMonitor.arr()
-        -- fillTypes may be a list of indices or a set {[index] = true}.
-        for k, v in pairs(spot.fillTypes or {}) do
-            local fillTypeIndex = (v == true) and k or v
-            local name = type(fillTypeIndex) == "number" and g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex) or nil
-            if name ~= nil then table.insert(names, name) end
-        end
-        table.sort(names)
         table.insert(stock, {
-            fillTypes = names,
+            fillTypes = robotFillTypeNames(spot.fillTypes),
             level     = MathUtil.round(spot.fillLevel or 0),
             capacity  = MathUtil.round(spot.capacity or 0),
         })
     end
     return stock
+end
+
+-- Share of each ingredient in the robot's mixing recipe (shares sum to 1).
+function FarmMonitor:getFeedingRobotRecipe(placeable)
+    local spec = placeable.spec_husbandryFeedingRobot
+    local robot = spec ~= nil and spec.feedingRobot or nil
+    local recipe = robot ~= nil and type(robot.robot) == "table" and robot.robot.recipe or nil
+    if recipe == nil or type(recipe.ingredients) ~= "table" then return nil end
+    local result = FarmMonitor.arr()
+    for _, ingredient in ipairs(recipe.ingredients) do
+        table.insert(result, {
+            fillTypes = robotFillTypeNames(ingredient.fillTypes),
+            ratio     = ingredient.ratio,
+        })
+    end
+    return result
 end
 
 function FarmMonitor:getHusbandryClusters(placeable)

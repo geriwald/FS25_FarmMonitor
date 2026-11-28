@@ -54,7 +54,11 @@ local barn = {
         { fillLevel = 46119, capacity = 49000, fillTypes = { 25 } },
         { fillLevel = 6475, capacity = 49000, fillTypes = { 152, 999 } },
         { fillLevel = 100, capacity = 49000, fillTypes = { [25] = true } },
-    } } },
+    }, robot = { recipe = { fillType = 116, ingredients = {
+        { fillTypes = { 31 }, ratio = 0.39007092198582, title = "Silage" },
+        { fillTypes = { 25 }, ratio = 0.17730496453901, title = "Straw" },
+        { fillTypes = { 152 }, ratio = 0.042553191489362, title = "Mineral" },
+    } } } } },
     spec_husbandryAnimals = { clusterSystem = { getClusters = function()
         return { cluster(1, 20, 30, 100) }
     end } },
@@ -91,6 +95,13 @@ eq(stock[1].capacity, 115000, "spot capacity")
 eq(#stock[3].fillTypes, 1, "unknown fill type index skipped")
 eq(FarmMonitor:getFeedingRobotStock({}), nil, "no robot gives nil stock")
 eq(FarmMonitor:getFeedingRobotStock({ spec_husbandryFeedingRobot = { feedingRobot = {} } }), nil, "robot without spots gives nil")
+
+local recipe = FarmMonitor:getFeedingRobotRecipe(barn)
+eq(#recipe, 3, "recipe ingredients")
+eq(recipe[1].fillTypes[1], "SILAGE", "ingredient fill type name")
+eq(recipe[2].ratio, 0.17730496453901, "ingredient ratio")
+eq(FarmMonitor:getFeedingRobotRecipe({}), nil, "no robot gives nil recipe")
+eq(FarmMonitor:getFeedingRobotRecipe({ spec_husbandryFeedingRobot = { feedingRobot = {} } }), nil, "robot without recipe gives nil")
 
 -- Chicken coop: food and egg pallets only, no water, straw or robot spec.
 local coop = {
@@ -138,6 +149,7 @@ eq(#entries, 1, "collect entries count")
 eq(entries[1].rates ~= nil and entries[1].rates.food, 146.0, "collect entry rates.food")
 eq(entries[1].clusters ~= nil and #entries[1].clusters, 1, "collect entry clusters")
 eq(entries[1].robotStock ~= nil and #entries[1].robotStock, 4, "collect entry robotStock")
+eq(entries[1].robotRecipe ~= nil and #entries[1].robotRecipe, 3, "collect entry robotRecipe")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
