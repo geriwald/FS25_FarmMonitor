@@ -157,7 +157,6 @@
   "contracts": {
     "title": "合同",
     "subtitle": "按每工作小时欧元排序的可接合同",
-    "assumption": "作业时间假设田间效率为 {{pct}} %（掉头、重叠、补给）。这是估算值，并非游戏数值。",
     "notExported": "此模组版本尚未导出合同。",
     "leased": "租赁",
     "untimed": "未计时",
@@ -191,7 +190,15 @@
       "deadwoodMission": "枯木",
       "destructibleRockMission": "岩石",
       "unknown": "合同"
-    }
+    },
+    "assumptionWork": "作业时间假设田间效率为 {{pct}} %（掉头、重叠、补给）。",
+    "travelRoadMeasured": "行程沿地图道路（帮工道路和公共道路）以 {{speed}} km/h 单程行驶；租赁机械从商店出发。离开道路的路段，以及距道路超过 {{maxOffRoad}} m 的行程，按直线距离 × {{detour}} 计算，即在此地图上测得的绕行系数（{{trips}} 次行程）。",
+    "travelRoadAssumed": "行程沿地图道路（帮工道路和公共道路）以 {{speed}} km/h 单程行驶；租赁机械从商店出发。离开道路的路段，以及距道路超过 {{maxOffRoad}} m 的行程，按直线距离 × {{detour}} 计算，此为假设的绕行系数（行程太少，无法测量）。",
+    "travelStraight": "行程假设道路长度为直线距离的 {{detour}} 倍，以 {{speed}} km/h 单程行驶；租赁机械从商店出发。",
+    "assumptionEnd": "以上均为假设，并非游戏数值。",
+    "travelRoad": "道路",
+    "travelEstimated": "估算",
+    "travelOffNetwork": "道路网之外：按直线估算"
   },
   "strategy": {
     "title": "最佳作物",

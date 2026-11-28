@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Contrats",
     "subtitle": "Contrats ouverts classés en euros par heure de travail",
-    "assumption": "Les temps de travail supposent un rendement terrain de {{pct}} % (demi-tours, recouvrements, remplissages). Le trajet suppose des routes {{detour}} fois plus longues que la ligne droite, parcourues à {{speed}} km/h, aller seul. Ce sont des hypothèses, pas des valeurs du jeu.",
     "notExported": "Cette version du mod n'exporte pas encore les contrats.",
     "leased": "loué",
     "untimed": "non chronométré",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Bois mort",
       "destructibleRockMission": "Rochers",
       "unknown": "Contrat"
-    }
+    },
+    "assumptionWork": "Les temps de travail supposent un rendement au champ de {{pct}} % (demi-tours, recouvrements, remplissages).",
+    "travelRoadMeasured": "Le trajet suit les routes de la carte (routes des ouvriers et routes publiques), à {{speed}} km/h, aller simple ; les machines louées partent de la boutique. Les tronçons hors route, et les trajets à plus de {{maxOffRoad}} m de la route, comptent la ligne droite × {{detour}}, le détour mesuré sur cette carte ({{trips}} trajets).",
+    "travelRoadAssumed": "Le trajet suit les routes de la carte (routes des ouvriers et routes publiques), à {{speed}} km/h, aller simple ; les machines louées partent de la boutique. Les tronçons hors route, et les trajets à plus de {{maxOffRoad}} m de la route, comptent la ligne droite × {{detour}}, un détour supposé (trop peu de trajets pour le mesurer).",
+    "travelStraight": "Le trajet suppose des routes {{detour}} fois plus longues que la ligne droite, à {{speed}} km/h, aller simple ; les machines louées partent de la boutique.",
+    "assumptionEnd": "Ce sont des hypothèses, pas des valeurs du jeu.",
+    "travelRoad": "route",
+    "travelEstimated": "estimé",
+    "travelOffNetwork": "Hors du réseau routier : estimation en ligne droite"
   },
   "strategy": {
     "title": "Meilleures cultures",

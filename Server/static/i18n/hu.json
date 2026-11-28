@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Megbízások",
     "subtitle": "Nyitott megbízások euró/munkaóra szerint rendezve",
-    "assumption": "A munkaidők {{pct}} %-os táblai hatékonysággal számolnak (fordulók, átfedések, utántöltés). Ez becslés, nem játékbeli érték.",
     "notExported": "Ez a modverzió még nem exportálja a megbízásokat.",
     "leased": "bérelt",
     "untimed": "nincs időbecslés",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Holtfa",
       "destructibleRockMission": "Sziklák",
       "unknown": "Megbízás"
-    }
+    },
+    "assumptionWork": "A munkaidők {{pct}} %-os táblai hatékonysággal számolnak (fordulók, átfedések, utántöltés).",
+    "travelRoadMeasured": "Az út a térkép útjait követi (segítői utak és közutak), {{speed}} km/h sebességgel, csak oda; a bérelt gépek a boltból indulnak. Az úton kívüli szakaszok és az úttól {{maxOffRoad}} m-nél távolabbi utak a légvonal × {{detour}} értékkel számítanak, a térképen mért kerülővel ({{trips}} út).",
+    "travelRoadAssumed": "Az út a térkép útjait követi (segítői utak és közutak), {{speed}} km/h sebességgel, csak oda; a bérelt gépek a boltból indulnak. Az úton kívüli szakaszok és az úttól {{maxOffRoad}} m-nél távolabbi utak a légvonal × {{detour}} értékkel számítanak, feltételezett kerülővel (túl kevés út a méréshez).",
+    "travelStraight": "Az út a légvonalnál {{detour}}-szer hosszabb utakat feltételez, {{speed}} km/h sebességgel, csak oda; a bérelt gépek a boltból indulnak.",
+    "assumptionEnd": "Ezek feltételezések, nem játékbeli értékek.",
+    "travelRoad": "út",
+    "travelEstimated": "becsült",
+    "travelOffNetwork": "Az úthálózaton kívül: légvonalas becslés"
   },
   "strategy": {
     "title": "Legjobb növények",

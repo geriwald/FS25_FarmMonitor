@@ -2736,6 +2736,8 @@
   .pf-block-row { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted, #9ca3af); }
   .pf-block-row b { color: var(--text, #e5e7eb); font-weight: 600; }
   .contracts-note { font-size: 12px; color: var(--muted, #9ca3af); margin: 0 0 10px; }
+  .travel-source { font-size: 10px; padding: 0 5px; border-radius: 3px; margin-left: 4px; border: 1px solid #374151; color: #9ca3af; }
+  .travel-source.travel-road { color: #86efac; border-color: rgba(134,239,172,.4); }
   .contracts-table-wrap { overflow-x: auto; }
   .contracts-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .contracts-table th { text-align: left; font-weight: 600; color: var(--muted, #9ca3af); padding: 6px 10px; border-bottom: 1px solid var(--border, #374151); white-space: nowrap; }
@@ -10455,12 +10457,18 @@ async function renderContracts() {
       <td class="num">${c.leaseCost ? '−' + money(c.leaseCost) + ' €' : ''}</td>
       <td>${machine}</td>
       <td class="num">${c.timed ? dur(c.workHours) : ''}</td>
-      <td class="num">${c.timed ? (() => { const tr = FarmContracts.travel(c); return tr ? t('contracts.travelValue', tr) : '—'; })() : ''}</td>
+      <td class="num">${c.timed ? (() => {
+        const tr = FarmContracts.travel(c);
+        if (!tr) return '—';
+        const tip = tr.offNetwork ? ` title="${t('contracts.travelOffNetwork')}"` : '';
+        return `${t('contracts.travelValue', tr)} <span class="travel-source travel-${tr.source}"${tip}>${t(tr.source === 'road' ? 'contracts.travelRoad' : 'contracts.travelEstimated')}</span>`;
+      })() : ''}</td>
       <td class="num"><b>${c.timed ? money(c.eurPerHour) + ' €/h' : ''}</b></td>
       <td class="num">${ends(c.endsInHours)}</td>
     </tr>`;
   }).join('');
-  el.innerHTML = `<p class="contracts-note">${t('contracts.assumption', FarmContracts.assumptions(_contractsReport))}</p>
+  const travelNote = FarmContracts.travelAssumption(_contractsReport);
+  el.innerHTML = `<p class="contracts-note">${t('contracts.assumptionWork', FarmContracts.assumptions(_contractsReport))} ${t(travelNote.key, travelNote.vars)} ${t('contracts.assumptionEnd')}</p>
     <div class="contracts-table-wrap"><table class="contracts-table">
       <thead><tr><th>#</th><th>${t('contracts.colType')}</th><th>${t('contracts.colField')}</th><th>${t('contracts.colReward')}</th>
         <th>${t('contracts.colLease')}</th><th>${t('contracts.colMachine')}</th><th>${t('contracts.colTime')}</th><th>${t('contracts.colTravel')}</th>

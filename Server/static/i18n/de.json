@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Aufträge",
     "subtitle": "Offene Aufträge nach Euro pro Arbeitsstunde",
-    "assumption": "Die Arbeitszeiten setzen eine Flächenleistung von {{pct}} % voraus (Wenden, Überlappung, Nachfüllen). Die Anfahrt nimmt Straßen an, die {{detour}}-mal länger als die Luftlinie sind, mit {{speed}} km/h, nur Hinweg. Das sind Annahmen, keine Spielwerte.",
     "notExported": "Diese Mod-Version exportiert noch keine Aufträge.",
     "leased": "gemietet",
     "untimed": "ohne Zeit",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Totholz",
       "destructibleRockMission": "Felsen",
       "unknown": "Auftrag"
-    }
+    },
+    "assumptionWork": "Die Arbeitszeiten setzen eine Flächenleistung von {{pct}} % voraus (Wenden, Überlappung, Nachfüllen).",
+    "travelRoadMeasured": "Die Anfahrt folgt den Straßen der Karte (Helferwege und öffentliche Straßen), mit {{speed}} km/h, nur Hinweg; gemietete Maschinen starten am Shop. Abschnitte abseits der Straße und Fahrten mehr als {{maxOffRoad}} m von ihr entfernt zählen die Luftlinie × {{detour}}, der auf dieser Karte gemessene Umweg ({{trips}} Fahrten).",
+    "travelRoadAssumed": "Die Anfahrt folgt den Straßen der Karte (Helferwege und öffentliche Straßen), mit {{speed}} km/h, nur Hinweg; gemietete Maschinen starten am Shop. Abschnitte abseits der Straße und Fahrten mehr als {{maxOffRoad}} m von ihr entfernt zählen die Luftlinie × {{detour}}, ein angenommener Umweg (zu wenige Fahrten, um ihn zu messen).",
+    "travelStraight": "Die Anfahrt nimmt Straßen an, die {{detour}}-mal länger als die Luftlinie sind, mit {{speed}} km/h, nur Hinweg; gemietete Maschinen starten am Shop.",
+    "assumptionEnd": "Das sind Annahmen, keine Spielwerte.",
+    "travelRoad": "Straße",
+    "travelEstimated": "geschätzt",
+    "travelOffNetwork": "Abseits des Straßennetzes: Schätzung über die Luftlinie"
   },
   "strategy": {
     "title": "Beste Kulturen",

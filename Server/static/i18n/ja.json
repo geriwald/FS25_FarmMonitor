@@ -157,7 +157,6 @@
   "contracts": {
     "title": "契約",
     "subtitle": "作業1時間あたりのユーロ順に並べた受注可能な契約",
-    "assumption": "作業時間は畑での効率 {{pct}} % (旋回・重複・補給) を前提とした推定値で、ゲーム内の値ではありません。",
     "notExported": "このバージョンの Mod はまだ契約をエクスポートしません。",
     "leased": "リース",
     "untimed": "時間未算出",
@@ -191,7 +190,15 @@
       "deadwoodMission": "枯れ木",
       "destructibleRockMission": "岩",
       "unknown": "契約"
-    }
+    },
+    "assumptionWork": "作業時間は畑での効率 {{pct}} %（旋回・重複・補給）を前提としています。",
+    "travelRoadMeasured": "移動はマップの道路（ヘルパーの道と公道）を時速 {{speed}} km で片道進みます。リース機械は店から出発します。道路外の区間や道路から {{maxOffRoad}} m 以上離れた移動は、直線距離 × {{detour}}（このマップで測定した迂回率、{{trips}} 回の移動）で計算します。",
+    "travelRoadAssumed": "移動はマップの道路（ヘルパーの道と公道）を時速 {{speed}} km で片道進みます。リース機械は店から出発します。道路外の区間や道路から {{maxOffRoad}} m 以上離れた移動は、直線距離 × {{detour}}（仮定の迂回率。測定には移動が少なすぎます）で計算します。",
+    "travelStraight": "移動は直線距離の {{detour}} 倍の道路を時速 {{speed}} km で片道進むと仮定します。リース機械は店から出発します。",
+    "assumptionEnd": "これらは仮定であり、ゲーム内の値ではありません。",
+    "travelRoad": "道路",
+    "travelEstimated": "推定",
+    "travelOffNetwork": "道路網の外：直線距離による推定"
   },
   "strategy": {
     "title": "おすすめの作物",

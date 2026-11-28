@@ -157,7 +157,6 @@
   "contracts": {
     "title": "계약",
     "subtitle": "작업 시간당 유로 순으로 정렬된 진행 가능 계약",
-    "assumption": "작업 시간은 밭 효율 {{pct}} % (회전, 겹침, 보충)를 가정한 값이며 게임 값이 아닙니다.",
     "notExported": "이 모드 버전은 아직 계약을 내보내지 않습니다.",
     "leased": "리스",
     "untimed": "시간 미산정",
@@ -191,7 +190,15 @@
       "deadwoodMission": "고사목",
       "destructibleRockMission": "바위",
       "unknown": "계약"
-    }
+    },
+    "assumptionWork": "작업 시간은 밭 효율 {{pct}} %(회전, 겹침, 보충)를 가정합니다.",
+    "travelRoadMeasured": "이동은 맵의 도로(일꾼 도로와 공공 도로)를 따라 시속 {{speed}} km로 편도 이동합니다. 리스 기계는 상점에서 출발합니다. 도로 밖 구간과 도로에서 {{maxOffRoad}} m 넘게 떨어진 이동은 직선 거리 × {{detour}}(이 맵에서 측정한 우회율, 이동 {{trips}}회)로 계산합니다.",
+    "travelRoadAssumed": "이동은 맵의 도로(일꾼 도로와 공공 도로)를 따라 시속 {{speed}} km로 편도 이동합니다. 리스 기계는 상점에서 출발합니다. 도로 밖 구간과 도로에서 {{maxOffRoad}} m 넘게 떨어진 이동은 직선 거리 × {{detour}}(가정한 우회율, 측정하기에 이동이 너무 적음)로 계산합니다.",
+    "travelStraight": "이동은 직선 거리보다 {{detour}}배 긴 도로를 시속 {{speed}} km로 편도 이동한다고 가정합니다. 리스 기계는 상점에서 출발합니다.",
+    "assumptionEnd": "이는 가정이며 게임 값이 아닙니다.",
+    "travelRoad": "도로",
+    "travelEstimated": "추정",
+    "travelOffNetwork": "도로망 밖: 직선 거리 추정"
   },
   "strategy": {
     "title": "추천 작물",

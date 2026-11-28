@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Contracte",
     "subtitle": "Contracte deschise ordonate după euro pe oră de lucru",
-    "assumption": "Timpii de lucru presupun o eficiență pe câmp de {{pct}} % (întoarceri, suprapuneri, realimentări). Este o estimare, nu o valoare din joc.",
     "notExported": "Această versiune a modului nu exportă încă contracte.",
     "leased": "închiriat",
     "untimed": "fără estimare",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Lemn mort",
       "destructibleRockMission": "Stânci",
       "unknown": "Contract"
-    }
+    },
+    "assumptionWork": "Timpii de lucru presupun o eficiență pe câmp de {{pct}} % (întoarceri, suprapuneri, realimentări).",
+    "travelRoadMeasured": "Drumul urmează drumurile hărții (drumurile ajutoarelor și drumurile publice), cu {{speed}} km/h, doar dus; utilajele închiriate pleacă de la magazin. Porțiunile din afara drumului și drumurile la peste {{maxOffRoad}} m de el se socotesc ca linia dreaptă × {{detour}}, ocolul măsurat pe această hartă ({{trips}} drumuri).",
+    "travelRoadAssumed": "Drumul urmează drumurile hărții (drumurile ajutoarelor și drumurile publice), cu {{speed}} km/h, doar dus; utilajele închiriate pleacă de la magazin. Porțiunile din afara drumului și drumurile la peste {{maxOffRoad}} m de el se socotesc ca linia dreaptă × {{detour}}, un ocol presupus (prea puține drumuri pentru a-l măsura).",
+    "travelStraight": "Drumul presupune drumuri de {{detour}} ori mai lungi decât linia dreaptă, cu {{speed}} km/h, doar dus; utilajele închiriate pleacă de la magazin.",
+    "assumptionEnd": "Acestea sunt presupuneri, nu valori din joc.",
+    "travelRoad": "drum",
+    "travelEstimated": "estimat",
+    "travelOffNetwork": "În afara rețelei de drumuri: estimare în linie dreaptă"
   },
   "strategy": {
     "title": "Cele mai bune culturi",

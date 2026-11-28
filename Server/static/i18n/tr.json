@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Sözleşmeler",
     "subtitle": "Çalışma saati başına euroya göre sıralanmış açık sözleşmeler",
-    "assumption": "Çalışma süreleri %{{pct}} tarla verimliliği varsayar (dönüşler, bindirmeler, dolumlar). Bu bir varsayımdır, oyun değeri değildir.",
     "notExported": "Bu mod sürümü henüz sözleşmeleri dışa aktarmıyor.",
     "leased": "kiralık",
     "untimed": "süre hesaplanmadı",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Ölü ağaç",
       "destructibleRockMission": "Kayalar",
       "unknown": "Sözleşme"
-    }
+    },
+    "assumptionWork": "Çalışma süreleri %{{pct}} tarla verimliliği varsayar (dönüşler, bindirmeler, dolumlar).",
+    "travelRoadMeasured": "Yol, haritanın yollarını (yardımcı yolları ve kamu yolları) {{speed}} km/sa hızla, tek yön izler; kiralık makineler mağazadan çıkar. Yol dışı kesimler ve yoldan {{maxOffRoad}} m'den uzak yolculuklar kuş uçuşu × {{detour}} olarak sayılır; bu, bu haritada ölçülen dolambaçtır ({{trips}} yolculuk).",
+    "travelRoadAssumed": "Yol, haritanın yollarını (yardımcı yolları ve kamu yolları) {{speed}} km/sa hızla, tek yön izler; kiralık makineler mağazadan çıkar. Yol dışı kesimler ve yoldan {{maxOffRoad}} m'den uzak yolculuklar kuş uçuşu × {{detour}} olarak sayılır; bu varsayılan bir dolambaçtır (ölçmek için çok az yolculuk).",
+    "travelStraight": "Yol, kuş uçuşundan {{detour}} kat uzun yollar varsayar, {{speed}} km/sa hızla, tek yön; kiralık makineler mağazadan çıkar.",
+    "assumptionEnd": "Bunlar varsayımdır, oyun değerleri değildir.",
+    "travelRoad": "yol",
+    "travelEstimated": "tahmini",
+    "travelOffNetwork": "Yol ağı dışında: kuş uçuşu tahmin"
   },
   "strategy": {
     "title": "En iyi ürünler",

@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Contratos",
     "subtitle": "Contratos abiertos ordenados por euros por hora de trabajo",
-    "assumption": "Los tiempos de trabajo suponen una eficiencia en el campo del {{pct}} % (giros, solapes, recargas). Es una suposición, no un valor del juego.",
     "notExported": "Esta versión del mod aún no exporta contratos.",
     "leased": "alquilado",
     "untimed": "sin estimar",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Madera muerta",
       "destructibleRockMission": "Rocas",
       "unknown": "Contrato"
-    }
+    },
+    "assumptionWork": "Los tiempos de trabajo suponen una eficiencia en el campo del {{pct}} % (giros, solapes, recargas).",
+    "travelRoadMeasured": "El trayecto sigue las carreteras del mapa (caminos de ayudantes y carreteras públicas), a {{speed}} km/h, solo ida; las máquinas alquiladas salen de la tienda. Los tramos fuera de carretera, y los trayectos a más de {{maxOffRoad}} m de ella, cuentan la línea recta × {{detour}}, el rodeo medido en este mapa ({{trips}} trayectos).",
+    "travelRoadAssumed": "El trayecto sigue las carreteras del mapa (caminos de ayudantes y carreteras públicas), a {{speed}} km/h, solo ida; las máquinas alquiladas salen de la tienda. Los tramos fuera de carretera, y los trayectos a más de {{maxOffRoad}} m de ella, cuentan la línea recta × {{detour}}, un rodeo supuesto (muy pocos trayectos para medirlo).",
+    "travelStraight": "El trayecto supone carreteras {{detour}} veces más largas que la línea recta, a {{speed}} km/h, solo ida; las máquinas alquiladas salen de la tienda.",
+    "assumptionEnd": "Son suposiciones, no valores del juego.",
+    "travelRoad": "carretera",
+    "travelEstimated": "estimado",
+    "travelOffNetwork": "Fuera de la red de carreteras: estimación en línea recta"
   },
   "strategy": {
     "title": "Mejores cultivos",

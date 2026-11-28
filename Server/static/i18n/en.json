@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Contracts",
     "subtitle": "Open contracts ranked by euros per hour of work",
-    "assumption": "Work times assume a field efficiency of {{pct}} % (turns, overlaps, refills). Travel assumes roads {{detour}} × longer than the straight line, driven at {{speed}} km/h, one way. These are assumptions, not game values.",
     "notExported": "This mod version does not export contracts yet.",
     "leased": "leased",
     "untimed": "not timed",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Deadwood",
       "destructibleRockMission": "Rocks",
       "unknown": "Contract"
-    }
+    },
+    "assumptionWork": "Work times assume a field efficiency of {{pct}} % (turns, overlaps, refills).",
+    "travelRoadMeasured": "Travel follows the map's roads (worker roads and public roads), at {{speed}} km/h one way; leased machines start at the shop. Legs off the road, and trips more than {{maxOffRoad}} m from it, count as the straight line × {{detour}}, the detour measured on this map ({{trips}} trips).",
+    "travelRoadAssumed": "Travel follows the map's roads (worker roads and public roads), at {{speed}} km/h one way; leased machines start at the shop. Legs off the road, and trips more than {{maxOffRoad}} m from it, count as the straight line × {{detour}}, an assumed detour (too few trips to measure it).",
+    "travelStraight": "Travel assumes roads {{detour}} × longer than the straight line, at {{speed}} km/h one way; leased machines start at the shop.",
+    "assumptionEnd": "These are assumptions, not game values.",
+    "travelRoad": "road",
+    "travelEstimated": "estimated",
+    "travelOffNetwork": "Off the road network: straight-line estimate"
   },
   "strategy": {
     "title": "Best crops",

@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Zlecenia",
     "subtitle": "Otwarte zlecenia posortowane według euro za godzinę pracy",
-    "assumption": "Czasy pracy zakładają wydajność na polu {{pct}} % (nawroty, zakładki, uzupełnianie). To założenie, nie wartość z gry.",
     "notExported": "Ta wersja moda nie eksportuje jeszcze zleceń.",
     "leased": "dzierżawa",
     "untimed": "bez wyceny czasu",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Martwe drewno",
       "destructibleRockMission": "Skały",
       "unknown": "Zlecenie"
-    }
+    },
+    "assumptionWork": "Czasy pracy zakładają wydajność na polu {{pct}} % (nawroty, zakładki, uzupełnianie).",
+    "travelRoadMeasured": "Dojazd prowadzi drogami mapy (drogi pomocników i drogi publiczne) z prędkością {{speed}} km/h, w jedną stronę; dzierżawione maszyny startują ze sklepu. Odcinki poza drogą i dojazdy dalej niż {{maxOffRoad}} m od niej liczą się jako linia prosta × {{detour}}, objazd zmierzony na tej mapie ({{trips}} przejazdów).",
+    "travelRoadAssumed": "Dojazd prowadzi drogami mapy (drogi pomocników i drogi publiczne) z prędkością {{speed}} km/h, w jedną stronę; dzierżawione maszyny startują ze sklepu. Odcinki poza drogą i dojazdy dalej niż {{maxOffRoad}} m od niej liczą się jako linia prosta × {{detour}}, przyjęty objazd (za mało przejazdów, by go zmierzyć).",
+    "travelStraight": "Dojazd zakłada drogi {{detour}} razy dłuższe niż linia prosta, z prędkością {{speed}} km/h, w jedną stronę; dzierżawione maszyny startują ze sklepu.",
+    "assumptionEnd": "To są założenia, nie wartości z gry.",
+    "travelRoad": "droga",
+    "travelEstimated": "szacunek",
+    "travelOffNetwork": "Poza siecią dróg: szacunek w linii prostej"
   },
   "strategy": {
     "title": "Najlepsze uprawy",

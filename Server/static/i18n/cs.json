@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Zakázky",
     "subtitle": "Otevřené zakázky seřazené podle eur za hodinu práce",
-    "assumption": "Pracovní časy předpokládají efektivitu na poli {{pct}} % (otáčení, překryvy, doplňování). Jde o předpoklad, ne o hodnotu ze hry.",
     "notExported": "Tato verze modu zatím zakázky neexportuje.",
     "leased": "pronajato",
     "untimed": "bez časového odhadu",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Mrtvé dřevo",
       "destructibleRockMission": "Skály",
       "unknown": "Zakázka"
-    }
+    },
+    "assumptionWork": "Pracovní doby předpokládají efektivitu na poli {{pct}} % (otáčení, překryvy, doplňování).",
+    "travelRoadMeasured": "Cesta vede po silnicích mapy (cesty pomocníků a veřejné silnice) rychlostí {{speed}} km/h, jen tam; pronajaté stroje vyjíždějí z obchodu. Úseky mimo silnici a cesty dál než {{maxOffRoad}} m od ní se počítají jako vzdušná čára × {{detour}}, objížďka změřená na této mapě ({{trips}} cest).",
+    "travelRoadAssumed": "Cesta vede po silnicích mapy (cesty pomocníků a veřejné silnice) rychlostí {{speed}} km/h, jen tam; pronajaté stroje vyjíždějí z obchodu. Úseky mimo silnici a cesty dál než {{maxOffRoad}} m od ní se počítají jako vzdušná čára × {{detour}}, předpokládaná objížďka (příliš málo cest na změření).",
+    "travelStraight": "Cesta předpokládá silnice {{detour}}× delší než vzdušná čára, rychlostí {{speed}} km/h, jen tam; pronajaté stroje vyjíždějí z obchodu.",
+    "assumptionEnd": "Jsou to předpoklady, ne hodnoty ze hry.",
+    "travelRoad": "silnice",
+    "travelEstimated": "odhad",
+    "travelOffNetwork": "Mimo silniční síť: odhad vzdušnou čarou"
   },
   "strategy": {
     "title": "Nejlepší plodiny",

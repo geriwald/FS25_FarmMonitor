@@ -157,7 +157,6 @@
   "contracts": {
     "title": "Opdrachten",
     "subtitle": "Open opdrachten gesorteerd op euro per werkuur",
-    "assumption": "Werktijden gaan uit van een veldefficiëntie van {{pct}} % (keren, overlap, bijvullen). Dit is een aanname, geen waarde uit het spel.",
     "notExported": "Deze modversie exporteert nog geen opdrachten.",
     "leased": "geleasd",
     "untimed": "niet getimed",
@@ -191,7 +190,15 @@
       "deadwoodMission": "Dood hout",
       "destructibleRockMission": "Rotsen",
       "unknown": "Opdracht"
-    }
+    },
+    "assumptionWork": "Werktijden gaan uit van een veldefficiëntie van {{pct}} % (keren, overlap, bijvullen).",
+    "travelRoadMeasured": "De rit volgt de wegen van de kaart (helperwegen en openbare wegen), met {{speed}} km/h, enkele reis; geleasde machines vertrekken bij de winkel. Stukken buiten de weg, en ritten meer dan {{maxOffRoad}} m ervan, tellen als de rechte lijn × {{detour}}, de omweg gemeten op deze kaart ({{trips}} ritten).",
+    "travelRoadAssumed": "De rit volgt de wegen van de kaart (helperwegen en openbare wegen), met {{speed}} km/h, enkele reis; geleasde machines vertrekken bij de winkel. Stukken buiten de weg, en ritten meer dan {{maxOffRoad}} m ervan, tellen als de rechte lijn × {{detour}}, een aangenomen omweg (te weinig ritten om te meten).",
+    "travelStraight": "De rit gaat uit van wegen {{detour}} keer langer dan de rechte lijn, met {{speed}} km/h, enkele reis; geleasde machines vertrekken bij de winkel.",
+    "assumptionEnd": "Dit zijn aannames, geen spelwaarden.",
+    "travelRoad": "weg",
+    "travelEstimated": "geschat",
+    "travelOffNetwork": "Buiten het wegennet: schatting in rechte lijn"
   },
   "strategy": {
     "title": "Beste gewassen",
