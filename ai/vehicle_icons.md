@@ -77,13 +77,23 @@ fixture from a live `vehicleCategories.json` and run the tests.
   `shape-rendering="geometricPrecision"`.
 - `vehicleBadgeByName(name, vehicleMeta, size)`: for machines known only by name
   (contracts, strategy).
-- `groupBadge(categories, size)`: a badge only when all categories share one.
+- `swatch(shape, color, size)`: a domain colour in a family shape, or a neutral
+  rounded square (fleet filter pills).
 - Sizes are multiples of 8 so the 32-unit viewBox scales cleanly: fleet cards 24,
   hitched tools in the detail 32, detail header 48, inline text 16 or 24. A test
   checks it. The map keeps 20/15 px (scaled by the map zoom anyway) and its halo.
 
-Used in: map, fleet cards and filters, vehicle detail and its hitched tools,
+Used in: map, fleet cards, vehicle detail and its hitched tools,
 contracts (machine), strategy (owned tool), legend.
+
+## Fleet filters
+
+`Server/static/lib/fleetfilter.js` (tested in `tests/js/fleetfilter.test.js`): two
+rows of pills in the Vehicles view, FAMILY (grey shape from `legendShape`) and
+DOMAIN (`swatch` in the shape of the one selected family). OR inside a row, AND
+between rows; each pill counts the vehicles it would show under the other row and
+the other filters, and greys out at 0. Families and domains come from
+`classify`; the selection is remembered in localStorage (`farmmonitor_fleet_facets`).
 
 ## Places: the pin
 
