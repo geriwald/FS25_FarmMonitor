@@ -401,6 +401,21 @@
       "buildings": "Buildings",
       "transport": "Roads and places",
       "vehicles": "Vehicles"
+    },
+    "vehicles": {
+      "familyAuto": "Self-propelled",
+      "familyTrailer": "Trailer",
+      "familyTool": "Tool",
+      "domain": {
+        "soil": "Soil",
+        "seeding": "Seeding",
+        "care": "Crop care",
+        "forage": "Forage",
+        "harvest": "Harvest",
+        "transport": "Transport & handling",
+        "forest": "Forestry",
+        "misc": "Other"
+      }
     }
   },
   "goods": {

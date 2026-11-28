@@ -401,6 +401,21 @@
       "buildings": "Edifícios",
       "transport": "Estradas e locais",
       "vehicles": "Veículos"
+    },
+    "vehicles": {
+      "familyAuto": "Automotriz",
+      "familyTrailer": "Reboque",
+      "familyTool": "Alfaia",
+      "domain": {
+        "soil": "Solo",
+        "seeding": "Sementeira",
+        "care": "Cuidados da cultura",
+        "forage": "Forragem",
+        "harvest": "Colheita",
+        "transport": "Transporte e movimentação",
+        "forest": "Floresta",
+        "misc": "Outros"
+      }
     }
   },
   "goods": {

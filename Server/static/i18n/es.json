@@ -401,6 +401,21 @@
       "buildings": "Edificios",
       "transport": "Caminos y lugares",
       "vehicles": "Vehículos"
+    },
+    "vehicles": {
+      "familyAuto": "Autopropulsado",
+      "familyTrailer": "Remolque",
+      "familyTool": "Apero",
+      "domain": {
+        "soil": "Suelo",
+        "seeding": "Siembra",
+        "care": "Cuidado del cultivo",
+        "forage": "Forraje",
+        "harvest": "Cosecha",
+        "transport": "Transporte y manipulación",
+        "forest": "Forestal",
+        "misc": "Otros"
+      }
     }
   },
   "goods": {

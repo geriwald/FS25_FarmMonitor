@@ -401,6 +401,21 @@
       "buildings": "Épületek",
       "transport": "Utak és helyek",
       "vehicles": "Járművek"
+    },
+    "vehicles": {
+      "familyAuto": "Önjáró",
+      "familyTrailer": "Pótkocsi",
+      "familyTool": "Munkagép",
+      "domain": {
+        "soil": "Talaj",
+        "seeding": "Vetés",
+        "care": "Növényápolás",
+        "forage": "Takarmány",
+        "harvest": "Betakarítás",
+        "transport": "Szállítás és rakodás",
+        "forest": "Erdészet",
+        "misc": "Egyéb"
+      }
     }
   },
   "goods": {

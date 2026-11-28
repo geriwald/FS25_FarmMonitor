@@ -401,6 +401,21 @@
       "buildings": "Clădiri",
       "transport": "Drumuri și locuri",
       "vehicles": "Vehicule"
+    },
+    "vehicles": {
+      "familyAuto": "Autopropulsat",
+      "familyTrailer": "Remorcă",
+      "familyTool": "Utilaj",
+      "domain": {
+        "soil": "Sol",
+        "seeding": "Semănat",
+        "care": "Îngrijirea culturii",
+        "forage": "Furaje",
+        "harvest": "Recoltare",
+        "transport": "Transport și manipulare",
+        "forest": "Silvicultură",
+        "misc": "Altele"
+      }
     }
   },
   "goods": {

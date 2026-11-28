@@ -401,6 +401,21 @@
       "buildings": "Gebäude",
       "transport": "Wege und Orte",
       "vehicles": "Fahrzeuge"
+    },
+    "vehicles": {
+      "familyAuto": "Selbstfahrer",
+      "familyTrailer": "Anhänger",
+      "familyTool": "Gerät",
+      "domain": {
+        "soil": "Boden",
+        "seeding": "Saat",
+        "care": "Pflege",
+        "forage": "Futter",
+        "harvest": "Ernte",
+        "transport": "Transport & Umschlag",
+        "forest": "Forst",
+        "misc": "Sonstiges"
+      }
     }
   },
   "goods": {

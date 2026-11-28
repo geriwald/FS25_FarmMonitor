@@ -401,6 +401,21 @@
       "buildings": "建筑",
       "transport": "道路与地点",
       "vehicles": "车辆"
+    },
+    "vehicles": {
+      "familyAuto": "自走式",
+      "familyTrailer": "拖车",
+      "familyTool": "农具",
+      "domain": {
+        "soil": "土壤",
+        "seeding": "播种",
+        "care": "作物养护",
+        "forage": "饲草",
+        "harvest": "收获",
+        "transport": "运输与装卸",
+        "forest": "林业",
+        "misc": "其他"
+      }
     }
   },
   "goods": {

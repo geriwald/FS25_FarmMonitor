@@ -401,6 +401,21 @@
       "buildings": "건물",
       "transport": "도로와 장소",
       "vehicles": "차량"
+    },
+    "vehicles": {
+      "familyAuto": "자주식",
+      "familyTrailer": "트레일러",
+      "familyTool": "작업기",
+      "domain": {
+        "soil": "토양",
+        "seeding": "파종",
+        "care": "작물 관리",
+        "forage": "사료",
+        "harvest": "수확",
+        "transport": "운송 및 하역",
+        "forest": "임업",
+        "misc": "기타"
+      }
     }
   },
   "goods": {

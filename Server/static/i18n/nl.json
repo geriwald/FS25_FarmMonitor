@@ -401,6 +401,21 @@
       "buildings": "Gebouwen",
       "transport": "Wegen en plaatsen",
       "vehicles": "Voertuigen"
+    },
+    "vehicles": {
+      "familyAuto": "Zelfrijdend",
+      "familyTrailer": "Aanhanger",
+      "familyTool": "Werktuig",
+      "domain": {
+        "soil": "Bodem",
+        "seeding": "Zaaien",
+        "care": "Gewasverzorging",
+        "forage": "Voeder",
+        "harvest": "Oogst",
+        "transport": "Transport & overslag",
+        "forest": "Bosbouw",
+        "misc": "Overig"
+      }
     }
   },
   "goods": {

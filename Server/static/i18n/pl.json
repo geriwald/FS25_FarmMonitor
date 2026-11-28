@@ -401,6 +401,21 @@
       "buildings": "Budynki",
       "transport": "Drogi i miejsca",
       "vehicles": "Pojazdy"
+    },
+    "vehicles": {
+      "familyAuto": "Samobieżny",
+      "familyTrailer": "Przyczepa",
+      "familyTool": "Narzędzie",
+      "domain": {
+        "soil": "Gleba",
+        "seeding": "Siew",
+        "care": "Pielęgnacja",
+        "forage": "Pasza",
+        "harvest": "Zbiór",
+        "transport": "Transport i przeładunek",
+        "forest": "Leśnictwo",
+        "misc": "Inne"
+      }
     }
   },
   "goods": {

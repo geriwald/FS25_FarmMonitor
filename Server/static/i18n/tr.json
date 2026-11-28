@@ -401,6 +401,21 @@
       "buildings": "Binalar",
       "transport": "Yollar ve yerler",
       "vehicles": "Araçlar"
+    },
+    "vehicles": {
+      "familyAuto": "Kendinden yürür",
+      "familyTrailer": "Römork",
+      "familyTool": "Ekipman",
+      "domain": {
+        "soil": "Toprak",
+        "seeding": "Ekim",
+        "care": "Bitki bakımı",
+        "forage": "Yem",
+        "harvest": "Hasat",
+        "transport": "Taşıma ve elleçleme",
+        "forest": "Ormancılık",
+        "misc": "Diğer"
+      }
     }
   },
   "goods": {

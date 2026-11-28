@@ -401,6 +401,21 @@
       "buildings": "Budovy",
       "transport": "Cesty a místa",
       "vehicles": "Vozidla"
+    },
+    "vehicles": {
+      "familyAuto": "Samojízdný",
+      "familyTrailer": "Přívěs",
+      "familyTool": "Nářadí",
+      "domain": {
+        "soil": "Půda",
+        "seeding": "Setí",
+        "care": "Ošetřování",
+        "forage": "Píce",
+        "harvest": "Sklizeň",
+        "transport": "Doprava a manipulace",
+        "forest": "Lesnictví",
+        "misc": "Ostatní"
+      }
     }
   },
   "goods": {
