@@ -33,3 +33,8 @@ test('field outlines are thin: own fields at most 1 px, others thinner', () => {
   assert.ok(own <= 1, `own fields ${own}px`);
   assert.ok(other < own, `other fields ${other}px must be thinner than own ${own}px`);
 });
+
+test('worked-ground fields and farmland outlines are thin too', () => {
+  assert.match(css, /#layer-groundfields path, #layer-farmlands path \{ stroke-width: calc\(0\.6px \/ var\(--map-zoom, 1\)\); \}/);
+  assert.match(css, /#layer-farmlands path\.own \{ stroke-width: calc\(1px \/ var\(--map-zoom, 1\)\); \}/);
+});
