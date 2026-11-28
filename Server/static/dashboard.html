@@ -3328,6 +3328,7 @@
 <script src="/lib/cropicons.js"></script>
 <script src="/lib/mapgesture.js"></script>
 <script src="/lib/poiicons.js"></script>
+<script src="/lib/producticons.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/fleetfilter.js"></script>
 <script>
@@ -3896,6 +3897,21 @@ function cropIconHtml(name, px = ICON_INLINE_PX) {
     + CropLayer.markerMarkup(bg, VehicleIcons.inkOn(bg), CropIcons.glyph(key), { halo: false }) + '</svg>';
 }
 
+// The icon of any fill type, one switch for every view (lib/producticons.js):
+// a crop gets its diamond, a product its tag, a live animal its husbandry pin.
+function fillTypeIcon(fillType, px = ICON_INLINE_PX) {
+  const r = ProductIcons.route(fillType);
+  if (r.kind === 'crop') {
+    // A cut windrow shows its crop; a crop without its own glyph (greenhouse) the generic diamond.
+    return cropIconHtml(r.type.replace(/_CUT$/, ''), px)
+      || `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
+       + CropLayer.markerMarkup('#9ca3af', VehicleIcons.inkOn('#9ca3af'), CropIcons.glyph('generic'), { halo: false }) + '</svg>';
+  }
+  if (r.kind === 'product') return `<span class="inline-icon" aria-hidden="true">${ProductIcons.productBadge(r.type, px)}</span>`;
+  if (r.kind === 'place') return placeIconHtml(r.type, px);
+  return '';
+}
+
 // A place's pin (as on the map) in a line of text or a card head.
 function placeIconHtml(type, px = ICON_INLINE_PX) {
   return `<span class="inline-icon" aria-hidden="true">${poiPin(type, px)}</span>`;
@@ -4169,7 +4185,7 @@ function renderHusbandryCard(h, idx) {
       h.outputs.map(o => {
         const p = pct(o.level, o.capacity);
         const cls = p >= outCrit ? 'red' : p >= outWarn ? 'orange' : 'purple';
-        return metricRow(o.title || o.fillType, o.level, o.capacity, cls);
+        return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, cls);
       }).join('');
   } else {
     outputs = `<div class="sub-label">${t('husbandries.outputs')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noOutputs')}</p>`;
@@ -4376,7 +4392,7 @@ function renderSilos(data) {
       const compPct = Math.round((s.compactedPercent  || 0) * 100);
       contents = `
         <div class="metric">
-          <span>${cropIconHtml(s.fillType)}${s.fillTypeTitle || s.fillType || '—'}</span>
+          <span>${fillTypeIcon(s.fillType)}${s.fillTypeTitle || s.fillType || '—'}</span>
           <div class="bar gray"><i style="width:0%"></i></div>
           <span class="metric-val">${fmt(s.fillLevel)} L</span>
         </div>
@@ -4471,7 +4487,7 @@ function _productionCardHtml(pp, idx) {
         const p = pct(i.level, i.capacity);
         const link = i.fillType && goodFillTypes.has(i.fillType) ? i.fillType : null;
         const cls = i.level === 0 ? 'empty-needed' : barClass(p, false);
-        return metricRow(i.title || i.fillType, i.level, i.capacity, cls, link, indDaysBadge(FarmIndustry.inputDays(indPoint, i.fillType)));
+        return metricRow(fillTypeIcon(i.fillType) + (i.title || i.fillType), i.level, i.capacity, cls, link, indDaysBadge(FarmIndustry.inputDays(indPoint, i.fillType)));
       }).join('');
     }
     const relevantOutputs = (pp.outputs || []).filter(o => o.level > 0 || o.needed);
@@ -4481,7 +4497,7 @@ function _productionCardHtml(pp, idx) {
       html += [...relevantOutputs].sort((a, b) => (a.title || a.fillType || '').localeCompare(b.title || b.fillType || '', getCurrentLang())).map(o => {
         const p = pct(o.level, o.capacity);
         const link = o.fillType && goodFillTypesOut.has(o.fillType) ? o.fillType : null;
-        return metricRow(o.title || o.fillType, o.level, o.capacity, barClass(p, true), link, outputModeBadge(o.outputMode, pp.uniqueId, o.fillType));
+        return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, barClass(p, true), link, outputModeBadge(o.outputMode, pp.uniqueId, o.fillType));
       }).join('');
     }
     if (activeChains.length) {
@@ -4506,14 +4522,14 @@ function _productionCardHtml(pp, idx) {
           html += `<div class="sub-label" style="font-size:9px;margin-top:8px">${t('productions.inputs')}</div>`;
           html += [...inactiveInputs].sort((a, b) => (a.title||a.fillType||'').localeCompare(b.title||b.fillType||'',getCurrentLang())).map(i => {
             const link = i.fillType && goodFillTypes.has(i.fillType) ? i.fillType : null;
-            return metricRow(i.title || i.fillType, i.level, i.capacity, 'gray', link);
+            return metricRow(fillTypeIcon(i.fillType) + (i.title || i.fillType), i.level, i.capacity, 'gray', link);
           }).join('');
         }
         if (inactiveOutputs.length) {
           html += `<div class="sub-label" style="font-size:9px;margin-top:8px">${t('productions.outputs')}</div>`;
           html += [...inactiveOutputs].sort((a, b) => (a.title||a.fillType||'').localeCompare(b.title||b.fillType||'',getCurrentLang())).map(o => {
             const link = o.fillType && goodFillTypes.has(o.fillType) ? o.fillType : null;
-            return metricRow(o.title || o.fillType, o.level, o.capacity, 'gray', link, outputModeBadge(o.outputMode));
+            return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, 'gray', link, outputModeBadge(o.outputMode));
           }).join('');
         }
         if (inactiveChains.length) {
@@ -5402,7 +5418,7 @@ function renderGoodCard(g) {
     <article class="card good-card ${vCls} expanded${isHighVal ? ' high-value' : ''}"
       id="good-${g.fillType}" aria-label="${g.title}">
       <div class="good-name">
-        <span class="good-title">${cropIconHtml(g.fillType)}${g.title}</span>
+        <span class="good-title">${fillTypeIcon(g.fillType)}${g.title}</span>
         <span class="good-period-hint">${getPeriodName(g.bestPeriod) || ''}</span>
       </div>
       <div class="good-amount">${fmtLiters(g.totalLiters)}</div>
@@ -5643,7 +5659,7 @@ function _drawHistory() {
   const prices = HistoryCharts.priceSeries(d.goods);
   prices.series.forEach(s => { s.title = goodsTitle[s.key] || s.key; });
   // Series of a crop carry its diamond in the legend.
-  [...stocks.series, ...prices.series].forEach(s => { s.icon = cropIconHtml(s.key); });
+  [...stocks.series, ...prices.series].forEach(s => { s.icon = fillTypeIcon(s.key); });
   const barns = HistoryCharts.barnSeries(d.husbandries);
 
   el.innerHTML = _histCard('money', t('history.moneyTitle'))
@@ -5786,7 +5802,7 @@ function renderGoods(data) {
       const vCls   = goodVisualClass(tCls, pct);
       return `<button class="qnav-item" onclick="scrollToGood('${g.fillType}')">
         <span class="qnav-dot ${vCls}"></span>
-        <span class="good-title">${cropIconHtml(g.fillType)}${g.title}</span>
+        <span class="good-title">${fillTypeIcon(g.fillType)}${g.title}</span>
       </button>`;
     }).join('');
   }
@@ -10613,6 +10629,12 @@ async function renderContracts() {
   const money = v => (v ?? 0).toLocaleString(lang, { maximumFractionDigits: 0 });
   const dur = h => { const d = FarmContracts.splitHours(h); return !d ? '—' : t(d.h ? 'contracts.duration' : 'contracts.durationMin', d); };
   const ends = h => t('contracts.endsIn', FarmContracts.splitDays(h));
+  // The contract's product: from its mission type, or the field's crop for a harvest.
+  const contractFillIcon = c => {
+    const ft = ProductIcons.missionFillType(c.type)
+      || (c.type === 'harvestMission' ? (appData?.fields?.fields || []).find(f => f.farmlandId === c.farmlandId)?.fruitType : null);
+    return ft ? fillTypeIcon(ft) : '';
+  };
   const rows = FarmContracts.rows(_contractsReport).map(c => {
     const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
     const mBadge = !c.machine ? ''
@@ -10623,7 +10645,7 @@ async function renderContracts() {
       : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;
     return `<tr class="${c.untimed ? 'untimed' : ''}">
       <td class="num">${c.rank ?? ''}</td>
-      <td>${t(FarmContracts.typeKey(c.type))}</td>
+      <td>${contractFillIcon(c)}${t(FarmContracts.typeKey(c.type))}</td>
       <td>${field}</td>
       <td class="num">${money(c.reward)} €</td>
       <td class="num">${c.leaseCost ? '−' + money(c.leaseCost) + ' €' : ''}</td>

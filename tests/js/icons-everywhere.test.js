@@ -23,7 +23,8 @@ test('the shared icon helpers exist, built on the existing components', () => {
 test('crops show their diamond: fields, strategy, goods, silos, history', () => {
   for (const [needle, view] of [['class="field-crop-name"', 'Fields'], ['class="strategy-crop"', 'Strategy'],
     ['<span class="good-title">', 'Goods'], ['s.fillTypeTitle || s.fillType', 'Silos']]) {
-    assert.ok(lines(needle).some(l => l.includes('cropIconHtml(')), `${view}: crop diamond`);
+    // Goods and Silos show any fill type through fillTypeIcon, which gives crops their diamond.
+    assert.ok(lines(needle).some(l => l.includes('cropIconHtml(') || l.includes('fillTypeIcon(')), `${view}: crop diamond`);
   }
   assert.ok(lines("<i style=\"background:${s.color}\"></i>").some(l => l.includes('s.icon')), 'History: series icon');
 });
