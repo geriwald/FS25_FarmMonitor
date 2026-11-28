@@ -411,9 +411,11 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
       "aiTraffic": "Doprava",
-      "fieldPolygons": "Obrysy plánované mapou",
+      "fieldPolygons": "Původní hranice polí",
       "crops": "Plodiny",
-      "cropsColorBlind": "Barvy pro barvoslepé"
+      "cropsColorBlind": "Barvy pro barvoslepé",
+      "cropState": "Stav plodin",
+      "fieldPolygonsTip": "Hranice nakreslené autorem mapy, které se mohou lišit od skutečně obdělávané půdy."
     },
     "group": {
       "base": "Podklad",

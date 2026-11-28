@@ -411,9 +411,11 @@
       "vehiclesIcons": "アイコン",
       "aiRoads": "AIヘルパーの道",
       "aiTraffic": "交通",
-      "fieldPolygons": "マップで予定された輪郭",
+      "fieldPolygons": "元の畑の境界",
       "crops": "作物",
-      "cropsColorBlind": "色覚サポート配色"
+      "cropsColorBlind": "色覚サポート配色",
+      "cropState": "作物の状態",
+      "fieldPolygonsTip": "マップ作者が描いた境界で、実際に耕作されている土地とは異なる場合があります。"
     },
     "group": {
       "base": "背景",

@@ -411,9 +411,11 @@
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",
       "aiTraffic": "Trafic",
-      "fieldPolygons": "Contururi prevăzute de hartă",
+      "fieldPolygons": "Limitele originale ale câmpurilor",
       "crops": "Culturi",
-      "cropsColorBlind": "Culori pentru daltoniști"
+      "cropsColorBlind": "Culori pentru daltoniști",
+      "cropState": "Starea culturilor",
+      "fieldPolygonsTip": "Limite desenate de autorul hărții, care pot diferi de terenul cultivat efectiv."
     },
     "group": {
       "base": "Fundal",

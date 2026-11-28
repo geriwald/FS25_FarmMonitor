@@ -411,9 +411,11 @@
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
       "aiTraffic": "Trafik",
-      "fieldPolygons": "Haritanın öngördüğü sınırlar",
+      "fieldPolygons": "Tarlaların özgün sınırları",
       "crops": "Ekinler",
-      "cropsColorBlind": "Renk körü renkleri"
+      "cropsColorBlind": "Renk körü renkleri",
+      "cropState": "Ekin durumu",
+      "fieldPolygonsTip": "Harita yazarının çizdiği sınırlar; gerçekten ekilen araziden farklı olabilir."
     },
     "group": {
       "base": "Arka plan",

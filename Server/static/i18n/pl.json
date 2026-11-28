@@ -411,9 +411,11 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
       "aiTraffic": "Ruch",
-      "fieldPolygons": "Obrysy przewidziane przez mapę",
+      "fieldPolygons": "Pierwotne granice pól",
       "crops": "Uprawy",
-      "cropsColorBlind": "Kolory dla daltonistów"
+      "cropsColorBlind": "Kolory dla daltonistów",
+      "cropState": "Stan upraw",
+      "fieldPolygonsTip": "Granice narysowane przez autora mapy, które mogą różnić się od faktycznie uprawianej ziemi."
     },
     "group": {
       "base": "Tło",

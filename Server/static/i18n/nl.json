@@ -411,9 +411,11 @@
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
       "aiTraffic": "Verkeer",
-      "fieldPolygons": "Door de kaart voorziene omtrekken",
+      "fieldPolygons": "Oorspronkelijke veldgrenzen",
       "crops": "Gewassen",
-      "cropsColorBlind": "Kleurenblinde kleuren"
+      "cropsColorBlind": "Kleurenblinde kleuren",
+      "cropState": "Gewasstatus",
+      "fieldPolygonsTip": "Grenzen getekend door de maker van de kaart, die kunnen afwijken van het werkelijk bewerkte land."
     },
     "group": {
       "base": "Achtergrond",

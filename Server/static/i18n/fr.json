@@ -411,9 +411,11 @@
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers IA",
       "aiTraffic": "Trafic",
-      "fieldPolygons": "Contours prévus par la carte",
+      "fieldPolygons": "Limites d'origine des champs",
       "crops": "Cultures",
-      "cropsColorBlind": "Couleurs daltonien"
+      "cropsColorBlind": "Couleurs daltonien",
+      "cropState": "État des cultures",
+      "fieldPolygonsTip": "Limites dessinées par l'auteur de la carte, qui peuvent différer de la terre réellement cultivée."
     },
     "group": {
       "base": "Fond",

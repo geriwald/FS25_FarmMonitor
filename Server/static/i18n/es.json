@@ -411,9 +411,11 @@
       "vehiclesIcons": "Iconos",
       "aiRoads": "Caminos de los ayudantes IA",
       "aiTraffic": "Tráfico",
-      "fieldPolygons": "Contornos previstos por el mapa",
+      "fieldPolygons": "Límites originales de los campos",
       "crops": "Cultivos",
-      "cropsColorBlind": "Colores para daltónicos"
+      "cropsColorBlind": "Colores para daltónicos",
+      "cropState": "Estado de los cultivos",
+      "fieldPolygonsTip": "Límites dibujados por el autor del mapa, que pueden diferir de la tierra realmente cultivada."
     },
     "group": {
       "base": "Fondo",

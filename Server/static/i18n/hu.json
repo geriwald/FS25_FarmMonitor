@@ -411,9 +411,11 @@
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",
       "aiTraffic": "Forgalom",
-      "fieldPolygons": "A térkép által tervezett körvonalak",
+      "fieldPolygons": "Eredeti táblahatárok",
       "crops": "Növények",
-      "cropsColorBlind": "Színtévesztő színek"
+      "cropsColorBlind": "Színtévesztő színek",
+      "cropState": "Növények állapota",
+      "fieldPolygonsTip": "A térkép készítője által rajzolt határok, amelyek eltérhetnek a ténylegesen művelt területtől."
     },
     "group": {
       "base": "Háttér",

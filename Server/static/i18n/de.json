@@ -411,9 +411,11 @@
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",
       "aiTraffic": "Verkehr",
-      "fieldPolygons": "Von der Karte vorgesehene Umrisse",
+      "fieldPolygons": "Ursprüngliche Feldgrenzen",
       "crops": "Kulturen",
-      "cropsColorBlind": "Farbenblind-Farben"
+      "cropsColorBlind": "Farbenblind-Farben",
+      "cropState": "Zustand der Kulturen",
+      "fieldPolygonsTip": "Vom Kartenautor gezeichnete Grenzen, die vom tatsächlich bewirtschafteten Land abweichen können."
     },
     "group": {
       "base": "Hintergrund",

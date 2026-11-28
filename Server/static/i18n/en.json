@@ -411,9 +411,11 @@
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
       "aiTraffic": "Traffic",
-      "fieldPolygons": "Map's planned outlines",
+      "fieldPolygons": "Original field boundaries",
       "crops": "Crops",
-      "cropsColorBlind": "Colour-blind colours"
+      "cropsColorBlind": "Colour-blind colours",
+      "cropState": "Crop state",
+      "fieldPolygonsTip": "Boundaries drawn by the map's author, which can differ from the land actually farmed."
     },
     "group": {
       "base": "Background",

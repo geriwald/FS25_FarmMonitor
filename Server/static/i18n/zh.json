@@ -411,9 +411,11 @@
       "vehiclesIcons": "图标",
       "aiRoads": "AI 帮工道路",
       "aiTraffic": "交通",
-      "fieldPolygons": "地图预设的轮廓",
+      "fieldPolygons": "原始田地边界",
       "crops": "作物",
-      "cropsColorBlind": "色盲配色"
+      "cropsColorBlind": "色盲配色",
+      "cropState": "作物状态",
+      "fieldPolygonsTip": "由地图作者绘制的边界，可能与实际耕种的土地不同。"
     },
     "group": {
       "base": "背景",
