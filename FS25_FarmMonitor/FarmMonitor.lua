@@ -28,6 +28,7 @@ FarmMonitor.animalFoodExported  = false
 FarmMonitor.feedingRobotDebugExported = false
 FarmMonitor.productionDebugExported = false
 FarmMonitor.contractDebugExported = false
+FarmMonitor.strategyDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.mapMetaExported     = false
 FarmMonitor.fieldMetaExported   = false
@@ -284,6 +285,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.feedingRobotDebug = outputDir .. "feedingRobotDebug.json"
     FarmMonitor.paths.productionDebug = outputDir .. "productionDebug.json"
     FarmMonitor.paths.contractDebug = outputDir .. "contractDebug.json"
+    FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
     FarmMonitor.paths.fieldMeta    = outputDir .. "fieldMeta.json"
@@ -436,6 +438,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.feedingRobotDebugExported = false
         FarmMonitor.productionDebugExported = false
         FarmMonitor.contractDebugExported = false
+        FarmMonitor.strategyDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.mapMetaExported    = false
         FarmMonitor.fieldMetaExported  = false
@@ -519,6 +522,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.contractDebugExported then
         FarmMonitor:exportContractDebug()
+    end
+    if not FarmMonitor.strategyDebugExported then
+        FarmMonitor:exportStrategyDebug()
     end
 
     if not FarmMonitor.mapMetaExported then
@@ -4628,6 +4634,64 @@ function FarmMonitor:exportContractDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.contractDebug, FarmMonitor:collectContractDebug())
     end)
     if not ok then print("[FarmMonitor] contract debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic for the strategy module (strategyDebug.json): the FS25
+-- harvest scale ratios and multiplier, the economy's price and cost
+-- multipliers, and the live prices and period factors of crops and inputs.
+local STRATEGY_DEBUG_FILLTYPES = { "WHEAT", "BARLEY", "OAT", "CANOLA", "MAIZE", "SORGHUM", "SUNFLOWER", "SOYBEAN",
+    "POTATO", "SUGARBEET", "GRASS_WINDROW", "SEEDS", "FERTILIZER", "LIQUIDFERTILIZER", "LIME", "HERBICIDE" }
+
+local function strategyCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a = pcall(fn, ...)
+    if ok then return a end
+    return nil
+end
+
+function FarmMonitor:collectStrategyDebug()
+    local mission = g_currentMission
+    local out = {
+        economicDifficulty   = mission.missionInfo ~= nil and mission.missionInfo.economicDifficulty or nil,
+        missionHarvestFields = {},
+        fieldStateClass      = FieldState ~= nil and FarmMonitor:dumpValue(FieldState, 1) or nil,
+        economyManagerClass  = EconomyManager ~= nil and FarmMonitor:dumpValue(EconomyManager, 2) or nil,
+        priceMultiplier      = EconomyManager ~= nil and strategyCall(EconomyManager.getPriceMultiplier) or nil,
+        costMultiplier       = EconomyManager ~= nil and strategyCall(EconomyManager.getCostMultiplier) or nil,
+        fillTypes            = {},
+    }
+    for k, v in pairs(mission) do
+        if type(k) == "string" and k:lower():find("harvest") and type(v) ~= "function" and type(v) ~= "table" then
+            out.missionHarvestFields[k] = v
+        end
+    end
+    local wheat = g_fruitTypeManager ~= nil and strategyCall(g_fruitTypeManager.getFruitTypeByName, g_fruitTypeManager, "WHEAT") or nil
+    local index = wheat ~= nil and wheat.index or 1
+    local mult = mission.getHarvestScaleMultiplier
+    out.harvestMultiplierAll1 = strategyCall(mult, mission, index, 1, 1, 1, 1, 1, 1, 0)
+    out.harvestMultiplierAll0 = strategyCall(mult, mission, index, 0, 0, 0, 0, 0, 0, 0)
+    out.harvestMultiplierSprayOnly = strategyCall(mult, mission, index, 1, 0, 0, 0, 0, 0, 0)
+    for _, name in ipairs(STRATEGY_DEBUG_FILLTYPES) do
+        local ft = g_fillTypeManager ~= nil and strategyCall(g_fillTypeManager.getFillTypeByName, g_fillTypeManager, name) or nil
+        if ft ~= nil then
+            out.fillTypes[name] = {
+                index         = ft.index,
+                pricePerLiter = ft.pricePerLiter,
+                factors       = FarmMonitor:dumpValue(ft.economy ~= nil and ft.economy.factors or nil, 1),
+            }
+        end
+    end
+    return out
+end
+
+function FarmMonitor:exportStrategyDebug()
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    if #placeables == 0 then return end
+    FarmMonitor.strategyDebugExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.strategyDebug, FarmMonitor:collectStrategyDebug())
+    end)
+    if not ok then print("[FarmMonitor] strategy debug failed: " .. tostring(err)) end
 end
 
 -- Fill type names from a robot table, which holds either a list of indices
