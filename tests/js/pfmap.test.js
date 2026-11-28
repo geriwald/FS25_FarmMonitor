@@ -77,12 +77,6 @@ test('fieldPF formats a field summary, and says when the soil was never sampled'
   assert.equal(P.fieldPF(undefined), null);
 });
 
-test('outlineMode defaults to fields and keeps a saved choice', () => {
-  assert.equal(P.outlineMode(null), 'fields');
-  assert.equal(P.outlineMode('farmlands'), 'farmlands');
-  assert.equal(P.outlineMode('nonsense'), 'fields');
-});
-
 test('playerOnlyFields lists own fields that have no map Field, by number', () => {
   const rep = { fields: [
     { farmlandId: 55, areaHa: 2.92, owned: true, hasMapField: false },

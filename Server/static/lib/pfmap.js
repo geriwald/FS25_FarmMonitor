@@ -91,10 +91,6 @@
     };
   }
 
-  function outlineMode(saved) {
-    return saved === 'farmlands' ? 'farmlands' : 'fields';
-  }
-
   // Own fields that exist only as worked ground (no map Field): the player
   // made them, so fields.json does not list them (player fields spec).
   function playerOnlyFields(report) {
@@ -121,7 +117,7 @@
     }).sort((a, b) => area(b) - area(a));
   }
 
-  const api = { PF_BANDS, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode, playerOnlyFields, fieldAreaById };
+  const api = { PF_BANDS, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);
