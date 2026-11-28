@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<missions version="0">
+    <meta>
+        <destructibleRockMission nextDay="11"/>
+    </meta>
+    <treeTransportMission numTrees="9" uniqueId="missionb2c746d97733264a2d83c71a17484836" status="CREATED" finishState="NONE" spotIndex="4" numDeliveredTrees="0" numDeletedTrees="0">
+        <info reward="2295" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="2"/>
+        <endDate endDay="8" endDayTime="64800000"/>
+        <sellingStation uniqueId="preplaced_biomassHeatingPlantAlpin_7c6e898e099df204c8cea2dc97d701c8" unloadingStationIndex="1"/>
+    </treeTransportMission>
+    <deadwoodMission uniqueId="mission7d70f11d680727cba979b2790e4e2b8c" status="CREATED" finishState="NONE" spotIndex="6">
+        <info reward="900" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="2"/>
+        <endDate endDay="8" endDayTime="39600000"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6630" splitShapePart3="0"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6217" splitShapePart3="0"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6811" splitShapePart3="0"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6708" splitShapePart3="0"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6645" splitShapePart3="0"/>
+        <originalTree splitShapePart1="1" splitShapePart2="6809" splitShapePart3="0"/>
+    </deadwoodMission>
+    <destructibleRockMission uniqueId="mission483688f5e0b5109759634fd2a5655bbd" status="CREATED" finishState="NONE" spotIndex="4" numRocksDestroyed="0">
+        <info reward="2200" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="2"/>
+        <endDate endDay="8" endDayTime="43200000"/>
+        <destructible groupId="4" index="3"/>
+        <destructible groupId="4" index="0"/>
+        <destructible groupId="4" index="1"/>
+        <destructible groupId="4" index="4"/>
+        <destructible groupId="4" index="2" isPartOfMission="false"/>
+    </destructibleRockMission>
+    <cultivateMission uniqueId="mission321bc85d479a4b314f1eecc4b51def96" status="CREATED" finishState="NONE">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="8"/>
+    </cultivateMission>
+    <plowMission uniqueId="mission97abf4858f84d0954e360612c8d2fd35" status="CREATED" finishState="NONE">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="58"/>
+    </plowMission>
+    <cultivateMission uniqueId="mission557dadfd4843e4a187cc60e2a506d9bc" status="CREATED" finishState="NONE">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="5"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="16"/>
+    </cultivateMission>
+    <stonePickMission uniqueId="missionf4b384e68a8010b6b206b169411c791e" status="CREATED" finishState="NONE">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="3"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="17"/>
+    </stonePickMission>
+    <fertilizeMission uniqueId="missione88148f71f5ae3cf4a91e55ca361c4ca" status="CREATED" finishState="NONE" targetSprayLevel="1">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="3"/>
+    </fertilizeMission>
+    <fertilizeMission uniqueId="mission18fa3c40e029e4cdc7d357f1a7e20fd7" status="CREATED" finishState="NONE" targetSprayLevel="2">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="59"/>
+    </fertilizeMission>
+    <fertilizeMission uniqueId="missionce40d74d15270053de6481c755199b6c" status="CREATED" finishState="NONE" targetSprayLevel="1">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="1"/>
+    </fertilizeMission>
+    <harvestMission uniqueId="missionb02eec4512a2c18851af4090065e158e" status="CREATED" finishState="NONE">
+        <harvest fruitType="SPINACH" expectedLiters="0.000000" depositedLiters="0.000000" sellingStationPlaceableUniqueId="preplaced_vegetalAlpin_d79a37352bb5671ec0a3321ef9cd60da" unloadingStationIndex="1"/>
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="21"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="10"/>
+    </harvestMission>
+    <harvestMission uniqueId="mission5376731ffa70f367c68906551892ae88" status="CREATED" finishState="NONE">
+        <harvest fruitType="BEETROOT" expectedLiters="0.000000" depositedLiters="0.000000" sellingStationPlaceableUniqueId="preplaced_vegetalAlpin_d79a37352bb5671ec0a3321ef9cd60da" unloadingStationIndex="1"/>
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="16"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="21"/>
+    </harvestMission>
+    <cultivateMission uniqueId="mission1b2ee0d29bb5b3c6ce0b152018ba4764" status="CREATED" finishState="NONE">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="2"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="28"/>
+    </cultivateMission>
+    <mowMission uniqueId="mission683b691c70a13b94622ce4048e644a79" status="CREATED" finishState="NONE" fruitType="GRASS">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="25"/>
+    </mowMission>
+    <harvestMission uniqueId="mission1332f0a68f1becaabd88de9c1a28cfea" status="CREATED" finishState="NONE">
+        <harvest fruitType="COTTON" expectedLiters="0.000000" depositedLiters="0.000000" sellingStationPlaceableUniqueId="preplaced_spinneryAlpin_e1e2a3be3199854a8b9ac27f1683220c" unloadingStationIndex="1"/>
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="14"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="20"/>
+    </harvestMission>
+    <harvestMission uniqueId="missionf6de32e57a3c0f08ef6c64e7a2d9d59d" status="CREATED" finishState="NONE">
+        <harvest fruitType="BEETROOT" expectedLiters="0.000000" depositedLiters="0.000000" sellingStationPlaceableUniqueId="preplaced_vegetalAlpin_d79a37352bb5671ec0a3321ef9cd60da" unloadingStationIndex="1"/>
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="17"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="5"/>
+    </harvestMission>
+    <herbicideMission uniqueId="missionb178ff43353f43166f88567d4e9c1a70" status="CREATED" finishState="NONE" targetWeedState="9">
+        <info reward="0" reimbursement="0.000000" completion="0.000000"/>
+        <vehicles spawned="false" group="1"/>
+        <endDate endDay="8" endDayTime="86399999"/>
+        <field id="18"/>
+    </herbicideMission>
+</missions>

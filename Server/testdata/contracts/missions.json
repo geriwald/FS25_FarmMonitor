@@ -1,0 +1,253 @@
+{
+ "_synthetic": "Built from the real missions.xml of savegame2 (types, fields, end dates, non-field rewards). Synthetic until the game export exists: field rewards (rate x farmland area x 1.2), areaHa (farmland area, not field area), workAreaTypes, leaseVehicles and leaseCost. See SOURCES.md.",
+ "timestamp": "2026-11-28T19:58:00",
+ "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+ "gameDay": 7,
+ "dayTime": 45000000,
+ "missions": [
+  {
+   "uniqueId": "missionb2c746d97733264a2d83c71a17484836",
+   "type": "treeTransportMission",
+   "reward": 2295.0,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 64800000,
+   "workAreaTypes": {},
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission7d70f11d680727cba979b2790e4e2b8c",
+   "type": "deadwoodMission",
+   "reward": 900.0,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 39600000,
+   "workAreaTypes": {},
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission483688f5e0b5109759634fd2a5655bbd",
+   "type": "destructibleRockMission",
+   "reward": 2200.0,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 43200000,
+   "workAreaTypes": {},
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission321bc85d479a4b314f1eecc4b51def96",
+   "type": "cultivateMission",
+   "reward": 9991,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 8,
+   "areaHa": 3.62,
+   "workAreaTypes": [
+    "CULTIVATOR"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission97abf4858f84d0954e360612c8d2fd35",
+   "type": "plowMission",
+   "reward": 7291,
+   "leaseCost": 1500.0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 58,
+   "areaHa": 2.17,
+   "workAreaTypes": [
+    "PLOW"
+   ],
+   "leaseVehicles": [
+    {
+     "name": "Juwel 8",
+     "workWidth": 2.5,
+     "workSpeed": 12,
+     "workAreaTypes": [
+      "PLOW"
+     ]
+    }
+   ]
+  },
+  {
+   "uniqueId": "mission557dadfd4843e4a187cc60e2a506d9bc",
+   "type": "cultivateMission",
+   "reward": 7838,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 16,
+   "areaHa": 2.84,
+   "workAreaTypes": [
+    "CULTIVATOR"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "missionf4b384e68a8010b6b206b169411c791e",
+   "type": "stonePickMission",
+   "reward": 4831,
+   "leaseCost": 1500.0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 17,
+   "areaHa": 1.83,
+   "workAreaTypes": [
+    "STONEPICKER"
+   ],
+   "leaseVehicles": [
+    {
+     "name": "Stone picker",
+     "workWidth": 3,
+     "workSpeed": 10,
+     "workAreaTypes": [
+      "STONEPICKER"
+     ]
+    }
+   ]
+  },
+  {
+   "uniqueId": "missione88148f71f5ae3cf4a91e55ca361c4ca",
+   "type": "fertilizeMission",
+   "reward": 4644,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 3,
+   "areaHa": 2.58,
+   "workAreaTypes": [
+    "SPRAYER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission18fa3c40e029e4cdc7d357f1a7e20fd7",
+   "type": "fertilizeMission",
+   "reward": 3150,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 59,
+   "areaHa": 1.75,
+   "workAreaTypes": [
+    "SPRAYER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "missionce40d74d15270053de6481c755199b6c",
+   "type": "fertilizeMission",
+   "reward": 4536,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 1,
+   "areaHa": 2.52,
+   "workAreaTypes": [
+    "SPRAYER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "missionb02eec4512a2c18851af4090065e158e",
+   "type": "harvestMission",
+   "reward": 11484,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 10,
+   "areaHa": 3.19,
+   "workAreaTypes": [
+    "CUTTER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission5376731ffa70f367c68906551892ae88",
+   "type": "harvestMission",
+   "reward": 16056,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 21,
+   "areaHa": 4.46,
+   "workAreaTypes": [
+    "CUTTER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission1b2ee0d29bb5b3c6ce0b152018ba4764",
+   "type": "cultivateMission",
+   "reward": 14959,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 28,
+   "areaHa": 5.42,
+   "workAreaTypes": [
+    "CULTIVATOR"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission683b691c70a13b94622ce4048e644a79",
+   "type": "mowMission",
+   "reward": 15012,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 25,
+   "areaHa": 6.95,
+   "workAreaTypes": [
+    "MOWER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "mission1332f0a68f1becaabd88de9c1a28cfea",
+   "type": "harvestMission",
+   "reward": 16236,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 20,
+   "areaHa": 4.51,
+   "workAreaTypes": [
+    "CUTTER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "missionf6de32e57a3c0f08ef6c64e7a2d9d59d",
+   "type": "harvestMission",
+   "reward": 15948,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 5,
+   "areaHa": 4.43,
+   "workAreaTypes": [
+    "CUTTER"
+   ],
+   "leaseVehicles": {}
+  },
+  {
+   "uniqueId": "missionb178ff43353f43166f88567d4e9c1a70",
+   "type": "herbicideMission",
+   "reward": 3942,
+   "leaseCost": 0,
+   "endDay": 8,
+   "endDayTime": 86399999,
+   "farmlandId": 18,
+   "areaHa": 2.19,
+   "workAreaTypes": [
+    "SPRAYER"
+   ],
+   "leaseVehicles": {}
+  }
+ ]
+}
