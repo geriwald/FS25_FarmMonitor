@@ -51,7 +51,7 @@ type contractMission struct {
 	Reward        float64                `json:"reward"`    // the game's getReward()
 	LeaseCost     float64                `json:"leaseCost"` // the game's getVehicleCosts()
 	EndDay        int                    `json:"endDay"`
-	EndDayTime    int64                  `json:"endDayTime"` // ms in the day
+	EndDayTime    float64                `json:"endDayTime"` // ms in the day; a Lua number, may be decimal
 	WorkAreaTypes jsonList[string]       `json:"workAreaTypes"`
 	LeaseVehicles jsonList[contractTool] `json:"leaseVehicles"`
 }
@@ -64,7 +64,7 @@ type contractPoint struct {
 type contractInputs struct {
 	SavegameID  string
 	GameDay     int
-	DayTime     int64 // ms in the current day
+	DayTime     float64 // ms in the current day; a Lua number, may be decimal
 	Missions    []contractMission
 	Vehicles    []contractTool
 	LeaseOrigin *contractPoint           // where the game spawns leased machines
@@ -77,7 +77,7 @@ func loadContractInputs(dataDir string) (contractInputs, error) {
 	var missions struct {
 		SavegameID  string                    `json:"savegameId"`
 		GameDay     int                       `json:"gameDay"`
-		DayTime     int64                     `json:"dayTime"`
+		DayTime     float64                   `json:"dayTime"`
 		Missions    jsonList[contractMission] `json:"missions"`
 		LeaseOrigin *contractPoint            `json:"leaseOrigin"`
 	}

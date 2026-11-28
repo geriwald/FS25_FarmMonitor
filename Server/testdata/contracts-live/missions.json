@@ -1,0 +1,507 @@
+{
+    "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
+    "gameDay": 8,
+    "dayTime": 28735375.522478,
+    "missions": [
+        {
+            "uniqueId": "missionb2c746d97733264a2d83c71a17484836",
+            "type": "treeTransportMission",
+            "farmlandId": null,
+            "areaHa": null,
+            "reward": 2295,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 64800000,
+            "workAreaTypes": [],
+            "leaseVehicles": [
+                {
+                    "name": "Pm Trac III",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "144ND",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission7d70f11d680727cba979b2790e4e2b8c",
+            "type": "deadwoodMission",
+            "farmlandId": null,
+            "areaHa": null,
+            "reward": 900,
+            "leaseCost": 200,
+            "endDay": 8,
+            "endDayTime": 39600000,
+            "workAreaTypes": [],
+            "leaseVehicles": [
+                {
+                    "name": "843L-II",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission483688f5e0b5109759634fd2a5655bbd",
+            "type": "destructibleRockMission",
+            "farmlandId": null,
+            "areaHa": null,
+            "reward": 2200,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 43200000,
+            "workAreaTypes": [],
+            "leaseVehicles": [
+                {
+                    "name": "SVL 97-2",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "SFB 750",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission321bc85d479a4b314f1eecc4b51def96",
+            "type": "cultivateMission",
+            "farmlandId": 8,
+            "areaHa": 1.9588989437971,
+            "reward": 5406.5610848801,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "CULTIVATOR"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "8010 Series",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "TGA 560",
+                    "workWidth": 5.5999999046326,
+                    "workSpeed": 15
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission97abf4858f84d0954e360612c8d2fd35",
+            "type": "plowMission",
+            "farmlandId": 58,
+            "areaHa": 1.0322935582235,
+            "reward": 3468.506355631,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "PLOW"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "SÉRIE M8",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "POV 5 XL",
+                    "workWidth": 2.5,
+                    "workSpeed": 12.199999809265
+                },
+                {
+                    "name": "PAC-1000",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission557dadfd4843e4a187cc60e2a506d9bc",
+            "type": "cultivateMission",
+            "farmlandId": 16,
+            "areaHa": 1.923546971535,
+            "reward": 5308.9896414365,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "CULTIVATOR"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "Série 8RT",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "Tiger 8 MT",
+                    "workWidth": 7.5,
+                    "workSpeed": 15
+                }
+            ]
+        },
+        {
+            "uniqueId": "missionf4b384e68a8010b6b206b169411c791e",
+            "type": "stonePickMission",
+            "farmlandId": 17,
+            "areaHa": 1.3907201949284,
+            "reward": 3671.5013146111,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "STONEPICKER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "Puma Series",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "Scorpio 550",
+                    "workWidth": 5.5,
+                    "workSpeed": 15
+                },
+                {
+                    "name": "HALFPIPE HP 20",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "missione88148f71f5ae3cf4a91e55ca361c4ca",
+            "type": "fertilizeMission",
+            "farmlandId": 3,
+            "areaHa": 1.3952637107592,
+            "reward": 2511.4746793666,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "SPRAYER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "200 V Vario",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "RZK 300H",
+                    "workWidth": 14,
+                    "workSpeed": 18
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission18fa3c40e029e4cdc7d357f1a7e20fd7",
+            "type": "fertilizeMission",
+            "farmlandId": 59,
+            "areaHa": 0.86661570123788,
+            "reward": 1559.9082622282,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "SPRAYER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "200 V Vario",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "RZK 300H",
+                    "workWidth": 14,
+                    "workSpeed": 18
+                }
+            ]
+        },
+        {
+            "uniqueId": "missionce40d74d15270053de6481c755199b6c",
+            "type": "fertilizeMission",
+            "farmlandId": 1,
+            "areaHa": 1.4616877883453,
+            "reward": 2631.0380190215,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "SPRAYER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "200 V Vario",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "RZK 300H",
+                    "workWidth": 14,
+                    "workSpeed": 18
+                }
+            ]
+        },
+        {
+            "uniqueId": "missionb02eec4512a2c18851af4090065e158e",
+            "type": "harvestMission",
+            "farmlandId": 10,
+            "areaHa": 2.3260256579611,
+            "reward": 6978.0769738832,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "COMBINECHOPPER",
+                "COMBINESWATH",
+                "CUTTER",
+                "FRUITPREPARER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "MKB-4TR",
+                    "workWidth": 3.5,
+                    "workSpeed": 10
+                },
+                {
+                    "name": "X8 VT-Drive",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "RamBody AS 750+",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission5376731ffa70f367c68906551892ae88",
+            "type": "harvestMission",
+            "farmlandId": 21,
+            "areaHa": 3.0805585675862,
+            "reward": 9241.6757027586,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "COMBINECHOPPER",
+                "COMBINESWATH",
+                "CUTTER",
+                "FRUITPREPARER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "ZKIVSE",
+                    "workWidth": 3,
+                    "workSpeed": 8
+                },
+                {
+                    "name": "Série S",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "Big Body 750 S",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission1b2ee0d29bb5b3c6ce0b152018ba4764",
+            "type": "cultivateMission",
+            "farmlandId": 28,
+            "areaHa": 2.6886409432771,
+            "reward": 7420.6490034447,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "CULTIVATOR"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "X8 VT-Drive",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "TERRIA 6040",
+                    "workWidth": 6,
+                    "workSpeed": 15
+                },
+                {
+                    "name": "FGB 600",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission683b691c70a13b94622ce4048e644a79",
+            "type": "mowMission",
+            "farmlandId": 25,
+            "areaHa": 2.5791956467246,
+            "reward": 7737.5869401737,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "MOWER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "700 Vario",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "GMD 3123 F",
+                    "workWidth": 3.0999999046326,
+                    "workSpeed": 22
+                },
+                {
+                    "name": "GMD 8730-FF",
+                    "workWidth": 8.3000001907349,
+                    "workSpeed": 22
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission1332f0a68f1becaabd88de9c1a28cfea",
+            "type": "harvestMission",
+            "farmlandId": 20,
+            "areaHa": 3.0306187462876,
+            "reward": 9091.8562388629,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "COMBINECHOPPER",
+                "COMBINESWATH",
+                "CUTTER",
+                "FRUITPREPARER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "Module Express 635",
+                    "workWidth": 6,
+                    "workSpeed": 10
+                },
+                {
+                    "name": "Anthem 6x4",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "Module X Semi",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "missionf6de32e57a3c0f08ef6c64e7a2d9d59d",
+            "type": "harvestMission",
+            "farmlandId": 5,
+            "areaHa": 3.6985690102539,
+            "reward": 11095.707030762,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "COMBINECHOPPER",
+                "COMBINESWATH",
+                "CUTTER",
+                "FRUITPREPARER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "ZKIVSE",
+                    "workWidth": 3,
+                    "workSpeed": 8
+                },
+                {
+                    "name": "900 Vario",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "TR 34090/2 PT+",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "missionb178ff43353f43166f88567d4e9c1a70",
+            "type": "herbicideMission",
+            "farmlandId": 18,
+            "areaHa": 1.4898430501986,
+            "reward": 2681.7174903574,
+            "leaseCost": 600,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "SPRAYER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "ARION 470-410",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "MEGA 1200L",
+                    "workWidth": 24,
+                    "workSpeed": 12
+                },
+                {
+                    "name": "MEGA 1200L TANK",
+                    "workWidth": null,
+                    "workSpeed": null
+                }
+            ]
+        },
+        {
+            "uniqueId": "mission74e59246f5d4d3affc2d57f87a48f4d1",
+            "type": "herbicideMission",
+            "farmlandId": 14,
+            "areaHa": 1.8689924945937,
+            "reward": 3364.1864902687,
+            "leaseCost": 400,
+            "endDay": 8,
+            "endDayTime": 86399999,
+            "workAreaTypes": [
+                "SPRAYER"
+            ],
+            "leaseVehicles": [
+                {
+                    "name": "SÉRIE M8",
+                    "workWidth": null,
+                    "workSpeed": null
+                },
+                {
+                    "name": "R732i PowrSpray",
+                    "workWidth": null,
+                    "workSpeed": 12
+                }
+            ]
+        }
+    ],
+    "leaseOrigin": {
+        "x": 43.584701538086,
+        "z": -79.14330291748
+    }
+}

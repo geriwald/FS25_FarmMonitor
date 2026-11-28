@@ -121,7 +121,7 @@ func buildContractRow(in contractInputs, m contractMission) contractRow {
 	row := contractRow{
 		UniqueID: m.UniqueID, Type: m.Type, FarmlandID: m.FarmlandID, AreaHa: m.AreaHa,
 		Reward: m.Reward, LeaseCost: m.LeaseCost, Net: m.Reward,
-		EndsInHours: float64(m.EndDay-in.GameDay)*24 + float64(m.EndDayTime-in.DayTime)/3.6e6,
+		EndsInHours: float64(m.EndDay-in.GameDay)*24 + (m.EndDayTime-in.DayTime)/3.6e6,
 	}
 	if m.FarmlandID == 0 || len(m.WorkAreaTypes) == 0 {
 		row.Reason = "not a field contract"
