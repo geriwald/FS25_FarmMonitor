@@ -192,6 +192,21 @@
       "unknown": "Contrato"
     }
   },
+  "strategy": {
+    "title": "Melhores culturas",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "vender em {{month}}",
+    "sow": "Sementeira",
+    "specificHarvester": "colheitadeira específica",
+    "harvest": "Colheita",
+    "notOwned": "não possuído",
+    "onlyMine": "Com o meu equipamento",
+    "none": "Nenhuma cultura serve ao teu equipamento",
+    "caveat_machines": "Margens sem custos de máquinas",
+    "caveat_care": "bónus de cuidados ainda não medido",
+    "caveat_price": "multiplicador de preço desconhecido",
+    "caveat_fleet": "o teu equipamento ainda não é conhecido"
+  },
   "fields": {
     "soilType1": "Areia franca",
     "soilType2": "Franco-arenoso",

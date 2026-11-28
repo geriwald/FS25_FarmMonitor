@@ -192,6 +192,21 @@
       "unknown": "Zlecenie"
     }
   },
+  "strategy": {
+    "title": "Najlepsze uprawy",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "sprzedaż: {{month}}",
+    "sow": "Siew",
+    "specificHarvester": "specjalny kombajn",
+    "harvest": "Zbiór",
+    "notOwned": "brak",
+    "onlyMine": "Z moim sprzętem",
+    "none": "Żadna uprawa nie pasuje do twojego sprzętu",
+    "caveat_machines": "Marże bez kosztów maszyn",
+    "caveat_care": "premia za pielęgnację jeszcze nie zmierzona",
+    "caveat_price": "mnożnik cen nieznany",
+    "caveat_fleet": "twój sprzęt nie jest jeszcze znany"
+  },
   "fields": {
     "soilType1": "Piasek gliniasty",
     "soilType2": "Glina piaszczysta",

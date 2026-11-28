@@ -2667,6 +2667,13 @@
   .outline-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
   .outline-toggle button.active { background: #374151; color: #e5e7eb; }
   .pf-asof { font-size: 10px; color: #9ca3af; padding: 0 2px 4px; }
+  .strategy-mine { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9ca3af); cursor: pointer; }
+  .strategy-block { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface2, rgba(255,255,255,.04)); font-size: 12px; }
+  .strategy-crop { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .strategy-crop b { color: var(--text, #e5e7eb); }
+  .strategy-equip { color: var(--muted, #9ca3af); font-size: 11px; }
+  .strategy-equip .missing { color: #f59e0b; }
+  .strategy-caveat { color: var(--muted, #9ca3af); font-size: 11px; margin-top: 4px; font-style: italic; }
   .pf-block { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface2, rgba(255,255,255,.04)); font-size: 12px; }
   .pf-block-title { font-weight: 600; margin-bottom: 4px; }
   .pf-block-row { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted, #9ca3af); }
@@ -2984,6 +2991,7 @@
               <button class="filter-btn" data-field-filter="attention" data-i18n-text="fields.filterAttention">Handlungsbedarf</button>
               <button class="filter-btn" data-field-filter="empty" data-i18n-text="fields.filterEmpty">Leer</button>
             </div>
+            <label class="strategy-mine"><input type="checkbox" id="strategy-only-mine" onchange="setStrategyOnlyMine(this.checked)"> <span data-i18n-text="strategy.onlyMine">With my equipment</span></label>
             <button class="edit-mode-btn" id="edit-btn-fields" onclick="toggleEditMode()" aria-pressed="false">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/></svg>
               <span data-i18n-text="common.editView">Ansicht bearbeiten</span>
@@ -3205,6 +3213,7 @@
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
 <script src="/lib/pfmap.js"></script>
+<script src="/lib/strategy.js"></script>
 <script src="/lib/contracts.js"></script>
 <script src="/lib/industry.js"></script>
 <script src="/lib/buildings.js"></script>
@@ -4502,8 +4511,56 @@ function _playerFieldCardHtml(f) {
           </div>
         </div>
         ${_pfFieldBlockHtml(f.farmlandId)}
+        ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
 }
+
+// ── Strategy: best crops per field (spec: docs/specs/2026-11-28-strategy-module-design.md)
+let _strategyReport = null;
+let _strategyOnlyMine = (() => { try { return localStorage.getItem('fm_strategyOnlyMine') !== 'false'; } catch (e) { return true; } })();
+
+function setStrategyOnlyMine(on) {
+  _strategyOnlyMine = on;
+  try { localStorage.setItem('fm_strategyOnlyMine', String(on)); } catch (e) {}
+  if (currentView === 'fields') rerenderCurrentView();
+}
+
+async function refreshStrategy() {
+  try {
+    const res = await fetch(`/api/strategy?t=${Date.now()}`);
+    const next = res.ok ? await res.json() : null;
+    const changed = JSON.stringify(next) !== JSON.stringify(_strategyReport);
+    _strategyReport = next;
+    if (changed && currentView === 'fields') rerenderCurrentView();
+  } catch (e) { /* leave the last report */ }
+}
+setInterval(refreshStrategy, 10000);
+setTimeout(refreshStrategy, 1000);
+
+function _cropTitle(name) {
+  const ft = (appData?.fruitTypes?.fruitTypes || []).find(x => x.name === name);
+  return ft?.title || name;
+}
+
+function _strategyBlockHtml(farmlandId) {
+  const cb = document.getElementById('strategy-only-mine');
+  if (cb) cb.checked = _strategyOnlyMine;
+  if (!_strategyReport) return '';
+  const crops = FarmStrategy.topCrops(_strategyReport, farmlandId, 3, _strategyOnlyMine);
+  const lang = i18next.language || undefined;
+  const money = v => Math.round(v).toLocaleString(lang);
+  const month = p => new Date(2000, FarmStrategy.periodMonth(p) - 1, 1).toLocaleString(lang, { month: 'long' });
+  const need = (label, owned) => label == null ? '—'
+    : `${label}${owned === false ? ` <span class="missing">(${t('strategy.notOwned')})</span>` : ''}`;
+  const rows = crops.map(c => {
+    const e = c.equipment ? FarmStrategy.equipmentLine(c.equipment) : null;
+    return `<div class="strategy-crop"><span>${_cropTitle(c.crop)}</span><span><b>${t('strategy.perHa', { v: money(c.marginPerHa) })}</b> · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
+      + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
+  }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
+  const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
+  return `<div class="strategy-block"><div class="pf-block-title">${t('strategy.title')}</div>${rows}<div class="strategy-caveat">${caveats}</div></div>`;
+}
+
 
 function _fieldCardHtml(f, idx, fruitTypeLookup) {
   if (!fruitTypeLookup) {
@@ -4645,7 +4702,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
     const bodenbedarfSection = needRows.length > 0
       ? `<div class="need-title">${t('fields.needSoil')}</div>${needRows.join('')}`
       : '';
-    const needSection = `${_pfFieldBlockHtml(f.farmlandId)}<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
+    const needSection = `${_pfFieldBlockHtml(f.farmlandId)}${_strategyBlockHtml(f.farmlandId)}<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
 
     const fieldHidden = !isFieldVisible(f.farmlandId);
     return `

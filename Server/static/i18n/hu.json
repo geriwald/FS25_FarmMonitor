@@ -192,6 +192,21 @@
       "unknown": "Megbízás"
     }
   },
+  "strategy": {
+    "title": "Legjobb növények",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "eladás: {{month}}",
+    "sow": "Vetés",
+    "specificHarvester": "speciális betakarítógép",
+    "harvest": "Betakarítás",
+    "notOwned": "nincs meg",
+    "onlyMine": "A saját gépeimmel",
+    "none": "Egyik növény sem illik a gépeidhez",
+    "caveat_machines": "Árrés gépköltség nélkül",
+    "caveat_care": "ápolási bónusz még nincs mérve",
+    "caveat_price": "árszorzó ismeretlen",
+    "caveat_fleet": "a gépeid még nem ismertek"
+  },
   "fields": {
     "soilType1": "Vályogos homok",
     "soilType2": "Homokos vályog",

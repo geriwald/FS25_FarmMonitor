@@ -192,6 +192,21 @@
       "unknown": "Contract"
     }
   },
+  "strategy": {
+    "title": "Best crops",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "sell in {{month}}",
+    "sow": "Sowing",
+    "specificHarvester": "specific harvester",
+    "harvest": "Harvest",
+    "notOwned": "not owned",
+    "onlyMine": "With my equipment",
+    "none": "No crop fits your equipment",
+    "caveat_machines": "Margins leave out machine costs",
+    "caveat_care": "care bonus not measured yet",
+    "caveat_price": "price multiplier unknown",
+    "caveat_fleet": "your equipment is not known yet"
+  },
   "fields": {
     "soilType1": "Loamy Sand",
     "soilType2": "Sandy Loam",

@@ -192,6 +192,21 @@
       "unknown": "Zakázka"
     }
   },
+  "strategy": {
+    "title": "Nejlepší plodiny",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "prodej: {{month}}",
+    "sow": "Setí",
+    "specificHarvester": "speciální sklízeč",
+    "harvest": "Sklizeň",
+    "notOwned": "nevlastníš",
+    "onlyMine": "S mou technikou",
+    "none": "Žádná plodina neodpovídá tvé technice",
+    "caveat_machines": "Marže bez nákladů na stroje",
+    "caveat_care": "bonus za péči zatím nezměřen",
+    "caveat_price": "cenový násobitel neznámý",
+    "caveat_fleet": "tvá technika zatím není známa"
+  },
   "fields": {
     "soilType1": "Hlinitopísčitá",
     "soilType2": "Písčitohlinitá",

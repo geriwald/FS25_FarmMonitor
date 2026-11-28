@@ -192,6 +192,21 @@
       "unknown": "Contrato"
     }
   },
+  "strategy": {
+    "title": "Mejores cultivos",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "vender en {{month}}",
+    "sow": "Siembra",
+    "specificHarvester": "cosechadora específica",
+    "harvest": "Cosecha",
+    "notOwned": "no disponible",
+    "onlyMine": "Con mi maquinaria",
+    "none": "Ningún cultivo encaja con tu maquinaria",
+    "caveat_machines": "Márgenes sin costes de maquinaria",
+    "caveat_care": "bonificación de cuidados aún no medida",
+    "caveat_price": "multiplicador de precio desconocido",
+    "caveat_fleet": "tu maquinaria aún no se conoce"
+  },
   "fields": {
     "soilType1": "Arena franca",
     "soilType2": "Franco arenoso",

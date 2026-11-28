@@ -192,6 +192,21 @@
       "unknown": "Auftrag"
     }
   },
+  "strategy": {
+    "title": "Beste Kulturen",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "Verkauf im {{month}}",
+    "sow": "Saat",
+    "specificHarvester": "Spezialerntemaschine",
+    "harvest": "Ernte",
+    "notOwned": "nicht vorhanden",
+    "onlyMine": "Mit meinen Maschinen",
+    "none": "Keine Kultur passt zu deinen Maschinen",
+    "caveat_machines": "Margen ohne Maschinenkosten",
+    "caveat_care": "Pflegebonus noch nicht gemessen",
+    "caveat_price": "Preismultiplikator unbekannt",
+    "caveat_fleet": "deine Maschinen sind noch unbekannt"
+  },
   "fields": {
     "soilType1": "Lehmiger Sand",
     "soilType2": "Sandiger Lehm",

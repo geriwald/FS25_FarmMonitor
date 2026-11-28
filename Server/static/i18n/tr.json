@@ -192,6 +192,21 @@
       "unknown": "Sözleşme"
     }
   },
+  "strategy": {
+    "title": "En iyi ürünler",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "{{month}} ayında sat",
+    "sow": "Ekim",
+    "specificHarvester": "özel hasat makinesi",
+    "harvest": "Hasat",
+    "notOwned": "sahip değil",
+    "onlyMine": "Ekipmanımla",
+    "none": "Ekipmanına uyan ürün yok",
+    "caveat_machines": "Marjlar makine maliyeti hariç",
+    "caveat_care": "bakım bonusu henüz ölçülmedi",
+    "caveat_price": "fiyat çarpanı bilinmiyor",
+    "caveat_fleet": "ekipmanın henüz bilinmiyor"
+  },
   "fields": {
     "soilType1": "Tınlı kum",
     "soilType2": "Kumlu tın",

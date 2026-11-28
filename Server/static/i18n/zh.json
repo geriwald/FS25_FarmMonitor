@@ -192,6 +192,21 @@
       "unknown": "合同"
     }
   },
+  "strategy": {
+    "title": "最佳作物",
+    "perHa": "{{v}} €/公顷",
+    "sellIn": "{{month}}出售",
+    "sow": "播种",
+    "specificHarvester": "专用收获机",
+    "harvest": "收获",
+    "notOwned": "未拥有",
+    "onlyMine": "使用我的设备",
+    "none": "没有适合你设备的作物",
+    "caveat_machines": "利润未计机械成本",
+    "caveat_care": "照料加成尚未测量",
+    "caveat_price": "价格倍数未知",
+    "caveat_fleet": "你的设备尚未知"
+  },
   "fields": {
     "soilType1": "壤质砂土",
     "soilType2": "砂质壤土",

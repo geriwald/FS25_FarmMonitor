@@ -192,6 +192,21 @@
       "unknown": "Contract"
     }
   },
+  "strategy": {
+    "title": "Cele mai bune culturi",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "vânzare în {{month}}",
+    "sow": "Semănat",
+    "specificHarvester": "combină specifică",
+    "harvest": "Recoltare",
+    "notOwned": "nedeținut",
+    "onlyMine": "Cu utilajele mele",
+    "none": "Nicio cultură nu se potrivește utilajelor tale",
+    "caveat_machines": "Marje fără costul utilajelor",
+    "caveat_care": "bonusul de îngrijire nu e încă măsurat",
+    "caveat_price": "multiplicator de preț necunoscut",
+    "caveat_fleet": "utilajele tale nu sunt încă cunoscute"
+  },
   "fields": {
     "soilType1": "Nisip lutos",
     "soilType2": "Lut nisipos",

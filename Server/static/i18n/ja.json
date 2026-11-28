@@ -192,6 +192,21 @@
       "unknown": "契約"
     }
   },
+  "strategy": {
+    "title": "おすすめの作物",
+    "perHa": "{{v}} €/ha",
+    "sellIn": "{{month}}に販売",
+    "sow": "播種",
+    "specificHarvester": "専用収穫機",
+    "harvest": "収穫",
+    "notOwned": "未所有",
+    "onlyMine": "手持ちの機械で",
+    "none": "手持ちの機械に合う作物がありません",
+    "caveat_machines": "利益に機械コストは含まれません",
+    "caveat_care": "手入れボーナスは未測定",
+    "caveat_price": "価格倍率は不明",
+    "caveat_fleet": "機械情報はまだ不明"
+  },
   "fields": {
     "soilType1": "壌質砂土",
     "soilType2": "砂壌土",
