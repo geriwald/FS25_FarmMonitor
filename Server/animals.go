@@ -71,19 +71,27 @@ type robotSpot struct {
 	Capacity  float64      `json:"capacity"`
 }
 
+// recipeIngredient is one ingredient of a feeding robot's mixing recipe.
+// Ratios of all ingredients sum to 1.
+type recipeIngredient struct {
+	FillTypes list[string] `json:"fillTypes"`
+	Ratio     float64      `json:"ratio"`
+}
+
 type husbandry struct {
-	UniqueID   string            `json:"uniqueId"`
-	Name       string            `json:"name"`
-	AnimalType string            `json:"animalType"`
-	NumAnimals int               `json:"numAnimals"`
-	MaxAnimals int               `json:"maxAnimals"`
-	Food       list[level]       `json:"food"`
-	FoodTotal  *level            `json:"foodTotal"`
-	Water      *level            `json:"water"`
-	Straw      *level            `json:"straw"`
-	Outputs    list[outputLevel] `json:"outputs"`
-	Rates      *husbandryRates   `json:"rates"`
-	RobotStock list[robotSpot]   `json:"robotStock"`
+	UniqueID    string                 `json:"uniqueId"`
+	Name        string                 `json:"name"`
+	AnimalType  string                 `json:"animalType"`
+	NumAnimals  int                    `json:"numAnimals"`
+	MaxAnimals  int                    `json:"maxAnimals"`
+	Food        list[level]            `json:"food"`
+	FoodTotal   *level                 `json:"foodTotal"`
+	Water       *level                 `json:"water"`
+	Straw       *level                 `json:"straw"`
+	Outputs     list[outputLevel]      `json:"outputs"`
+	Rates       *husbandryRates        `json:"rates"`
+	RobotStock  list[robotSpot]        `json:"robotStock"`
+	RobotRecipe list[recipeIngredient] `json:"robotRecipe"`
 }
 
 type foodGroup struct {
@@ -259,7 +267,7 @@ type robotStockReport struct {
 	FillTypes []string `json:"fillTypes"`
 	Level     float64  `json:"level"`
 	Capacity  float64  `json:"capacity"`
-	// Days stays null until the robot recipe's ingredient shares are exported.
+	// Days is null when the recipe is unknown or does not use this product.
 	Days *float64 `json:"days"`
 }
 
@@ -367,8 +375,25 @@ func buildHusbandryReport(in animalInputs, h husbandry) husbandryReport {
 		rep.FeedingRobot, rep.RobotStore = true, "unknown"
 		if len(h.RobotStock) > 0 {
 			rep.RobotStore = "readable"
+			// The robot mixes the barn's hourly ration from its stock, each
+			// product at its recipe share.
+			daily := perDay(r, r.Food)
 			for _, s := range h.RobotStock {
-				rep.RobotStock = append(rep.RobotStock, robotStockReport{FillTypes: s.FillTypes, Level: s.Level, Capacity: s.Capacity})
+				out := robotStockReport{FillTypes: s.FillTypes, Level: s.Level, Capacity: s.Capacity}
+				if daily != nil {
+					var share float64
+					for _, ing := range h.RobotRecipe {
+						if sameFillTypes(ing.FillTypes, s.FillTypes) {
+							share += ing.Ratio
+						}
+					}
+					out.Days = daysLeft(s.Level, *daily*share)
+				}
+				if out.Days != nil && (rep.FoodDays == nil || *out.Days < *rep.FoodDays) {
+					rep.FoodDays, rep.LimitingGroup = out.Days, s.FillTypes[0]
+					rep.Sources["food"] = "nominal"
+				}
+				rep.RobotStock = append(rep.RobotStock, out)
 			}
 		}
 	}
@@ -490,6 +515,17 @@ func buildHusbandryReport(in animalInputs, h husbandry) husbandryReport {
 		rep.Outputs = append(rep.Outputs, out)
 	}
 	return rep
+}
+
+func sameFillTypes(a, b []string) bool {
+	for _, x := range a {
+		for _, y := range b {
+			if x == y {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func rateField(r *husbandryRates, get func(*husbandryRates) *float64) *float64 {

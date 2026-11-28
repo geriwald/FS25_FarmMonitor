@@ -369,3 +369,48 @@ func TestReportRobotStock(t *testing.T) {
 		t.Errorf("foodDays = %v, want none for a robot barn", *h.FoodDays)
 	}
 }
+
+func TestReportRobotDaysFromRecipe(t *testing.T) {
+	// Live values from the GEA barn on 2026-11-28: 291.67 L/h of ration,
+	// recipe shares from feedingRobot.robot.recipe.ingredients.
+	in := animalInputs{
+		DaysPerPeriod: 1,
+		Husbandries: []husbandry{{
+			UniqueID: "robot", AnimalType: "COW", NumAnimals: 20,
+			Rates: &husbandryRates{TimeAdjustment: 1, Food: f(291.66666666667), FeedingRobot: true},
+			RobotStock: []robotSpot{
+				{FillTypes: []string{"SILAGE"}, Level: 74101, Capacity: 115000},
+				{FillTypes: []string{"STRAW"}, Level: 46119, Capacity: 49000},
+				{FillTypes: []string{"DRYGRASS_WINDROW"}, Level: 29614, Capacity: 49000},
+				{FillTypes: []string{"MINERAL_FEED"}, Level: 6475, Capacity: 49000},
+				{FillTypes: []string{"UNUSED"}, Level: 10, Capacity: 100},
+			},
+			RobotRecipe: []recipeIngredient{
+				{FillTypes: []string{"DRYGRASS_WINDROW"}, Ratio: 0.39007092198582},
+				{FillTypes: []string{"SILAGE"}, Ratio: 0.39007092198582},
+				{FillTypes: []string{"STRAW"}, Ratio: 0.17730496453901},
+				{FillTypes: []string{"MINERAL_FEED"}, Ratio: 0.042553191489362},
+			},
+		}},
+	}
+	h := findHusbandry(t, buildAnimalReport(in), "robot")
+	daily := 291.66666666667 * 24
+	want := []float64{74101 / (daily * 0.39007092198582), 46119 / (daily * 0.17730496453901), 29614 / (daily * 0.39007092198582), 6475 / (daily * 0.042553191489362)}
+	for i, w := range want {
+		if h.RobotStock[i].Days == nil {
+			t.Fatalf("%v days missing", h.RobotStock[i].FillTypes)
+		}
+		near(t, h.RobotStock[i].FillTypes[0]+" days", *h.RobotStock[i].Days, w, 1e-9)
+	}
+	if h.RobotStock[4].Days != nil {
+		t.Errorf("a spot outside the recipe got days %v", *h.RobotStock[4].Days)
+	}
+	// Hay runs out first (about 10.8 days) and limits the barn.
+	if h.FoodDays == nil || h.LimitingGroup != "DRYGRASS_WINDROW" {
+		t.Fatalf("foodDays %v limiting %q, want hay", h.FoodDays, h.LimitingGroup)
+	}
+	near(t, "barn food days", *h.FoodDays, want[2], 1e-9)
+	if h.Sources["food"] != "nominal" {
+		t.Errorf("food source = %q, want nominal", h.Sources["food"])
+	}
+}
