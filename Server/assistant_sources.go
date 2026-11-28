@@ -13,6 +13,7 @@ func init() {
 		"contracts":    "/api/contracts",
 		"pfFields":     "/api/pf/fields",
 		"playerFields": "/api/fields/player",
+		"myFields":     "/api/fields/mine",
 		"strategy":     "/api/strategy",
 	} {
 		assistantEndpoints[name] = path

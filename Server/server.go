@@ -1706,6 +1706,7 @@ func main() {
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, pfs))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
 	mux.HandleFunc("/api/fields/player", handlePlayerFields(pfs))
+	mux.HandleFunc("/api/fields/mine", handleOwnFields(dataDir, pfs))
 	mux.HandleFunc("/api/strategy", handleStrategy(pfs))
 	mux.HandleFunc("/api/crops/colors", handleCropColors(func() string { return pfs.gameDir }, pfs.mapMod))
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
