@@ -1,7 +1,10 @@
 # Contracts fixtures
 
-- `missions.xml`: the real savegame file of savegame2 (Alps map), 2026-11-28. Field contracts carry `reward="0"` there, because the game computes their reward live.
-- `missions.json`: the format the mod will export, built from `missions.xml`. Real: mission types, fields, end dates, and the rewards of the 3 forestry and rock contracts. Synthetic until the mod exports missions: field rewards (an assumed rate per hectare × the farmland area × 1.2 for easy; only the plough rate of 2,800 €/ha is the game default, `PlowMission.lua:92`), `areaHa` (the farmland area, not the field area), `workAreaTypes`, `leaseVehicles` and `leaseCost`.
-- `vehicleMeta.json`: the real export of the farm's 28 machines. `workSpeed` and `workAreaTypes` are synthetic on 8 tools until the mod exports them.
+All from savegame2 (Alps map), 2026-11-28.
 
-Every synthetic part is also named in the file's `_synthetic` key, which the server ignores.
+- `missions.xml`: the real savegame file. Field contracts carry `reward="0"` there, because the game computes their reward live.
+- `contractDebug.json`: the in-game diagnostic dump (`exportContractDebug`), taken at 20:24 with the game running.
+- `missions.json`: the export format, built from `contractDebug.json` (types, the game's rewards and lease costs, field areas, work area type names, leased machine files) and from `missions.xml` (end dates). Nothing in it is synthetic. Leased machines have a name only: the dump gave no store specs, so their working width and speed are unknown.
+- `vehicleMeta.json`: the real export of the farm's 28 machines, with `workSpeed` (the tool's `speedLimit`) and `workAreaTypes` taken from `contractDebug.json` for the 14 tools that have working areas.
+
+Every file's `_synthetic` key says what, if anything, is not real.

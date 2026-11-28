@@ -57,15 +57,16 @@ func TestContractsOnTheFixtures(t *testing.T) {
 	if c := by[8]; c.Machine == nil || c.Machine.Source != "own" || c.Machine.Name != "Finer 6 SL" || c.Net != c.Reward {
 		t.Errorf("field 8 cultivate = %+v", c)
 	}
-	// Fertilise on field 3: of the two fitting tools, the faster one per
-	// hectare (R732i 24 m × 25 km/h beats K105 30 m × 18 km/h).
-	if c := by[3]; c.Machine == nil || c.Machine.Name != "R732i PowrSpray" {
+	// Fertilise on field 3: of the three fitting tools (work area type
+	// SPRAYER), the fastest per hour: K105 30 m × 18 km/h = 540 beats the
+	// R732i 24 m × 12 km/h = 288 and the slurry tank 15 m × 16 km/h = 240.
+	if c := by[3]; c.Machine == nil || c.Machine.Name != "K105" {
 		t.Errorf("field 3 fertilise machine = %+v", c.Machine)
 	}
-	// Plough on field 58: the farm owns no plough, so the leased one is used
-	// and its cost is subtracted.
-	if c := by[58]; c.Machine == nil || c.Machine.Source != "lease" || c.Net != c.Reward-c.LeaseCost || c.LeaseCost == 0 {
-		t.Errorf("field 58 plough = %+v", c)
+	// Plough on field 58: the farm owns no plough, and the leased machines
+	// come without width or speed, so the contract is not timed.
+	if c := by[58]; c.Timed || c.Reason == "" || c.Machine != nil {
+		t.Errorf("field 58 plough = %+v, want untimed with a reason", c)
 	}
 	// Harvest is not timed in this version.
 	if c := by[10]; c.Timed || c.Reason == "" {
@@ -158,36 +159,37 @@ func TestContractsEndpointAndFlagGiveTheSameJSON(t *testing.T) {
 	}
 }
 
-// Hand-computed oracle on the plough contract of field 58 (savegame2):
+// Hand-computed oracle on the cultivate contract of field 8, with the real
+// values of the in-game dump (contractDebug.json, savegame2):
 //
-//	area        2.17 ha (farmland area, synthetic until the export gives the field area)
-//	reward      2800 €/ha × 2.17 ha × 1.2 (easy) = 7291.2, rounded to 7291 €
-//	lease cost  1500 € (synthetic), so net = 7291 − 1500 = 5791 €
-//	machine     the leased plough, 2.5 m × 12 km/h / 10 = 3.0 ha/h
-//	efficiency  3.0 × 0.75 = 2.25 ha/h
-//	time        2.17 / 2.25 = 0.964444… h (57 min 52 s)
-//	€/h         5791 / 0.964444… = 5791 × 2.25 / 2.17 = 6004.49 €/h
-func TestContractPloughField58HandOracle(t *testing.T) {
+//	area        1.9588989437971 ha (the field, from field:getAreaHa())
+//	reward      5406.5610848801 € (the game's getReward(): 2300 €/ha × area × 1.2 on easy)
+//	machine     the farm's Finer 6 SL, 6 m × 15 km/h (speedLimit) / 10 = 9 ha/h
+//	efficiency  9 × 0.75 = 6.75 ha/h
+//	time        1.9588989437971 / 6.75 = 0.290207 h (17 min 25 s)
+//	€/h         5406.5610848801 / 0.290207 = 18630.00 €/h, which is also
+//	            2300 × 1.2 × 6.75: the field size cancels out with an own machine.
+func TestContractCultivateField8HandOracle(t *testing.T) {
 	in, err := loadContractInputs(filepath.Join("testdata", "contracts"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var c contractRow
 	for _, r := range buildContractReport(in).Contracts {
-		if r.FarmlandID == 58 {
+		if r.FarmlandID == 8 {
 			c = r
 		}
 	}
-	if c.AreaHa != 2.17 || c.Reward != 7291 || c.LeaseCost != 1500 || c.Net != 5791 {
-		t.Errorf("area %v, reward %v, lease %v, net %v; want 2.17, 7291, 1500, 5791", c.AreaHa, c.Reward, c.LeaseCost, c.Net)
+	if c.AreaHa != 1.9588989437971 || c.Reward != 5406.5610848801 || c.Net != c.Reward {
+		t.Errorf("area %v, reward %v, net %v", c.AreaHa, c.Reward, c.Net)
 	}
-	if c.Machine == nil || c.Machine.WorkWidth != 2.5 || c.Machine.WorkSpeed != 12 {
-		t.Errorf("machine = %+v, want the leased 2.5 m plough at 12 km/h", c.Machine)
+	if c.Machine == nil || c.Machine.Source != "own" || c.Machine.WorkWidth != 6 || c.Machine.WorkSpeed != 15 {
+		t.Errorf("machine = %+v, want the own Finer 6 SL, 6 m at 15 km/h", c.Machine)
 	}
-	if c.WorkHours == nil || math.Abs(*c.WorkHours-0.964444) > 1e-5 {
-		t.Errorf("work hours = %v, want 0.964444", c.WorkHours)
+	if c.WorkHours == nil || math.Abs(*c.WorkHours-0.290207) > 1e-6 {
+		t.Errorf("work hours = %v, want 0.290207", c.WorkHours)
 	}
-	if c.EurPerHour == nil || math.Abs(*c.EurPerHour-6004.49) > 0.01 {
-		t.Errorf("€/h = %v, want 6004.49", c.EurPerHour)
+	if c.EurPerHour == nil || math.Abs(*c.EurPerHour-18630) > 0.01 {
+		t.Errorf("€/h = %v, want 18630", c.EurPerHour)
 	}
 }

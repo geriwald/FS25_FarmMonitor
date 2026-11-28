@@ -1,253 +1,390 @@
 {
- "_synthetic": "Built from the real missions.xml of savegame2 (types, fields, end dates, non-field rewards). Synthetic until the game export exists: field rewards (rate x farmland area x 1.2), areaHa (farmland area, not field area), workAreaTypes, leaseVehicles and leaseCost. See SOURCES.md.",
- "timestamp": "2026-11-28T19:58:00",
+ "_synthetic": "None of the values is synthetic: built from contractDebug.json, the in-game dump of savegame2 on 2026-11-28 (rewards, lease costs, field areas, work area types, leased machine files), and from missions.xml for end dates. Leased machines carry no width or speed, because the game dump gave no store specs.",
+ "timestamp": "2026-11-28T20:24:00",
  "savegameId": "FS25_Alpine.LS25_Alpine_2026-11-26",
  "gameDay": 7,
  "dayTime": 45000000,
  "missions": [
   {
-   "uniqueId": "missionb2c746d97733264a2d83c71a17484836",
+   "uniqueId": "m1",
    "type": "treeTransportMission",
-   "reward": 2295.0,
-   "leaseCost": 0,
+   "reward": 2295,
+   "leaseCost": 400,
    "endDay": 8,
    "endDayTime": 64800000,
    "workAreaTypes": {},
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "pmTraclll"
+    },
+    {
+     "name": "nd144"
+    }
+   ]
   },
   {
-   "uniqueId": "mission7d70f11d680727cba979b2790e4e2b8c",
+   "uniqueId": "m2",
    "type": "deadwoodMission",
-   "reward": 900.0,
-   "leaseCost": 0,
+   "reward": 900,
+   "leaseCost": 200,
    "endDay": 8,
    "endDayTime": 39600000,
    "workAreaTypes": {},
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "fellerBuncher843L"
+    }
+   ]
   },
   {
-   "uniqueId": "mission483688f5e0b5109759634fd2a5655bbd",
+   "uniqueId": "m3",
    "type": "destructibleRockMission",
-   "reward": 2200.0,
-   "leaseCost": 0,
+   "reward": 2200,
+   "leaseCost": 400,
    "endDay": 8,
    "endDayTime": 43200000,
    "workAreaTypes": {},
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "svl972"
+    },
+    {
+     "name": "sfb750"
+    }
+   ]
   },
   {
-   "uniqueId": "mission321bc85d479a4b314f1eecc4b51def96",
+   "uniqueId": "m4",
    "type": "cultivateMission",
-   "reward": 9991,
-   "leaseCost": 0,
+   "reward": 5406.5610848801,
+   "leaseCost": 400,
+   "farmlandId": 8,
+   "areaHa": 1.9588989437971,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 8,
-   "areaHa": 3.62,
    "workAreaTypes": [
     "CULTIVATOR"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "series8000"
+    },
+    {
+     "name": "tga560"
+    }
+   ]
   },
   {
-   "uniqueId": "mission97abf4858f84d0954e360612c8d2fd35",
+   "uniqueId": "m5",
    "type": "plowMission",
-   "reward": 7291,
-   "leaseCost": 1500.0,
+   "reward": 3468.506355631,
+   "leaseCost": 600,
+   "farmlandId": 58,
+   "areaHa": 1.0322935582235,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 58,
-   "areaHa": 2.17,
    "workAreaTypes": [
     "PLOW"
    ],
    "leaseVehicles": [
     {
-     "name": "Juwel 8",
-     "workWidth": 2.5,
-     "workSpeed": 12,
-     "workAreaTypes": [
-      "PLOW"
-     ]
+     "name": "seriesM8"
+    },
+    {
+     "name": "pov5xl"
+    },
+    {
+     "name": "weight1000"
     }
    ]
   },
   {
-   "uniqueId": "mission557dadfd4843e4a187cc60e2a506d9bc",
+   "uniqueId": "m6",
    "type": "cultivateMission",
-   "reward": 7838,
-   "leaseCost": 0,
+   "reward": 5308.9896414365,
+   "leaseCost": 400,
+   "farmlandId": 16,
+   "areaHa": 1.923546971535,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 16,
-   "areaHa": 2.84,
    "workAreaTypes": [
     "CULTIVATOR"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "series8RT"
+    },
+    {
+     "name": "tiger8MT"
+    }
+   ]
   },
   {
-   "uniqueId": "missionf4b384e68a8010b6b206b169411c791e",
+   "uniqueId": "m7",
    "type": "stonePickMission",
-   "reward": 4831,
-   "leaseCost": 1500.0,
+   "reward": 3671.5013146111,
+   "leaseCost": 600,
+   "farmlandId": 17,
+   "areaHa": 1.3907201949284,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 17,
-   "areaHa": 1.83,
    "workAreaTypes": [
     "STONEPICKER"
    ],
    "leaseVehicles": [
     {
-     "name": "Stone picker",
-     "workWidth": 3,
-     "workSpeed": 10,
-     "workAreaTypes": [
-      "STONEPICKER"
-     ]
+     "name": "puma"
+    },
+    {
+     "name": "scorpio550"
+    },
+    {
+     "name": "hp20"
     }
    ]
   },
   {
-   "uniqueId": "missione88148f71f5ae3cf4a91e55ca361c4ca",
+   "uniqueId": "m8",
    "type": "fertilizeMission",
-   "reward": 4644,
-   "leaseCost": 0,
-   "endDay": 8,
-   "endDayTime": 86399999,
+   "reward": 2511.4746793666,
+   "leaseCost": 400,
    "farmlandId": 3,
-   "areaHa": 2.58,
+   "areaHa": 1.3952637107592,
+   "endDay": 8,
+   "endDayTime": 86399999,
    "workAreaTypes": [
     "SPRAYER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "vario200"
+    },
+    {
+     "name": "rzk300H"
+    }
+   ]
   },
   {
-   "uniqueId": "mission18fa3c40e029e4cdc7d357f1a7e20fd7",
+   "uniqueId": "m9",
    "type": "fertilizeMission",
-   "reward": 3150,
-   "leaseCost": 0,
-   "endDay": 8,
-   "endDayTime": 86399999,
+   "reward": 1559.9082622282,
+   "leaseCost": 400,
    "farmlandId": 59,
-   "areaHa": 1.75,
+   "areaHa": 0.86661570123788,
+   "endDay": 8,
+   "endDayTime": 86399999,
    "workAreaTypes": [
     "SPRAYER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "vario200"
+    },
+    {
+     "name": "rzk300H"
+    }
+   ]
   },
   {
-   "uniqueId": "missionce40d74d15270053de6481c755199b6c",
+   "uniqueId": "m10",
    "type": "fertilizeMission",
-   "reward": 4536,
-   "leaseCost": 0,
+   "reward": 2631.0380190215,
+   "leaseCost": 400,
+   "farmlandId": 1,
+   "areaHa": 1.4616877883453,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 1,
-   "areaHa": 2.52,
    "workAreaTypes": [
     "SPRAYER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "vario200"
+    },
+    {
+     "name": "rzk300H"
+    }
+   ]
   },
   {
-   "uniqueId": "missionb02eec4512a2c18851af4090065e158e",
+   "uniqueId": "m11",
    "type": "harvestMission",
-   "reward": 11484,
-   "leaseCost": 0,
-   "endDay": 8,
-   "endDayTime": 86399999,
+   "reward": 6978.0769738832,
+   "leaseCost": 600,
    "farmlandId": 10,
-   "areaHa": 3.19,
+   "areaHa": 2.3260256579611,
+   "endDay": 8,
+   "endDayTime": 86399999,
    "workAreaTypes": [
-    "CUTTER"
+    "COMBINECHOPPER",
+    "COMBINESWATH",
+    "CUTTER",
+    "FRUITPREPARER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "mkb4TR"
+    },
+    {
+     "name": "x8VTDrive"
+    },
+    {
+     "name": "ramBodyAS750"
+    }
+   ]
   },
   {
-   "uniqueId": "mission5376731ffa70f367c68906551892ae88",
+   "uniqueId": "m12",
    "type": "harvestMission",
-   "reward": 16056,
-   "leaseCost": 0,
+   "reward": 9241.6757027586,
+   "leaseCost": 600,
+   "farmlandId": 21,
+   "areaHa": 3.0805585675862,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 21,
-   "areaHa": 4.46,
    "workAreaTypes": [
-    "CUTTER"
+    "COMBINECHOPPER",
+    "COMBINESWATH",
+    "CUTTER",
+    "FRUITPREPARER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "zkivSe"
+    },
+    {
+     "name": "sSeries"
+    },
+    {
+     "name": "bigBodyS750"
+    }
+   ]
   },
   {
-   "uniqueId": "mission1b2ee0d29bb5b3c6ce0b152018ba4764",
+   "uniqueId": "m13",
    "type": "cultivateMission",
-   "reward": 14959,
-   "leaseCost": 0,
+   "reward": 7420.6490034447,
+   "leaseCost": 600,
+   "farmlandId": 28,
+   "areaHa": 2.6886409432771,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 28,
-   "areaHa": 5.42,
    "workAreaTypes": [
     "CULTIVATOR"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "x8VTDrive"
+    },
+    {
+     "name": "terria6040"
+    },
+    {
+     "name": "weight600"
+    }
+   ]
   },
   {
-   "uniqueId": "mission683b691c70a13b94622ce4048e644a79",
+   "uniqueId": "m14",
    "type": "mowMission",
-   "reward": 15012,
-   "leaseCost": 0,
+   "reward": 7737.5869401737,
+   "leaseCost": 600,
+   "farmlandId": 25,
+   "areaHa": 2.5791956467246,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 25,
-   "areaHa": 6.95,
    "workAreaTypes": [
     "MOWER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "vario700"
+    },
+    {
+     "name": "gmd3123F"
+    },
+    {
+     "name": "gmd8730"
+    }
+   ]
   },
   {
-   "uniqueId": "mission1332f0a68f1becaabd88de9c1a28cfea",
+   "uniqueId": "m15",
    "type": "harvestMission",
-   "reward": 16236,
-   "leaseCost": 0,
-   "endDay": 8,
-   "endDayTime": 86399999,
+   "reward": 9091.8562388629,
+   "leaseCost": 600,
    "farmlandId": 20,
-   "areaHa": 4.51,
+   "areaHa": 3.0306187462876,
+   "endDay": 8,
+   "endDayTime": 86399999,
    "workAreaTypes": [
-    "CUTTER"
+    "COMBINECHOPPER",
+    "COMBINESWATH",
+    "CUTTER",
+    "FRUITPREPARER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "moduleExpress635"
+    },
+    {
+     "name": "anthem"
+    },
+    {
+     "name": "moduleX"
+    }
+   ]
   },
   {
-   "uniqueId": "missionf6de32e57a3c0f08ef6c64e7a2d9d59d",
+   "uniqueId": "m16",
    "type": "harvestMission",
-   "reward": 15948,
-   "leaseCost": 0,
+   "reward": 11095.707030762,
+   "leaseCost": 600,
+   "farmlandId": 5,
+   "areaHa": 3.6985690102539,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 5,
-   "areaHa": 4.43,
    "workAreaTypes": [
-    "CUTTER"
+    "COMBINECHOPPER",
+    "COMBINESWATH",
+    "CUTTER",
+    "FRUITPREPARER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "zkivSe"
+    },
+    {
+     "name": "vario900"
+    },
+    {
+     "name": "tr34090"
+    }
+   ]
   },
   {
-   "uniqueId": "missionb178ff43353f43166f88567d4e9c1a70",
+   "uniqueId": "m17",
    "type": "herbicideMission",
-   "reward": 3942,
-   "leaseCost": 0,
+   "reward": 2681.7174903574,
+   "leaseCost": 600,
+   "farmlandId": 18,
+   "areaHa": 1.4898430501986,
    "endDay": 8,
    "endDayTime": 86399999,
-   "farmlandId": 18,
-   "areaHa": 2.19,
    "workAreaTypes": [
     "SPRAYER"
    ],
-   "leaseVehicles": {}
+   "leaseVehicles": [
+    {
+     "name": "arion400"
+    },
+    {
+     "name": "mega1200L"
+    },
+    {
+     "name": "mega1200LTank"
+    }
+   ]
   }
  ]
 }

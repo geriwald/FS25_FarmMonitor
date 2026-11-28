@@ -65,7 +65,11 @@
    "motorKw": null,
    "workWidth": 5,
    "color1": null,
-   "color2": null
+   "color2": null,
+   "workSpeed": 15,
+   "workAreaTypes": [
+    "CUTTER"
+   ]
   },
   {
    "id": "247887",
@@ -130,8 +134,9 @@
    "workWidth": 3.9,
    "color1": null,
    "color2": null,
-   "workSpeed": 15,
+   "workSpeed": 22,
    "workAreaTypes": [
+    "AUXILIARY",
     "MOWER"
    ]
   },
@@ -150,7 +155,7 @@
    "workWidth": 24,
    "color1": null,
    "color2": null,
-   "workSpeed": 25,
+   "workSpeed": 12,
    "workAreaTypes": [
     "SPRAYER"
    ]
@@ -169,7 +174,12 @@
    "motorKw": 320,
    "workWidth": 6,
    "color1": null,
-   "color2": null
+   "color2": null,
+   "workSpeed": 5,
+   "workAreaTypes": [
+    "COMBINECHOPPER",
+    "COMBINESWATH"
+   ]
   },
   {
    "id": "256352",
@@ -221,7 +231,11 @@
    "motorKw": null,
    "workWidth": 2.8,
    "color1": null,
-   "color2": null
+   "color2": null,
+   "workSpeed": 17,
+   "workAreaTypes": [
+    "BALER"
+   ]
   },
   {
    "id": "258595",
@@ -317,7 +331,12 @@
    "motorKw": null,
    "workWidth": 3.9,
    "color1": null,
-   "color2": null
+   "color2": null,
+   "workSpeed": 15,
+   "workAreaTypes": [
+    "AUXILIARY",
+    "WINDROWER"
+   ]
   },
   {
    "id": "265735",
@@ -334,8 +353,9 @@
    "workWidth": 3.6,
    "color1": null,
    "color2": null,
-   "workSpeed": 15,
+   "workSpeed": 22,
    "workAreaTypes": [
+    "AUXILIARY",
     "MOWER"
    ]
   },
@@ -353,7 +373,11 @@
    "motorKw": null,
    "workWidth": 3.1,
    "color1": "#d60901",
-   "color2": null
+   "color2": null,
+   "workSpeed": 15,
+   "workAreaTypes": [
+    "CUTTER"
+   ]
   },
   {
    "id": "266561",
@@ -372,6 +396,7 @@
    "color2": null,
    "workSpeed": 12,
    "workAreaTypes": [
+    "RIDGEMARKER",
     "SOWINGMACHINE"
    ]
   },
@@ -405,7 +430,11 @@
    "motorKw": null,
    "workWidth": 15,
    "color1": "#a5a5a5",
-   "color2": null
+   "color2": null,
+   "workSpeed": 16,
+   "workAreaTypes": [
+    "SPRAYER"
+   ]
   },
   {
    "id": "268791",
@@ -478,11 +507,11 @@
    "workWidth": 12.2,
    "color1": null,
    "color2": null,
-   "workSpeed": 15,
+   "workSpeed": 12,
    "workAreaTypes": [
     "ROLLER"
    ]
   }
  ],
- "_synthetic": "Real vehicleMeta.json of savegame2. workSpeed and workAreaTypes are synthetic until the mod exports them."
+ "_synthetic": "None: the real vehicleMeta.json of savegame2, with workSpeed (speedLimit) and workAreaTypes from contractDebug.json for the 14 tools that have working areas."
 }

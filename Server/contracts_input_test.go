@@ -41,11 +41,17 @@ func TestContractInputsFromFixtures(t *testing.T) {
 	if plow.FarmlandID != 58 || plow.EndDay != 8 || len(plow.WorkAreaTypes) != 1 || plow.WorkAreaTypes[0] != "PLOW" {
 		t.Errorf("plough mission = %+v", plow)
 	}
-	if len(plow.LeaseVehicles) != 1 || plow.LeaseVehicles[0].WorkWidth == nil || *plow.LeaseVehicles[0].WorkWidth != 2.5 {
+	// From the in-game dump: a tractor, a plough and a weight, given by file
+	// name only, without working width or speed.
+	if len(plow.LeaseVehicles) != 3 || plow.LeaseVehicles[1].Name != "pov5xl" || plow.LeaseVehicles[1].WorkWidth != nil {
 		t.Errorf("plough lease vehicles = %+v", plow.LeaseVehicles)
 	}
-	// Real reward from missions.xml; Lua's {} for empty lists parses as empty.
-	if tree.Reward != 2295 || tree.FarmlandID != 0 || len(tree.WorkAreaTypes) != 0 || len(tree.LeaseVehicles) != 0 {
+	if plow.AreaHa < 1.03 || plow.AreaHa > 1.04 || plow.LeaseCost != 600 {
+		t.Errorf("plough area %v ha, lease %v; want the field's 1.03 ha and 3 × 200 €", plow.AreaHa, plow.LeaseCost)
+	}
+	// Real reward; no field and no work area type ({} in Lua), but two
+	// leased machines.
+	if tree.Reward != 2295 || tree.FarmlandID != 0 || len(tree.WorkAreaTypes) != 0 || len(tree.LeaseVehicles) != 2 {
 		t.Errorf("tree transport mission = %+v", tree)
 	}
 
