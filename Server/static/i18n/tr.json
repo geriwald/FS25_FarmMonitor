@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Simge boyutu",
+    "iconSize": "Boyut",
     "pfSection": "Precision Farming",
     "pfAsOf": "son kayda göre, {{time}}",
     "pfAsOfLive": "canlı, {{time}}",

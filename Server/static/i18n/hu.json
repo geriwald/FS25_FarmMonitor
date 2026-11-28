@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Ikonméret",
+    "iconSize": "Méret",
     "pfSection": "Precision Farming",
     "pfAsOf": "az utolsó mentés szerint, {{time}}",
     "pfAsOfLive": "élő, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Földterületek",
       "pens": "Karámok",
       "fences": "Kerítések",
-      "vehiclesFootprint": "Járműkörvonal",
+      "vehiclesFootprint": "Járműkörvonalak",
       "yards": "Területek",
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",

@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Velikost ikon",
+    "iconSize": "Velikost",
     "pfSection": "Precision Farming",
     "pfAsOf": "stav k poslednímu uložení, {{time}}",
     "pfAsOfLive": "živě, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Pozemky",
       "pens": "Výběhy",
       "fences": "Ploty",
-      "vehiclesFootprint": "Obrys vozidla",
+      "vehiclesFootprint": "Obrysy vozidel",
       "yards": "Plochy",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",

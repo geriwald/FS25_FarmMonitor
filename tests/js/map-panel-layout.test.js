@@ -38,18 +38,31 @@ test('Land comes first, with the background, farmlands, fields and original boun
   assert.deepEqual(groups[0][1], ['background', 'farmlands', 'fields', 'field-polygons']);
 });
 
-test('Icons holds the icon size, crops, vehicles with their options, and points of interest', () => {
-  assert.deepEqual(panel()[1][1], ['crops', 'vehicles', 'player-labels', 'vehicles-footprint', 'vehicles-icons', 'hotspots']);
+test('Icons, flat and in this order: size, crops, vehicles, vehicle outlines, places, player names', () => {
+  assert.deepEqual(panel()[1][1], ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels']);
   assert.match(fn('buildMapLayersPanel'), /icons: _iconSizeHtml/);
   assert.match(fn('_iconSizeHtml'), /setMapIconLevel/);
+  for (const id of ['vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels', 'crops'])
+    assert.equal(field(id, 'parent'), undefined, `${id} has no parent box`);
+  assert.doesNotMatch(html, /mapLayers\.register\(\{\s*id: 'vehicles',/, 'no parent Vehicles box');
+  assert.doesNotMatch(html, /data-layer-of="vehicles"/);
+  const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8'));
+  assert.deepEqual([fr.map.iconSize, fr.map.layer.crops, fr.fleet.legendSection, fr.map.layer.vehiclesFootprint, fr.map.layer.hotspots, fr.map.layer.playerLabels],
+    ['Taille', 'Cultures', 'Véhicules', 'Profil des véhicules', 'Points d’intérêt', 'Nom des joueurs']);
+  assert.match(reg('vehicles-icons'), /labelKey: 'fleet\.legendSection'/);
 });
 
+test('Vehicles and outlines show alone or together; with both off no vehicle is drawn', () => {
+  const f = fn('refreshVehicleMarkers');
+  assert.match(f, /const anyOn = mapLayerVisible\('vehicles-icons'\) \|\| mapLayerVisible\('vehicles-footprint'\);/);
+  assert.match(f, /document\.getElementById\('layer-vehicle-badges'\)\.style\.display = anyOn \? '' : 'none';/);
+});
 test('Crop state comes first in the soil group', () => {
   assert.deepEqual(panel()[2][1], ['crop-state', 'soil-weed']);
 });
 
 test('the original boundaries and the vehicle options sit at the level of their parent', () => {
-  for (const id of ['field-polygons', 'player-labels', 'vehicles-footprint', 'vehicles-icons']) assert.equal(field(id, 'flat'), 'true', id);
+  assert.equal(field('field-polygons', 'flat'), 'true');
   assert.match(fn('_mapLayerRowHtml'), /l\.parent && !l\.flat \? ' sub' : ''/);
 });
 

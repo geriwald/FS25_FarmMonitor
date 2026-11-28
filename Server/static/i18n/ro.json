@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Mărimea pictogramelor",
+    "iconSize": "Mărime",
     "pfSection": "Precision Farming",
     "pfAsOf": "conform ultimei salvări, {{time}}",
     "pfAsOfLive": "în direct, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Parcele",
       "pens": "Țarcuri",
       "fences": "Garduri",
-      "vehiclesFootprint": "Conturul vehiculului",
+      "vehiclesFootprint": "Contururile vehiculelor",
       "yards": "Zone",
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",

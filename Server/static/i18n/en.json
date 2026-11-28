@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Icon size",
+    "iconSize": "Size",
     "pfSection": "Precision Farming",
     "pfAsOf": "as of last save, {{time}}",
     "pfAsOfLive": "live, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Farmlands",
       "pens": "Pens",
       "fences": "Fences",
-      "vehiclesFootprint": "Vehicle outline",
+      "vehiclesFootprint": "Vehicle outlines",
       "yards": "Yards",
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",

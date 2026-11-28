@@ -3255,8 +3255,8 @@
             <!-- Swap bodies / containers ride on top of their carrier; their pins
                  live in this layer so they draw above the trucks without per-frame
                  re-ordering (which would break the movement transition). -->
-            <g id="layer-vehicles-top" data-order="70.5" data-layer-of="vehicles"></g>
-            <g id="layer-vehicle-badges" data-order="70.7" data-layer-of="vehicles"></g>
+            <g id="layer-vehicles-top" data-order="70.5"></g>
+            <g id="layer-vehicle-badges" data-order="70.7"></g>
           </svg>
         </div>
       </div>
@@ -7764,6 +7764,9 @@ function vehicleBadgesAlways() {
 
 // Badge or footprint for every pin, from which footprints are currently shown.
 function refreshVehicleMarkers() {
+  // Vehicles (badges) and Vehicle outlines show alone or together; both off, no vehicle is drawn.
+  const anyOn = mapLayerVisible('vehicles-icons') || mapLayerVisible('vehicles-footprint');
+  document.getElementById('layer-vehicle-badges').style.display = anyOn ? '' : 'none';
   const pins = [...document.querySelectorAll('.vehicle-badge')].map(bg => {
     const id = bg.parentNode.id.slice(3);
     const fp = document.getElementById('vm-' + id)?.querySelector('.vehicle-footprint');
@@ -10375,26 +10378,22 @@ mapLayers.register({
 // Yards: the clear and level areas around a building that has indoor areas
 // (material stores, levelled ground); off by default.
 mapLayers.register({
-  id: 'vehicles', group: 'icons', order: 70, defaultOn: true, labelKey: 'fleet.legendSection',
-  // Shape = family, colour = work domain (lib/vehicleicons.js).
-  legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
-    .map(([f, label]) => [VehicleIcons.legendShape(f), label]),
-});
-mapLayers.register({
-  id: 'player-labels', group: 'icons', order: 71, defaultOn: false, labelKey: 'map.layer.playerLabels', parent: 'vehicles', flat: true,
+  id: 'player-labels', group: 'icons', order: 71, panelOrder: 76, defaultOn: false, labelKey: 'map.layer.playerLabels',
   apply: vis => document.querySelectorAll('.player-label-g').forEach(el => { el.style.display = vis ? '' : 'none'; }),
 });
 mapLayers.register({
-  id: 'vehicles-footprint', group: 'icons', order: 72, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint', parent: 'vehicles', flat: true,
+  id: 'vehicles-footprint', group: 'icons', order: 72, panelOrder: 71, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint',
   apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
   legend: () => [['<svg width="22" height="12" viewBox="0 0 22 12">'
     + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
     + '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/></svg>', _layerName('vehicles-footprint')]],
 });
 mapLayers.register({
-  id: 'vehicles-icons', group: 'icons', order: 73, defaultOn: true, labelKey: 'map.layer.vehiclesIcons', parent: 'vehicles', flat: true,
+  id: 'vehicles-icons', group: 'icons', order: 73, panelOrder: 70, defaultOn: true, labelKey: 'fleet.legendSection',
   // Badges stay the fallback when this is off (see badgesAlways): refresh, never hide the layer.
   apply: () => refreshVehicleMarkers(),
+  legend: () => [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
+    .map(([f, label]) => [VehicleIcons.legendShape(f), label]),
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
 // One marker per field with a crop: the game's map colour of the crop, the

@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Symbolgröße",
+    "iconSize": "Größe",
     "pfSection": "Precision Farming",
     "pfAsOf": "Stand letzte Speicherung, {{time}}",
     "pfAsOfLive": "live, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Grundstücke",
       "pens": "Gehege",
       "fences": "Zäune",
-      "vehiclesFootprint": "Fahrzeugumriss",
+      "vehiclesFootprint": "Fahrzeugumrisse",
       "yards": "Flächen",
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",

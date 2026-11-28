@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Pictogramgrootte",
+    "iconSize": "Grootte",
     "pfSection": "Precision Farming",
     "pfAsOf": "per laatste opslag, {{time}}",
     "pfAsOfLive": "live, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Percelen",
       "pens": "Verblijven",
       "fences": "Hekken",
-      "vehiclesFootprint": "Voertuigomtrek",
+      "vehiclesFootprint": "Voertuigomtrekken",
       "yards": "Terreinen",
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",

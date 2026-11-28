@@ -112,10 +112,10 @@ test('Buildings: one line, a building inside its dashed fence, named Buildings',
 });
 
 test('Icons: the vehicle families, one line per layer, no domain, hitch or player line', () => {
-  const v = reg('vehicles');
+  const v = reg('vehicles-icons');
   for (const f of ['auto', 'trailer', 'tool']) assert.match(v, new RegExp(`'${f}'`));
   assert.doesNotMatch(v, /badgeMarkup|DOMAIN|legendPlayer/);
-  for (const id of ['vehicles-icons', 'player-labels']) assert.doesNotMatch(reg(id), /legend:/, id);
+  assert.doesNotMatch(reg('player-labels'), /legend:/);
 });
 
 test('Soil and PF: one line per layer, its gradient or swatches and its name once', () => {

@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Tamanho dos ícones",
+    "iconSize": "Tamanho",
     "pfSection": "Precision Farming",
     "pfAsOf": "segundo a última gravação, {{time}}",
     "pfAsOfLive": "em direto, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Parcelas",
       "pens": "Cercados",
       "fences": "Vedações",
-      "vehiclesFootprint": "Contorno do veículo",
+      "vehiclesFootprint": "Contornos dos veículos",
       "yards": "Áreas",
       "vehiclesIcons": "Ícones",
       "aiRoads": "Caminhos dos ajudantes IA",

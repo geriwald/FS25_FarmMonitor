@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Taille des icônes",
+    "iconSize": "Taille",
     "pfSection": "Precision Farming",
     "pfAsOf": "à la dernière sauvegarde, {{time}}",
     "pfAsOfLive": "en direct, {{time}}",
@@ -420,11 +420,11 @@
     "layer": {
       "background": "Fond de carte",
       "hotspots": "Points d’intérêt",
-      "playerLabels": "Noms des joueurs",
+      "playerLabels": "Nom des joueurs",
       "farmlands": "Parcelles",
       "pens": "Enclos",
       "fences": "Clôtures",
-      "vehiclesFootprint": "Profil du véhicule",
+      "vehiclesFootprint": "Profil des véhicules",
       "yards": "Aires",
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers",

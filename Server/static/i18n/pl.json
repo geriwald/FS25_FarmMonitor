@@ -371,7 +371,7 @@
     }
   },
   "map": {
-    "iconSize": "Rozmiar ikon",
+    "iconSize": "Rozmiar",
     "pfSection": "Precision Farming",
     "pfAsOf": "według ostatniego zapisu, {{time}}",
     "pfAsOfLive": "na żywo, {{time}}",
@@ -424,7 +424,7 @@
       "farmlands": "Działki",
       "pens": "Wybiegi",
       "fences": "Ogrodzenia",
-      "vehiclesFootprint": "Obrys pojazdu",
+      "vehiclesFootprint": "Obrysy pojazdów",
       "yards": "Place",
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
