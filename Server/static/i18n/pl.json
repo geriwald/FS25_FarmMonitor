@@ -251,7 +251,8 @@
     "needSoil": "Potrzeby gleby",
     "needLime": "Wapno",
     "needFert": "Nawóz",
-    "needHerb": "Herbicyd"
+    "needHerb": "Herbicyd",
+    "miniMapOpen": "Otwórz pole {{id}} na mapie"
   },
   "common": {
     "close": "Zamknij",

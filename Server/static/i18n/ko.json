@@ -251,7 +251,8 @@
     "needSoil": "토양 필요량",
     "needLime": "석회",
     "needFert": "비료",
-    "needHerb": "제초제"
+    "needHerb": "제초제",
+    "miniMapOpen": "지도에서 밭 {{id}} 열기"
   },
   "common": {
     "close": "닫기",

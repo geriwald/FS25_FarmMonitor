@@ -251,7 +251,8 @@
     "needSoil": "Soil needs",
     "needLime": "Lime",
     "needFert": "Fertilizer",
-    "needHerb": "Herbicide"
+    "needHerb": "Herbicide",
+    "miniMapOpen": "Open field {{id}} on the map"
   },
   "common": {
     "close": "Close",

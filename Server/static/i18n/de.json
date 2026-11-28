@@ -251,7 +251,8 @@
     "needSoil": "Bodenbedarf",
     "needLime": "Kalk",
     "needFert": "Dünger",
-    "needHerb": "Herbizid"
+    "needHerb": "Herbizid",
+    "miniMapOpen": "Feld {{id}} auf der Karte öffnen"
   },
   "common": {
     "close": "Schließen",

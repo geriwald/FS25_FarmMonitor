@@ -251,7 +251,8 @@
     "needSoil": "Toprak ihtiyaçları",
     "needLime": "Kireç",
     "needFert": "Gübre",
-    "needHerb": "Herbisit"
+    "needHerb": "Herbisit",
+    "miniMapOpen": "Tarla {{id}} haritada aç"
   },
   "common": {
     "close": "Kapat",

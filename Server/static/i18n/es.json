@@ -251,7 +251,8 @@
     "needSoil": "Necesidades del suelo",
     "needLime": "Cal",
     "needFert": "Fertilizante",
-    "needHerb": "Herbicida"
+    "needHerb": "Herbicida",
+    "miniMapOpen": "Abrir el campo {{id}} en el mapa"
   },
   "common": {
     "close": "Cerrar",

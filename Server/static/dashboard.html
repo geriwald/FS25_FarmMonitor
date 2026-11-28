@@ -1588,6 +1588,9 @@
     flex-direction: column;
     gap: 8px;
   }
+  .field-minimap { display: block; margin: 8px auto 4px; cursor: pointer; border-radius: 6px;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); }
+  .field-minimap:hover { border-color: rgba(134,239,172,.4); }
   .field-card-head {
     display: flex;
     justify-content: space-between;
@@ -3281,6 +3284,7 @@
 <script src="/lib/assistant.js"></script>
 <script src="/lib/historycharts.js"></script>
 <script src="/lib/vehicleicons.js"></script>
+<script src="/lib/fieldminimap.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -4626,6 +4630,53 @@ function _strategyBlockHtml(farmlandId) {
 }
 
 
+// Mini-map of a field card: the field's worked-ground outline, and its
+// farmland's outline (dashed) cropped to the field's frame. North up, one
+// scale for both, thin strokes in the Map view's colours.
+const FIELD_MINIMAP_PX = 140;
+
+function _fieldRings(f) {
+  const key = String(f.farmlandId);
+  const ground = pfState.fieldLayer?.outlines?.[key];
+  if (ground?.length) return ground;
+  if (f.polygon?.x?.length) return [f.polygon.x.flatMap((x, i) => [x, f.polygon.z[i]])];
+  return null;
+}
+
+function _fieldMiniMapHtml(f) {
+  const rings = _fieldRings(f);
+  const fr = FieldMiniMap.frame(rings, { size: FIELD_MINIMAP_PX, margin: 0.12, minMarginM: 15 });
+  if (!fr) return '';
+  const key = String(f.farmlandId);
+  const parcel = FieldMiniMap.paths(pfState.farmlands?.outlines?.[key], fr)
+    .map(d => `<path d="${d}" fill="none" stroke="${PFMap.ownerColor(pfState.farmlands?.owners?.[key])}" stroke-width="1" stroke-dasharray="3,2" fill-rule="evenodd"/>`).join('');
+  const field = FieldMiniMap.paths(rings, fr)
+    .map(d => `<path d="${d}" fill="rgba(134,239,172,0.10)" stroke="rgba(134,239,172,0.95)" stroke-width="1.2" fill-rule="evenodd"/>`).join('');
+  const label = _esc(t('fields.miniMapOpen', { id: f.id }));
+  return `<svg class="field-minimap" width="${FIELD_MINIMAP_PX}" height="${FIELD_MINIMAP_PX}" viewBox="0 0 ${FIELD_MINIMAP_PX} ${FIELD_MINIMAP_PX}"
+    role="button" tabindex="0" aria-label="${label}" onclick="openFieldOnMap('${_esc(key)}')"
+    onkeydown="if(event.key==='Enter')openFieldOnMap('${_esc(key)}')"><title>${label}</title>${parcel}${field}</svg>`;
+}
+
+// Opens the Map view zoomed on a field (frame = the field plus a wide margin).
+function openFieldOnMap(farmlandId) {
+  const f = (appData?.fields?.fields || []).find(x => String(x.farmlandId) === String(farmlandId));
+  const fr = f && FieldMiniMap.frame(_fieldRings(f), { size: 1, margin: 0.75 });
+  showView('map');
+  if (!fr) return;
+  setTimeout(() => {
+    const c = document.getElementById('map-container');
+    const ts = appData?.mapMeta?.terrainSize || 2048;
+    const span = 1 / fr.scale;
+    const p = worldToMap(fr.x0 + span / 2, fr.z0 + span / 2, ts);
+    const spanPx = span / (2 * ts) * MAP_PX;
+    mapZoom = Math.min(40, Math.max(1, Math.min(c.clientWidth, c.clientHeight) / spanPx));
+    mapPanX = c.clientWidth / 2 - p.x * mapZoom;
+    mapPanY = c.clientHeight / 2 - p.y * mapZoom;
+    applyMapTransform();
+  }, 50);
+}
+
 function _fieldCardHtml(f, idx, fruitTypeLookup) {
   if (!fruitTypeLookup) {
     fruitTypeLookup = {};
@@ -4778,6 +4829,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center">${visFieldBtn(f.farmlandId)}${badges}</div>
         </div>
+        ${_fieldMiniMapHtml(f)}
         ${cropSection}
         <div class="need-title" style="margin-top:8px">${t('fields.soilTitle')}</div>
         <div class="soil-bars">${chipsMain}</div>

@@ -251,7 +251,8 @@
     "needSoil": "土壤需求",
     "needLime": "石灰",
     "needFert": "肥料",
-    "needHerb": "除草剂"
+    "needHerb": "除草剂",
+    "miniMapOpen": "在地图上打开田地 {{id}}"
   },
   "common": {
     "close": "关闭",

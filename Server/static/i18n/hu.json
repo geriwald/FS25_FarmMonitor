@@ -251,7 +251,8 @@
     "needSoil": "Talajszükségletek",
     "needLime": "Mész",
     "needFert": "Műtrágya",
-    "needHerb": "Herbicid"
+    "needHerb": "Herbicid",
+    "miniMapOpen": "A(z) {{id}}. tábla megnyitása a térképen"
   },
   "common": {
     "close": "Bezárás",

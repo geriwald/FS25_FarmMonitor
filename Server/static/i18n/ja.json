@@ -251,7 +251,8 @@
     "needSoil": "土壌必要量",
     "needLime": "石灰",
     "needFert": "肥料",
-    "needHerb": "除草剤"
+    "needHerb": "除草剤",
+    "miniMapOpen": "畑 {{id}} をマップで開く"
   },
   "common": {
     "close": "閉じる",

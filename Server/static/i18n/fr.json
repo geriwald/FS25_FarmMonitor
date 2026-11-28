@@ -251,7 +251,8 @@
     "needSoil": "Besoins du sol",
     "needLime": "Chaux",
     "needFert": "Engrais",
-    "needHerb": "Herbicide"
+    "needHerb": "Herbicide",
+    "miniMapOpen": "Ouvrir le champ {{id}} sur la carte"
   },
   "common": {
     "close": "Fermer",

@@ -251,7 +251,8 @@
     "needSoil": "Potřeby půdy",
     "needLime": "Vápno",
     "needFert": "Hnojivo",
-    "needHerb": "Herbicid"
+    "needHerb": "Herbicid",
+    "miniMapOpen": "Otevřít pole {{id}} na mapě"
   },
   "common": {
     "close": "Zavřít",

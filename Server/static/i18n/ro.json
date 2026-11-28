@@ -251,7 +251,8 @@
     "needSoil": "Necesități sol",
     "needLime": "Var",
     "needFert": "Îngrășământ",
-    "needHerb": "Erbicid"
+    "needHerb": "Erbicid",
+    "miniMapOpen": "Deschide câmpul {{id}} pe hartă"
   },
   "common": {
     "close": "Închide",

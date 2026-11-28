@@ -251,7 +251,8 @@
     "needSoil": "Bodembehoeften",
     "needLime": "Kalk",
     "needFert": "Bemesting",
-    "needHerb": "Herbicide"
+    "needHerb": "Herbicide",
+    "miniMapOpen": "Veld {{id}} op de kaart openen"
   },
   "common": {
     "close": "Sluiten",
