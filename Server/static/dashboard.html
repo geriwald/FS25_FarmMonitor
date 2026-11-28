@@ -1764,6 +1764,9 @@
     pointer-events: all;
     will-change: transform;            /* zoom updates this instantly (no transition) */
   }
+  .vehicle-footprint { pointer-events: all; }
+  .vehicle-footprint rect { fill-opacity: 0.85; stroke: #000; stroke-width: calc(0.6px / var(--map-zoom, 1)); }
+  .vehicle-footprint polygon { fill: #000; fill-opacity: 0.55; stroke: none; }
   /* Thin outlines that keep their screen width at every zoom level. The map
      zooms with a CSS transform on #map-inner, so the width divides by the zoom
      that applyMapTransform publishes; CSS overrides the stroke-width
@@ -3249,6 +3252,7 @@
 </nav>
 
 <script src="/lib/i18next.min.js"></script>
+<script src="/lib/footprint.js"></script>
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
 <script src="/lib/pfmap.js"></script>
@@ -6040,6 +6044,7 @@ function applyMapTransform() {
       : 1 / mapZoom;
     el.style.transform = `scale(${s.toFixed(4)})`;
   });
+  document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility);
   document.querySelectorAll('.player-label-g').forEach(el => {
     el.style.transform = `scale(${iconS})`;
   });
@@ -7196,6 +7201,32 @@ function shortestAngle(prev, next) {
   return prev + d;
 }
 
+// Real-size rectangle above the threshold, the icon (.vehicle-scale) below it.
+function applyFootprintVisibility(fp) {
+  const show = parseFloat(fp.dataset.minPx) * mapZoom >= Footprint.FOOTPRINT_MIN_PX;
+  fp.style.display = show ? '' : 'none';
+  const icon = fp.parentNode && fp.parentNode.querySelector('.vehicle-scale');
+  if (icon) icon.style.display = show ? 'none' : '';
+}
+
+function buildFootprint(size, color, svgPxPerM) {
+  const r = Footprint.footprintRect(size, svgPxPerM);
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.classList.add('vehicle-footprint');
+  g.dataset.minPx = (Math.min(size.width, size.length) * svgPxPerM).toFixed(5);
+  const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  rect.setAttribute('x', r.x.toFixed(4));
+  rect.setAttribute('y', r.y.toFixed(4));
+  rect.setAttribute('width',  r.w.toFixed(4));
+  rect.setAttribute('height', r.h.toFixed(4));
+  rect.setAttribute('fill', color);
+  const chevron = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  chevron.setAttribute('points', Footprint.chevronPoints(r));
+  g.appendChild(rect);
+  g.appendChild(chevron);
+  return g;
+}
+
 function updateVehicles(vehiclesData, terrainSize) {
   const layer = document.getElementById('layer-vehicles');
   const topLayer = document.getElementById('layer-vehicles-top');
@@ -7211,6 +7242,10 @@ function updateVehicles(vehiclesData, terrainSize) {
   // from a per-type factor. A tractor is only narrower than a truck if drawn so.
   const ICON_WIDTH_M = 8;
   const svgPxPerM  = 512 / terrainSize;   // e.g. 0.25 px/m on a 2048 m map
+  const sizeById = {};
+  for (const m of (appData?.vehicleMeta?.vehicles || [])) {
+    if (m.size) sizeById[String(m.id)] = m.size;
+  }
 
   for (const v of vehicles) {
     seen.add(String(v.id));
@@ -7218,8 +7253,12 @@ function updateVehicles(vehiclesData, terrainSize) {
     const deg = ((v.rot || 0) * 180 / Math.PI).toFixed(1);
     const tx  = p.x.toFixed(1);
     const ty  = p.y.toFixed(1);
+    const size = v.type === 'PLAYER' ? null : sizeById[String(v.id)];
+    const fpSig = Footprint.sizeSignature(size);
 
     let el = document.getElementById('vm-' + v.id);
+    // A size that arrives (or changes) after the pin was built rebuilds the pin.
+    if (el && (el.dataset.fp || '') !== fpSig) { el.remove(); el = null; }
     if (!el) {
       const color      = (v.type === 'PLAYER' && v.farmColor) ? v.farmColor : (typeColor[v.type] || '#22c55e');
       // The player marker stays a fixed on-screen size (like before the real-size
@@ -7311,8 +7350,16 @@ function updateVehicles(vehiclesData, terrainSize) {
         }
       }
 
+      if (fpSig) {
+        el.dataset.fp = fpSig;
+        const fp = buildFootprint(size, color, svgPxPerM);
+        rot.insertBefore(fp, inner);
+        applyFootprintVisibility(fp);
+      }
+
+      // On the rotation group so the tooltip survives whichever shape is shown.
       const title = document.createElementNS('http://www.w3.org/2000/svg','title');
-      inner.appendChild(title);
+      rot.appendChild(title);
       el.appendChild(rot);
 
       if (v.type === 'PLAYER') {
