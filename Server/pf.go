@@ -954,13 +954,21 @@ type playerFieldRow struct {
 	HasMapField bool    `json:"hasMapField"`
 }
 
+// minPlayerFieldHa is the worked ground a farmland without a map field
+// needs to count as a field the player made (Lead, 2026-11-28).
+const minPlayerFieldHa = 0.1
+
 func playerFieldRows(types []byte, gSize int, farmland []byte, fSize int, terrainSize float64, owners map[int]int, myFarm int, mapFields map[int]bool) []playerFieldRow {
 	area := fieldGroundByFarmland(types, gSize, farmland, fSize)
 	rows := []playerFieldRow{}
 	for id, px := range area {
+		ha := groundAreaHa(px, gSize, terrainSize)
+		if !mapFields[id] && ha < minPlayerFieldHa {
+			continue
+		}
 		rows = append(rows, playerFieldRow{
 			FarmlandID:  id,
-			AreaHa:      math.Round(groundAreaHa(px, gSize, terrainSize)*100) / 100,
+			AreaHa:      math.Round(ha*100) / 100,
 			Owned:       myFarm != 0 && owners[id] == myFarm,
 			HasMapField: mapFields[id],
 		})

@@ -294,3 +294,33 @@ func TestPFSummaryExactSoilShares(t *testing.T) {
 		t.Errorf("soil shares = %v, want [0.75 0 0.25 0]", s.SoilShares)
 	}
 }
+
+// A field the player made exists only with at least 0.1 ha of worked
+// ground (Lead, 2026-11-28: farmland 50, the farmyard, read as a field). Map
+// fields are kept whatever their ground.
+func TestPlayerFieldRowsNeedWorkedGround(t *testing.T) {
+	types, farmland := groundWorld()
+	for y := 0; y < 5; y++ {
+		for x := 900; x < 905; x++ {
+			types[y*1024+x] = 7 // 25 pixels, 1.6 m², in farmland 3
+		}
+	}
+	owners := map[int]int{1: 1, 2: 1, 3: 1}
+	rows := playerFieldRows(types, 1024, farmland, 256, 256, owners, 1, map[int]bool{1: true})
+	ids := map[int]bool{}
+	for _, r := range rows {
+		ids[r.FarmlandID] = true
+	}
+	if !ids[1] || !ids[2] || ids[3] {
+		t.Errorf("rows = %+v, want farmlands 1 (map field) and 2 (0.77 ha), not 3 (1.6 m²)", rows)
+	}
+	// A map field keeps its row with a patch under the threshold.
+	rows = playerFieldRows(types, 1024, farmland, 256, 256, owners, 1, map[int]bool{3: true})
+	found := false
+	for _, r := range rows {
+		found = found || r.FarmlandID == 3
+	}
+	if !found {
+		t.Error("a map field with little worked ground lost its row")
+	}
+}
