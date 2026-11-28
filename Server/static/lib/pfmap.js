@@ -1,0 +1,100 @@
+// Helpers for the Precision Farming map layers and the field / farmland
+// outlines (spec: docs/specs/2026-11-28-map-pf-layers-design.md). Pure
+// functions, unit-tested with node (tests/js/) and loaded as-is by the dashboard.
+(function (root) {
+  // Stacked bands: each runs Marching Squares at its own threshold, so worse
+  // areas are covered by more bands and look darker. above=false fills where
+  // value < t (low pH, low nitrogen); above=true fills where value > t.
+  const PF_BANDS = {
+    pf_ph:       [{ t: 17, above: false, opacity: 0.35 }, { t: 13, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
+    pf_lime:     [{ t: 0, above: true, opacity: 0.35 }, { t: 3, above: true, opacity: 0.35 }, { t: 7, above: true, opacity: 0.35 }],
+    pf_nitrogen: [{ t: 25, above: false, opacity: 0.35 }, { t: 17, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
+  };
+
+  const OWNER_COLORS = { own: '#4ade80', other: '#f59e0b', forSale: '#9ca3af' };
+
+  // farmland.id is the number shown everywhere; the word says whether the
+  // plot holds a field. A map that names its farmlands exports the name as
+  // the field id, which is then shown after the number.
+  function plotLabel(farmlandId, field) {
+    if (!field) return { kind: 'farmland', number: farmlandId, name: null };
+    const name = field.id != null && String(field.id) !== String(farmlandId) ? String(field.id) : null;
+    return { kind: 'field', number: farmlandId, name };
+  }
+
+  // Replace the no-data and unsampled sentinels by a value that lies outside
+  // every band, so that no band ever fills them.
+  function maskSentinels(data, above, noDataVal, unsampledVal) {
+    const out = new Uint8Array(data.length);
+    const empty = above ? 0 : 255;
+    for (let i = 0; i < data.length; i++) {
+      const v = data[i];
+      out[i] = v === noDataVal || v === unsampledVal ? empty : v;
+    }
+    return out;
+  }
+
+  function unsampledMask(data, unsampledVal) {
+    const out = new Uint8Array(data.length);
+    for (let i = 0; i < data.length; i++) out[i] = data[i] === unsampledVal ? 255 : 0;
+    return out;
+  }
+
+  // Binary square grid around one category's bounding box (with a one-cell
+  // margin so contours close), for a cheap per-category Marching Squares.
+  function categoryCrop(data, res, value, bbox) {
+    const w = bbox[2] - bbox[0] + 1, h = bbox[3] - bbox[1] + 1;
+    const size = Math.min(res, Math.max(w, h) + 2);
+    const c0 = Math.max(0, Math.min(bbox[0] - 1, res - size));
+    const r0 = Math.max(0, Math.min(bbox[1] - 1, res - size));
+    const grid = new Uint8Array(size * size);
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (data[(r0 + r) * res + (c0 + c)] === value) grid[r * size + c] = 255;
+      }
+    }
+    return { grid, size, c0, r0 };
+  }
+
+  function legendColor(legend, value) {
+    let best = null;
+    for (const e of legend || []) {
+      if (e.value <= value && (best === null || e.value > best.value)) best = e;
+    }
+    return best ? best.color : null;
+  }
+
+  function ownerColor(owner) {
+    return OWNER_COLORS[owner] || OWNER_COLORS.forSale;
+  }
+
+  function pfFieldsById(report) {
+    const byId = {};
+    for (const f of (report && report.fields) || []) byId[f.farmlandId] = f;
+    return byId;
+  }
+
+  function fieldPF(f) {
+    if (!f) return null;
+    const soil = Object.entries(f.soilPct || {})
+      .map(([k, v]) => [Number(k), v])
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    const sampled = f.phMean != null;
+    return {
+      sampled,
+      sampledPct: f.sampledPct,
+      ph: sampled ? f.phMean.toFixed(2) : null,
+      limeL: sampled ? f.limeL : null,
+      nKg: sampled ? f.nMean : null,
+      soil,
+    };
+  }
+
+  function outlineMode(saved) {
+    return saved === 'farmlands' ? 'farmlands' : 'fields';
+  }
+
+  const api = { PF_BANDS, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, outlineMode };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.PFMap = api;
+})(this);

@@ -1,0 +1,81 @@
+// Run from the repository root: node --test tests/js/pfmap.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const P = require('../../Server/static/lib/pfmap.js');
+
+const NO = 255, UN = 254;
+
+test('plotLabel names a farmland with a field "field" and one without "farmland"', () => {
+  assert.deepEqual(P.plotLabel(51, { id: '51', farmlandId: 51 }), { kind: 'field', number: 51, name: null });
+  assert.deepEqual(P.plotLabel(50, undefined), { kind: 'farmland', number: 50, name: null });
+  // A map that names its farmlands: the name follows the number.
+  assert.deepEqual(P.plotLabel(7, { id: 'North slope', farmlandId: 7 }), { kind: 'field', number: 7, name: 'North slope' });
+});
+
+test('maskSentinels removes no-data and unsampled cells from the band input', () => {
+  const data = [3, UN, NO, 9];
+  assert.deepEqual(Array.from(P.maskSentinels(data, true, NO, UN)), [3, 0, 0, 9]);
+  assert.deepEqual(Array.from(P.maskSentinels(data, false, NO, UN)), [3, 255, 255, 9]);
+});
+
+test('unsampledMask marks only unsampled cells', () => {
+  assert.deepEqual(Array.from(P.unsampledMask([1, UN, NO, UN], UN)), [0, 255, 0, 255]);
+});
+
+test('categoryCrop cuts a square binary grid around one category, with a margin', () => {
+  // 4 x 4 grid, category 2 in cells (col 1-2, row 1).
+  const data = [
+    0, 0, 0, 0,
+    0, 2, 2, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+  ];
+  const c = P.categoryCrop(data, 4, 2, [1, 1, 2, 1]);
+  assert.equal(c.c0, 0);
+  assert.equal(c.r0, 0);
+  assert.equal(c.size, 4);
+  assert.equal(c.grid[1 * 4 + 1], 255);
+  assert.equal(c.grid[1 * 4 + 2], 255);
+  assert.equal(c.grid[0], 0);
+  // The crop never leaves the grid.
+  const edge = P.categoryCrop(data, 4, 2, [0, 0, 3, 3]);
+  assert.ok(edge.c0 >= 0 && edge.r0 >= 0 && edge.c0 + edge.size <= 4 + 1);
+});
+
+test('pfBands give stacked thresholds per layer', () => {
+  // pH bands at pH 5.5, 6.0 and 6.5 (states 9, 13, 17), filled below.
+  assert.deepEqual(P.PF_BANDS.pf_ph.map(b => [b.t, b.above]), [[17, false], [13, false], [9, false]]);
+  // Lime need bands at 1, 4 and 8 steps, filled above.
+  assert.deepEqual(P.PF_BANDS.pf_lime.map(b => [b.t, b.above]), [[0, true], [3, true], [7, true]]);
+  // Nitrogen bands at 40, 80 and 120 kg/ha (states 9, 17, 25), filled below.
+  assert.deepEqual(P.PF_BANDS.pf_nitrogen.map(b => [b.t, b.above]), [[25, false], [17, false], [9, false]]);
+});
+
+test('legendColor picks the legend entry at or below a value', () => {
+  const legend = [{ value: 0, color: '#ff0000' }, { value: 9, color: '#00ff00' }, { value: 13, color: '#0000ff' }];
+  assert.equal(P.legendColor(legend, 10), '#00ff00');
+  assert.equal(P.legendColor(legend, 13), '#0000ff');
+  assert.equal(P.legendColor([], 5), null);
+});
+
+test('ownerColor follows the farmland.xml owner', () => {
+  assert.notEqual(P.ownerColor('own'), P.ownerColor('forSale'));
+  assert.notEqual(P.ownerColor('own'), P.ownerColor('other'));
+  assert.equal(P.ownerColor(undefined), P.ownerColor('forSale'));
+});
+
+test('fieldPF formats a field summary, and says when the soil was never sampled', () => {
+  const byId = P.pfFieldsById({ fields: [
+    { farmlandId: 53, sampledPct: 100, phMean: 6.88, limeL: 20, nMean: 209, soilPct: { 2: 11, 3: 27, 4: 62 } },
+    { farmlandId: 2, sampledPct: 0, phMean: null, limeL: null, nMean: null, soilPct: { 2: 100 } },
+  ] });
+  assert.deepEqual(P.fieldPF(byId[53]), { sampled: true, sampledPct: 100, ph: '6.88', limeL: 20, nKg: 209, soil: [[4, 62], [3, 27], [2, 11]] });
+  assert.deepEqual(P.fieldPF(byId[2]), { sampled: false, sampledPct: 0, ph: null, limeL: null, nKg: null, soil: [[2, 100]] });
+  assert.equal(P.fieldPF(undefined), null);
+});
+
+test('outlineMode defaults to fields and keeps a saved choice', () => {
+  assert.equal(P.outlineMode(null), 'fields');
+  assert.equal(P.outlineMode('farmlands'), 'farmlands');
+  assert.equal(P.outlineMode('nonsense'), 'fields');
+});

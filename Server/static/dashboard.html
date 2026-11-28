@@ -2632,6 +2632,7 @@
   }
   .legend-section-title input[type=checkbox] { margin: 0; accent-color: #4ade80; cursor: pointer; }
   #layer-fields.no-fill polygon { fill: none !important; }
+  #layer-fields.pf-active polygon { fill: none !important; }
   .legend-divider { border-top: 1px solid rgba(255,255,255,.1); margin: 3px 0; }
   .legend-item { display: flex; align-items: center; gap: 7px; }
   .legend-dot {
@@ -2647,6 +2648,16 @@
     border: 1px solid rgba(0,0,0,.4);
   }
   .legend-steps { display: flex; gap: 2px; flex-shrink: 0; }
+  .outline-toggle { display: flex; gap: 0; margin-bottom: 6px; }
+  .outline-toggle button { flex: 1; font-size: 11px; padding: 3px 8px; border: 1px solid #374151; background: #1f2937; color: #9ca3af; cursor: pointer; }
+  .outline-toggle button:first-child { border-radius: 4px 0 0 4px; }
+  .outline-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+  .outline-toggle button.active { background: #374151; color: #e5e7eb; }
+  .pf-asof { font-size: 10px; color: #9ca3af; padding: 0 2px 4px; }
+  .pf-block { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface2, rgba(255,255,255,.04)); font-size: 12px; }
+  .pf-block-title { font-weight: 600; margin-bottom: 4px; }
+  .pf-block-row { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted, #9ca3af); }
+  .pf-block-row b { color: var(--text, #e5e7eb); font-weight: 600; }
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
   .layer-toggle {
     display: flex;
@@ -3038,8 +3049,16 @@
         <div class="map-inner" id="map-inner">
           <img id="map-overview" data-i18n-label="map.imgAlt" alt="Kartenübersicht" />
           <svg id="map-svg" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="pf-hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="3" stroke="rgba(229,231,235,0.55)" stroke-width="0.8"/>
+              </pattern>
+              <clipPath id="pf-field-clip"></clipPath>
+            </defs>
             <g id="layer-soil"></g>
+            <g id="layer-pf"></g>
             <g id="layer-fields"></g>
+            <g id="layer-farmlands" style="display:none"></g>
             <g id="layer-hotspots"></g>
             <g id="layer-vehicles"></g>
             <!-- Swap bodies / containers ride on top of their carrier; their pins
@@ -3056,6 +3075,10 @@
         <button class="map-btn" id="map-center"   data-i18n-title="map.center" title="Zentrieren">⌖</button>
       </div>
       <div class="map-legend">
+        <div class="outline-toggle" role="group">
+          <button type="button" id="outline-btn-fields" onclick="setOutlineMode('fields')" data-i18n-text="map.outlineFields">Felder</button>
+          <button type="button" id="outline-btn-farmlands" onclick="setOutlineMode('farmlands')" data-i18n-text="map.outlineFarmlands">Grundstücke</button>
+        </div>
         <label class="legend-section-title"><input type="checkbox" checked onchange="document.getElementById('layer-fields').classList.toggle('no-fill',!this.checked)"> <span data-i18n-text="map.legendFields">Felder</span></label>
         <div class="legend-item"><span class="legend-bar" style="background:linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))"></span><span data-i18n-text="map.legendGrowing">Wächst</span></div>
         <div class="legend-item"><span class="legend-bar" style="background:#f59e0b"></span><span data-i18n-text="map.legendHarvestReady">Erntereif</span></div>
@@ -3076,6 +3099,7 @@
           <button id="soil-debug-btn" onclick="_measureSoilOffset()" title="Debug: Soil-Overlay-Versatz messen (Ergebnis in der Browser-Konsole + Marker auf der Karte)" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #374151;background:#1f2937;color:#6b7280;cursor:pointer">⊹</button>
         </div>
         <div id="soil-layer-legend" style="display:contents"></div>
+        <div id="pf-layer-legend" style="display:contents"></div>
       </div>
 
       <!-- Map Detail Backdrop + Panel -->
@@ -3129,6 +3153,7 @@
 <script src="/lib/i18next.min.js"></script>
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
+<script src="/lib/pfmap.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -4394,7 +4419,7 @@ function renderFields(data) {
                  :                'climbing';
     return `<button class="qnav-item" data-idx="${idx}" onclick="scrollToField(${idx})">
       <span class="qnav-dot ${dotClass}"></span>
-      <span>${t('fields.fieldNum', { id: f.id })}</span>
+      <span>${_plotTitle(f)}</span>
     </button>`;
   }).join('');
 
@@ -4548,14 +4573,14 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
     const bodenbedarfSection = needRows.length > 0
       ? `<div class="need-title">${t('fields.needSoil')}</div>${needRows.join('')}`
       : '';
-    const needSection = `<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
+    const needSection = `${_pfFieldBlockHtml(f.farmlandId)}<div class="need-section">${seedSelector}${bodenbedarfSection}</div>`;
 
     const fieldHidden = !isFieldVisible(f.farmlandId);
     return `
       <article id="field-card-${_idx}" class="card field-card${editMode && fieldHidden ? ' card-edit-hidden' : ''}">
         <div class="field-card-head">
           <div class="field-id-area">
-            <span class="field-num">${t('fields.fieldNum', { id: f.id })}</span>
+            <span class="field-num">${_plotTitle(f)}</span>
             <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(f.fieldArea || f.area)}${f.fieldArea && f.fieldArea !== f.area ? `<br><span style="opacity:.6">${t('fields.landArea')} ${fmtArea(f.area)}</span>` : ''}</span>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center">${visFieldBtn(f.farmlandId)}${badges}</div>
@@ -4601,7 +4626,7 @@ function collectAllAlerts(data) {
   // Fields
   const { fieldWeedWarn: fWW, fieldStoneWarn: fSW } = alertThresholds();
   (Array.isArray(data.fields?.fields) ? data.fields.fields : []).forEach(f => {
-    const fSrc = t('fields.fieldNum', { id: f.id });
+    const fSrc = _plotTitle(f);
     if (f.harvestReady)                  alerts.push({ src: fSrc, text: t('alerts.fieldHarvestReady', { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
     if (f.needsPreparation)              alerts.push({ src: fSrc, text: t('alerts.fieldNeedsPrep',    { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
     if ((f.weedPct  ?? 0) >= fWW)        alerts.push({ src: fSrc, text: t('alerts.fieldWeed',  { pct: (f.weedPct  ?? 0).toFixed(0) }), level: 'warn' });
@@ -5471,7 +5496,7 @@ function renderSettings() {
       return `
         <div class="placeable-item">
           <div class="placeable-item-info">
-            <div class="placeable-item-name">${t('fields.fieldNum', { id: f.id })}${f.fruitTitle ? ` — ${f.fruitTitle}` : ''}</div>
+            <div class="placeable-item-name">${_plotTitle(f)}${f.fruitTitle ? ` — ${f.fruitTitle}` : ''}</div>
             <div class="placeable-item-uid">${fmtArea(f.fieldArea || f.area)}</div>
           </div>
           <label class="toggle" title="${visible ? t('common.hide') : t('common.show')}">
@@ -5987,6 +6012,7 @@ function _fieldsSignature(fieldsData) {
 
 function renderFieldPolygons(fieldsData, terrainSize) {
   _fieldPolySig = _fieldsSignature(fieldsData);
+  _updatePFFieldClip(fieldsData, terrainSize);
   const layer = document.getElementById('layer-fields');
   layer.innerHTML = '';
   for (const f of (fieldsData?.fields || [])) {
@@ -6012,7 +6038,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
     }
 
     const title = document.createElementNS('http://www.w3.org/2000/svg','title');
-    title.textContent = `Feld ${f.id}${f.fruitTitle ? ' – ' + f.fruitTitle : ''}`;
+    title.textContent = `${_plotTitle(f)}${f.fruitTitle ? ' – ' + f.fruitTitle : ''}${_pfTooltipLine(f.farmlandId)}`;
     el.appendChild(title);
     layer.appendChild(el);
 
@@ -6040,7 +6066,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
     txt.setAttribute('stroke-width', '3');
     txt.setAttribute('paint-order', 'stroke');
     txt.setAttribute('font-family', 'system-ui, sans-serif');
-    txt.textContent = f.id;
+    txt.textContent = _plotTitle(f);
     lg.appendChild(txt);
     layer.appendChild(lg);
   }
@@ -6313,6 +6339,284 @@ function buildSoilLayerLegend() {
     const title = tip ? ` title="${tip}"` : '';
     return `<label class="layer-toggle"><input type="checkbox" data-layer="${name}" onchange="toggleSoilLayer(this)"><span class="legend-steps"${title}>${steps}</span> ${t(meta.labelKey)}</label>`;
   }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// Precision Farming layers and farmland outlines
+// (spec: docs/specs/2026-11-28-map-pf-layers-design.md)
+// ═══════════════════════════════════════════════════════════
+
+const PF_LAYER_META = {
+  pf_ph:       { labelKey: 'map.pfPH',       tooltipKey: 'map.pfPHTip' },
+  pf_lime:     { labelKey: 'map.pfLime',     tooltipKey: 'map.pfLimeTip' },
+  pf_nitrogen: { labelKey: 'map.pfNitrogen', tooltipKey: 'map.pfNitrogenTip' },
+  pf_soil:     { labelKey: 'map.pfSoil',     tooltipKey: null },
+};
+const PF_LIME_COLOR = '#1d4ed8';
+const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {} };
+const activePFLayers = new Set();
+
+function _lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function _lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+function _plotTitle(f) {
+  const n = f.farmlandId ?? f.id;
+  const lbl = PFMap.plotLabel(n, f);
+  return t('fields.fieldNum', { id: n }) + (lbl.name ? ` · ${lbl.name}` : '');
+}
+
+function _soilTypeName(k) { return t(`fields.soilType${k}`); }
+
+function _pfTooltipLine(farmlandId) {
+  const pf = PFMap.fieldPF(pfState.fieldsById[farmlandId]);
+  if (!pf) return '';
+  if (!pf.sampled) return `\n${t('fields.pfNotSampled')}`;
+  return `\npH ${pf.ph} · ${t('fields.pfLime', { l: fmtNum(pf.limeL) })} · ${t('fields.pfN', { kg: pf.nKg })}`;
+}
+
+function _pfFieldBlockHtml(farmlandId) {
+  const pf = PFMap.fieldPF(pfState.fieldsById[farmlandId]);
+  if (!pf) return '';
+  const soil = pf.soil.map(([k, pct]) => `${_soilTypeName(k)} ${pct} %`).join(' · ');
+  const values = pf.sampled
+    ? `<span>pH <b>${pf.ph}</b></span><span>${t('fields.pfLimeLabel')} <b>${fmtNum(pf.limeL)} l</b></span><span>N <b>${pf.nKg} kg/ha</b></span>`
+      + (pf.sampledPct < 100 ? `<span>${t('fields.pfSampled', { pct: pf.sampledPct })}</span>` : '')
+    : `<span>${t('fields.pfNotSampled')}</span>`;
+  return `<div class="pf-block"><div class="pf-block-title">${t('map.pfSection')}</div>
+    <div class="pf-block-row">${values}</div>
+    <div class="pf-block-row" style="margin-top:3px">${soil}</div></div>`;
+}
+
+function fmtNum(n) { return (n ?? 0).toLocaleString(i18next.language || undefined, { maximumFractionDigits: 0 }); }
+
+// Fetches the per-field PF summaries and the farmland layer. Called at start,
+// then every 10 s, so a game save shows up without reloading the page.
+let _pfRefreshing = false;
+async function refreshPF() {
+  if (_pfRefreshing) return;
+  _pfRefreshing = true;
+  try {
+    const [fr, fl] = await Promise.all([
+      fetch(`/api/pf/fields?t=${Date.now()}`).catch(() => null),
+      fetch(`/api/map/layer/farmlands?t=${Date.now()}`).catch(() => null),
+    ]);
+    const wasAvailable = pfState.available;
+    const prevSaved = pfState.savedAt;
+    if (fr && fr.ok) {
+      const rep = await fr.json();
+      pfState.available = true;
+      pfState.savedAt = rep.savedAt;
+      pfState.fieldsById = PFMap.pfFieldsById(rep);
+    } else {
+      pfState.available = false;
+      pfState.fieldsById = {};
+    }
+    if (fl && fl.ok) {
+      pfState.farmlands = await fl.json();
+      if (currentView === 'map') renderFarmlandOutlines();
+    }
+    if (wasAvailable !== pfState.available) buildPFLegend();
+    if (prevSaved !== pfState.savedAt) {
+      _updatePFAsOf();
+      for (const name of activePFLayers) fetchAndRenderPFLayer(name);
+      if (currentView === 'fields' || currentView === 'map') rerenderCurrentView();
+    }
+  } finally {
+    _pfRefreshing = false;
+  }
+}
+setInterval(refreshPF, 10000);
+
+function _updatePFAsOf() {
+  const el = document.getElementById('pf-asof');
+  if (!el || !pfState.savedAt) return;
+  const d = new Date(pfState.savedAt);
+  el.textContent = t('map.pfAsOf', { time: d.toLocaleTimeString(i18next.language || [], { hour: '2-digit', minute: '2-digit' }) });
+}
+
+function buildPFLegend() {
+  const container = document.getElementById('pf-layer-legend');
+  if (!container) return;
+  if (!pfState.available) {
+    container.innerHTML = '';
+    for (const name of [...activePFLayers]) _clearPFLayer(name);
+    activePFLayers.clear();
+    return;
+  }
+  const rows = Object.keys(PF_LAYER_META).map(name => {
+    const meta = PF_LAYER_META[name];
+    const tip = meta.tooltipKey ? ` title="${t(meta.tooltipKey)}"` : '';
+    return `<label class="layer-toggle"><input type="checkbox" data-pf-layer="${name}" onchange="togglePFLayer(this)"${activePFLayers.has(name) ? ' checked' : ''}><span class="legend-steps"${tip} id="pf-steps-${name}"></span> ${t(meta.labelKey)}</label>`;
+  }).join('');
+  container.innerHTML = `<div class="legend-divider"></div>
+    <div class="legend-section-title">${t('map.pfSection')}</div>
+    <div class="pf-asof" id="pf-asof"></div>${rows}
+    <div class="legend-item"><span class="legend-bar" style="background:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%224%22 height=%224%22><path d=%22M0 4L4 0%22 stroke=%22%23d1d5db%22/></svg>')"></span><span>${t('map.pfUnsampled')}</span></div>`;
+  _updatePFAsOf();
+}
+
+function togglePFLayer(cb) {
+  const name = cb.dataset.pfLayer;
+  if (cb.checked) { activePFLayers.add(name); fetchAndRenderPFLayer(name); }
+  else { activePFLayers.delete(name); _clearPFLayer(name); }
+  // The growth colour of the fields would hide the PF colours underneath.
+  document.getElementById('layer-fields').classList.toggle('pf-active', activePFLayers.size > 0);
+}
+
+function _clearPFLayer(name) {
+  document.querySelectorAll(`#layer-pf [data-pf="${name}"]`).forEach(el => el.remove());
+}
+
+async function fetchAndRenderPFLayer(name) {
+  try {
+    const res = await fetch(`/api/map/layer/${name}?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!activePFLayers.has(name)) return;
+    renderPFLayer(name, data);
+  } catch (e) { console.warn('PF layer fetch failed:', name, e); }
+}
+
+function _loopsToPath(loops) {
+  return loops.map(loop =>
+    loop.map((p, j) => (j === 0 ? `M${p.x.toFixed(1)},${p.y.toFixed(1)}` : `L${p.x.toFixed(1)},${p.y.toFixed(1)}`)).join('') + 'Z'
+  ).join(' ');
+}
+
+function _pfPath(name, d, fill, opacity) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('fill-rule', 'evenodd');
+  p.setAttribute('stroke', 'none');
+  p.setAttribute('fill', fill);
+  p.setAttribute('fill-opacity', String(opacity));
+  p.setAttribute('d', d || '');
+  p.dataset.pf = name;
+  p.style.pointerEvents = 'none';
+  document.getElementById('layer-pf').appendChild(p);
+  return p;
+}
+
+// The PF grids cover the terrain, which is the central half of the overview
+// image, exactly like the base-game soil grids.
+function _pfGeometry(res) {
+  const cellSize = MAP_PX * 0.5 / res;
+  return { cellSize, ox: MAP_PX * 0.25 + cellSize / 2, oy: MAP_PX * 0.25 + cellSize / 2 };
+}
+
+function renderPFLayer(name, layer) {
+  const curSavegameId = savegameId || appData?.mapMeta?.savegameId;
+  if (layer.savegameId && curSavegameId && layer.savegameId !== curSavegameId) return;
+  const res = layer.res;
+  if (!layer.data || layer.data.length !== res * res) return;
+  _clearPFLayer(name);
+  const { cellSize, ox, oy } = _pfGeometry(res);
+  const steps = document.getElementById(`pf-steps-${name}`);
+  let stepHtml = '';
+
+  if (name === 'pf_soil') {
+    for (const e of layer.legend || []) {
+      const bb = layer.bbox?.[String(e.value)];
+      if (!bb) continue;
+      const crop = PFMap.categoryCrop(layer.data, res, e.value, bb);
+      const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
+      _pfPath(name, _loopsToPath(loops), e.color, 0.45);
+      stepHtml += `<span class="legend-step" style="background:${e.color}" title="${_soilTypeName(e.value)}"></span>`;
+    }
+  } else {
+    for (const band of PFMap.PF_BANDS[name]) {
+      const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal);
+      const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
+      const color = name === 'pf_lime' ? PF_LIME_COLOR : (PFMap.legendColor(layer.legend, band.t - 1) || '#ffffff');
+      _pfPath(name, _loopsToPath(loops), color, band.opacity);
+      stepHtml += `<span class="legend-step" style="background:${color};opacity:${Math.min(1, band.opacity * 2.5)}"></span>`;
+    }
+    // Unsampled soil: hatched, without any value (the server sends none).
+    const hidden = PFMap.unsampledMask(layer.data, layer.unsampledVal);
+    const hLoops = _marchingSquares(hidden, res, 127, true, cellSize, ox, oy, undefined);
+    _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)', 1);
+  }
+  if (steps) steps.innerHTML = stepHtml;
+}
+
+function setOutlineMode(mode, save = true) {
+  mode = PFMap.outlineMode(mode);
+  if (save) _lsSet('fm_outlineMode', mode);
+  document.getElementById('outline-btn-fields')?.classList.toggle('active', mode === 'fields');
+  document.getElementById('outline-btn-farmlands')?.classList.toggle('active', mode === 'farmlands');
+  document.getElementById('layer-fields').style.display = mode === 'fields' ? '' : 'none';
+  document.getElementById('layer-farmlands').style.display = mode === 'farmlands' ? '' : 'none';
+  // In Fields mode the PF layers are clipped to the field polygons, so
+  // meadows and plots without a field stay blank.
+  document.getElementById('layer-pf').setAttribute('clip-path', mode === 'fields' ? 'url(#pf-field-clip)' : '');
+  if (mode === 'farmlands') renderFarmlandOutlines();
+}
+
+function _updatePFFieldClip(fieldsData, terrainSize) {
+  const clip = document.getElementById('pf-field-clip');
+  if (!clip) return;
+  clip.innerHTML = '';
+  for (const f of (fieldsData?.fields || [])) {
+    if (!f.polygon?.x?.length) continue;
+    const pts = f.polygon.x.map((x, i) => worldToMap(x, f.polygon.z[i], terrainSize)).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    el.setAttribute('points', pts);
+    clip.appendChild(el);
+  }
+}
+
+let _farmlandSig = null;
+function renderFarmlandOutlines() {
+  const layer = pfState.farmlands;
+  const g = document.getElementById('layer-farmlands');
+  if (!g || !layer || g.style.display === 'none') return;
+  const sig = `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.owners)}|${(appData?.fields?.fields || []).length}`;
+  if (sig === _farmlandSig) return;
+  _farmlandSig = sig;
+  g.innerHTML = '';
+  const res = layer.res;
+  const { cellSize, ox, oy } = _pfGeometry(res);
+  const terrainSize = appData?.mapMeta?.terrainSize || 2048;
+  const cellHa = (terrainSize / res) ** 2 / 10000;
+  const fieldByFarmland = {};
+  for (const f of (appData?.fields?.fields || [])) fieldByFarmland[f.farmlandId] = f;
+
+  for (const [key, bb] of Object.entries(layer.bbox || {})) {
+    const id = Number(key);
+    const crop = PFMap.categoryCrop(layer.data, res, id, bb);
+    const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
+    if (!loops.length) continue;
+    const owner = layer.owners?.[key];
+    const color = PFMap.ownerColor(owner);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', _loopsToPath(loops));
+    path.setAttribute('fill', color);
+    path.setAttribute('fill-opacity', owner === 'own' ? '0.12' : '0.04');
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', owner === 'own' ? '1.5' : '1');
+    const cells = crop.grid.reduce((n, v) => n + (v ? 1 : 0), 0);
+    const field = fieldByFarmland[id];
+    const lbl = PFMap.plotLabel(id, field);
+    const text = lbl.kind === 'field' ? _plotTitle(field) : t('map.farmlandNum', { id });
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = `${text} – ${t('map.areaApprox', { ha: (cells * cellHa).toLocaleString(i18next.language || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}${lbl.kind === 'field' ? _pfTooltipLine(id) : ''}`;
+    path.appendChild(title);
+    if (field && field.owned !== false) { path.style.cursor = 'pointer'; addTapListener(path, () => openMapDetail('field', field.id)); }
+    g.appendChild(path);
+
+    const largest = loops.reduce((a, b) => (b.length > a.length ? b : a));
+    const pole = polylabel([largest.map(p => [p.x, p.y])], 1.0);
+    const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    lg.classList.add('field-label');
+    lg.dataset.x = pole[0].toFixed(2);
+    lg.dataset.y = pole[1].toFixed(2);
+    lg.style.transform = `translate3d(${pole[0].toFixed(2)}px,${pole[1].toFixed(2)}px,0) scale(${(1 / mapZoom).toFixed(4)})`;
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    for (const [k, v] of Object.entries({ 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: color, stroke: 'rgba(0,0,0,0.6)', 'font-size': '11', 'font-weight': '600', 'stroke-width': '3', 'paint-order': 'stroke', 'font-family': 'system-ui, sans-serif' })) txt.setAttribute(k, v);
+    txt.textContent = text;
+    lg.appendChild(txt);
+    g.appendChild(lg);
+  }
 }
 
 function refreshActiveSoilLayers() {
@@ -8969,6 +9273,8 @@ function renderMap(data) {
     renderHotspotPins(data.hotspots, terrainSize);
     centerMap();
     buildSoilLayerLegend();
+    setOutlineMode(PFMap.outlineMode(_lsGet('fm_outlineMode')), false);
+    refreshPF();
   } else {
     // Re-render field polygons when field status changes (e.g. harvested) —
     // their fill/stroke color comes from _fieldGrowthColor(). Guard with a
