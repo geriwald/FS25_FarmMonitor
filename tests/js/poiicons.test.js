@@ -47,5 +47,5 @@ test('the dashboard draws every place with the same pin component', () => {
   assert.match(fn, /poiPin\(hs\.type, pinPx\)/);
   assert.match(fn, /PoiIcons\.tipOffset\(pinPx\)/, 'tip anchored on the place');
   assert.ok(!/setAttribute\('rx'/.test(fn), 'no more square tiles');
-  assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, \d+\);/);
+  assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, ICON_PX\.\w+\);/);
 });

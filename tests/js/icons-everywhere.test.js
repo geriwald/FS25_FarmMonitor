@@ -15,9 +15,9 @@ test('no emoji stands for a place, a crop or a vehicle any more', () => {
 });
 
 test('the shared icon helpers exist, built on the existing components', () => {
-  assert.match(html, /function cropIconHtml\(name, px = ICON_INLINE_PX\)[\s\S]{0,600}CropLayer\.markerMarkup\(/);
-  assert.match(html, /function placeIconHtml\(type, px = ICON_INLINE_PX\)[\s\S]{0,200}poiPin\(type, px\)/);
-  assert.match(html, /const ICON_INLINE_PX = 16, ICON_HEAD_PX = 24;/);
+  assert.match(html, /function cropIconHtml\(name, px\)[\s\S]{0,600}CropLayer\.markerMarkup\(/);
+  assert.match(html, /function placeIconHtml\(type, px\)[\s\S]{0,200}poiPin\(type, px\)/);
+  assert.match(html, /const ICON_PX = IconScale\.CARD;/);
 });
 
 test('crops show their diamond: fields, strategy, goods, silos, history', () => {
@@ -30,9 +30,9 @@ test('crops show their diamond: fields, strategy, goods, silos, history', () => 
 });
 
 test('places show their pin: productions, selling stations, alerts, map details', () => {
-  assert.ok(lines('id="prod-card-').some(l => l.includes("placeIconHtml('PRODUCTION_POINT', ICON_HEAD_PX)")), 'Production card head');
+  assert.ok(lines('id="prod-card-').some(l => l.includes("placeIconHtml('PRODUCTION_POINT', ICON_PX.title)")), 'Production card head');
   assert.ok(lines('class="gsd-name"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: station list');
   assert.ok(lines('class="good-station-row"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: best station');
   assert.equal(lines('<strong>${a.src}:</strong>').filter(l => !l.includes('${a.icon || \'\'}')).length, 0, 'Alerts: source icon');
-  assert.match(html, /titleStr = hs\.name;\s*\n\s*titleHtml = placeIconHtml\(hs\.type, ICON_HEAD_PX\)/, 'Map: place detail pin');
+  assert.match(html, /titleStr = hs\.name;\s*\n\s*titleHtml = placeIconHtml\(hs\.type, ICON_PX\.title\)/, 'Map: place detail pin');
 });

@@ -353,14 +353,17 @@
   /* ── Metric row ── */
   .metric {
     display: grid;
-    grid-template-columns: 90px 1fr auto;
+    grid-template-columns: 120px 1fr auto;
     align-items: center;
     gap: 10px;
     font-size: 13px;
     color: var(--text);
     margin: 10px 0;
   }
-  .metric.has-badge { grid-template-columns: 90px 1fr auto auto; }
+  .metric.has-badge { grid-template-columns: 120px 1fr auto auto; }
+  /* The label: one line, cut with an ellipsis; the 24 px icon is centred on it, so the bar never shifts. */
+  .metric > span:first-child { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metric > span:first-child .inline-icon { vertical-align: middle; }
   .days-badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; color: var(--muted); border: 1px solid var(--line); }
   .days-badge.warn { color: var(--orange, #ffa000); border-color: rgba(255,160,0,.35); }
   .days-badge.crit { color: var(--red, #e53935); border-color: rgba(229,57,53,.35); }
@@ -758,6 +761,8 @@
   .alert-dot.orange { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
   .alert-dot.green  { background: var(--green);  box-shadow: 0 0 10px var(--green); }
   .alert-text { flex: 1; }
+  /* The row's leading icon (24 px) sits centred on the text line. */
+  .alert-text > .inline-icon, .alert-text > svg.inline-icon { vertical-align: middle; }
   .alert-badge { margin-left: auto; }
 
   /* ── Home view: weather widget ── */
@@ -2739,7 +2744,8 @@
   .pf-asof { font-size: 10px; color: #9ca3af; padding: 0 2px 4px; }
   .strategy-mine { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9ca3af); cursor: pointer; }
   .strategy-block { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface2, rgba(255,255,255,.04)); font-size: 12px; }
-  .strategy-crop { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .strategy-crop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+  .strategy-crop .inline-icon { vertical-align: middle; }
   .strategy-crop b { color: var(--text, #e5e7eb); }
   .strategy-equip { color: var(--muted, #9ca3af); font-size: 11px; }
   .strategy-equip .missing { color: #f59e0b; }
@@ -3896,15 +3902,14 @@ const ANIMAL_ICON_PATHS = {
 };
 
 // Our icons wherever the webapp names a place or a crop, so players learn
-// them without a legend. Fixed sizes outside the map (the S/M/L icon scale
-// is for the map markers): 16 px in a line of text, 24 px in a card head.
-const ICON_INLINE_PX = 16, ICON_HEAD_PX = 24;
-// Goods cards: twice the inline size, for the product and the selling stations.
-const ICON_GOOD_TITLE_PX = 32, ICON_GOOD_ROW_PX = 24;
+// them without a legend. Sizes outside the map come from IconScale.CARD:
+// nav (side nav, legends, an icon inside a sentence), row (heading a card
+// row), title (a card title), header (a panel header). Every call names one.
+const ICON_PX = IconScale.CARD;
 
 // A crop's diamond (as on the map's Crops layer) for a fruit or fill type
 // name; '' when the name is no crop (diesel, milk, a cut product…).
-function cropIconHtml(name, px = ICON_INLINE_PX) {
+function cropIconHtml(name, px) {
   const key = CropIcons.keyFor(name);
   if (key === 'generic') return '';
   if (cropState.colors === null) refreshCropColors();
@@ -3916,7 +3921,7 @@ function cropIconHtml(name, px = ICON_INLINE_PX) {
 
 // The icon of any fill type, one switch for every view (lib/producticons.js):
 // a crop gets its diamond, a product its tag, a live animal its husbandry pin.
-function fillTypeIcon(fillType, px = ICON_INLINE_PX) {
+function fillTypeIcon(fillType, px) {
   const r = ProductIcons.route(fillType);
   if (r.kind === 'crop') {
     // A cut windrow shows its crop; a crop without its own glyph (greenhouse) the generic diamond.
@@ -3930,13 +3935,13 @@ function fillTypeIcon(fillType, px = ICON_INLINE_PX) {
 }
 
 // A place's pin (as on the map) in a line of text or a card head.
-function placeIconHtml(type, px = ICON_INLINE_PX) {
+function placeIconHtml(type, px) {
   return `<span class="inline-icon" aria-hidden="true">${poiPin(type, px)}</span>`;
 }
 
 // Husbandry card header icon: the barn is a place, so it shows its place pin.
 function husbandryIconHtml(type) {
-  return poiPin(type, 32);   // the place pin, as on the map
+  return poiPin(type, ICON_PX.title);   // the place pin, as on the map
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -4201,7 +4206,7 @@ function renderHusbandryCard(h, idx) {
       h.outputs.map(o => {
         const p = pct(o.level, o.capacity);
         const cls = p >= outCrit ? 'red' : p >= outWarn ? 'orange' : 'purple';
-        return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, cls);
+        return metricRow(fillTypeIcon(o.fillType, ICON_PX.row) + (o.title || o.fillType), o.level, o.capacity, cls);
       }).join('');
   } else {
     outputs = `<div class="sub-label">${t('husbandries.outputs')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noOutputs')}</p>`;
@@ -4408,7 +4413,7 @@ function renderSilos(data) {
       const compPct = Math.round((s.compactedPercent  || 0) * 100);
       contents = `
         <div class="metric">
-          <span>${fillTypeIcon(s.fillType)}${s.fillTypeTitle || s.fillType || '—'}</span>
+          <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${s.fillTypeTitle || s.fillType || '—'}</span>
           <div class="bar gray"><i style="width:0%"></i></div>
           <span class="metric-val">${fmt(s.fillLevel)} L</span>
         </div>
@@ -4421,7 +4426,7 @@ function renderSilos(data) {
     } else if (s.type === 'loosePallets') {
       contents = (Array.isArray(s.contents) ? s.contents : []).map(c =>
         `<div class="metric">
-          <span>${fillTypeIcon(c.fillType)}${c.title || c.fillType}</span>
+          <span>${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
           <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
         </div>`
       ).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
@@ -4431,7 +4436,7 @@ function renderSilos(data) {
           ? `<button class="output-mode-badge red" title="${t('productions.outputModeKeep')}" onclick="openEjectPopover(event,'${s.uniqueId}',${c.objectInfoIndex},${c.count},'${(c.title || c.fillType).replace(/'/g,"\\'")}')"><i class="ti ti-arrow-bar-up"></i></button>`
           : '';
         return `<div class="metric" style="display:flex;align-items:center;gap:8px">
-          <span style="flex:1">${fillTypeIcon(c.fillType)}${c.title || c.fillType}</span>
+          <span style="flex:1">${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
           <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
           ${ejectBtn}
         </div>`;
@@ -4440,7 +4445,7 @@ function renderSilos(data) {
       contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
         const countSuffix = c.count ? ` <small>${t('silos.pieces', {count: c.count})}</small>` : '';
         const p = pct(c.level, s.capacity || 0);
-        const row = metricRow(fillTypeIcon(c.fillType) + (c.title || c.fillType), c.level, s.capacity || 0, barClass(p, false));
+        const row = metricRow(fillTypeIcon(c.fillType, ICON_PX.row) + (c.title || c.fillType), c.level, s.capacity || 0, barClass(p, false));
         return c.count ? row.replace(
           `${fmt(c.level)} <small>${p}%</small>`,
           `${fmt(c.level)}${countSuffix}`
@@ -4494,7 +4499,7 @@ function _productionCardHtml(pp, idx) {
   const hidden = !isVisible(pp.uniqueId);
     const activeChains = (pp.productions || []).filter(c => c.status !== 'inactive');
     const indPoint = appData.industry?.[pp.uniqueId];
-    let html = `<article id="prod-card-${_idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}"><h3>${placeIconHtml('PRODUCTION_POINT', ICON_HEAD_PX)}${pp.name}${visBtn(pp.uniqueId)}${teleportBtn(pp.uniqueId)}</h3>`;
+    let html = `<article id="prod-card-${_idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}"><h3>${placeIconHtml('PRODUCTION_POINT', ICON_PX.title)}${pp.name}${visBtn(pp.uniqueId)}${teleportBtn(pp.uniqueId)}</h3>`;
     const relevantInputs = (pp.inputs || []).filter(i => i.level > 0 || i.needed);
     if (relevantInputs.length) {
       html += `<div class="sub-label">${t('productions.inputs')}</div>`;
@@ -4503,7 +4508,7 @@ function _productionCardHtml(pp, idx) {
         const p = pct(i.level, i.capacity);
         const link = i.fillType && goodFillTypes.has(i.fillType) ? i.fillType : null;
         const cls = i.level === 0 ? 'empty-needed' : barClass(p, false);
-        return metricRow(fillTypeIcon(i.fillType) + (i.title || i.fillType), i.level, i.capacity, cls, link, indDaysBadge(FarmIndustry.inputDays(indPoint, i.fillType)));
+        return metricRow(fillTypeIcon(i.fillType, ICON_PX.row) + (i.title || i.fillType), i.level, i.capacity, cls, link, indDaysBadge(FarmIndustry.inputDays(indPoint, i.fillType)));
       }).join('');
     }
     const relevantOutputs = (pp.outputs || []).filter(o => o.level > 0 || o.needed);
@@ -4513,7 +4518,7 @@ function _productionCardHtml(pp, idx) {
       html += [...relevantOutputs].sort((a, b) => (a.title || a.fillType || '').localeCompare(b.title || b.fillType || '', getCurrentLang())).map(o => {
         const p = pct(o.level, o.capacity);
         const link = o.fillType && goodFillTypesOut.has(o.fillType) ? o.fillType : null;
-        return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, barClass(p, true), link, outputModeBadge(o.outputMode, pp.uniqueId, o.fillType));
+        return metricRow(fillTypeIcon(o.fillType, ICON_PX.row) + (o.title || o.fillType), o.level, o.capacity, barClass(p, true), link, outputModeBadge(o.outputMode, pp.uniqueId, o.fillType));
       }).join('');
     }
     if (activeChains.length) {
@@ -4538,14 +4543,14 @@ function _productionCardHtml(pp, idx) {
           html += `<div class="sub-label" style="font-size:9px;margin-top:8px">${t('productions.inputs')}</div>`;
           html += [...inactiveInputs].sort((a, b) => (a.title||a.fillType||'').localeCompare(b.title||b.fillType||'',getCurrentLang())).map(i => {
             const link = i.fillType && goodFillTypes.has(i.fillType) ? i.fillType : null;
-            return metricRow(fillTypeIcon(i.fillType) + (i.title || i.fillType), i.level, i.capacity, 'gray', link);
+            return metricRow(fillTypeIcon(i.fillType, ICON_PX.row) + (i.title || i.fillType), i.level, i.capacity, 'gray', link);
           }).join('');
         }
         if (inactiveOutputs.length) {
           html += `<div class="sub-label" style="font-size:9px;margin-top:8px">${t('productions.outputs')}</div>`;
           html += [...inactiveOutputs].sort((a, b) => (a.title||a.fillType||'').localeCompare(b.title||b.fillType||'',getCurrentLang())).map(o => {
             const link = o.fillType && goodFillTypes.has(o.fillType) ? o.fillType : null;
-            return metricRow(fillTypeIcon(o.fillType) + (o.title || o.fillType), o.level, o.capacity, 'gray', link, outputModeBadge(o.outputMode));
+            return metricRow(fillTypeIcon(o.fillType, ICON_PX.row) + (o.title || o.fillType), o.level, o.capacity, 'gray', link, outputModeBadge(o.outputMode));
           }).join('');
         }
         if (inactiveChains.length) {
@@ -4675,7 +4680,7 @@ function _playerFieldCardHtml(f) {
           </div>
           ${_fieldMiniMapHtml({ farmlandId: f.farmlandId, id: f.farmlandId })}
         </div>
-        ${f.fruitType ? `<div class="field-crop-row"><span class="field-crop-name">${cropIconHtml(f.fruitType)}${f.fruitTitle || f.fruitType}</span></div>` : ''}
+        ${f.fruitType ? `<div class="field-crop-row"><span class="field-crop-name">${cropIconHtml(f.fruitType, ICON_PX.row)}${f.fruitTitle || f.fruitType}</span></div>` : ''}
         ${_pfFieldBlockHtml(f.farmlandId)}
         ${_strategyBlockHtml(f.farmlandId)}
       </article>`;
@@ -4732,7 +4737,7 @@ function _strategyBlockHtml(farmlandId) {
     : `${label}${owned === false ? ` <span class="missing">(${t('strategy.notOwned')})</span>` : ''}`;
   // Badge of the owned tool (known by name); none for a missing or generic need.
   const toolBadge = (label, owned) => {
-    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, 16) : '';
+    const b = owned ? VehicleIcons.vehicleBadgeByName(label, appData?.vehicleMeta?.vehicles, ICON_PX.nav) : '';
     return b ? `<span class="vbadge inline">${b}</span>` : '';
   };
   const rows = crops.map(c => {
@@ -4746,7 +4751,7 @@ function _strategyBlockHtml(farmlandId) {
       : !b.available ? `<div class="strategy-equip"><span class="missing">${t('strategy.notInShop')}</span></div>`
       : b.cost <= 0 ? `<div class="strategy-equip">${t('strategy.nothingToBuy')}</div>`
       : `<div class="strategy-equip">${t('strategy.toBuy', { cost: money(b.cost), items: b.items.join(', ') })} · ${b.payback < 0 ? t('strategy.neverPaysBack') : t('strategy.payback', { n: b.payback })}</div>`;
-    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
+    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop, ICON_PX.row)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })}</span></div>`
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
@@ -4860,7 +4865,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
         : '';
       cropSection = `
         <div class="field-crop-row">
-          <span class="field-crop-name">${cropIconHtml(f.fruitType)}${f.fruitTitle || f.fruitType}</span>
+          <span class="field-crop-name">${cropIconHtml(f.fruitType, ICON_PX.row)}${f.fruitTitle || f.fruitType}</span>
           <span class="field-growth-label">${stageLabel}</span>
         </div>
         <div class="bar">
@@ -4986,7 +4991,7 @@ function collectAllAlerts(data) {
   (Array.isArray(data.husbandries?.husbandries) ? data.husbandries.husbandries : []).forEach(h => {
     const { level, hints } = husStatus(h);
     if (level === 'crit' || level === 'warn') {
-      hints.forEach(hint => alerts.push({ src: h.name, icon: placeIconHtml(h.animalType), text: hint, level }));
+      hints.forEach(hint => alerts.push({ src: h.name, icon: placeIconHtml(h.animalType, ICON_PX.row), text: hint, level }));
     }
   });
 
@@ -5003,8 +5008,8 @@ function collectAllAlerts(data) {
     (Array.isArray(pp.inputs) ? pp.inputs : []).forEach(i => {
       if (!i.capacity) return;
       const p = pct(i.level, i.capacity);
-      if (p < 20) alerts.push({ src: pp.name, icon: placeIconHtml('PRODUCTION_POINT'), text: t('alerts.prodCritLow', { fillType: i.title || i.fillType, pct: p }), level: 'crit' });
-      else if (p < 40) alerts.push({ src: pp.name, icon: placeIconHtml('PRODUCTION_POINT'), text: t('alerts.prodLow', { fillType: i.title || i.fillType, pct: p }), level: 'warn' });
+      if (p < 20) alerts.push({ src: pp.name, icon: placeIconHtml('PRODUCTION_POINT', ICON_PX.row), text: t('alerts.prodCritLow', { fillType: i.title || i.fillType, pct: p }), level: 'crit' });
+      else if (p < 40) alerts.push({ src: pp.name, icon: placeIconHtml('PRODUCTION_POINT', ICON_PX.row), text: t('alerts.prodLow', { fillType: i.title || i.fillType, pct: p }), level: 'warn' });
     });
   });
 
@@ -5012,15 +5017,15 @@ function collectAllAlerts(data) {
   const { fieldWeedWarn: fWW, fieldStoneWarn: fSW } = alertThresholds();
   CropLayer.ownFields(data.fields, pfState.playerFields).forEach(f => {
     const fSrc = _plotTitle(f);
-    if (f.harvestReady)                  alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType), text: t('alerts.fieldHarvestReady', { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
-    if (f.needsPreparation)              alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType), text: t('alerts.fieldNeedsPrep',    { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
+    if (f.harvestReady)                  alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType, ICON_PX.row), text: t('alerts.fieldHarvestReady', { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
+    if (f.needsPreparation)              alerts.push({ src: fSrc, icon: cropIconHtml(f.fruitType, ICON_PX.row), text: t('alerts.fieldNeedsPrep',    { fruit: f.fruitTitle || f.fruitType, ha: fmtArea(f.area) }), level: 'warn' });
     if ((f.weedPct  ?? 0) >= fWW)        alerts.push({ src: fSrc, text: t('alerts.fieldWeed',  { pct: (f.weedPct  ?? 0).toFixed(0) }), level: 'warn' });
     if ((f.stonePct ?? 0) >= fSW)        alerts.push({ src: fSrc, text: t('alerts.fieldStone', { pct: (f.stonePct ?? 0).toFixed(0) }), level: 'warn' });
   });
 
   // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no second one.
   if (alertThresholds().sellNow) {
-    const pin = name => placeIconHtml('SELLING_STATION') + _esc(name);
+    const pin = name => placeIconHtml('SELLING_STATION', ICON_PX.nav) + _esc(name);
     // Fill types sitting in a silo filled past the warning threshold.
     const { siloWarn } = alertThresholds();
     const fullSilos = new Set();
@@ -5033,7 +5038,7 @@ function collectAllAlerts(data) {
     GoodsAdvice.sellAlerts(data.goods?.goods, { period: data.weather?.gameTime?.period, fullSilos }).forEach(s => {
       const reasons = list.format(s.reasons.map(r => t('alerts.sellWhy.' + r.key, { pct: r.pct })));
       const text = t('alerts.sellNow', { reasons, station: STATION, price: fmtPricePerLiter(s.price), total: fmtCurrency(s.stockValue) });
-      alerts.push({ src: s.title, icon: fillTypeIcon(s.fillType), level: 'sell', goto: s.fillType,
+      alerts.push({ src: s.title, icon: fillTypeIcon(s.fillType, ICON_PX.row), level: 'sell', goto: s.fillType,
         text: text.replace(STATION, pin(s.station)) });
     });
   }
@@ -5412,7 +5417,7 @@ function renderGoodCard(g) {
   // Top 5 stations table
   const top5Html = stations.slice(0, 5).map((s, i) => `
     <div class="good-station-row-detail">
-      <span class="gsd-name">${placeIconHtml('SELLING_STATION', ICON_GOOD_ROW_PX)}${i === 0 ? '<strong>' + s.name + '</strong>' : s.name}</span>
+      <span class="gsd-name">${placeIconHtml('SELLING_STATION', ICON_PX.row)}${i === 0 ? '<strong>' + s.name + '</strong>' : s.name}</span>
       <span class="gsd-price">${fmtPricePerLiter(s.price)}</span>
       <span class="gsd-value">${fmtCurrency(s.value)}</span>
       <span>${trendIcon(s.trend)}</span>
@@ -5455,12 +5460,12 @@ function renderGoodCard(g) {
     <article class="card good-card ${vCls} expanded${isHighVal ? ' high-value' : ''}"
       id="good-${g.fillType}" aria-label="${g.title}">
       <div class="good-name">
-        <span class="good-title">${fillTypeIcon(g.fillType, ICON_GOOD_TITLE_PX)}${g.title}</span>
+        <span class="good-title">${fillTypeIcon(g.fillType, ICON_PX.title)}${g.title}</span>
         <span class="good-period-hint">${getPeriodName(g.bestPeriod) || ''}</span>
       </div>
       <div class="good-amount">${fmtLiters(g.totalLiters)}</div>
       ${best ? `
-        <div class="good-station-row">${placeIconHtml('SELLING_STATION', ICON_GOOD_ROW_PX)}${best.name}</div>
+        <div class="good-station-row">${placeIconHtml('SELLING_STATION', ICON_PX.row)}${best.name}</div>
         <div class="good-price-row">
           <span>${fmtPricePerLiter(best.price)}</span>
           ${trendIcon(best.trend)}
@@ -5696,7 +5701,7 @@ function _drawHistory() {
   const prices = HistoryCharts.priceSeries(d.goods);
   prices.series.forEach(s => { s.title = goodsTitle[s.key] || s.key; });
   // Series of a crop carry its diamond in the legend.
-  [...stocks.series, ...prices.series].forEach(s => { s.icon = fillTypeIcon(s.key); });
+  [...stocks.series, ...prices.series].forEach(s => { s.icon = fillTypeIcon(s.key, ICON_PX.nav); });
   const barns = HistoryCharts.barnSeries(d.husbandries);
 
   el.innerHTML = _histCard('money', t('history.moneyTitle'))
@@ -5839,7 +5844,7 @@ function renderGoods(data) {
       const vCls   = goodVisualClass(tCls, pct);
       return `<button class="qnav-item" onclick="scrollToGood('${g.fillType}')">
         <span class="qnav-dot ${vCls}"></span>
-        <span class="good-title">${fillTypeIcon(g.fillType)}${g.title}</span>
+        <span class="good-title">${fillTypeIcon(g.fillType, ICON_PX.nav)}${g.title}</span>
       </button>`;
     }).join('');
   }
@@ -9240,7 +9245,7 @@ function _renderImplCard(implId, implMeta, implState) {
   }
 
   const miniHeader = `<div class="vd-impl-mini-header">
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: implMeta.category, motorized: implState.motorized }, 32)}</span>
+    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: implMeta.category, motorized: implState.motorized }, ICON_PX.title)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -9397,7 +9402,7 @@ function _renderVehicleDetail(id) {
 
   document.getElementById('vd-header').innerHTML = `
     ${speedBlock}
-    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: rootMeta.category, motorized: rootState.motorized }, 48)}</span>
+    <span class="vbadge">${VehicleIcons.vehicleBadge({ category: rootMeta.category, motorized: rootState.motorized }, ICON_PX.header)}</span>
     <div class="vd-header-text">
       ${driverLine}
       <div class="vd-brand-row">
@@ -10109,7 +10114,7 @@ function renderVehicleFleet(appData) {
         ${speedBlock}
         <div class="fleet-cell-body">
           <div class="fleet-cell-top">
-            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, 24)}</span>
+            <span class="vbadge">${VehicleIcons.vehicleBadge({ category: meta.category, motorized: state.motorized }, ICON_PX.row)}</span>
             <div class="fleet-identity">
               ${driverTag}
               <div class="fleet-brand-row">
@@ -10544,7 +10549,7 @@ mapLayers.register({
   id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, defaultOn: true, labelKey: 'map.layer.hotspots',
   // The same pin as on the map: colour by kind of place, pictogram by type.
   legend: () => ['SELLING_STATION', 'PRODUCTION_POINT', 'COW', 'PIG', 'SHEEP', 'CHICKEN', 'HORSE', 'GOOSE', 'RABBIT', 'BEE']
-    .map(type => `<div class="legend-item">${poiPin(type, 14)}<span>${t('map.poi.' + _camel(type))}</span></div>`).join(''),
+    .map(type => `<div class="legend-item">${poiPin(type, ICON_PX.nav)}<span>${t('map.poi.' + _camel(type))}</span></div>`).join(''),
 });
 
 const _camel = s => s.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -10664,7 +10669,7 @@ function openMapDetail(type, id) {
     const hs = (appData?.hotspots?.hotspots || [])[id];
     if (!hs) return;
     titleStr = hs.name;
-    titleHtml = placeIconHtml(hs.type, ICON_HEAD_PX);
+    titleHtml = placeIconHtml(hs.type, ICON_PX.title);
     const animalTypes = new Set(['COW','PIG','SHEEP','CHICKEN','HORSE','GOOSE','RABBIT','BEE']);
     if (hs.type === 'PRODUCTION_POINT') {
       const pp = (appData?.productions?.productions || []).find(p => p.name === hs.name);
@@ -10732,13 +10737,13 @@ async function renderContracts() {
   const contractFillIcon = c => {
     const ft = ProductIcons.missionFillType(c.type)
       || (c.type === 'harvestMission' ? (appData?.fields?.fields || []).find(f => f.farmlandId === c.farmlandId)?.fruitType : null);
-    return ft ? fillTypeIcon(ft) : '';
+    return ft ? fillTypeIcon(ft, ICON_PX.row) : '';
   };
   const rows = FarmContracts.rows(_contractsReport).map(c => {
     const field = c.farmlandId ? t('fields.fieldNum', { id: c.farmlandId }) : '—';
     const mBadge = !c.machine ? ''
-      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, 24)
-      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, 24);
+      : c.machine.category ? VehicleIcons.vehicleBadge({ category: c.machine.category }, ICON_PX.row)
+      : VehicleIcons.vehicleBadgeByName(c.machine.name, appData?.vehicleMeta?.vehicles, ICON_PX.row);
     const machine = c.machine
       ? `${mBadge ? `<span class="vbadge inline">${mBadge}</span>` : ''}${c.machine.name}${c.leased ? `<span class="contracts-lease">${t('contracts.leased')}</span>` : ''}`
       : `<span title="${c.reason || ''}">${t('contracts.untimed')}</span>`;

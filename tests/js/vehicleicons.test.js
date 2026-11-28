@@ -291,7 +291,8 @@ test('pictogram strokes stay at least 2 units wide, so they keep about a pixel a
 });
 
 test('UI badges use sizes that scale the 32-unit viewBox cleanly', () => {
-  const sizes = [...html.matchAll(/VehicleIcons\.vehicleBadge\(\{[^}]*\}, (\d+)\)/g)].map(m => +m[1]);
+  const S = require('../../Server/static/lib/iconscale.js');
+  const sizes = [...html.matchAll(/VehicleIcons\.vehicleBadge\(\{[^}]*\}, ICON_PX\.(\w+)\)/g)].map(m => S.CARD[m[1]]);
   assert.ok(sizes.length >= 3);
   for (const s of sizes) assert.equal(s % 8, 0, `badge size ${s} is not a multiple of 8`);
 });

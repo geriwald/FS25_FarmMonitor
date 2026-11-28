@@ -55,17 +55,16 @@ test('the Goods view and the alerts read the same rule, no second one', () => {
 
 test('a sell alert shows the product and the station, opens its good, and can be switched off', () => {
   assert.match(fn('alertRowHtml'), /onclick="goToGood\('\$\{a\.goto\}'\)"/);
-  assert.match(fn('collectAllAlerts'), /icon: fillTypeIcon\(s\.fillType\)/);
+  assert.match(fn('collectAllAlerts'), /icon: fillTypeIcon\(s\.fillType, ICON_PX\.row\)/);
   assert.match(fn('collectAllAlerts'), /pin\(s\.station\)/);
-  assert.match(fn('collectAllAlerts'), /const pin = name => placeIconHtml\('SELLING_STATION'\) \+ _esc\(name\)/);
+  assert.match(fn('collectAllAlerts'), /const pin = name => placeIconHtml\('SELLING_STATION', ICON_PX\.nav\) \+ _esc\(name\)/);
   assert.match(html, /id="cfg-sell-now"/);
   assert.match(html, /sellNow:\s+a\.sellNow\s+\?\? true/);
 });
 
-test('icons in the Goods cards are twice the inline size, in multiples of 8', () => {
-  const m = html.match(/const ICON_GOOD_TITLE_PX = (\d+), ICON_GOOD_ROW_PX = (\d+);/);
-  assert.ok(m);
-  assert.deepEqual([+m[1], +m[2]], [32, 24]);
+test('icons in the Goods cards take the card title and row sizes', () => {
+  assert.match(html, /good-title">\$\{fillTypeIcon\(g\.fillType, ICON_PX\.title\)\}/);
+  assert.equal((html.match(/placeIconHtml\('SELLING_STATION', ICON_PX\.row\)/g) || []).length, 2);
 });
 
 test('the sell-now setting has its own Sales section, saved by the settings autosave', () => {
