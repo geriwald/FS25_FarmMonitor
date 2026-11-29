@@ -15,7 +15,6 @@ import (
 	"image/draw"
 	"image/png"
 	"io"
-	"io/fs"
 	"strconv"
 	"log"
 	"net"
@@ -1407,7 +1406,8 @@ func handleDashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	html := strings.Replace(string(data), "</head>",
+	w.Header().Set("Cache-Control", "no-cache")
+	html := strings.Replace(versionLibs(string(data)), "</head>",
 		fmt.Sprintf(`<script>window._adIconVer="%s";</script></head>`, iconVer), 1)
 	w.Write([]byte(html))
 }
@@ -1659,15 +1659,10 @@ func main() {
 	go watchSavegameChange(dataDir, *mods, adIcons)
 
 
-	staticFS, err := fs.Sub(staticFiles, "static")
-	if err != nil {
-		log.Fatalf("failed to create static sub-fs: %v", err)
-	}
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", handleDashboard)
-	mux.Handle("/lib/", http.FileServer(http.FS(staticFS)))
-	mux.Handle("/i18n/", http.FileServer(http.FS(staticFS)))
+	mux.Handle("/lib/", handleStatic())
+	mux.Handle("/i18n/", handleStatic())
 	mux.HandleFunc("/api/data", handleData(dataDir))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
 	mux.HandleFunc("/api/industry", handleIndustry(dataDir))
