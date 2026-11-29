@@ -110,23 +110,44 @@ func TestSoilRasterSourceFromTheSavegame(t *testing.T) {
 
 	src := soilRasterSources(store)
 	size, classOf, mtime, err := src["soil-weed"].Load(dir)
-	if err != nil || size != 1024 || mtime.IsZero() {
+	// 2 m cells (4 × 4 ground pixels), as the game's own weed map.
+	if err != nil || size != 256 || mtime.IsZero() {
 		t.Fatalf("weed: size %d, mtime %v, %v", size, mtime, err)
 	}
 	for _, c := range []struct{ x, y, want int }{{100, 10, 3}, {200, 10, 2}, {600, 10, -1}, {300, 10, -1}, {10, 10, -1}} {
-		if got := classOf(c.y*1024 + c.x); got != c.want {
+		if got := classOf((c.y/4)*256 + c.x/4); got != c.want {
 			t.Errorf("weed (%d, %d) = %d, want %d", c.x, c.y, got, c.want)
 		}
 	}
 	_, classOf, _, err = src["soil-lime"].Load(dir)
-	if err != nil || classOf(10*1024+150) != 2 || classOf(10*1024+151) != -1 {
-		t.Errorf("lime: %v, unlimed pixel %d, limed %d", err, classOf(10*1024+150), classOf(10*1024+151))
+	if err != nil || classOf(2*256+37) != 2 || classOf(2*256+38) != -1 {
+		t.Errorf("lime: %v, cell with an unlimed pixel %d, limed cell %d", err, classOf(2*256+37), classOf(2*256+38))
 	}
 	r := src["soil-weed"].Rect(dir, size)
-	if r.Min.X > 32 || r.Max.X < 480 || r.Max.X > 512 {
-		t.Errorf("rect %v, want the player's farmland 1 (ground columns 0-511)", r)
+	if r.Min.X > 8 || r.Max.X < 120 || r.Max.X > 128 {
+		t.Errorf("rect %v, want the player's farmland 1 (cells 0-127)", r)
 	}
 	if _, _, _, err := src["soil-stone"].Load(dir); err == nil {
 		t.Error("no stone map in the savegame: want an error (the dashboard falls back)")
+	}
+}
+
+// A 2 m cell takes its most severe state; for weeds, live weeds before the
+// killed ones (the scan order of the mod).
+func TestSoilCellTakesTheWorstState(t *testing.T) {
+	for _, c := range []struct {
+		layer string
+		steps []int
+		want  int
+	}{
+		{"weed", []int{-1, 0, 3, 1}, 1},
+		{"weed", []int{3, -1, 3, -1}, 3},
+		{"weed", []int{2, 3, 0, -1}, 2},
+		{"lime", []int{-1, 0, 2, 1}, 2},
+		{"stone", []int{-1, -1, -1, -1}, -1},
+	} {
+		if got := worstStep(c.layer, c.steps); got != c.want {
+			t.Errorf("%s %v = %d, want %d", c.layer, c.steps, got, c.want)
+		}
 	}
 }

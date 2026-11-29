@@ -130,18 +130,49 @@ func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, e
 			max = meta[s.maxKey]
 		}
 	}
+	// 2 m cells (soilCell × soilCell pixels), as the game's own map shows
+	// them: a cell takes the most severe state of its worked pixels.
 	keep := soilKeep(snap, size)
-	classOf := func(i int) int {
-		if !keep(i) {
-			return -1
+	cells := size / soilCell
+	classOf := func(j int) int {
+		cx, cy := j%cells*soilCell, j/cells*soilCell
+		var buf [soilCell * soilCell]int
+		steps := buf[:0]
+		for y := cy; y < cy+soilCell; y++ {
+			for x := cx; x < cx+soilCell; x++ {
+				if i := y*size + x; keep(i) {
+					steps = append(steps, soilStepOf(s.layer, state(i), max))
+				}
+			}
 		}
-		return soilStepOf(s.layer, state(i), max)
+		return worstStep(s.layer, steps)
 	}
 	mtime := info.ModTime()
 	if snap.savedAt.After(mtime) {
 		mtime = snap.savedAt
 	}
-	return size, classOf, mtime, nil
+	return cells, classOf, mtime, nil
+}
+
+// soilCell is the side of a raster cell in map pixels: 4 × 0.5 m = 2 m.
+const soilCell = 4
+
+// worstStep is the most severe of a cell's steps: the highest step, but for
+// weeds the live ones before the killed (index 3), as the mod's scan order.
+func worstStep(layer string, steps []int) int {
+	rank := func(s int) int {
+		if layer == "weed" && s == 3 {
+			return 0 // killed: only when nothing lives
+		}
+		return s + 1
+	}
+	best := -1
+	for _, s := range steps {
+		if s >= 0 && (best < 0 || rank(s) > rank(best)) {
+			best = s
+		}
+	}
+	return best
 }
 
 // soilKeep tells whether pixel i of a size × size map lies on worked ground
