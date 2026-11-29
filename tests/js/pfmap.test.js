@@ -111,12 +111,12 @@ test('outlineLoops turns the server rings into map points, largest first', () =>
 });
 
 test('legendSpec gives each PF band its bound in real units, mildest first', () => {
-  const legend = [{ value: 8, color: '#a' }, { value: 12, color: '#b' }, { value: 16, color: '#c' }];
+  const legend = [{ value: 8, color: '#00aa00' }, { value: 12, color: '#dddd00' }, { value: 16, color: '#ff0000' }];
   const ph = P.legendSpec('pf_ph', legend);
   assert.equal(ph.kind, 'bands');
   // Bands below states 17, 13 and 9: pH under 6.5, 6.0 and 5.5.
   assert.deepEqual(ph.bands.map(b => b.bound), [6.5, 6, 5.5]);
-  assert.deepEqual(ph.bands.map(b => b.color), ['#c', '#b', '#a']);
+  assert.deepEqual(ph.bands.map(b => b.color), ['#ff0000', '#dddd00', '#00aa00'], 'distinct already: kept');
   // Lime: more than 0, 3 and 7 steps of 730 l/ha.
   assert.deepEqual(P.legendSpec('pf_lime', null, 730).bands.map(b => b.bound), [730, 2920, 5840]);
   // Nitrogen: under 120, 80 and 40 kg/ha.
@@ -225,4 +225,21 @@ test('nitrogen need: three clearly distinct steps, light to dark, colour-blind v
 
 test('nitrogen need ranges, as the computation bounds them: 1-39, 40-79, 80 and more', () => {
   assert.deepEqual(P.nNeedRanges(P.legendSpec('pf_n_need', null).bands), [{ from: 1, to: 39 }, { from: 40, to: 79 }, { from: 80, to: null }]);
+});
+
+// The real PrecisionFarming.xml legends (as /api/map/layer serves them).
+const REAL = {
+  pf_ph: [{ value: 0, color: '#dc0805', colorBlind: '#582308' }, { value: 3, color: '#e21905', colorBlind: '#67310d' }, { value: 5, color: '#e93704', colorBlind: '#7a4515' }, { value: 7, color: '#f66403', colorBlind: '#926122' }, { value: 9, color: '#f6ad01', colorBlind: '#a67c2f' }, { value: 11, color: '#ded003', colorBlind: '#c8a454' }, { value: 13, color: '#a6ba05', colorBlind: '#ffe5b8' }, { value: 15, color: '#69a109', colorBlind: '#ffffff' }, { value: 17, color: '#378b0e', colorBlind: '#c2edf4' }, { value: 19, color: '#238523', colorBlind: '#60ada1' }, { value: 21, color: '#0e7d30', colorBlind: '#3a8a77' }, { value: 23, color: '#0164af', colorBlind: '#2c7464' }, { value: 25, color: '#0a3080', colorBlind: '#134c3b' }, { value: 29, color: '#0a1760', colorBlind: '#0c3d2e' }],
+  pf_nitrogen: [{ value: 0, color: '#fd0000', colorBlind: '#5a2508' }, { value: 5, color: '#fd0c00', colorBlind: '#703b11' }, { value: 9, color: '#fd1b00', colorBlind: '#8e5d1f' }, { value: 13, color: '#fd2c00', colorBlind: '#af8535' }, { value: 17, color: '#fd5200', colorBlind: '#f2d090' }, { value: 21, color: '#ff8800', colorBlind: '#ffffff' }, { value: 25, color: '#9c8301', colorBlind: '#9cdadc' }, { value: 29, color: '#527f03', colorBlind: '#409280' }],
+};
+const { assertDistinct } = require('./distinct-helper.js');
+
+test('every stepped PF layer has distinct consecutive steps, normal and colour-blind (Lead, 2026-11-29)', () => {
+  for (const blind of [false, true]) {
+    for (const name of ['pf_ph', 'pf_nitrogen', 'pf_lime', 'pf_n_need']) {
+      assertDistinct(P.legendSpec(name, REAL[name] || null, 730, blind).bands.map(b => b.color), `${name}${blind ? ' blind' : ''}`);
+    }
+  }
+  // The game's order and general hue stay: under 120 kg N/ha is still orange.
+  assert.equal(P.legendSpec('pf_nitrogen', REAL.pf_nitrogen).bands[0].color, '#ff8800');
 });

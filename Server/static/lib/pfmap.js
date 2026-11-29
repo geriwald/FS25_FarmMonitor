@@ -2,18 +2,17 @@
 // outlines (spec: docs/specs/2026-11-28-map-pf-layers-design.md). Pure
 // functions, unit-tested with node (tests/js/) and loaded as-is by the dashboard.
 (function (root) {
-  // Stacked bands: each runs Marching Squares at its own threshold, so worse
-  // areas are covered by more bands and look darker. above=false fills where
-  // value < t (low pH, low nitrogen); above=true fills where value > t.
+  // Steps, mildest first: each runs Marching Squares at its own threshold;
+  // drawn as exclusive regions in solid, distinct colours (BandFill). above=
+  // false fills where value < t (low pH, low nitrogen); above=true where > t.
   const PF_BANDS = {
-    pf_ph:       [{ t: 17, above: false, opacity: 0.35 }, { t: 13, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
-    pf_lime:     [{ t: 0, above: true, opacity: 0.35 }, { t: 3, above: true, opacity: 0.35 }, { t: 7, above: true, opacity: 0.35 }],
-    pf_nitrogen: [{ t: 25, above: false, opacity: 0.35 }, { t: 17, above: false, opacity: 0.35 }, { t: 9, above: false, opacity: 0.35 }],
+    pf_ph:       [{ t: 17, above: false }, { t: 13, above: false }, { t: 9, above: false }],
+    pf_lime:     [{ t: 0, above: true }, { t: 3, above: true }, { t: 7, above: true }],
+    pf_nitrogen: [{ t: 25, above: false }, { t: 17, above: false }, { t: 9, above: false }],
     // kg N/ha the crop lacks, whole numbers (the server sends the need
     // itself, not a state): above 0 is a need > 0, above 39 is >= 40, above
-    // 79 is >= 80. Each band has its own colour (PF_N_NEED_COLORS), opaque
-    // enough to read over the map.
-    pf_n_need:   [{ t: 0, above: true, opacity: 0.6 }, { t: 39, above: true, opacity: 0.6 }, { t: 79, above: true, opacity: 0.6 }],
+    // 79 is >= 80. Each band has its own colour (PF_N_NEED_COLORS).
+    pf_n_need:   [{ t: 0, above: true }, { t: 39, above: true }, { t: 79, above: true }],
   };
 
   // Nitrogen need, light to dark in one hue (PF has no palette for a need):
@@ -24,6 +23,8 @@
   // Farmlands only mark out land and carry no crop information: their colour
   // comes from the shared ownership palette (green is kept for fields); the
   // outline style comes from lib/landstyle.js.
+  const BandFill = typeof module !== 'undefined' && module.exports ? require('./bandfill.js') : root.BandFill;
+  const PF_LIME_COLOR = '#1d4ed8';
   const { OWNERSHIP_COLORS } = typeof module !== 'undefined' && module.exports
     ? require('./ownership.js') : root.Ownership;
   const OWNER_COLORS = { own: OWNERSHIP_COLORS.own, other: OWNERSHIP_COLORS.other, forSale: OWNERSHIP_COLORS.forSale };
@@ -95,11 +96,13 @@
       pf_lime: b => (b.t + 1) * (limeLPerStep || 730),
       pf_n_need: b => (b.t === 0 ? 0 : b.t + 1),
     }[name];
-    return {
-      kind: 'bands',
-      bands: PF_BANDS[name].map((b, i) => ({ bound: bound(b),
-        color: name === 'pf_lime' ? null : name === 'pf_n_need' ? PF_N_NEED_COLORS[blind ? 'blind' : 'normal'][i] : legendColor(legend, b.t - 1, blind) })),
-    };
+    // Solid colours, consecutive steps kept apart (the game's palette keeps
+    // its order and hue; steps too close in lightness are spread).
+    const raw = name === 'pf_lime' ? BandFill.steps(PF_LIME_COLOR, PF_BANDS[name].length)
+      : name === 'pf_n_need' ? PF_N_NEED_COLORS[blind ? 'blind' : 'normal']
+      : PF_BANDS[name].map(b => legendColor(legend, b.t - 1, blind) || '#ffffff');
+    const colors = BandFill.distinct(raw);
+    return { kind: 'bands', bands: PF_BANDS[name].map((b, i) => ({ bound: bound(b), color: colors[i] })) };
   }
 
   // The need bands as whole-kilogram ranges, as the computation bounds
