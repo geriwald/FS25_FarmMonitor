@@ -2845,6 +2845,10 @@
   .hotspot-pin.map-selected > g, .map-selected .vehicle-badge {
     filter: drop-shadow(1.5px 0 0 #ffb300) drop-shadow(-1.5px 0 0 #ffb300) drop-shadow(0 1.5px 0 #ffb300) drop-shadow(0 -1.5px 0 #ffb300) drop-shadow(0 0 1.5px rgba(0,0,0,.9));
   }
+  /* A selected field's crop marker, the same contour. */
+  .crop-marker.map-selected > svg {
+    filter: drop-shadow(1.5px 0 0 #ffb300) drop-shadow(-1.5px 0 0 #ffb300) drop-shadow(0 1.5px 0 #ffb300) drop-shadow(0 -1.5px 0 #ffb300) drop-shadow(0 0 1.5px rgba(0,0,0,.9));
+  }
   #layer-buildings path.building-yards { fill-opacity: 0.1; stroke: none; }
   /* Animal pens in their building's colour, decorative fences in quiet grey. */
   #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; }
@@ -7603,7 +7607,7 @@ function _wireFieldClick(path, farmlandId) {
   // The map SVG ignores pointer events unless an element opts in.
   path.style.pointerEvents = 'all';
   path.style.cursor = 'pointer';
-  if (path.tagName === 'path') path.dataset.sel = `${target.kind === 'map' ? 'field' : 'playerField'}:${target.id}`;
+  if (path.tagName === 'path' || path.classList.contains('crop-marker')) path.dataset.sel = `${target.kind === 'map' ? 'field' : 'playerField'}:${target.id}`;
   addTapListener(path, () => openMapDetail(target.kind === 'map' ? 'field' : 'playerField', target.id));
 }
 
@@ -7901,6 +7905,7 @@ function renderBuildings(data, terrainSize) {
       el.style.pointerEvents = 'all';
       el.style.cursor = 'pointer';
       el.dataset.sel = `building:${b.uniqueId}`;
+      el.dataset.place = b.uniqueId;   // its pin is the same place (_applyMapSelection)
       addTapListener(el, () => openMapDetail('building', b.uniqueId));
       g.appendChild(el);
       const hole = document.createElementNS(SVG, 'path');
@@ -7987,6 +7992,7 @@ function renderHotspotPins(hotspotsData, terrainSize) {
     g.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(1/mapZoom).toFixed(4)})`;
     g.style.cursor = 'pointer';
     g.dataset.sel = `hotspot:${hsIdx}`;
+    if (hs.uniqueId) g.dataset.place = hs.uniqueId;
     addTapListener(g, () => openMapDetail('hotspot', hsIdx));
     g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(key, pinPx, false)}</g>`;
     const t = document.createElementNS('http://www.w3.org/2000/svg','title');
@@ -11301,7 +11307,11 @@ function _applyMapSelection() {
   layer.innerHTML = '';
   document.querySelectorAll('#map-svg .map-selected').forEach(el => el.classList.remove('map-selected'));
   if (!_mapSel) return;
-  const all = [...document.querySelectorAll(`#map-svg [data-sel="${CSS.escape(_mapSel)}"]`)];
+  const direct = [...document.querySelectorAll(`#map-svg [data-sel="${CSS.escape(_mapSel)}"]`)];
+  // A place is one object: its pin and its building are outlined together,
+  // whichever was clicked (data-place: the placeable's uniqueId).
+  const places = new Set(direct.map(el => el.dataset.place).filter(Boolean));
+  const all = [...new Set([...direct, ...[...document.querySelectorAll('#map-svg [data-place]')].filter(el => places.has(el.dataset.place))])];
   const shapes = all.filter(el => el.tagName === 'path' || el.tagName === 'polygon');
   const pick = ['layer-groundfields', 'layer-fields'].map(id => shapes.filter(el => el.closest('#' + id)))
     .find(list => list.length) || shapes;

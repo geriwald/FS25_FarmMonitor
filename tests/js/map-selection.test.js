@@ -45,3 +45,18 @@ test('shapes get an amber outline over a dark halo, pins an amber contour', () =
   assert.match(html, /#layer-selection \{ pointer-events: none; \}/);
   assert.match(html, /\.hotspot-pin\.map-selected > g, \.map-selected \.vehicle-badge \{\s*filter:[^}]*#ffb300/);
 });
+
+// Géraud, 2026-11-29: a place is one object, its pin and its building alike.
+// Whichever is clicked, both are outlined; a field's crop marker with its outline.
+test('a place pin and its building polygon are outlined together', () => {
+  assert.match(fn('renderBuildings'), /el\.dataset\.place = b\.uniqueId;/);
+  assert.match(fn('renderHotspotPins'), /if \(hs\.uniqueId\) g\.dataset\.place = hs\.uniqueId;/);
+  const apply = fn('_applyMapSelection');
+  assert.match(apply, /const places = new Set\(direct\.map\(el => el\.dataset\.place\)\.filter\(Boolean\)\);/);
+  assert.match(apply, /\[data-place\]/);
+});
+
+test('a field selection outlines its crop marker too', () => {
+  assert.match(fn('_wireFieldClick'), /if \(path\.tagName === 'path' \|\| path\.classList\.contains\('crop-marker'\)\) path\.dataset\.sel = /);
+  assert.match(html, /\.crop-marker\.map-selected > svg \{\s*filter:[^}]*#ffb300/);
+});
