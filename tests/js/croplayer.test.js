@@ -207,3 +207,11 @@ test('a planned marker keeps its ring clear of the field label above it', () => 
   assert.match(html, /if \(m\.planned\) el\.dataset\.planned = '1';/);
 });
 
+// Géraud, 2026-11-29: without PF data the field labels are the polygon
+// labels; the marker stacks under them as under the worked-ground labels.
+test('the crop marker stacks under the field label with or without PF outlines', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const align = html.slice(html.indexOf('function _alignCropLabels'), html.indexOf('\n}\n', html.indexOf('function _alignCropLabels')));
+  assert.match(align, /querySelectorAll\('#layer-land-labels \.ground-label text, #layer-land-labels \.poly-label text'\)/);
+  assert.match(align, /querySelector\(`#layer-land-labels :is\(\.ground-label, \.poly-label\)\[data-farmland="\$\{el\.dataset\.farmland\}"\]`\)/);
+});

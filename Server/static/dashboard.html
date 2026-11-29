@@ -7106,6 +7106,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
     }
   }
   _applyFarmlandLabels();
+  _alignCropLabels();   // the new labels take their place above the crop markers
 }
 
 // Base color per layer (opacity is defined per band below)
@@ -10927,10 +10928,10 @@ function renderCrops(g, ctx) {
 const FIELD_LABEL_PX = 11;   // the labels' font size
 function _alignCropLabels() {
   const on = mapLayerVisible('crops');
-  document.querySelectorAll('#layer-land-labels .ground-label text').forEach(tx => { tx.setAttribute('x', '0'); tx.setAttribute('y', '0'); });
+  document.querySelectorAll('#layer-land-labels .ground-label text, #layer-land-labels .poly-label text').forEach(tx => { tx.setAttribute('x', '0'); tx.setAttribute('y', '0'); });
   if (on) {
     document.querySelectorAll('.crop-marker').forEach(el => {
-      const lg = document.querySelector(`#layer-land-labels .ground-label[data-farmland="${el.dataset.farmland}"]`);
+      const lg = document.querySelector(`#layer-land-labels :is(.ground-label, .poly-label)[data-farmland="${el.dataset.farmland}"]`);
       const inner = el.querySelector('svg');
       const text = lg && lg.querySelector('text');
       inner.setAttribute('x', String(-cropMarkerPx() / 2));
