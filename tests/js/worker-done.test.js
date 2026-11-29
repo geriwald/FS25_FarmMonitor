@@ -63,3 +63,11 @@ test('the texts exist in the 14 languages', () => {
     assert.ok(d.alerts.workerSrc && d.home.badgeDone && d.settings.alertWorkersTitle && d.settings.alertWorkerDone, f);
   }
 });
+
+test('alert settings sections are plain names, not "Alert thresholds – …"', () => {
+  for (const f of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const s = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).settings;
+    for (const k of ['alertSilosTitle', 'alertStallsTitle', 'alertFieldsTitle', 'alertSalesTitle', 'alertWorkersTitle'])
+      assert.doesNotMatch(s[k], /seuil|threshold|schwell|umbral|limiar|drempel|prog|práh|küszöb|prag|eşik|しきい|기준|阈值/i, `${f} ${k}: ${s[k]}`);
+  }
+});
