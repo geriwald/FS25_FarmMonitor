@@ -5506,7 +5506,7 @@ function _sellWhyHtml(g, recKey, bestVal) {
   const reasons = GoodsAdvice.sellReasons(g, { period: appData?.weather?.gameTime?.period, fullSilo: _fullSiloFillTypes().has(g.fillType) });
   if (!reasons.length) return '';
   const list = new Intl.ListFormat(getCurrentLang(), { type: 'conjunction' }).format(reasons.map(r => t('alerts.sellWhy.' + r.key, { pct: r.pct })));
-  const line = t('goods.sellWhyLine', { reasons: list, total: fmtCurrency(bestVal) });
+  const line = bestVal > 0 ? t('goods.sellWhyLine', { reasons: list, total: fmtCurrency(bestVal) }) : list + '.';
   return `<div class="good-why">${line.charAt(0).toUpperCase() + line.slice(1)}</div>`;
 }
 
@@ -5545,6 +5545,15 @@ function renderGoodCard(g) {
         const modeIcon = l.sourceType === 'production'
           ? `<span class="good-loc-mode output-mode-badge ${OUTPUT_MODE_COLOR[l.outputMode] ?? ''}" title="${outputModeLabel(l.outputMode)}" data-loc-uid="${l.ppUniqueId}" data-loc-ft="${l.fillType}"><i class="ti ${OUTPUT_MODE_ICON[l.outputMode] ?? ''}"></i></span>`
           : '';
+        if (l.sourceType === 'vehicle') {
+          // Carried by one of the farm's vehicles: its badge, and a click opens it.
+          const meta = (appData?.vehicleMeta?.vehicles || []).find(m => String(m.id) === String(l.vehicleId));
+          return `
+        <div class="good-loc-row">
+          <span class="good-loc-name metric-good-link" onclick="openVehicleDetail('${l.vehicleId}')">${meta ? vehicleBadgeHtml(meta, ICON_PX.row) : ''}${_esc(l.name)}</span>
+          <span class="good-loc-liters">${fmtLiters(l.liters)}</span>
+        </div>`;
+        }
         return `
         <div class="good-loc-row">
           <span class="good-loc-name metric-good-link" onclick="goToStorageLocation('${(l.uniqueId || '').replace(/'/g, "\\'")}')" title="${t('common.navigateToStorage')}">${l.name}</span>

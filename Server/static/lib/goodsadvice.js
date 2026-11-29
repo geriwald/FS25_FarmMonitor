@@ -60,11 +60,12 @@
     return out;
   }
 
-  // Every good to sell now (recommendation sellNow or greatDemand) and its
-  // best station; why is told by sellReasons, in the Goods card.
+  // Every good to sell now (recommendation sellNow or greatDemand, and some
+  // stock: a good kept at 0 because the farm produces it has nothing to sell)
+  // and its best station; why is told by sellReasons, in the Goods card.
   function sellAlerts(goods) {
     return (Array.isArray(goods) ? goods : [])
-      .filter(g => ['sellNow', 'greatDemand'].includes(recommendation(trendClass(g), pricePct(g))))
+      .filter(g => (g.totalLiters ?? 1) > 0 && ['sellNow', 'greatDemand'].includes(recommendation(trendClass(g), pricePct(g))))
       .map(g => ({ fillType: g.fillType, title: g.title || g.fillType, station: stationsOf(g)[0].name }));
   }
 

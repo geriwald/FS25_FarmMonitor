@@ -131,3 +131,16 @@ test('the alert is short: sell now, the product, the best station; the reasons l
   assert.match(card, /t\('goods\.sellWhyLine'/);
   assert.match(card, /\['sellNow', 'greatDemand'\]\.includes\(recKey\)/, 'under the sell-now and great-demand pills only');
 });
+
+test('a good kept at 0 (the farm produces it) raises no sell alert: nothing to sell', () => {
+  const g = good({ fillType: 'MILK', title: 'Lait', maxPrice: 1, totalLiters: 0, sellingStations: [st('Laiterie', 0.98, 'FALLING')] });
+  assert.deepEqual(A.sellAlerts([g]), []);
+  assert.equal(A.sellAlerts([{ ...g, totalLiters: 8000 }]).length, 1, 'milk in a tanker is milk to sell');
+});
+
+test('a good carried by a vehicle shows the vehicle badge and opens the vehicle', () => {
+  const card = fn('renderGoodCard');
+  assert.match(card, /l\.sourceType === 'vehicle'/);
+  assert.match(card, /vehicleBadgeHtml\(/);
+  assert.match(card, /openVehicleDetail\('\$\{l\.vehicleId\}'\)/);
+});
