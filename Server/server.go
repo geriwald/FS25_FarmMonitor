@@ -1712,6 +1712,11 @@ func main() {
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
 	mux.HandleFunc("/api/fields/player", handlePlayerFields(pfs))
 	mux.HandleFunc("/api/fields/mine", handleOwnFields(dataDir, pfs))
+	// A game worker that stopped in one of the player's fields (spec 2026-11-29-worker-done-signal).
+	wdt := newWorkerDoneTracker()
+	go watchWorkerDone(dataDir, pfs, wdt)
+	mux.HandleFunc("/api/worker-done", handleWorkerDone(wdt))
+	mux.HandleFunc("/api/worker-done/ack", handleWorkerDone(wdt))
 	mux.HandleFunc("/api/strategy", handleStrategy(pfs))
 	mux.HandleFunc("/api/crops/colors", handleCropColors(func() string { return pfs.gameDir }, pfs.mapMod))
 	mux.HandleFunc("/api/ad-icons/{name}", handleADIcons(adIcons))
