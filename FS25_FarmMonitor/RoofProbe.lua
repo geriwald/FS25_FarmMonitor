@@ -76,13 +76,22 @@ function RoofProbe.chooseStep(cellsAtBase, baseStep, maxCells)
 end
 
 -- Write a whole file and check it: bytes written, or nil and the error.
+-- The FS25 file API returns nothing from write() and close() on success,
+-- unlike stock Lua, so only a raise, an explicit false or an error message
+-- counts as a failure; a bare nil is success.
+local function failed(ok, a, b)
+    if not ok then return tostring(a) end
+    if a == false or (a == nil and b ~= nil) then return tostring(b or "failed") end
+    return nil
+end
+
 function RoofProbe.writeChecked(path, text)
     local f, err = io.open(path, "w")
     if f == nil then return nil, tostring(err or "cannot open") end
-    local ok, werr = f:write(text)
-    local closed, cerr = f:close()
-    if not ok then return nil, tostring(werr or "write failed") end
-    if not closed then return nil, tostring(cerr or "close failed") end
+    local werr = failed(pcall(f.write, f, text))
+    local cerr = failed(pcall(f.close, f))
+    if werr ~= nil then return nil, werr end
+    if cerr ~= nil then return nil, cerr end
     return #text, nil
 end
 

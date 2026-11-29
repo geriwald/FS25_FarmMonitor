@@ -66,6 +66,29 @@ eq(err, nil, "no error")
 bytes, err = R.writeChecked("/out/full.json", "abc")
 eq(bytes, nil, "a failed write gives no byte count")
 eq(err, "No space left on device", "the write error is reported")
+-- The FS25 file API returns nothing from write() and close() on success, as
+-- seen in game: a bare nil is not a failure, only an error message or a raise.
+io.open = function(path, mode)
+    if path:find("raise") then
+        return { write = function() error("disk gone") end, close = function() end }
+    end
+    files[path] = ""
+    return { write = function(self, s) files[path] = files[path] .. s end, close = function() end }
+end
+bytes, err = R.writeChecked("/out/fs25.json", "abcd")
+eq(bytes, 4, "an FS25 write that returns nil is a success")
+eq(err, nil, "an FS25 write that returns nil carries no error")
+eq(files["/out/fs25.json"], "abcd", "the FS25 write landed")
+bytes, err = R.writeChecked("/out/raise.json", "abc")
+eq(bytes, nil, "a write that raises gives no byte count")
+eq(err ~= nil and err:find("disk gone") ~= nil, true, "the raised error is reported")
+io.open = function(path, mode)
+    if path:find("full") then
+        return { write = function() return nil, "No space left on device" end, close = function() return true end }
+    end
+    files[path] = ""
+    return { write = function(self, s) files[path] = files[path] .. s; return self end, close = function() return true end }
+end
 
 -- 5. A full scan over a stub scene: a 10 x 6 m own roof at 8 m, an L of two
 -- clear areas, a map building in the bbox but outside the L, a tree on top.
