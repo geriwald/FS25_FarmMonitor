@@ -2810,6 +2810,8 @@
   .strategy-plan { padding: 1px 6px; font-size: 11px; margin-left: 4px; }
   .strategy-planned { font-size: 11px; color: var(--muted, #9ca3af); margin-left: 4px; }
   .planned-crop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 12px; }
+  .planned-crop-label { display: flex; align-items: center; gap: 8px; }
+  .planned-crop-label > .inline-icon { margin: 0; flex-shrink: 0; }
   /* The crop picker's button (cropPickerButtonHtml) and modal (openCropPicker). */
   .crop-pick-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; padding: 3px 10px 3px 4px;
     border: 1px solid var(--border); border-radius: 8px; background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
@@ -4092,6 +4094,19 @@ function _cropIconAny(name, px) {
      + CropLayer.markerMarkup('#9ca3af', VehicleIcons.inkOn('#9ca3af'), CropIcons.glyph('generic'), { halo: false }) + '</svg>';
 }
 
+// A planned crop as the map draws it: its diamond inside the dashed outline;
+// nothing planned, the dashed outline alone. The outline reaches 4 units past
+// the 32-unit box, so the box is 40 units drawn at px.
+function plannedCropIconHtml(name, px) {
+  const svg = inner => `<svg class="inline-icon" width="${px}" height="${px}" viewBox="-4 -4 40 40" shape-rendering="geometricPrecision" aria-hidden="true">${inner}</svg>`;
+  if (!name) return svg(CropLayer.plannedOutline());
+  if (cropState.colors === null) refreshCropColors();
+  const key = CropIcons.keyFor(name);
+  const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
+  const bg = colors?.default || '#9ca3af';
+  return svg(CropLayer.markerMarkup(bg, VehicleIcons.inkOn(bg), CropIcons.glyph(key), { halo: false, planned: true }));
+}
+
 // The icon of any fill type, one switch for every view (lib/producticons.js):
 // a crop gets its diamond, a product its tag, a live animal its husbandry pin.
 function fillTypeIcon(fillType, px) {
@@ -4932,10 +4947,11 @@ async function setPlannedCrop(farmlandId, crop) {
   if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
 }
 
-// The field card's planned crop, picked from the crop picker.
+// The field card's planned crop: the map's planned marker beside its label,
+// the crop picked from the crop picker.
 function _plannedCropHtml(farmlandId) {
   const current = _plannedCropsNow()[farmlandId] || '';
-  return `<div class="planned-crop-row"><span>${current ? cropIconHtml(current, ICON_PX.row) : ''}${t('fields.plannedCrop')}</span>`
+  return `<div class="planned-crop-row"><span class="planned-crop-label">${plannedCropIconHtml(current, ICON_PX.row)}<span>${t('fields.plannedCrop')}</span></span>`
     + `${cropPickerButtonHtml('planned', current, [farmlandId])}</div>`;
 }
 

@@ -62,3 +62,15 @@ test('the picker speaks the 14 languages', () => {
   }
 });
 
+// Géraud, 2026-11-29: the field card's « Culture prévue » shows the map's
+// planned marker, its label centred on it.
+test('the planned crop row: the dashed marker of the map, the label centred on it', () => {
+  const icon = fn('plannedCropIconHtml');
+  assert.match(icon, /viewBox="-4 -4 40 40"/);
+  assert.match(icon, /\{ halo: false, planned: true \}/);
+  assert.match(icon, /CropLayer\.plannedOutline\(\)/, 'nothing planned: the dashed outline alone');
+  assert.match(fn('_plannedCropHtml'), /<span class="planned-crop-label">\$\{plannedCropIconHtml\(current, ICON_PX\.row\)\}<span>\$\{t\('fields\.plannedCrop'\)\}<\/span><\/span>/);
+  assert.match(html, /\.planned-crop-label \{ display: flex; align-items: center;/);
+  // The legend draws the same marker.
+  assert.match(html, /\[diamond\(\{ halo: false, planned: true \}\), t\('map\.legendItem\.cropPlanned'\)\]/);
+});
