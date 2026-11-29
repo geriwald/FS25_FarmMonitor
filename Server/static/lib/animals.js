@@ -51,10 +51,17 @@
     return worst;
   }
 
-  function mainRevenue(rep) {
-    if (!rep || !(rep.revenuePerMonth > 0)) return null;
-    const top = rep.outputs.reduce((a, o) => (o.revenuePerMonth > (a ? a.revenuePerMonth : 0) ? o : a), null);
-    return { total: rep.revenuePerMonth, fillType: top.fillType, station: top.station };
+  // How a stored output shows in Productions. A product that leaves as fast as
+  // it is made (milk collected from a 60 000 l tank holding 250 l) shows its
+  // daily rate: under 1 % of its storage, a bar says nothing. A storage that
+  // fills (a manure heap) keeps its bar. A product the barn does not make
+  // (buffalo milk in a cow barn: none stored, no rate) is not shown.
+  function outputDisplay(o, rep) {
+    const rate = ((rep && rep.outputs) || []).find(r => r.fillType === o.fillType && r.perDay > 0) || null;
+    const ratio = o.capacity > 0 ? o.level / o.capacity : null;
+    if (rate && (ratio === null || ratio < 0.01)) return { kind: 'rate', rate };
+    if (rep && !rate && !(o.level > 0)) return { kind: 'hide', rate: null };
+    return { kind: 'bar', rate };
   }
 
   // Feeding-robot barns replace the trough rows with a robot section: the
@@ -71,7 +78,7 @@
     return byId;
   }
 
-  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, robotSection, reportsById, palletOutputs, waterKind };
+  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, outputDisplay, robotSection, reportsById, palletOutputs, waterKind };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmAnimals = api;
 })(this);

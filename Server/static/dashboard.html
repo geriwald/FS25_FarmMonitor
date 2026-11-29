@@ -4291,22 +4291,25 @@ function renderHusbandryCard(h, idx) {
     straw = `<div class="sub-label">${t('husbandries.bedding')}</div>` +
       metricRow(t('husbandries.bedding'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
   }
-  const rev = FarmAnimals.mainRevenue(rep);
-  const revenue = rev
-    ? `<p class="revenue-line">${t('husbandries.revenuePerMonth', { amount: fmtCurrency(rev.total), product: appData.fillTypesByName?.[rev.fillType]?.title || rev.fillType, station: rev.station || '—' })}</p>`
+  // Productions: a bar where the storage fill means something, else the daily
+  // rate (milk collected, eggs on pallets), each with what it earns per month.
+  const ftTitle = ft => appData.fillTypesByName?.[ft]?.title || ft;
+  const revenueOf = o => o && o.revenuePerMonth > 0
+    ? `<p class="revenue-line">${t('husbandries.revenuePerMonth', { amount: fmtCurrency(o.revenuePerMonth), product: ftTitle(o.fillType), station: o.station || '—' })}</p>`
     : '';
-
-  // Productions: the storage rows, then what leaves on pallets (eggs) with its daily rate.
+  const rateRow = o => `<div class="hus-rate"><span>${fillTypeIcon(o.fillType, ICON_PX.row)}${ftTitle(o.fillType)}</span>`
+    + `<span class="metric-val">${t('husbandries.perDay', { amount: FarmFormat.withUnit(fmt(Math.round(o.perDay)), 'L') })}</span></div>` + revenueOf(o);
   const stored = Array.isArray(h.outputs) ? h.outputs : [];
+  const shown = stored.map(o => ({ o, d: FarmAnimals.outputDisplay(o, rep) })).filter(x => x.d.kind !== 'hide');
   const onPallets = FarmAnimals.palletOutputs(rep, stored);
   let outputs = `<div class="sub-label">${t('husbandries.outputs')}</div>`;
-  if (stored.length || onPallets.length) {
-    outputs += stored.map(o => {
+  if (shown.length || onPallets.length) {
+    outputs += shown.map(({ o, d }) => {
+      if (d.kind === 'rate') return rateRow(d.rate);
       const p = pct(o.level, o.capacity);
       const cls = p >= outCrit ? 'red' : p >= outWarn ? 'orange' : 'purple';
-      return metricRow(fillTypeIcon(o.fillType, ICON_PX.row) + (o.title || o.fillType), o.level, o.capacity, cls);
-    }).join('') + onPallets.map(o => `<div class="hus-rate"><span>${fillTypeIcon(o.fillType, ICON_PX.row)}${appData.fillTypesByName?.[o.fillType]?.title || o.fillType}</span>`
-      + `<span class="metric-val">${t('husbandries.perDay', { amount: FarmFormat.withUnit(fmt(Math.round(o.perDay)), 'L') })}</span></div>`).join('');
+      return metricRow(fillTypeIcon(o.fillType, ICON_PX.row) + (o.title || o.fillType), o.level, o.capacity, cls) + revenueOf(d.rate);
+    }).join('') + onPallets.map(rateRow).join('');
   } else {
     outputs += `<p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noOutputs')}</p>`;
   }
@@ -4351,7 +4354,6 @@ function renderHusbandryCard(h, idx) {
         ${water}
         ${straw}
         ${outputs}
-        ${revenue}
       </div>
       <div class="card-footer">
         ${statusBadge(level)}

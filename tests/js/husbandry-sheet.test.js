@@ -89,6 +89,26 @@ test('the bedding straw is named apart from the robot\'s straw, in the 14 langua
   }
 });
 
+test('an output shows its daily rate when its storage fill means nothing, its bar otherwise', () => {
+  const A = require('../../Server/static/lib/animals.js');
+  const rep = { outputs: [
+    { fillType: 'MILK', perDay: 6000, revenuePerMonth: 16215.6, station: 'Chocolatier' },
+    { fillType: 'MANURE', perDay: 8100, revenuePerMonth: 0 },
+    { fillType: 'LIQUIDMANURE', perDay: 10150, revenuePerMonth: 0 }] };
+  const milk = A.outputDisplay({ fillType: 'MILK', level: 250, capacity: 60000 }, rep);
+  assert.equal(milk.kind, 'rate', 'milk at 0.4 % of a huge tank');
+  assert.equal(milk.rate.perDay, 6000);
+  assert.equal(A.outputDisplay({ fillType: 'LIQUIDMANURE', level: 9179, capacity: 600000 }, rep).kind, 'bar', '1.5 % is a fill');
+  assert.equal(A.outputDisplay({ fillType: 'MANURE', level: 900000, capacity: 4000000 }, rep).kind, 'bar', 'a manure heap filling up');
+  assert.equal(A.outputDisplay({ fillType: 'BUFFALOMILK', level: 0, capacity: 60000 }, rep).kind, 'hide', 'cows make no buffalo milk');
+  assert.equal(A.outputDisplay({ fillType: 'MILK', level: 0, capacity: 60000 }, undefined).kind, 'bar', 'no report: the storage is all we know');
+  assert.equal(A.outputDisplay({ fillType: 'WOOL', level: 30, capacity: 0 }, { outputs: [] }).kind, 'bar');
+  const card = fn('renderHusbandryCard');
+  assert.match(card, /FarmAnimals\.outputDisplay\(o, rep\)/);
+  assert.match(card, /rateRow\(/);
+  assert.match(card, /o\.revenuePerMonth > 0/, 'the revenue per month goes with its product');
+});
+
 test('the sheet\'s row labels wrap, never cut, and the bars keep their column', () => {
   const css = html.match(/\.animal-card \.metric > span:first-child \{[^}]*\}/);
   assert.ok(css, 'the husbandry rows override the metric label cut');

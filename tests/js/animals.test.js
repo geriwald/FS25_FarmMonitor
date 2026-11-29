@@ -36,19 +36,6 @@ test('worstAutonomy returns the most urgent level across food, water and straw',
   assert.equal(A.worstAutonomy(undefined, thresholds), null);
 });
 
-test('mainRevenue picks the output that earns most', () => {
-  const rep = {
-    revenuePerMonth: 9708.39,
-    outputs: [
-      { fillType: 'MANURE', revenuePerMonth: 0 },
-      { fillType: 'MILK', revenuePerMonth: 9708.39, station: 'Fromagerie Erlengrat' },
-    ],
-  };
-  assert.deepEqual(A.mainRevenue(rep), { total: 9708.39, fillType: 'MILK', station: 'Fromagerie Erlengrat' });
-  assert.equal(A.mainRevenue({ revenuePerMonth: 0, outputs: [] }), null);
-  assert.equal(A.mainRevenue(undefined), null);
-});
-
 test('reportsById indexes the report by uniqueId', () => {
   const byId = A.reportsById({ husbandries: [{ uniqueId: 'a' }, { uniqueId: 'b' }] });
   assert.equal(byId.b.uniqueId, 'b');
