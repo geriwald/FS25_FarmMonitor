@@ -141,7 +141,7 @@
     "mainExport": "Export principal",
     "mainExportDesc": "Silos, productions, élevages et aperçu des marchandises. Export principal du mod.",
     "vehiclesExportDesc": "Position, réservoirs, chargement et statut AutoDrive de tous les véhicules sur la carte.",
-    "fieldsExportDesc": "Stade de croissance, état du sol et statut de récolte de tous les champs possédés.",
+    "fieldsExportDesc": "Stade de croissance, état du sol et des cultures sur la carte, statut de récolte de tous les champs possédés.",
     "weatherLabel": "Météo",
     "weatherExportDesc": "Météo actuelle, prévisions horaires et journalières.",
     "commandsExportDesc": "Fréquence à laquelle le jeu vérifie les commandes du tableau de bord (ex. définir le mode de production, contrôler un véhicule). Recommandé : 1–2 sec.",

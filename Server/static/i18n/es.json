@@ -141,7 +141,7 @@
     "mainExport": "Exportación principal",
     "mainExportDesc": "Silos, producciones, establos y resumen de mercancías. Exportación principal del mod.",
     "vehiclesExportDesc": "Posición, depósitos, carga y estado de AutoDrive de todos los vehículos en el mapa.",
-    "fieldsExportDesc": "Fase de crecimiento, estado del suelo y estado de cosecha de todos los campos propios.",
+    "fieldsExportDesc": "Fase de crecimiento, estado del suelo y de los cultivos en el mapa, estado de cosecha de todos los campos propios.",
     "weatherLabel": "Tiempo",
     "weatherExportDesc": "Tiempo actual, previsión horaria y diaria.",
     "commandsExportDesc": "Frecuencia con la que el juego comprueba los comandos del panel (p. ej. establecer modo de producción, controlar vehículo). Recomendado: 1–2 seg.",

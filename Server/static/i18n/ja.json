@@ -141,7 +141,7 @@
     "mainExport": "メインエクスポート",
     "mainExportDesc": "サイロ、生産、厩舎、商品概要。Modのメインエクスポート。",
     "vehiclesExportDesc": "マップ上の全車両の位置、タンク、積載量、AutoDriveステータス。",
-    "fieldsExportDesc": "全自分畑の成長ステージ、土壌状態、収穫状態。",
+    "fieldsExportDesc": "全自分畑の成長ステージ、マップ上の土壌と作物の状態、収穫状態。",
     "weatherLabel": "天気",
     "weatherExportDesc": "現在の天気、時間別・日別予報。",
     "commandsExportDesc": "ゲームがダッシュボードからのコマンドを確認する頻度（例：生産モード設定、車両操作）。推奨：1〜2秒。",

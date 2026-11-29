@@ -141,7 +141,7 @@
     "mainExport": "메인 내보내기",
     "mainExportDesc": "창고, 생산, 축사, 상품 개요. Mod의 주요 내보내기.",
     "vehiclesExportDesc": "지도상 모든 차량의 위치, 탱크, 적재량, AutoDrive 상태.",
-    "fieldsExportDesc": "모든 자체 농지의 성장 단계, 토양 상태, 수확 상태.",
+    "fieldsExportDesc": "모든 자체 농지의 성장 단계, 지도의 토양 및 작물 상태, 수확 상태.",
     "weatherLabel": "날씨",
     "weatherExportDesc": "현재 날씨, 시간별 및 일별 예보.",
     "commandsExportDesc": "게임이 대시보드 명령을 확인하는 빈도 (예: 생산 모드 설정, 차량 제어). 권장: 1–2초.",

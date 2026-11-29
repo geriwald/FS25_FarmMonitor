@@ -141,7 +141,7 @@
     "mainExport": "Hoofdexport",
     "mainExportDesc": "Silo's, productie, stallen en goederenoverzicht. De hoofdexport van de mod.",
     "vehiclesExportDesc": "Positie, tanks, lading en AutoDrive-status van alle voertuigen op de kaart.",
-    "fieldsExportDesc": "Groeifase, bodemstatus en oogststatus van alle eigen velden.",
+    "fieldsExportDesc": "Groeifase, bodem- en gewasstatus op de kaart, oogststatus van alle eigen velden.",
     "weatherLabel": "Weer",
     "weatherExportDesc": "Huidig weer, uurlijkse en dagelijkse voorspelling.",
     "commandsExportDesc": "Hoe vaak het spel opdrachten van het dashboard controleert (bijv. productiemodus instellen, voertuig bedienen). Aanbevolen: 1–2 sec.",

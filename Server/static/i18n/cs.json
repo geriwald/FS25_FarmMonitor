@@ -141,7 +141,7 @@
     "mainExport": "Hlavní export",
     "mainExportDesc": "Sila, výroby, stáje a přehled zboží. Hlavní export módu.",
     "vehiclesExportDesc": "Poloha, nádrže, náklad a stav AutoDrive všech vozidel na mapě.",
-    "fieldsExportDesc": "Fáze růstu, stav půdy a stav sklizně všech vlastních polí.",
+    "fieldsExportDesc": "Fáze růstu, stav půdy a plodin na mapě, stav sklizně všech vlastních polí.",
     "weatherLabel": "Počasí",
     "weatherExportDesc": "Aktuální počasí, hodinová a denní předpověď.",
     "commandsExportDesc": "Jak často hra kontroluje příkazy z panelu (např. nastavení výrobního režimu, ovládání vozidla). Doporučeno: 1–2 sek.",

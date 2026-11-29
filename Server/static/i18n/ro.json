@@ -141,7 +141,7 @@
     "mainExport": "Export principal",
     "mainExportDesc": "Silozuri, producții, grajduri și prezentare generală mărfuri. Exportul principal al modului.",
     "vehiclesExportDesc": "Poziție, rezervoare, încărcătură și stare AutoDrive pentru toate vehiculele de pe hartă.",
-    "fieldsExportDesc": "Faza de creștere, starea solului și starea recoltei pentru toate câmpurile proprii.",
+    "fieldsExportDesc": "Faza de creștere, starea solului și a culturilor pe hartă, starea recoltei pentru toate câmpurile proprii.",
     "weatherLabel": "Vreme",
     "weatherExportDesc": "Vremea actuală, prognoză orară și zilnică.",
     "commandsExportDesc": "Cât de des verifică jocul comenzile din panou (ex. setare mod producție, control vehicul). Recomandat: 1–2 sec.",
