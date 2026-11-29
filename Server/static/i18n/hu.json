@@ -38,7 +38,11 @@
       "sell": "Értékesítés",
       "prod": "Termelés",
       "farm": "Állattartás",
-      "other": "Egyéb"
+      "other": "Egyéb",
+      "fuel": "Benzinkút",
+      "shop": "Bolt",
+      "train": "Vasútállomás",
+      "store": "Tárolás és rakodás"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Lovak",
       "goose": "Libák",
       "rabbit": "Nyulak",
-      "bee": "Kaptárak"
+      "bee": "Kaptárak",
+      "unloading": "Lerakodás",
+      "unloadingPallet": "Raklapeladás",
+      "goat": "Kecskék",
+      "buffalo": "Bivalyok",
+      "fuel": "Benzinkút",
+      "electricity": "Töltőállomás",
+      "shop": "Bolt",
+      "shopAnimal": "Állatkereskedő",
+      "train": "Vasútállomás",
+      "unloadingTrain": "Eladás vonattal",
+      "loading": "Rakodás",
+      "storage": "Tároló",
+      "farm": "Tanya",
+      "exclamationMark": "Érdekes hely",
+      "misc": "Egyéb"
     },
     "owner": {
       "own": "A te farmod",

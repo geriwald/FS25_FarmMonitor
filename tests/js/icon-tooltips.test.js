@@ -36,8 +36,8 @@ test('the components get their title from the helpers, never from a view', () =>
 
 test('on the map, the family line joins the tooltip a marker already has', () => {
   assert.match(html, /if \(v\.type !== 'PLAYER' && catById\[String\(v\.id\)\] !== undefined\) txt \+= '\\n' \+ vehicleTitle\(catById\[String\(v\.id\)\], v\.motorized\);/);
-  assert.match(html, /\$\{poiPin\(hs\.type, pinPx, false\)\}/);
-  assert.match(html, /t\.textContent = `\$\{hs\.name\}\\n\$\{placeTitle\(hs\.type\)\}`;/);
+  assert.match(html, /\$\{poiPin\(key, pinPx, false\)\}/);
+  assert.match(html, /t\.textContent = `\$\{hs\.name\}\\n\$\{placeTitle\(key\)\}`;/);
   assert.match(html, /title\.textContent = `\$\{t\('icons\.crop'\)\} · \$\{m\.planned \? _cropTitle\(m\.title\) : m\.title\} – \$\{t\(CROP_STATE_KEYS\[m\.state\]\)\}`;/);
 });
 

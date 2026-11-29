@@ -38,7 +38,11 @@
       "sell": "Vânzare",
       "prod": "Producție",
       "farm": "Zootehnie",
-      "other": "Altele"
+      "other": "Altele",
+      "fuel": "Benzinărie",
+      "shop": "Magazin",
+      "train": "Gară",
+      "store": "Depozitare și încărcare"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Cai",
       "goose": "Gâște",
       "rabbit": "Iepuri",
-      "bee": "Stupi"
+      "bee": "Stupi",
+      "unloading": "Descărcare",
+      "unloadingPallet": "Vânzare paleți",
+      "goat": "Capre",
+      "buffalo": "Bivoli",
+      "fuel": "Benzinărie",
+      "electricity": "Stație de încărcare",
+      "shop": "Magazin",
+      "shopAnimal": "Negustor de animale",
+      "train": "Gară",
+      "unloadingTrain": "Vânzare pe tren",
+      "loading": "Încărcare",
+      "storage": "Depozitare",
+      "farm": "Fermă",
+      "exclamationMark": "Punct de interes",
+      "misc": "Altele"
     },
     "owner": {
       "own": "Ferma ta",

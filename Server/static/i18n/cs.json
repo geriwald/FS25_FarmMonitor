@@ -38,7 +38,11 @@
       "sell": "Prodej",
       "prod": "Výroba",
       "farm": "Chov",
-      "other": "Ostatní"
+      "other": "Ostatní",
+      "fuel": "Čerpací stanice",
+      "shop": "Obchod",
+      "train": "Nádraží",
+      "store": "Sklad a nakládka"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Koně",
       "goose": "Husy",
       "rabbit": "Králíci",
-      "bee": "Úly"
+      "bee": "Úly",
+      "unloading": "Vykládka",
+      "unloadingPallet": "Prodej palet",
+      "goat": "Kozy",
+      "buffalo": "Buvoli",
+      "fuel": "Čerpací stanice",
+      "electricity": "Nabíjecí stanice",
+      "shop": "Obchod",
+      "shopAnimal": "Obchodník se zvířaty",
+      "train": "Nádraží",
+      "unloadingTrain": "Prodej po železnici",
+      "loading": "Nakládka",
+      "storage": "Sklad",
+      "farm": "Statek",
+      "exclamationMark": "Zajímavé místo",
+      "misc": "Ostatní"
     },
     "owner": {
       "own": "Tvoje farma",

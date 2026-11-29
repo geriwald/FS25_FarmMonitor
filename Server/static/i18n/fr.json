@@ -35,10 +35,14 @@
       "wood": "Bois"
     },
     "placeKind": {
-      "sell": "Vente",
+      "sell": "Point de vente",
       "prod": "Production",
       "farm": "Élevage",
-      "other": "Autre"
+      "other": "Divers",
+      "fuel": "Station-service",
+      "shop": "Boutique",
+      "train": "Gare",
+      "store": "Stockage et chargement"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Chevaux",
       "goose": "Oies",
       "rabbit": "Lapins",
-      "bee": "Ruches"
+      "bee": "Ruches",
+      "unloading": "Déchargement",
+      "unloadingPallet": "Vente de palettes",
+      "goat": "Chèvres",
+      "buffalo": "Buffles",
+      "fuel": "Station-service",
+      "electricity": "Borne de recharge",
+      "shop": "Boutique",
+      "shopAnimal": "Marchand de bétail",
+      "train": "Gare",
+      "unloadingTrain": "Vente par train",
+      "loading": "Chargement",
+      "storage": "Stockage",
+      "farm": "Ferme",
+      "exclamationMark": "Point d’intérêt",
+      "misc": "Divers"
     },
     "owner": {
       "own": "Votre ferme",

@@ -38,7 +38,11 @@
       "sell": "Satış",
       "prod": "Üretim",
       "farm": "Hayvancılık",
-      "other": "Diğer"
+      "other": "Diğer",
+      "fuel": "Benzin istasyonu",
+      "shop": "Mağaza",
+      "train": "Tren istasyonu",
+      "store": "Depolama ve yükleme"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Atlar",
       "goose": "Kazlar",
       "rabbit": "Tavşanlar",
-      "bee": "Kovanlar"
+      "bee": "Kovanlar",
+      "unloading": "Boşaltma",
+      "unloadingPallet": "Palet satışı",
+      "goat": "Keçiler",
+      "buffalo": "Mandalar",
+      "fuel": "Benzin istasyonu",
+      "electricity": "Şarj istasyonu",
+      "shop": "Mağaza",
+      "shopAnimal": "Hayvan tüccarı",
+      "train": "Tren istasyonu",
+      "unloadingTrain": "Trenle satış",
+      "loading": "Yükleme",
+      "storage": "Depo",
+      "farm": "Çiftlik",
+      "exclamationMark": "İlgi noktası",
+      "misc": "Diğer"
     },
     "owner": {
       "own": "Senin çiftliğin",

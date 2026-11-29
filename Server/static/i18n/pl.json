@@ -38,7 +38,11 @@
       "sell": "Sprzedaż",
       "prod": "Produkcja",
       "farm": "Hodowla",
-      "other": "Inne"
+      "other": "Inne",
+      "fuel": "Stacja paliw",
+      "shop": "Sklep",
+      "train": "Dworzec",
+      "store": "Magazyn i załadunek"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Konie",
       "goose": "Gęsi",
       "rabbit": "Króliki",
-      "bee": "Ule"
+      "bee": "Ule",
+      "unloading": "Rozładunek",
+      "unloadingPallet": "Sprzedaż palet",
+      "goat": "Kozy",
+      "buffalo": "Bawoły",
+      "fuel": "Stacja paliw",
+      "electricity": "Stacja ładowania",
+      "shop": "Sklep",
+      "shopAnimal": "Handlarz zwierząt",
+      "train": "Dworzec",
+      "unloadingTrain": "Sprzedaż koleją",
+      "loading": "Załadunek",
+      "storage": "Magazyn",
+      "farm": "Gospodarstwo",
+      "exclamationMark": "Punkt zainteresowania",
+      "misc": "Inne"
     },
     "owner": {
       "own": "Twoje gospodarstwo",

@@ -38,7 +38,11 @@
       "sell": "판매",
       "prod": "생산",
       "farm": "축산",
-      "other": "기타"
+      "other": "기타",
+      "fuel": "주유소",
+      "shop": "상점",
+      "train": "기차역",
+      "store": "저장 및 적재"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "말",
       "goose": "거위",
       "rabbit": "토끼",
-      "bee": "벌통"
+      "bee": "벌통",
+      "unloading": "하역",
+      "unloadingPallet": "팔레트 판매",
+      "goat": "염소",
+      "buffalo": "물소",
+      "fuel": "주유소",
+      "electricity": "충전소",
+      "shop": "상점",
+      "shopAnimal": "가축 상인",
+      "train": "기차역",
+      "unloadingTrain": "기차로 판매",
+      "loading": "적재",
+      "storage": "저장소",
+      "farm": "농장",
+      "exclamationMark": "관심 지점",
+      "misc": "기타"
     },
     "owner": {
       "own": "내 농장",

@@ -38,7 +38,11 @@
       "sell": "Venda",
       "prod": "Produção",
       "farm": "Pecuária",
-      "other": "Outro"
+      "other": "Outro",
+      "fuel": "Posto de combustível",
+      "shop": "Loja",
+      "train": "Estação de comboios",
+      "store": "Armazém e carga"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Cavalos",
       "goose": "Gansos",
       "rabbit": "Coelhos",
-      "bee": "Colmeias"
+      "bee": "Colmeias",
+      "unloading": "Descarga",
+      "unloadingPallet": "Venda de paletes",
+      "goat": "Cabras",
+      "buffalo": "Búfalos",
+      "fuel": "Posto de combustível",
+      "electricity": "Posto de carregamento",
+      "shop": "Loja",
+      "shopAnimal": "Negociante de gado",
+      "train": "Estação de comboios",
+      "unloadingTrain": "Venda por comboio",
+      "loading": "Carga",
+      "storage": "Armazém",
+      "farm": "Quinta",
+      "exclamationMark": "Ponto de interesse",
+      "misc": "Outro"
     },
     "owner": {
       "own": "A tua quinta",

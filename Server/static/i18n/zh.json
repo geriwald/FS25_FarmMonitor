@@ -38,7 +38,11 @@
       "sell": "销售",
       "prod": "生产",
       "farm": "畜牧",
-      "other": "其他"
+      "other": "其他",
+      "fuel": "加油站",
+      "shop": "商店",
+      "train": "火车站",
+      "store": "存储和装载"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "马",
       "goose": "鹅",
       "rabbit": "兔",
-      "bee": "蜂箱"
+      "bee": "蜂箱",
+      "unloading": "卸货",
+      "unloadingPallet": "托盘销售",
+      "goat": "山羊",
+      "buffalo": "水牛",
+      "fuel": "加油站",
+      "electricity": "充电站",
+      "shop": "商店",
+      "shopAnimal": "牲畜商",
+      "train": "火车站",
+      "unloadingTrain": "铁路销售",
+      "loading": "装载",
+      "storage": "存储",
+      "farm": "农场",
+      "exclamationMark": "兴趣点",
+      "misc": "其他"
     },
     "owner": {
       "own": "你的农场",

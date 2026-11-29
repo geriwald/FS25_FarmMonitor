@@ -38,7 +38,11 @@
       "sell": "Selling",
       "prod": "Production",
       "farm": "Livestock",
-      "other": "Other"
+      "other": "Other",
+      "fuel": "Fuel station",
+      "shop": "Shop",
+      "train": "Train station",
+      "store": "Storage and loading"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Horses",
       "goose": "Geese",
       "rabbit": "Rabbits",
-      "bee": "Beehives"
+      "bee": "Beehives",
+      "unloading": "Unloading",
+      "unloadingPallet": "Pallet selling",
+      "goat": "Goats",
+      "buffalo": "Buffaloes",
+      "fuel": "Fuel station",
+      "electricity": "Charging station",
+      "shop": "Shop",
+      "shopAnimal": "Animal dealer",
+      "train": "Train station",
+      "unloadingTrain": "Selling by train",
+      "loading": "Loading",
+      "storage": "Storage",
+      "farm": "Farm",
+      "exclamationMark": "Point of interest",
+      "misc": "Other"
     },
     "owner": {
       "own": "Your farm",

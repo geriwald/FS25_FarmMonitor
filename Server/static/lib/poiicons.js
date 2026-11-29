@@ -5,21 +5,49 @@
 // same hue, white halo, pictogram with a contrast of at least 4.5. The pin is
 // the shape of places; its tip marks the exact position. Inline fills only.
 (function (root) {
-  // One colour per kind of place, outside the 8 work-domain colours (dE >= 24).
+  // One colour per family of place, outside the 8 work-domain colours (dE >= 24).
   // ink = the pictogram colour VehicleIcons.inkOn picks for that background.
+  // The families of the in-game map (2026-11-29); sell, prod, farm and other
+  // keep their colours of the 2026-11-28 board.
   const KINDS = {
     sell:  { color: '#0e7490', ink: '#ffffff' },
     prod:  { color: '#7c3aed', ink: '#ffffff' },
     farm:  { color: '#db2777', ink: '#ffffff' },
+    fuel:  { color: '#fde047', ink: '#1c1917' },
+    shop:  { color: '#38bdf8', ink: '#1c1917' },
+    train: { color: '#1e1b4b', ink: '#ffffff' },
+    store: { color: '#84cc16', ink: '#1c1917' },
     other: { color: '#f1f5f9', ink: '#1c1917' },
   };
-  const FARM = new Set(['COW', 'PIG', 'SHEEP', 'CHICKEN', 'HORSE', 'GOOSE', 'RABBIT', 'BEE']);
+  const FARM = new Set(['COW', 'PIG', 'SHEEP', 'CHICKEN', 'HORSE', 'GOOSE', 'RABBIT', 'GOAT', 'BUFFALO']);
+  // The game's PlaceableHotspot types (and our placeable types) by family.
+  // STORAGE is ours: an unloading hotspot that sells nothing (a farm silo).
+  const TYPE_KIND = {
+    SELLING_STATION: 'sell', UNLOADING: 'sell', UNLOADING_PALLET: 'sell',
+    PRODUCTION_POINT: 'prod',
+    FUEL: 'fuel', ELECTRICITY: 'fuel',
+    SHOP: 'shop', SHOP_ANIMAL: 'shop',
+    TRAIN: 'train', UNLOADING_TRAIN: 'train',
+    LOADING: 'store', STORAGE: 'store',
+  };
 
   function kindOf(type) {
-    if (type === 'SELLING_STATION') return 'sell';
-    if (type === 'PRODUCTION_POINT') return 'prod';
-    return FARM.has(type) ? 'farm' : 'other';
+    return TYPE_KIND[type] || (FARM.has(type) ? 'farm' : 'other');
   }
+
+  // The type a hotspot is drawn by: the game's own hotspot type when the
+  // export has it (hotspotType), else our placeable type.
+  function hotspotKey(hs) {
+    const type = (hs && hs.type) || 'MISC';
+    const game = hs && hs.hotspotType;
+    if (!game || game === type) return type;
+    if (game === 'UNLOADING') return type === 'SELLING_STATION' ? type : 'STORAGE';
+    return game;
+  }
+
+  // The legend: each family once, with a type drawn in it.
+  const LEGEND = [['sell', 'SELLING_STATION'], ['prod', 'PRODUCTION_POINT'], ['farm', 'COW'], ['fuel', 'FUEL'],
+    ['shop', 'SHOP'], ['train', 'TRAIN'], ['store', 'STORAGE'], ['other', 'MISC']];
   const colorOf = type => KINDS[kindOf(type)].color;
   const inkOf = type => KINDS[kindOf(type)].ink;
 
@@ -55,7 +83,7 @@
     return { x: -size * TIP_X / VB_W, y: -h * TIP_Y_FROM_TOP / VB_H };
   }
 
-  const api = { KINDS, kindOf, colorOf, inkOf, pinSvg, tipOffset };
+  const api = { KINDS, LEGEND, kindOf, hotspotKey, colorOf, inkOf, pinSvg, tipOffset };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoiIcons = api;
 })(this);

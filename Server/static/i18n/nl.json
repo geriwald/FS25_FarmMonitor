@@ -38,7 +38,11 @@
       "sell": "Verkoop",
       "prod": "Productie",
       "farm": "Veehouderij",
-      "other": "Overig"
+      "other": "Overig",
+      "fuel": "Tankstation",
+      "shop": "Winkel",
+      "train": "Station",
+      "store": "Opslag en laden"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Paarden",
       "goose": "Ganzen",
       "rabbit": "Konijnen",
-      "bee": "Bijenkasten"
+      "bee": "Bijenkasten",
+      "unloading": "Lossen",
+      "unloadingPallet": "Pallets verkopen",
+      "goat": "Geiten",
+      "buffalo": "Buffels",
+      "fuel": "Tankstation",
+      "electricity": "Laadstation",
+      "shop": "Winkel",
+      "shopAnimal": "Veehandelaar",
+      "train": "Station",
+      "unloadingTrain": "Verkoop per trein",
+      "loading": "Laden",
+      "storage": "Opslag",
+      "farm": "Boerderij",
+      "exclamationMark": "Bezienswaardigheid",
+      "misc": "Overig"
     },
     "owner": {
       "own": "Jouw boerderij",

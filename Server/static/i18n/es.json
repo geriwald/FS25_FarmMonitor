@@ -38,7 +38,11 @@
       "sell": "Venta",
       "prod": "Producción",
       "farm": "Ganadería",
-      "other": "Otro"
+      "other": "Otro",
+      "fuel": "Gasolinera",
+      "shop": "Tienda",
+      "train": "Estación de tren",
+      "store": "Almacén y carga"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Caballos",
       "goose": "Gansos",
       "rabbit": "Conejos",
-      "bee": "Colmenas"
+      "bee": "Colmenas",
+      "unloading": "Descarga",
+      "unloadingPallet": "Venta de palés",
+      "goat": "Cabras",
+      "buffalo": "Búfalos",
+      "fuel": "Gasolinera",
+      "electricity": "Estación de carga",
+      "shop": "Tienda",
+      "shopAnimal": "Tratante de ganado",
+      "train": "Estación de tren",
+      "unloadingTrain": "Venta por tren",
+      "loading": "Carga",
+      "storage": "Almacén",
+      "farm": "Granja",
+      "exclamationMark": "Punto de interés",
+      "misc": "Otro"
     },
     "owner": {
       "own": "Tu granja",

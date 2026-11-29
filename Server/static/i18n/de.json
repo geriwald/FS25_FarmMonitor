@@ -38,7 +38,11 @@
       "sell": "Verkauf",
       "prod": "Produktion",
       "farm": "Tierhaltung",
-      "other": "Sonstiges"
+      "other": "Sonstiges",
+      "fuel": "Tankstelle",
+      "shop": "Shop",
+      "train": "Bahnhof",
+      "store": "Lager und Beladung"
     }
   },
   "nav": {
@@ -548,7 +552,22 @@
       "horse": "Pferde",
       "goose": "Gänse",
       "rabbit": "Kaninchen",
-      "bee": "Bienenstöcke"
+      "bee": "Bienenstöcke",
+      "unloading": "Abladen",
+      "unloadingPallet": "Palettenverkauf",
+      "goat": "Ziegen",
+      "buffalo": "Büffel",
+      "fuel": "Tankstelle",
+      "electricity": "Ladestation",
+      "shop": "Shop",
+      "shopAnimal": "Tierhändler",
+      "train": "Bahnhof",
+      "unloadingTrain": "Verkauf per Bahn",
+      "loading": "Beladen",
+      "storage": "Lager",
+      "farm": "Hof",
+      "exclamationMark": "Ort von Interesse",
+      "misc": "Sonstiges"
     },
     "owner": {
       "own": "Dein Hof",
