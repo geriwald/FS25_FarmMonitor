@@ -336,6 +336,10 @@ function FarmMonitor:loadMap(name)
     for _, setting in ipairs(unitSettings) do
         g_messageCenter:subscribe(MessageType.SETTING_CHANGED[setting], onUnitSettingChanged, FarmMonitor)
     end
+    -- A game worker's stop and its reason (worker done signal).
+    if MessageType.AI_JOB_STOPPED ~= nil then
+        pcall(function() g_messageCenter:subscribe(MessageType.AI_JOB_STOPPED, FarmMonitor.onAIJobStopped, FarmMonitor) end)
+    end
 
     print("[FarmMonitor] Mod loaded. Output directory: " .. outputDir)
 end
@@ -2261,6 +2265,8 @@ function FarmMonitor:collectVehicles()
 
             local isEntered    = vehicle.spec_enterable ~= nil and vehicle.spec_enterable.isEntered == true
             local isAIActive   = vehicle.getIsAIActive ~= nil and vehicle:getIsAIActive() == true
+            local workerName, workerJob = nil, nil
+            if isAIActive then workerName, workerJob = FarmMonitor.workerOf(vehicle) end
             local driverName   = nil
             if isEntered and vehicle.spec_enterable ~= nil then
                 local uid = vehicle.spec_enterable.controllerUserId
@@ -2579,6 +2585,9 @@ function FarmMonitor:collectVehicles()
                 "isEntered",   isEntered,
                 "driverName",  driverName,
                 "isAIActive",  isAIActive,
+                "workerName",  workerName,
+                "workerJob",   workerJob,
+                "aiStop",      FarmMonitor.aiStopObj(FarmMonitor.aiStops[vehicle]),
                 "motorRunning", motorRunning,
                 "motorized",   motorized,
                 "speed",       speed,
@@ -6724,6 +6733,84 @@ function FarmMonitor.arr(t)
     t = t or {}
     t.__isArray = true
     return t
+end
+
+-- ── Game workers (spec docs/specs/2026-11-29-worker-done-signal-design.md) ──
+-- AISystem:stopJobInternal publishes MessageType.AI_JOB_STOPPED with the job
+-- and its AIMessage; the message class says why the worker stopped.
+FarmMonitor.aiStops = setmetatable({}, { __mode = "k" })   -- vehicle → { reason, worker, job, seq }; a sold vehicle is forgotten
+FarmMonitor.aiStopSeq = 0
+
+local AI_STOP_REASONS = {
+    { "AIMessageSuccessFinishedJob", "finished" },
+    { "AIMessageSuccessSiloEmpty", "siloEmpty" },
+    { "AIMessageSuccessStoppedByUser", "stoppedByUser" },
+    { "AIMessageErrorOutOfFuel", "outOfFuel" },
+    { "AIMessageErrorOutOfFill", "outOfFill" },
+    { "AIMessageErrorOutOfMoney", "outOfMoney" },
+    { "AIMessageErrorGraintankIsFull", "grainTankFull" },
+    { "AIMessageErrorBlockedByObject", "blocked" },
+    { "AIMessageErrorVehicleBroken", "vehicleBroken" },
+    { "AIMessageErrorNotReachable", "notReachable" },
+    { "AIMessageErrorFieldNotReady", "fieldNotReady" },
+    { "AIMessageErrorUnloadingStationFull", "unloadingFull" },
+    { "AIMessageErrorPalletsFull", "palletsFull" },
+}
+
+local AI_JOB_KINDS = {
+    { "AIJobFieldWork", "fieldWork" }, { "AIJobGoTo", "goTo" }, { "AIJobBaleFinder", "baleFinder" },
+    { "AIJobConveyor", "conveyor" }, { "AIJobDeliver", "deliver" },
+}
+
+-- The first class of `list` that `object` is an instance of, or `fallback`.
+local function classKey(object, list, fallback)
+    if type(object) ~= "table" or type(object.isa) ~= "function" then return fallback end
+    for _, entry in ipairs(list) do
+        local cls = _G[entry[1]]
+        if cls ~= nil then
+            local ok, yes = pcall(object.isa, object, cls)
+            if ok and yes then return entry[2] end
+        end
+    end
+    return fallback
+end
+
+function FarmMonitor.aiStopReason(aiMessage) return classKey(aiMessage, AI_STOP_REASONS, "unknown") end
+function FarmMonitor.aiJobKind(job) return classKey(job, AI_JOB_KINDS, "other") end
+
+local function jobVehicle(job)
+    if type(job) ~= "table" or job.vehicleParameter == nil then return nil end
+    local ok, v = pcall(function() return job.vehicleParameter:getVehicle() end)
+    return ok and v or nil
+end
+
+local function jobHelper(job)
+    if type(job) ~= "table" or job.getHelperName == nil then return nil end
+    local ok, name = pcall(job.getHelperName, job)
+    return ok and name or nil
+end
+
+function FarmMonitor:onAIJobStopped(job, aiMessage)
+    local vehicle = jobVehicle(job)
+    if vehicle == nil then return end
+    FarmMonitor.aiStopSeq = FarmMonitor.aiStopSeq + 1
+    FarmMonitor.aiStops[vehicle] = { reason = FarmMonitor.aiStopReason(aiMessage), worker = jobHelper(job),
+        job = FarmMonitor.aiJobKind(job), seq = FarmMonitor.aiStopSeq }
+end
+
+-- The worker driving `vehicle` and its job kind, from the AI system's active jobs.
+function FarmMonitor.workerOf(vehicle)
+    local ai = g_currentMission ~= nil and g_currentMission.aiSystem or nil
+    if ai == nil or type(ai.activeJobs) ~= "table" then return nil end
+    for _, job in ipairs(ai.activeJobs) do
+        if jobVehicle(job) == vehicle then return jobHelper(job), FarmMonitor.aiJobKind(job) end
+    end
+    return nil
+end
+
+function FarmMonitor.aiStopObj(stop)
+    if stop == nil then return nil end
+    return FarmMonitor.obj("reason", stop.reason, "worker", stop.worker, "job", stop.job, "seq", stop.seq)
 end
 
 -- Use obj() to build an object with guaranteed key order:
