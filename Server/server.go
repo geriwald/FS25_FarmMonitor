@@ -1672,6 +1672,7 @@ func main() {
 	mux.HandleFunc("/api/events", handleEvents(b))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/map/ai-roads", handleAIRoads(dataDir))
+	mux.HandleFunc("/api/map/raster/{name}", handleRaster(dataDir, rasterSources, newRasterCache()))
 	mux.HandleFunc("/api/vehicle-events", handleVehicleEvents(vb))
 	mux.HandleFunc("/api/settings", handleSettings())
 	historyRec := startHistory(historyConfig{Enabled: *history, Dir: *historyDir, SourceDir: dataDir})

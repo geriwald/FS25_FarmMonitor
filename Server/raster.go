@@ -120,3 +120,7 @@ func handleRaster(dataDir string, sources map[string]rasterSource, cache *raster
 		w.Write(data)
 	}
 }
+
+// rasterSources are the per-pixel layers served by /api/map/raster/{name};
+// each layer registers its source here.
+var rasterSources = map[string]rasterSource{}
