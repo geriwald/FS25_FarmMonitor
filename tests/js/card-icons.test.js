@@ -66,6 +66,15 @@ test('a 24 px icon heading an alert or a crop line stays centred on its text', (
   assert.match(html, /\.strategy-crop \.inline-icon \{ vertical-align: middle; \}/);
 });
 
+test('a best-crops name stays right of its icon, wrapping in its own column', () => {
+  // « Riz long grain » wrapped « grain » under its 32 px diamond (2026-11-29).
+  assert.match(html, /\.strategy-crop-name \{[^}]*display: flex;[^}]*align-items: center;[^}]*flex: 0 1 auto;/);
+  assert.match(html, /\.strategy-crop-name > \.inline-icon \{[^}]*flex-shrink: 0;/);
+  const i = html.indexOf('function _strategyBlockHtml(');
+  const fn = html.slice(i, html.indexOf('\n}\n', i));
+  assert.match(fn, /<span class="strategy-crop-name">\$\{cropIconHtml\(c\.crop, ICON_PX\.row\)\}<span>\$\{_cropTitle\(c\.crop\)\}<\/span><\/span>/);
+});
+
 test('a fleet card shows its vehicle at title size, a hitched tool at row size', () => {
   assert.match(html, /<span class="vbadge">\$\{vehicleBadgeHtml\(\{ category: meta\.category, motorized: state\.motorized \}, isAttached \? ICON_PX\.row : ICON_PX\.title\)\}<\/span>/);
 });

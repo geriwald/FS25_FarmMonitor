@@ -2841,6 +2841,8 @@
   .cp-item > .inline-icon { margin: 0; flex-shrink: 0; }
   .cp-item.current { border-color: rgba(154,227,58,.6); background: rgba(154,227,58,.1); color: var(--green); font-weight: 600; }
   .strategy-crop .inline-icon { vertical-align: middle; }
+  .strategy-crop-name { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; }
+  .strategy-crop-name > .inline-icon { margin: 0; flex-shrink: 0; }
   .strategy-crop b { color: var(--text, #e5e7eb); }
   .strategy-equip { color: var(--muted, #9ca3af); font-size: 11px; }
   .strategy-equip .missing { color: #f59e0b; }
@@ -5101,7 +5103,7 @@ function _strategyBlockHtml(farmlandId) {
     const plan = _plannedCropsNow()[farmlandId] === c.crop
       ? `<span class="strategy-planned">${t('strategy.planned')}</span>`
       : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
-    return `<div class="strategy-crop"><span>${cropIconHtml(c.crop, ICON_PX.row)}${_cropTitle(c.crop)}</span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })} ${plan}</span></div>`
+    return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${t('strategy.sellIn', { month: month(c.bestPeriod) })} ${plan}</span></div>`
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
