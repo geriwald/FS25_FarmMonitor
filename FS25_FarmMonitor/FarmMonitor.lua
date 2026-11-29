@@ -1577,28 +1577,95 @@ function FarmMonitor:hotspotWorldPosition(hotspot)
     return x, z
 end
 
-function FarmMonitor:exportHotspots()
-    local ok, err = pcall(function()
-        local result = FarmMonitor.arr()
+-- The game's own name of a hotspot's type (PlaceableHotspot.TYPE: UNLOADING,
+-- LOADING, FUEL, SHOP, TRAIN…) and of its map category (MapHotspot.CATEGORY_*),
+-- so the dashboard draws the families of the in-game map. nil when unknown.
+function FarmMonitor:hotspotTypeName(hotspot)
+    local t = hotspot.placeableType
+    if t == nil and hotspot.getPlaceableType ~= nil then
+        local ok, v = pcall(hotspot.getPlaceableType, hotspot)
+        if ok then t = v end
+    end
+    if t == nil or PlaceableHotspot == nil or type(PlaceableHotspot.TYPE) ~= "table" then return nil end
+    for name, v in pairs(PlaceableHotspot.TYPE) do
+        if v == t then return name end
+    end
+    return nil
+end
 
-        for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
-            if placeable.spec_hotspots ~= nil and placeable.spec_hotspots.mapHotspots ~= nil then
-                local pType = FarmMonitor:placeableType(placeable)
-                for _, hotspot in pairs(placeable.spec_hotspots.mapHotspots) do
-                    local x, z = FarmMonitor:hotspotWorldPosition(hotspot)
-                    if x ~= nil and z ~= nil then
-                        table.insert(result, FarmMonitor.obj(
-                            "name", FarmMonitor:placeableName(placeable),
-                            "uniqueId", placeable.uniqueId ~= nil and tostring(placeable.uniqueId) or nil,
-                            "type", pType,
-                            "x",    MathUtil.round(x * 10) / 10,
-                            "z",    MathUtil.round(z * 10) / 10
-                        ))
-                    end
-                end
+function FarmMonitor:hotspotCategoryName(hotspot)
+    if hotspot.getCategory == nil or MapHotspot == nil then return nil end
+    local ok, c = pcall(hotspot.getCategory, hotspot)
+    if not ok or c == nil then return nil end
+    for k, v in pairs(MapHotspot) do
+        if type(k) == "string" and k:sub(1, 9) == "CATEGORY_" and v == c then return k:sub(10) end
+    end
+    return nil
+end
+
+-- Map categories of places; vehicles, players, fields, missions and tours move
+-- or have their own layers.
+local PLACE_CATEGORIES = { UNLOADING = true, LOADING = true, PRODUCTION = true, SHOP = true, OTHER = true, ANIMAL = true }
+
+function FarmMonitor:hotspotRecord(hotspot, name, uniqueId, pType)
+    local x, z = FarmMonitor:hotspotWorldPosition(hotspot)
+    if x == nil or z == nil then return nil end
+    return FarmMonitor.obj(
+        "name",        name,
+        "uniqueId",    uniqueId,
+        "type",        pType,
+        "hotspotType", FarmMonitor:hotspotTypeName(hotspot),
+        "category",    FarmMonitor:hotspotCategoryName(hotspot),
+        "x",           MathUtil.round(x * 10) / 10,
+        "z",           MathUtil.round(z * 10) / 10
+    )
+end
+
+-- Every place hotspot: the placeables' ones, then those of the in-game map
+-- that no placeable holds.
+function FarmMonitor:collectHotspots()
+    local result = FarmMonitor.arr()
+    local seen = {}
+    for _, placeable in pairs(g_currentMission.placeableSystem.placeables) do
+        if placeable.spec_hotspots ~= nil and placeable.spec_hotspots.mapHotspots ~= nil then
+            local pType = FarmMonitor:placeableType(placeable)
+            for _, hotspot in pairs(placeable.spec_hotspots.mapHotspots) do
+                seen[hotspot] = true
+                local rec = FarmMonitor:hotspotRecord(hotspot, FarmMonitor:placeableName(placeable),
+                    placeable.uniqueId ~= nil and tostring(placeable.uniqueId) or nil, pType)
+                if rec ~= nil then table.insert(result, rec) end
             end
         end
+    end
+    local hud = g_currentMission.hud
+    local map
+    if hud ~= nil then
+        if hud.getIngameMap ~= nil then
+            local ok, m = pcall(hud.getIngameMap, hud)
+            if ok then map = m end
+        end
+        map = map or hud.ingameMap
+    end
+    if map ~= nil and type(map.hotspots) == "table" then
+        for _, hotspot in pairs(map.hotspots) do
+            if not seen[hotspot] and PLACE_CATEGORIES[FarmMonitor:hotspotCategoryName(hotspot) or ""] then
+                seen[hotspot] = true
+                local name
+                if hotspot.getName ~= nil then
+                    local ok, n = pcall(hotspot.getName, hotspot)
+                    if ok then name = n end
+                end
+                local rec = FarmMonitor:hotspotRecord(hotspot, name or "?", nil, "MISC")
+                if rec ~= nil then table.insert(result, rec) end
+            end
+        end
+    end
+    return result
+end
 
+function FarmMonitor:exportHotspots()
+    local ok, err = pcall(function()
+        local result = FarmMonitor:collectHotspots()
         FarmMonitor:writeJSON(FarmMonitor.paths.hotspots, FarmMonitor.obj(
             "savegameId", FarmMonitor.savegameId,
             "hotspots",   result
