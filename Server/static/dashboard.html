@@ -375,7 +375,10 @@
   .days-badge.warn { color: var(--orange, #ffa000); border-color: rgba(255,160,0,.35); }
   .days-badge.crit { color: var(--red, #e53935); border-color: rgba(229,57,53,.35); }
   .revenue-line { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
-  .hus-rate { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; margin: 10px 0; }
+  .hus-rate { display: grid; grid-template-columns: clamp(96px, 36%, 140px) 1fr; align-items: center; gap: 10px; font-size: 13px; margin: 10px 0; }
+  /* A husbandry row's name wraps in its column, never cut; bars and numbers keep theirs. */
+  .animal-card .metric > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .hus-rate > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   .hus-rate .inline-icon { vertical-align: middle; }
   .robot-warning { font-size: 12px; color: var(--orange, #ffa000); margin: 6px 0; }
   .ind-badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; color: var(--muted); border: 1px solid var(--line); }

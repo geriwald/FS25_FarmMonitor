@@ -89,3 +89,12 @@ test('the bedding straw is named apart from the robot\'s straw, in the 14 langua
   }
 });
 
+test('the sheet\'s row labels wrap, never cut, and the bars keep their column', () => {
+  const css = html.match(/\.animal-card \.metric > span:first-child \{[^}]*\}/);
+  assert.ok(css, 'the husbandry rows override the metric label cut');
+  assert.match(css[0], /white-space: normal/);
+  assert.match(css[0], /text-overflow: clip/);
+  assert.match(css[0], /overflow: visible/);
+  const rate = html.match(/\.hus-rate \{[^}]*\}/)[0];
+  assert.match(rate, /grid-template-columns: clamp\(96px, 36%, 140px\) 1fr/, 'the rate sits where the bars sit');
+});
