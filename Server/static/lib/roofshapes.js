@@ -5,14 +5,17 @@
 // [x, z, …]). Output: a list of shapes in world metres, each one of
 //   {rect: [x1, z1, …, x4, z4], score}, {circle: [cx, cz, r], score}, {ring: [x1, z1, …], score}
 // Each 4-connected roof is fitted with up to MAX_RECTS rectangles sharing its
-// best orientation, or a circle, kept when its agreement score with the scan
-// reaches MIN_SCORE; otherwise its convex hull (a ring). The score is the
+// best orientation, or up to MAX_CIRCLES circles (silos side by side), kept
+// when its agreement score with the scan reaches MIN_SCORE; when both pass,
+// the one closer to the refined boundary wins; otherwise its convex hull (a
+// ring). The score is the
 // lower of two shares: grid cells away from the boundary the shape classes
 // right (roof inside, ground outside), and refined boundary points within
 // EDGE_TOLERANCE metres of the shape's outline.
 // Pure functions, unit-tested with node (tests/js/) and loaded as-is.
 (function (root) {
-  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MIN_CELLS = 4, MIN_CIRCLE_POINTS = 12, MAX_CIRCLE_RESIDUAL = 0.05;
+  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 3, MIN_CELLS = 4, MIN_CIRCLE_POINTS = 6,
+    MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35;
 
   function components(scan) {
     const { nx, nz, rows } = scan;
@@ -129,6 +132,63 @@
     return { cx, cz, r, resid };
   }
 
+  const circleOk = c => c && c.r > 0 && c.resid <= Math.max(MAX_CIRCLE_RESIDUAL * c.r, MIN_CIRCLE_RESIDUAL_M);
+
+  // k circles on the boundary points: cells split by k-means (seeded with
+  // the farthest cells), points given to the nearest centre, then to the
+  // circle they lie closest to, a few rounds. Each circle needs
+  // MIN_CIRCLE_POINTS points and a residual within its tolerance.
+  function kCircles(cells, pts, k) {
+    const centres = [cells.reduce((f, p) => (Math.hypot(p[0], p[1]) > Math.hypot(f[0], f[1]) ? p : f), cells[0])];
+    while (centres.length < k) {
+      centres.push(cells.reduce((f, p) => {
+        const d = q => Math.min(...centres.map(c => Math.hypot(q[0] - c[0], q[1] - c[1])));
+        return d(p) > d(f) ? p : f;
+      }, cells[0]));
+    }
+    const nearest = (p, cs) => cs.reduce((b, c, i) => (Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(p[0] - cs[b][0], p[1] - cs[b][1]) ? i : b), 0);
+    for (let it = 0; it < 10; it++) {
+      const sums = centres.map(() => [0, 0, 0]);
+      for (const p of cells) { const s = sums[nearest(p, centres)]; s[0] += p[0]; s[1] += p[1]; s[2]++; }
+      sums.forEach((s, i) => { if (s[2]) centres[i] = [s[0] / s[2], s[1] / s[2]]; });
+    }
+    let groups = centres.map(() => []);
+    for (const p of pts) groups[nearest(p, centres)].push(p);
+    let fits = null;
+    for (let it = 0; it < 5; it++) {
+      if (groups.some(g => g.length < MIN_CIRCLE_POINTS)) return null;
+      fits = groups.map(circleFit);
+      if (fits.some(c => !c || !(c.r > 0))) return null;
+      const next = fits.map(() => []);
+      for (const [x, z] of pts) {
+        let b = 0;
+        fits.forEach((c, i) => { if (Math.abs(Math.hypot(x - c.cx, z - c.cz) - c.r) < Math.abs(Math.hypot(x - fits[b].cx, z - fits[b].cz) - fits[b].r)) b = i; });
+        next[b].push([x, z]);
+      }
+      groups = next;
+    }
+    if (groups.some(g => g.length < MIN_CIRCLE_POINTS)) return null;
+    fits = groups.map(circleFit);
+    if (!fits.every(circleOk)) return null;
+    // Tanks side by side, not one shape cut in overlapping discs.
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+      const a = fits[i], b = fits[j];
+      if (Math.hypot(a.cx - b.cx, a.cz - b.cz) < MIN_CIRCLE_SEPARATION * (a.r + b.r)) return null;
+    }
+    return fits;
+  }
+
+  function circlesFit(cells, pts) {
+    if (pts.length < MIN_CIRCLE_POINTS) return [];
+    const one = circleFit(pts);
+    if (circleOk(one)) return [one];
+    for (let k = 2; k <= MAX_CIRCLES; k++) {
+      const fits = kCircles(cells, pts, k);
+      if (fits) return fits;
+    }
+    return [];
+  }
+
   function hull(pts) {
     const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
@@ -177,12 +237,8 @@
   function fitComponent(scan, comp, edges) {
     const set = new Set(comp.map(([ix, iz]) => iz * scan.nx + ix));
     const cells = comp.map(([ix, iz]) => [scan.x0 + ix * scan.step, scan.z0 + iz * scan.step]);
-    // Edge points of this roof: within one step of one of its cells.
-    const mine = edges.filter(([x, z]) => {
-      const ix = Math.round((x - scan.x0) / scan.step), iz = Math.round((z - scan.z0) / scan.step);
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (set.has((iz + b) * scan.nx + ix + a)) return true;
-      return false;
-    });
+    // Edge points of this roof: those whose nearest roof cell is one of its.
+    const mine = edges.filter(e => e.comp === comp);
     // Rectangles at one orientation: greedy largest rectangle over the part
     // not yet covered, sides moved onto the refined boundary, until the
     // union explains the roof.
@@ -217,19 +273,21 @@
       if (c.score > best.score + 1e-9 || (Math.abs(c.score - best.score) < 1e-9 && c.polys.length < best.polys.length)) best = c;
     }
     const rects = best.polys, rectScore = best.score;
-    // Circle, from the refined boundary.
-    let circle = null;
-    if (mine.length >= MIN_CIRCLE_POINTS) {
-      const c = circleFit(mine);
-      if (c && c.r > 0 && c.resid <= MAX_CIRCLE_RESIDUAL * c.r) {
-        circle = { ...c, score: score(scan, set, comp, mine,
-          (x, z) => Math.hypot(x - c.cx, z - c.cz) <= c.r, (x, z) => Math.abs(Math.hypot(x - c.cx, z - c.cz) - c.r)) };
-      }
-    }
+    // Circles, from the refined boundary: one, else two or three side by side.
+    const circles = circlesFit(cells, mine);
+    let circleScore = 0;
+    const inCircles = (x, z) => circles.some(c => Math.hypot(x - c.cx, z - c.cz) <= c.r);
+    const circleDist = (x, z) => Math.min(...circles.map(c => Math.abs(Math.hypot(x - c.cx, z - c.cz) - c.r)));
+    if (circles.length) circleScore = score(scan, set, comp, mine, inCircles, circleDist);
     const rectsOk = rects.length && rectScore >= MIN_SCORE;
-    if (circle && circle.score >= MIN_SCORE && (!rectsOk || circle.score > rectScore || rects.length > 1)) {
-      return [{ circle: [r1(circle.cx), r1(circle.cz), r1(circle.r)], score: r3(circle.score) }];
-    }
+    const circlesOk = circles.length && circleScore >= MIN_SCORE;
+    // Both explain the roof: circles only when clearly closer to the refined
+    // boundary points (CIRCLE_MARGIN), and never from fewer than
+    // SURE_CIRCLE_POINTS points, where a small square looks round.
+    const meanDist = dist => mine.reduce((sum, [x, z]) => sum + dist(x, z), 0) / (mine.length || 1);
+    if (circlesOk && (!rectsOk || (mine.length >= SURE_CIRCLE_POINTS
+        && meanDist(circleDist) < CIRCLE_MARGIN * meanDist((x, z) => Math.min(...rects.map(p => polyDist(p, x, z)))))))
+      return circles.map(c => ({ circle: [r1(c.cx), r1(c.cz), r1(c.r)], score: r3(circleScore) }));
     if (rectsOk) {
       return rects.map(poly => ({ rect: poly.flatMap(([x, z]) => [r1(x), r1(z)]), score: r3(rectScore) }));
     }
@@ -240,10 +298,25 @@
 
   function fit(scan) {
     if (!scan || !scan.rows) return [];
-    const flat = scan.edges || [];
-    const edges = [];
-    for (let i = 0; i + 1 < flat.length; i += 2) edges.push([flat[i], flat[i + 1]]);
-    return components(scan).filter(c => c.length >= MIN_CELLS).flatMap(c => fitComponent(scan, c, edges));
+    const comps = components(scan);
+    const owner = new Map();
+    for (const c of comps) for (const [ix, iz] of c) owner.set(iz * scan.nx + ix, c);
+    // Each refined edge point goes to the roof of its nearest roof cell
+    // (within one step), so roofs a cell apart do not share their edges.
+    const flat = scan.edges || [], edges = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      const x = flat[i], z = flat[i + 1];
+      const ix = Math.round((x - scan.x0) / scan.step), iz = Math.round((z - scan.z0) / scan.step);
+      let comp = null, best = Infinity;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const c = owner.get((iz + b) * scan.nx + ix + a);
+        if (!c || ix + a < 0 || ix + a >= scan.nx) continue;
+        const d = Math.hypot(scan.x0 + (ix + a) * scan.step - x, scan.z0 + (iz + b) * scan.step - z);
+        if (d < best) { best = d; comp = c; }
+      }
+      if (comp) { const e = [x, z]; e.comp = comp; edges.push(e); }
+    }
+    return comps.filter(c => c.length >= MIN_CELLS).flatMap(c => fitComponent(scan, c, edges));
   }
 
   const api = { fit, MIN_SCORE, MAX_RECTS };

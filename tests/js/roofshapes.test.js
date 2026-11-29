@@ -87,3 +87,52 @@ test('no roof cell, no shape; tiny specks are ignored', () => {
 test('every shape reports its agreement score with the scan', () => {
   for (const s of RS.fit(scan(inRect(0, 0, 30, 14, 0)))) assert.ok(s.score >= RS.MIN_SCORE, String(s.score));
 });
+
+// Neighbours (screenshots of 2026-11-29): the probe keeps, in each
+// building's grid, only the hits of that building's own nodes. A scene maps
+// a point to the building whose roof it is under; a building's scan is the
+// part of the scene it owns.
+const owned = (scene, id) => (x, z) => scene(x, z) === id;
+
+test('three touching silos, three buildings: each grid gives its own circle', () => {
+  const tanks = [{ id: 'a', cx: -6.2, cz: 0.4 }, { id: 'b', cx: 0, cz: 0 }, { id: 'c', cx: 6.1, cz: -0.3 }];
+  const scene = (x, z) => (tanks.find(t => Math.hypot(x - t.cx, z - t.cz) <= 3.1) || {}).id;
+  for (const t of tanks) {
+    const shapes = RS.fit(scan(owned(scene, t.id), { x0: -14, z0: -9, x1: 14, z1: 9 }));
+    assert.equal(shapes.length, 1, `${t.id}: ${JSON.stringify(shapes)}`);
+    assert.ok(shapes[0].circle, `${t.id}: ${JSON.stringify(shapes[0])}`);
+    const [cx, cz, r] = shapes[0].circle;
+    assert.ok(Math.hypot(cx - t.cx, cz - t.cz) <= 0.4 && Math.abs(r - 3.1) <= 0.4, `${t.id}: ${shapes[0].circle}`);
+  }
+});
+
+test('touching silos of one building come out as one circle each', () => {
+  for (const centres of [[[-3, 0], [3.1, 0.4]], [[-7, -2], [0, 0], [7, 2]]]) {
+    const r = centres.length === 2 ? 3 : 3.4;
+    const shapes = RS.fit(scan((x, z) => centres.some(([cx, cz]) => Math.hypot(x - cx, z - cz) <= r), { x0: -15, z0: -11, x1: 15, z1: 11 }));
+    assert.equal(shapes.length, centres.length, JSON.stringify(shapes));
+    for (const [cx, cz] of centres) {
+      assert.ok(shapes.some(s => s.circle && Math.hypot(s.circle[0] - cx, s.circle[1] - cz) <= 0.5 && Math.abs(s.circle[2] - r) <= 0.4),
+        `no circle at ${cx},${cz}: ${JSON.stringify(shapes)}`);
+    }
+  }
+});
+
+test('a barn with a hut against its wall: the barn is one rect without the hut', () => {
+  const barn = inRect(0, 0, 40, 20, 0), hut = inRect(23, 2, 6, 6, 0);   // hut from x = 20 to 26
+  const scene = (x, z) => (barn(x, z) ? 'barn' : hut(x, z) ? 'hut' : undefined);
+  const shapes = RS.fit(scan(owned(scene, 'barn')));
+  assert.equal(shapes.length, 1, JSON.stringify(shapes));
+  assert.ok(shapes[0].rect, JSON.stringify(shapes[0]));
+  const xs = corners(shapes[0].rect).map(([x]) => x);
+  assert.ok(Math.max(...xs) <= 20.75 && Math.min(...xs) >= -20.75, `the barn stops at its wall: ${shapes[0].rect}`);
+  const hutShapes = RS.fit(scan(owned(scene, 'hut')));
+  assert.equal(hutShapes.length, 1, JSON.stringify(hutShapes));
+});
+
+test('a square is not mistaken for a round tank', () => {
+  for (const a of [0, 0.3, 0.785]) {
+    const shapes = RS.fit(scan(inRect(0.7, 0.3, 12, 12, a), { rot: a }));
+    assert.ok(shapes.length >= 1 && shapes.every(s => s.rect), `${a}: ${JSON.stringify(shapes)}`);
+  }
+});

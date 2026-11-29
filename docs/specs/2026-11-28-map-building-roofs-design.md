@@ -92,8 +92,17 @@ readable, the dump being truncated, see decision 9):
      covered, its sides moved onto the refined boundary points; orientation =
      the building's yaw (either sign convention), else the tightest bounding
      box's;
-   - or a circle (algebraic fit on at least 12 boundary points, mean residual
-     under 5 % of the radius), for round tanks and silos;
+   - or a circle (algebraic fit on at least 6 boundary points, mean residual
+     under 5 % of the radius or 0.2 m), for round tanks and silos; else two
+     or three circles for tanks side by side (cells split by k-means, each
+     boundary point given to the circle it lies closest to; centres at least
+     0.8 × the sum of their radii apart);
+   - when rectangles and circles both reach the score, the circles win only
+     from 12 boundary points or more and when their mean distance to the
+     boundary points is under 0.35 × the rectangles' (a small square looks
+     round at 2 m);
+   - each refined boundary point belongs to the roof of its nearest roof
+     cell, so two roofs a cell apart do not share their edges;
    - no ellipse until one is met in game.
    A fit is kept when its agreement score reaches 0.92; otherwise the roof is
    exported as its convex hull (`ring`). The score is the lower of two shares:
