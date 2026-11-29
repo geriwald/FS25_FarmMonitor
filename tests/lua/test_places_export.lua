@@ -45,7 +45,11 @@ local function placeable(uid, name, owner, extra)
 end
 local dairy = placeable("pDairy", "Dairy", 0)
 local shop = placeable("pShop", "Farm shop", 0)
-local plant = placeable("pPlant", "Oil mill", 0, { spec_productionPoint = {}, getPrice = function() return 125000 end })
+local plant = placeable("pPlant", "Oil mill", 0, { getPrice = function() return 125000 end,
+    spec_productionPoint = { productionPoint = { productions = {
+        { id = "bread", name = "Bread (flour)", cyclesPerMonth = 120, inputs = { { type = 1, amount = 90 } }, outputs = { { type = 2, amount = 45 } } },
+        { id = "cake", name = "Cake", cyclesPerMonth = 48, inputs = { { type = 1, amount = 8 }, { type = 3, amount = 8 } }, outputs = { { type = 2, amount = 21 } } },
+    } } } })
 local mine = placeable("pMine", "My mill", 1, { spec_productionPoint = {}, getPrice = function() return 90000 end })
 
 local function selling(owning, accepted, prices, trends, fields)
@@ -97,6 +101,17 @@ eq(#s.buys, 1, "listed once although it is both a loading and an unloading stati
 eq(by.pPlant.sale.status, "forSale", "a production point owned by nobody is for sale")
 eq(by.pPlant.sale.price, 125000, "with its price")
 eq(by.pMine.sale.status, "own", "the player's own production point")
+
+-- What the place makes: its recipes, even when it is not the player's.
+local r = by.pPlant.recipes
+eq(#r, 2, "every recipe of a production point")
+eq(r[1].name, "Bread (flour)", "recipe name")
+eq(r[1].cyclesPerMonth, 120, "cycles per month")
+eq(r[1].inputs[1].fillType, "WHEAT", "input fill type")
+eq(r[1].inputs[1].amount, 90, "input amount per cycle")
+eq(r[1].outputs[1].fillType, "MILK", "output fill type")
+eq(#r[2].inputs, 2, "several inputs")
+eq(by.pDairy.recipes, nil, "a plain selling station makes nothing")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

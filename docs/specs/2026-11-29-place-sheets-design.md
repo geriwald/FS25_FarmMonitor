@@ -22,6 +22,8 @@ bought and for how much.
      maximum (same formula as `goods.json`) and the trend (same bits).
      Stations hidden from the prices menu are skipped, as in Goods.
    - `buys`: a buying station's `providedFillTypes` and their price.
+   - `recipes`: for a production point, whoever owns it, each recipe:
+     `{name, cyclesPerMonth, inputs: [{fillType, amount}], outputs: [...]}`.
    - `sale`: `own`, `other`, or `forSale` for a production point owned by
      nobody, with `placeable:getPrice()` (not confirmed at runtime: checked
      in game with the next zip).
@@ -34,7 +36,9 @@ bought and for how much.
 4. **Sheets**: the hotspot and building sheets add three sections under
    their card, each shown only when it has content: « Ce qu’on peut vendre
    ici » (icon, price €/l, share of the maximum, trend), « Ce qu’on peut
-   acheter ici » (icon, price), « Propriété » (status: à vous, autre ferme, à vendre; and price). Icons through
+   acheter ici » (icon, price), « Production » (each recipe, inputs to outputs
+   with icon, name and amount per cycle, and its cycles per month; not under the
+   player's own production card, which shows its chains), « Propriété » (status: à vous, autre ferme, à vendre; and price). Icons through
    `fillTypeIcon`, sizes from `ICON_PX`.
 5. **Server**: `places.json` served in `/api/data` like the other files.
 

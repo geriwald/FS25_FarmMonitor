@@ -3349,7 +3349,8 @@ end
 
 -- Places (spec: docs/specs/2026-11-29-place-sheets-design.md): per placeable,
 -- what its selling station accepts (every fill type, price, yearly maximum,
--- trend), what its buying station provides, and whether it is for sale.
+-- trend), what its buying station provides, whether it is for sale, and for a
+-- production point, whoever owns it, the recipes it makes.
 function FarmMonitor:collectPlaces()
     local farmId = g_currentMission:getFarmId()
     local priceMult = EconomyManager.getPriceMultiplier()
@@ -3411,6 +3412,22 @@ function FarmMonitor:collectPlaces()
                 list[#list + 1] = byKey[key]
             end
             byKey[key].sale = { status = status, price = okP and type(price) == "number" and MathUtil.round(price) or nil }
+            -- What it makes: each recipe, inputs to outputs per cycle.
+            local pp = placeable.spec_productionPoint.productionPoint
+            local recipes = FarmMonitor.arr()
+            local function items(list)
+                local out = FarmMonitor.arr()
+                for _, it in ipairs(list or {}) do
+                    local name = it.type ~= nil and g_fillTypeManager:getFillTypeNameByIndex(it.type) or nil
+                    if name ~= nil then table.insert(out, { fillType = name, amount = it.amount or 0 }) end
+                end
+                return out
+            end
+            for _, prod in ipairs(pp ~= nil and pp.productions or {}) do
+                table.insert(recipes, { name = prod.name or prod.id or "", cyclesPerMonth = MathUtil.round(prod.cyclesPerMonth or 0),
+                    inputs = items(prod.inputs), outputs = items(prod.outputs) })
+            end
+            if #recipes > 0 then byKey[key].recipes = recipes end
         end
     end
     return list
