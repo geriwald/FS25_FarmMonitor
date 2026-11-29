@@ -177,26 +177,33 @@ test('a planned crop shows on an empty, cut or withered field only, as a planned
   assert.equal(C.cropMarkers(data, null).find(x => x.farmlandId === 57), undefined, 'empty, nothing planned: no marker');
 });
 
-// Géraud, 2026-11-29: the dashed diamond was not recognisable. A planned
-// crop is the normal icon, unchanged, inside a dashed ring.
-test('the planned marker is the normal crop icon inside a dashed ring', () => {
+// Géraud, 2026-11-29: the dashed diamond was not recognisable, then the
+// circle did not follow the icon. A planned crop is the normal icon,
+// unchanged, inside a dashed outline of the same rounded diamond, a few
+// units outside it.
+test('the planned marker is the normal crop icon inside a dashed diamond', () => {
   const glyph = '<circle cx="12" cy="12" r="3"/>';
   for (const halo of [true, false]) {
     const m = C.markerMarkup('#22c55e', '#000000', glyph, { halo, planned: true });
     assert.ok(m.endsWith(C.markerMarkup('#22c55e', '#000000', glyph, { halo })), 'the normal icon, drawn last, unchanged');
-    const rings = m.match(/<circle cx="16" cy="16" r="19"[^>]*>/g);
-    assert.equal(rings.length, 2, 'a dark halo, then the dashed ring');
-    assert.match(rings[0], /fill="none" stroke="#000000" stroke-opacity="0\.7" stroke-width="3\.5"/);
-    assert.match(rings[1], /fill="none" stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"/);
+    assert.ok(!/<circle cx="16"/.test(m), 'no ring');
+    const outline = m.slice(0, m.length - C.markerMarkup('#22c55e', '#000000', glyph, { halo }).length).match(/<rect [^>]*>/g);
+    assert.equal(outline.length, 2, 'a dark halo, then the dashed line');
+    // The icon's diamond grown by 4 units on every side: half side 11.4 + 4, corner radius 4.5 + 4.
+    for (const r of outline) assert.match(r, /x="0\.6" y="0\.6" width="30\.8" height="30\.8" rx="8\.5" transform="rotate\(45 16 16\)" fill="none"/);
+    assert.match(outline[0], /stroke="#000000" stroke-width="3\.5" stroke-opacity="0\.7"/);
+    assert.match(outline[1], /stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"/);
   }
 });
 
 test('a planned marker keeps its ring clear of the field label above it', () => {
-  // Ring radius 19 plus half its 3.5 halo, past the diamond's 16.1 corners.
-  assert.equal(C.RING_OVERHANG, Math.ceil(19 + 3.5 / 2 - 16.1));
+  // The outline's rounded corner (half side 15.4, radius 8.5) plus half its
+  // 3.5 halo, past the 16-unit half box the label stack measures.
+  assert.equal(C.RING_OVERHANG, Math.ceil((15.4 - 8.5) * Math.SQRT2 + 8.5 + 3.5 / 2 - 16));
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
   const align = html.slice(html.indexOf('function _alignCropLabels'), html.indexOf('\n}\n', html.indexOf('function _alignCropLabels')));
   assert.match(align, /const gap = 3 \+ \(el\.dataset\.planned \? Math\.ceil\(CropLayer\.RING_OVERHANG \* cropMarkerPx\(\) \/ 32\) : 0\);/);
   assert.match(align, /CropLayer\.labelStack\(FIELD_LABEL_PX, cropMarkerPx\(\), gap\)/);
   assert.match(html, /if \(m\.planned\) el\.dataset\.planned = '1';/);
 });
+

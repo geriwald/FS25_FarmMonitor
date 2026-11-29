@@ -10935,7 +10935,7 @@ function _alignCropLabels() {
       const text = lg && lg.querySelector('text');
       inner.setAttribute('x', String(-cropMarkerPx() / 2));
       if (!text) { inner.setAttribute('y', String(-cropMarkerPx() / 2)); return; }
-      // A planned crop's ring reaches past the diamond: the label keeps clear of it.
+      // A planned crop's dashed outline reaches past the diamond: the label keeps clear of it.
       const gap = 3 + (el.dataset.planned ? Math.ceil(CropLayer.RING_OVERHANG * cropMarkerPx() / 32) : 0);
       const stack = CropLayer.labelStack(FIELD_LABEL_PX, cropMarkerPx(), gap);
       el.dataset.x = lg.dataset.x;

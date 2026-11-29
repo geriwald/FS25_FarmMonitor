@@ -83,6 +83,9 @@
   }
 
   // Darker outline of the same hue, as the vehicle badges.
+  // The planned outline: the icon's diamond grown by this many units.
+  const PLAN_GROW = 4;
+
   function darker(hex, f = 0.55) {
     return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
   }
@@ -91,18 +94,17 @@
   // chose (white halo on the map, then the crop colour with a darker outline)
   // and the pictogram in a contrasting ink.
   // A planned crop (not sown yet) is the same icon, unchanged, inside a
-  // dashed light ring over a dark halo (Géraud, 2026-11-29), 3 units outside
-  // the diamond's corners.
+  // dashed outline of the same rounded diamond, 4 units outside it, over a
+  // dark halo (Géraud, 2026-11-29).
   function markerMarkup(bg, ink, glyph, { halo = true, planned = false } = {}) {
-    const shape = (fill, stroke, width, extra = '') =>
-      `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    const shape = (fill, stroke, width, extra = '', grow = 0) =>
+      `<rect x="${+(4.6 - grow).toFixed(2)}" y="${+(4.6 - grow).toFixed(2)}" width="${+(22.8 + 2 * grow).toFixed(2)}" height="${+(22.8 + 2 * grow).toFixed(2)}" rx="${+(4.5 + grow).toFixed(2)}" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
     const icon = (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shape(bg, darker(bg), 1.6)
       + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
     if (!planned) return icon;
-    const ring = extra => `<circle cx="16" cy="16" r="19" fill="none" ${extra}/>`;
-    return ring('stroke="#000000" stroke-opacity="0.7" stroke-width="3.5"')
-      + ring('stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"')
+    return shape('none', '#000000', 3.5, ' stroke-opacity="0.7"', PLAN_GROW)
+      + shape('none', '#f8fafc', 2, ' stroke-dasharray="4 3"', PLAN_GROW)
       + icon;
   }
 
@@ -114,7 +116,8 @@
     return { textDy: top + labelPx / 2, markerDy: top + labelPx + gapPx + markerPx / 2 };
   }
 
-  // How far the planned ring reaches past the diamond, in the 32-unit box.
+  // How far the planned outline reaches past the 32-unit box (its rounded
+  // corner plus half its halo), so the field label keeps clear of it.
   const RING_OVERHANG = 5;
 
   const api = { RING_OVERHANG, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
