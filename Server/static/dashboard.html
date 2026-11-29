@@ -3349,6 +3349,7 @@
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
 <script src="/lib/ownership.js"></script>
+<script src="/lib/bandfill.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
 <script src="/lib/contracts.js"></script>
@@ -6853,38 +6854,39 @@ const SOIL_LAYER_COLORS = {
   roller: '#60a5fa',
 };
 
-// Each band runs Marching Squares at a different threshold.
-// Bands stack: worse areas are covered by more bands → appear darker automatically.
+// Each band runs Marching Squares at a different threshold, mildest first;
+// each is drawn as its own region in a solid colour (_soilStepColors), the
+// worse ones darker.
 // above=true  → fill where value > t  (bad = high, e.g. weed/stone)
 // above=false → fill where value < t  (bad = low, e.g. lime/spray/plow)
 const SOIL_LAYER_BANDS = {
   // lime: levels 0/1/2/3 → exported as 0/85/170/255
   lime: [
-    { t: 240, above: false, opacity: 0.25 },  // levels 0–2 (not fully limed)
-    { t: 128, above: false, opacity: 0.25 },  // levels 0–1 (low lime)
-    { t:  64, above: false, opacity: 0.25 },  // level 0   (no lime at all)
+    { t: 240, above: false },  // levels 0–2 (not fully limed)
+    { t: 128, above: false },  // levels 0–1 (low lime)
+    { t:  64, above: false },  // level 0   (no lime at all)
   ],
   // spray: levels 0/1/2 → exported as 0/127/255
   spray: [
-    { t: 200, above: false, opacity: 0.30 },  // levels 0–1 (not fully fertilized)
-    { t:  64, above: false, opacity: 0.30 },  // level 0   (no fertilizer)
+    { t: 200, above: false },  // levels 0–1 (not fully fertilized)
+    { t:  64, above: false },  // level 0   (no fertilizer)
   ],
-  plow:   [{ t: 127, above: false, opacity: 0.55 }],
-  mulch:  [{ t: 127, above: false, opacity: 0.55 }],
-  roller: [{ t: 127, above: true,  opacity: 0.55 }],
+  plow:   [{ t: 127, above: false }],
+  mulch:  [{ t: 127, above: false }],
+  roller: [{ t: 127, above: true }],
   // weed: levels 0–9 → exported as 0/28/56/85/113/141/170/198/227/255
   //   1–2 = young weed (not penalizing), 3–5 = penalizing, 6–9 = severe
   weed: [
-    { t:   0, above: true, opacity: 0.20 },  // levels 1–9 (any weed)
-    { t:  56, above: true, opacity: 0.25 },  // levels 3–9 (penalizing)
-    { t: 141, above: true, opacity: 0.25 },  // levels 6–9 (severe)
+    { t:   0, above: true },  // levels 1–9 (any weed)
+    { t:  56, above: true },  // levels 3–9 (penalizing)
+    { t: 141, above: true },  // levels 6–9 (severe)
   ],
   // stone: levels 0–4 → exported as 0/64/127/191/255
   // Level 1 (value 63) = Basissteine überall auf der Karte (Ausgangszustand) → ignorieren
   stone: [
-    { t:  63, above: true, opacity: 0.20 },  // levels 2–4 (echte Steine)
-    { t: 126, above: true, opacity: 0.25 },  // levels 3–4
-    { t: 190, above: true, opacity: 0.25 },  // level 4
+    { t:  63, above: true },  // levels 2–4 (echte Steine)
+    { t: 126, above: true },  // levels 3–4
+    { t: 190, above: true },  // level 4
   ],
 };
 
@@ -6944,7 +6946,6 @@ function renderSoilLayerData(name, layerData) {
   _lastSoilRes = res;
 
   const bands    = SOIL_LAYER_BANDS[name];
-  const color    = SOIL_LAYER_COLORS[name] || '#ffffff';
   const cellSize = MAP_PX * 0.5 / res;
   // Grid value (xi,zi) is sampled in Lua over the cell [corner, corner+cell] (its
   // content sits at corner+½cell). Place the marching-squares lattice on the cell
@@ -6968,109 +6969,20 @@ function renderSoilLayerData(name, layerData) {
     paths.push(p);
   }
 
-  bands.forEach((band, i) => {
-    // above:false layers use noDataVal=254 (distinct from real max 255) so edge
-    // interpolation can snap to the exact cell boundary instead of bleeding into
-    // non-field cells (roads, industrial areas).
-    const noDataVal = band.above ? undefined : 254;
-    const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, noDataVal);
-    const d = loops.map(loop =>
-      loop.map((p, j) => (j === 0 ? `M${p.x.toFixed(1)},${p.y.toFixed(1)}` : `L${p.x.toFixed(1)},${p.y.toFixed(1)}`)).join('') + 'Z'
-    ).join(' ');
-    paths[i].setAttribute('fill', color);
-    paths[i].style.fillOpacity = _intensity(band.opacity);
-    paths[i].setAttribute('d', d || '');
+  // above:false layers use noDataVal=254 (distinct from real max 255) so edge
+  // interpolation can snap to the exact cell boundary instead of bleeding into
+  // non-field cells (roads, industrial areas).
+  const perStep = bands.map(band => _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, band.above ? undefined : 254));
+  // Each step its own region in its solid colour; the slider sets the group's opacity.
+  const colors = _soilStepColors(name);
+  BandFill.exclusiveSteps(perStep).forEach((loops, i) => {
+    paths[i].setAttribute('fill', colors[i]);
+    paths[i].setAttribute('d', _loopsToPath(loops) || '');
   });
 }
 
-// Marching Squares: traces closed contour loops from a flat res×res value grid.
-// above=true → fill cells where value > threshold; above=false → fill where value < threshold.
-// Returns array of loops, each loop an array of {x,y} SVG points.
-function _marchingSquares(data, res, threshold, above, cellSize, ox, oy, noDataVal) {
-  function val(r, c) {
-    if (r < 0 || r >= res || c < 0 || c >= res) return above ? 0 : 255;
-    return data[r * res + c];
-  }
-  function inside(r, c) { const v = val(r, c); return above ? v > threshold : v < threshold; }
-
-  // Snap to the exact cell boundary when one neighbor is the non-field sentinel
-  // (noDataVal) — prevents fill from bleeding into adjacent non-field cells
-  // (roads, industrial areas). With the centre-anchored lattice (ox/oy include
-  // +cellSize/2) the cell boundary lies at the midpoint between two lattice
-  // points, i.e. t=0.5. (Was t=1 for the old corner-anchored lattice; using 1
-  // here would push field edges half a cell to the south-east.)
-  function interpT(v0, v1) {
-    if (noDataVal !== undefined && (v0 === noDataVal) !== (v1 === noDataVal))
-      return 0.5;
-    return (v0 === v1) ? 0.5 : Math.max(0, Math.min(1, (threshold - v0) / (v1 - v0)));
-  }
-  function hEdge(r, c) {
-    const v0 = val(r, c), v1 = val(r, c + 1);
-    const t = interpT(v0, v1);
-    return { key: `h${r}_${c}`, x: ox + (c + t) * cellSize, y: oy + r * cellSize };
-  }
-  function vEdge(r, c) {
-    const v0 = val(r, c), v1 = val(r + 1, c);
-    const t = interpT(v0, v1);
-    return { key: `v${r}_${c}`, x: ox + c * cellSize, y: oy + (r + t) * cellSize };
-  }
-
-  const segments = [];
-  for (let r = -1; r < res; r++) {
-    for (let c = -1; c < res; c++) {
-      const mask = (inside(r, c) ? 8 : 0) | (inside(r, c + 1) ? 4 : 0) |
-                   (inside(r + 1, c + 1) ? 2 : 0) | (inside(r + 1, c) ? 1 : 0);
-      if (mask === 0 || mask === 15) continue;
-      const T = () => hEdge(r, c),     B = () => hEdge(r + 1, c);
-      const L = () => vEdge(r, c),     R = () => vEdge(r, c + 1);
-      switch (mask) {
-        case  1: segments.push([L(), B()]); break;
-        case  2: segments.push([B(), R()]); break;
-        case  3: segments.push([L(), R()]); break;
-        case  4: segments.push([T(), R()]); break;
-        case  5: segments.push([T(), R()]); segments.push([B(), L()]); break;
-        case  6: segments.push([T(), B()]); break;
-        case  7: segments.push([T(), L()]); break;
-        case  8: segments.push([T(), L()]); break;
-        case  9: segments.push([T(), B()]); break;
-        case 10: segments.push([T(), L()]); segments.push([B(), R()]); break;
-        case 11: segments.push([T(), R()]); break;
-        case 12: segments.push([L(), R()]); break;
-        case 13: segments.push([B(), R()]); break;
-        case 14: segments.push([L(), B()]); break;
-      }
-    }
-  }
-
-  // Build adjacency graph from segments (each edge point connects to exactly 2 segments)
-  const coords = new Map(), graph = new Map();
-  for (const [p0, p1] of segments) {
-    coords.set(p0.key, { x: p0.x, y: p0.y });
-    coords.set(p1.key, { x: p1.x, y: p1.y });
-    if (!graph.has(p0.key)) graph.set(p0.key, []);
-    if (!graph.has(p1.key)) graph.set(p1.key, []);
-    graph.get(p0.key).push(p1.key);
-    graph.get(p1.key).push(p0.key);
-  }
-
-  // Trace closed loops by following adjacency
-  const visited = new Set();
-  const loops = [];
-  for (const startKey of graph.keys()) {
-    if (visited.has(startKey)) continue;
-    const loop = [];
-    let cur = startKey, prev = null;
-    for (let i = 0; i < 50000; i++) {
-      visited.add(cur);
-      loop.push(coords.get(cur));
-      const next = (graph.get(cur) || []).find(n => n !== prev);
-      if (!next || next === startKey || visited.has(next)) break;
-      prev = cur; cur = next;
-    }
-    if (loop.length >= 3) loops.push(loop);
-  }
-  return loops;
-}
+// Marching Squares (lib/bandfill.js).
+const _marchingSquares = BandFill.marchingSquares;
 
 // Labels and tooltips for the legend — the only place that needs updating when layers change
 const SOIL_LAYER_META = {
@@ -7083,17 +6995,14 @@ const SOIL_LAYER_META = {
   roller: { labelKey: 'map.soilRoller', tooltipKey: null },
 };
 
+// The solid colour of each step of a soil layer, light to full, distinct.
+function _soilStepColors(name) {
+  return BandFill.steps(SOIL_LAYER_COLORS[name] || '#ffffff', (SOIL_LAYER_BANDS[name] || []).length);
+}
+
 // Colour steps of a soil layer, shown next to its name in the layers panel.
 function soilLayerSwatch(name) {
-  const hex = SOIL_LAYER_COLORS[name] || '#ffffff';
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
-  const bands = SOIL_LAYER_BANDS[name] || [];
-  // Stacked opacity after n bands: 1 - product of (1 - band_i.opacity)
-  let rest = 1;
-  const steps = bands.map(b => {
-    rest *= (1 - b.opacity);
-    return `<span class="legend-step" style="background:rgba(${rgb},${+(1 - rest).toFixed(2)})"></span>`;
-  }).join('');
+  const steps = _soilStepColors(name).map(c => `<span class="legend-step" style="background:${c}"></span>`).join('');
   const tipKey = SOIL_LAYER_META[name].tooltipKey;
   return `<span class="legend-steps"${tipKey ? ` title="${t(tipKey)}"` : ''}>${steps}</span>`;
 }
@@ -7110,7 +7019,6 @@ const PF_LAYER_META = {
   pf_n_need: { labelKey: 'map.pfNNeed', tooltipKey: 'map.pfNNeedTip' },
   pf_soil:     { labelKey: 'map.pfSoil',     tooltipKey: null },
 };
-const PF_LIME_COLOR = '#1d4ed8';
 const pfState = { available: false, savedAt: null, fieldsById: {}, farmlands: null, layers: {}, playerFields: null, workedArea: {}, fieldLayer: null };
 const activePFLayers = new Set();
 
@@ -7257,15 +7165,13 @@ function _loopsToPath(loops) {
   ).join(' ');
 }
 
-// A path of an intensity layer: its own opacity times the layer slider's factor (--k), capped at 1.
-const _intensity = base => `min(1, calc(${base} * var(--k, 1)))`;
+// A path of a PF layer, in a solid fill; the layer slider sets the group opacity.
 
-function _pfPath(name, d, fill, opacity) {
+function _pfPath(name, d, fill) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('fill-rule', 'evenodd');
   p.setAttribute('stroke', 'none');
   p.setAttribute('fill', fill);
-  p.style.fillOpacity = _intensity(opacity);
   p.setAttribute('d', d || '');
   p.dataset.pf = name;
   p.style.pointerEvents = 'none';
@@ -7295,25 +7201,23 @@ function renderPFLayer(name, layer) {
       const crop = PFMap.categoryCrop(layer.data, res, e.value, bb);
       const loops = _marchingSquares(crop.grid, crop.size, 127, true, cellSize, ox + crop.c0 * cellSize, oy + crop.r0 * cellSize, undefined);
       const soilColor = (colorBlindOn() && e.colorBlind) || e.color;
-      _pfPath(name, _loopsToPath(loops), soilColor, 0.45);
+      _pfPath(name, _loopsToPath(loops), soilColor);
     }
   } else {
-    PFMap.PF_BANDS[name].forEach((band, i) => {
-      const values = PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal, layer.noCropVal);
-      const loops = _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, undefined);
-      const color = name === 'pf_lime' ? PF_LIME_COLOR
-        : name === 'pf_n_need' ? PFMap.legendSpec(name, layer.legend, layer.limeLPerHaPerStep, colorBlindOn()).bands[i].color
-        : (PFMap.legendColor(layer.legend, band.t - 1, colorBlindOn()) || '#ffffff');
-      _pfPath(name, _loopsToPath(loops), color, band.opacity);
-    });
+    // Each step its own region in its legend colour (solid, distinct); the
+    // slider sets the group's opacity.
+    const colors = PFMap.legendSpec(name, layer.legend, layer.limeLPerHaPerStep, colorBlindOn()).bands.map(b => b.color);
+    const perStep = PFMap.PF_BANDS[name].map(band => _marchingSquares(
+      PFMap.maskSentinels(layer.data, band.above, layer.noDataVal, layer.unsampledVal, layer.noCropVal), res, band.t, band.above, cellSize, ox, oy, undefined));
+    BandFill.exclusiveSteps(perStep).forEach((loops, i) => _pfPath(name, _loopsToPath(loops), colors[i]));
     // Unsampled soil: hatched, without any value (the server sends none).
     const hidden = PFMap.unsampledMask(layer.data, layer.unsampledVal);
     const hLoops = _marchingSquares(hidden, res, 127, true, cellSize, ox, oy, undefined);
-    _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)', 1);
+    _pfPath(name, _loopsToPath(hLoops), 'url(#pf-hatch)');
     // Nitrogen need: fields without a crop, their own hatch.
     if (layer.noCropVal != null) {
       const none = PFMap.unsampledMask(layer.data, layer.noCropVal);
-      _pfPath(name, _loopsToPath(_marchingSquares(none, res, 127, true, cellSize, ox, oy, undefined)), 'url(#pf-hatch-nocrop)', 1);
+      _pfPath(name, _loopsToPath(_marchingSquares(none, res, 127, true, cellSize, ox, oy, undefined)), 'url(#pf-hatch-nocrop)');
     }
   }
   pfState.layers[name] = { legend: layer.legend, limeLPerHaPerStep: layer.limeLPerHaPerStep };
@@ -7342,7 +7246,7 @@ function _pfLegend(name) {
     : name === 'pf_n_need'
       ? PFMap.nNeedRanges(spec.bands).map((r, i) => [_symBar(spec.bands[i].color),
         r.to == null ? t('map.pfLegend.nNeedAndMore', { kg: fmt(r.from) }) : t('map.pfLegend.nNeedRange', { from: fmt(r.from), to: fmt(r.to) })])
-      : spec.bands.map(b => [_symBar(b.color || PF_LIME_COLOR), label(b)]);
+      : spec.bands.map(b => [_symBar(b.color), label(b)]);
   if (name === 'pf_n_need') lines.push([_symBar(_PF_HATCH_NOCROP), t('map.pfNoCrop')]);
   return { sub: _layerName(name), lines: [...lines, [_symBar(_PF_HATCH), t('map.pfUnsampled')]] };
 }
@@ -7356,10 +7260,8 @@ function _soilLegend(name) {
   const tipKey = SOIL_LAYER_META[name].tooltipKey;
   if (bands.length < 2 || !tipKey) return [[soilLayerSwatch(name), _layerName('soil-' + name)]];
   const labels = t(tipKey).split('→').map(x => x.trim()).map(_capital);
-  const hex = SOIL_LAYER_COLORS[name] || '#ffffff';
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
-  let rest = 1;
-  const lines = bands.map((b, i) => { rest *= (1 - b.opacity); return [_symBar(`rgba(${rgb},${+(1 - rest).toFixed(2)})`), labels[i] || '']; });
+  const colors = _soilStepColors(name);
+  const lines = bands.map((b, i) => [_symBar(colors[i]), labels[i] || '']);
   return { sub: _layerName('soil-' + name), lines };
 }
 
@@ -10310,11 +10212,10 @@ function applyMapLayers() {
   const state = _mapLayerStateNow();
   for (const l of mapLayers.layers()) {
     const vis = mapLayers.isVisible(state, l.id);
-    const op = l.opacity && !l.intensity ? String(state[l.id].opacity) : '';
+    const op = l.opacity ? String(state[l.id].opacity) : '';
     document.querySelectorAll(`#layer-${l.id}, [data-layer-of="${l.id}"]`).forEach(el => {
       el.style.display = vis ? '' : 'none';
       el.style.opacity = op;
-      if (l.intensity) el.style.setProperty('--k', String(MapLayers.intensityFactor(state[l.id].opacity)));
     });
     if (l.apply) l.apply(vis, state[l.id]);
   }
@@ -10425,6 +10326,24 @@ mapLayers.register({
 // ── Crop state: the fill of the owned fields, in the colour of their crop
 // state (LandStyle.fieldFill, as in the field mini-maps), under the outlines.
 let _cropFillSig = null;
+// Crop state colours, consecutive states kept apart (lib/bandfill.js):
+// growing (its ripe end), ready, preparation, withered, empty.
+const CROP_STATE_COLORS = (() => {
+  const [growing, harvestReady, preparation, withered, empty] = BandFill.distinct(['#cfb711', '#f59e0b', '#f97316', '#ef4444', '#6b7280']);
+  return { growing, harvestReady, preparation, withered, empty };
+})();
+
+// A field's solid crop-state colour: growing runs green → ripe as it grows.
+function _cropStateFill(f) {
+  if (!f || !f.fruitType || f.cut) return CROP_STATE_COLORS.empty;
+  if (f.withered) return CROP_STATE_COLORS.withered;
+  if (f.harvestReady) return CROP_STATE_COLORS.harvestReady;
+  if (f.needsPreparation) return CROP_STATE_COLORS.preparation;
+  const ftMeta = (appData?.fruitTypes?.fruitTypes ?? []).find(ft => ft.name === f.fruitType);
+  const t = Math.min(1, Math.max(0, (f.growthStage || 0) / (ftMeta?.numGrowthStates || 1)));
+  return `hsl(${Math.round(110 - 58 * t)},${Math.round(65 + 20 * t)}%,${Math.round(28 + 16 * t)}%)`;
+}
+
 function renderCropStateFill(g, ctx) {
   const layer = pfState.fieldLayer;
   const sig = `${layer ? `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}` : 'polys'}|${_fieldsSignature(appData?.fields)}|${ctx.terrainSize}`;
@@ -10436,11 +10355,8 @@ function renderCropStateFill(g, ctx) {
   const add = (d, field) => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
-    // The growth colour made opaque; its own alpha becomes the path's opacity, scaled by the layer's intensity.
-    const fill = LandStyle.fieldFill(field && field.owned !== false ? _fieldGrowthColor(field).fill : null);
-    const alpha = +(fill.match(/,\s*([\d.]+)\)$/)?.[1] ?? 1);
-    path.setAttribute('fill', fill.replace(/,\s*[\d.]+\)$/, ',1)'));
-    path.style.fillOpacity = _intensity(alpha);
+    // The state's solid colour; the slider sets the group's opacity.
+    path.setAttribute('fill', _cropStateFill(field && field.owned !== false ? field : null));
     path.setAttribute('fill-rule', 'evenodd');
     path.setAttribute('stroke', 'none');
     path.style.pointerEvents = 'none';
@@ -10466,8 +10382,8 @@ mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropStateFill(g, ctx),
   legend: () => ({ sub: _layerName('crop-state'), lines: [
-    [_symBar('linear-gradient(to right,hsl(110,65%,28%),hsl(52,85%,44%))'), t('map.legendGrowing')], [_symBar('#f59e0b'), t('map.legendHarvestReady')],
-    [_symBar('#f97316'), t('map.legendPreparation')], [_symBar('#ef4444'), t('map.legendWithered')], [_symBar('#6b7280'), t('map.legendEmpty')]] }),
+    [_symBar(`linear-gradient(to right,hsl(110,65%,28%),${CROP_STATE_COLORS.growing})`), t('map.legendGrowing')], [_symBar(CROP_STATE_COLORS.harvestReady), t('map.legendHarvestReady')],
+    [_symBar(CROP_STATE_COLORS.preparation), t('map.legendPreparation')], [_symBar(CROP_STATE_COLORS.withered), t('map.legendWithered')], [_symBar(CROP_STATE_COLORS.empty), t('map.legendEmpty')]] }),
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',

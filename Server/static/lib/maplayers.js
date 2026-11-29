@@ -15,8 +15,8 @@
       return byId.get(layer.id);
     }
 
-    // A layer drawn in see-through paths (intensity) starts its slider at 50 %,
-    // which is today's look; 100 % is full opacity (see intensityFactor).
+    // A stepped layer (intensity: soil, PF, crop state) starts its group
+    // opacity at 50 %; 100 % is fully opaque, its steps still distinct.
     function defaultOpacity(l) {
       return l.intensity ? 0.5 : 1;
     }
@@ -125,11 +125,7 @@
     return { register, registerLegend, legendSheet, legendCard, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
   }
 
-  // Slider of an intensity layer → factor on its paths' own opacity: 0 at 0 %,
-  // 1 (today's look) at 50 %, 4 at 100 % (capped at full opacity by the paths).
-  function intensityFactor(s) {
-    return s <= 0.5 ? s / 0.5 : 1 + (s - 0.5) / 0.5 * 3;
-  }
+
 
   // Order of the groups in the layer panel (spec map-layers-panel, decision 13).
   const GROUP_ORDER = ['land', 'soil', 'pf', 'icons', 'buildings', 'transport'];
@@ -157,7 +153,7 @@
     return !(fieldsVisible && hasField);
   }
 
-  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown, GROUP_ORDER, intensityFactor };
+  const api = { createRegistry, loadUiState, saveUiState, farmlandLabelShown, GROUP_ORDER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MapLayers = api;
 })(this);

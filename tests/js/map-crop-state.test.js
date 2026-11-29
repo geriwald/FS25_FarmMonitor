@@ -29,7 +29,8 @@ test('Crop state is its own soil layer, on by default, with opacity and the grow
   assert.match(b, /opacity: true/);
   assert.doesNotMatch(b, /parent:/);
   assert.match(b, /legend: \(\) => \(\{ sub: _layerName\('crop-state'\)/);
-  assert.match(fnBlock('renderCropStateFill'), /LandStyle\.fieldFill\(/);
+  // Solid state colours (Lead, 2026-11-29: stepped layers are solid, the slider sets the group opacity).
+  assert.match(fnBlock('renderCropStateFill'), /_cropStateFill\(/);
 });
 
 test('the original field boundaries say what they are', () => {

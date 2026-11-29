@@ -212,14 +212,8 @@ test('the legend card lists Ownership first, then the panel groups, layers in pa
     ['icons', ['vehicles']], ['buildings', ['buildings']]]);
 });
 
-// ── Intensity: a layer drawn in see-through paths reaches full opacity at 100 % ──
+// ── Stepped layers start at 50 % group opacity ──
 
-test('intensityFactor: 0 at 0 %, today\'s look at 50 %, four times at 100 %', () => {
-  assert.equal(M.intensityFactor(0), 0);
-  assert.equal(M.intensityFactor(0.5), 1);
-  assert.equal(M.intensityFactor(0.25), 0.5);
-  assert.equal(M.intensityFactor(1), 4);
-});
 
 test('an intensity layer starts at 50 %; an untouched saved 100 % follows, a chosen value stays', () => {
   const r = M.createRegistry();

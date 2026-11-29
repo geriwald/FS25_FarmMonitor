@@ -38,7 +38,7 @@ test('the field card and the tooltip give the field need', () => {
 
 test('the map draws each need band in its legend colour, the colour-blind one when set', () => {
   assert.ok(!/PF_N_NEED_COLOR\b/.test(src), 'no single need colour left');
-  assert.match(src, /PFMap\.legendSpec\(name, layer\.legend, layer\.limeLPerHaPerStep, colorBlindOn\(\)\)\.bands\[i\]\.color/);
+  assert.match(src, /const colors = PFMap\.legendSpec\(name, layer\.legend, layer\.limeLPerHaPerStep, colorBlindOn\(\)\)\.bands\.map\(b => b\.color\);/);
 });
 
 test('the need legend gives even ranges: 1 to 39, 40 to 79, 80 and more (Lead, 2026-11-29)', () => {

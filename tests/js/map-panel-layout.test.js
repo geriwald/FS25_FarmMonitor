@@ -97,13 +97,13 @@ test('legend entries carry no owner colour in brackets, in any language', () => 
   }
 });
 
-test('soil, PF and crop state sliders drive the paths\' own opacity, up to full at 100 %', () => {
+test('soil, PF and crop state: the slider sets the group opacity, the steps are solid (Lead, 2026-11-29)', () => {
   for (const pat of [/id: 'soil-' \+ name, group: 'soil'[^\n]*intensity: true/, /id: name, group: 'pf'[^\n]*intensity: true/, /id: 'crop-state'[^\n]*intensity: true/])
-    assert.match(html, pat);
+    assert.match(html, pat, 'they still start at 50 %');
   const apply = fn('applyMapLayers');
-  assert.match(apply, /el\.style\.setProperty\('--k', String\(MapLayers\.intensityFactor\(state\[l\.id\]\.opacity\)\)\)/);
-  assert.match(html, /const _intensity = base => `min\(1, calc\(\$\{base\} \* var\(--k, 1\)\)\)`;/);
-  assert.match(html, /paths\[i\]\.style\.fillOpacity = _intensity\(band\.opacity\);/);
-  assert.match(fn('_pfPath'), /p\.style\.fillOpacity = _intensity\(opacity\);/);
-  assert.match(fn('renderCropStateFill'), /path\.style\.fillOpacity = _intensity\(alpha\);/);
+  assert.match(apply, /const op = l\.opacity \? String\(state\[l\.id\]\.opacity\) : '';/);
+  assert.ok(!/--k|_intensity|intensityFactor/.test(html), 'no per-path intensity left');
+  assert.ok(!/fillOpacity|fill-opacity', String/.test(fn('renderSoilLayerData') + fn('_pfPath') + fn('renderCropStateFill')), 'steps are drawn solid');
+  assert.match(fn('renderSoilLayerData'), /BandFill\.exclusiveSteps\(/);
+  assert.match(fn('renderPFLayer'), /BandFill\.exclusiveSteps\(/);
 });
