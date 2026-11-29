@@ -68,7 +68,7 @@
     "on": "ACTIVÉE"
   },
   "settings": {
-    "alertWorkersTitle": "Seuils d’alerte – ouvriers",
+    "alertWorkersTitle": "Ouvriers",
     "alertWorkerDone": "Signaler un ouvrier qui a fini ou s’est arrêté dans un champ",
     "alertSalesTitle": "Seuils d’alerte – ventes",
     "alertSellNow": "Alertes « vendre maintenant » (Marchandises)",

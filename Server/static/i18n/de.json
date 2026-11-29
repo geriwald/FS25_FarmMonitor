@@ -68,7 +68,7 @@
     "on": "EIN"
   },
   "settings": {
-    "alertWorkersTitle": "Warnschwellen – Helfer",
+    "alertWorkersTitle": "Helfer",
     "alertWorkerDone": "Helfer melden, die auf einem Feld fertig sind oder angehalten haben",
     "alertSalesTitle": "Warnschwellen – Verkauf",
     "alertSellNow": "Warnungen „Jetzt verkaufen“ (Waren)",

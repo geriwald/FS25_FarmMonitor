@@ -68,7 +68,7 @@
     "on": "开"
   },
   "settings": {
-    "alertWorkersTitle": "警报阈值 – 雇工",
+    "alertWorkersTitle": "雇工",
     "alertWorkerDone": "提示在田地中完成或停止工作的雇工",
     "alertSalesTitle": "提醒阈值 – 销售",
     "alertSellNow": "“立即出售”提醒（商品）",

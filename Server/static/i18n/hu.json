@@ -68,7 +68,7 @@
     "on": "BE"
   },
   "settings": {
-    "alertWorkersTitle": "Riasztási küszöbök – segítők",
+    "alertWorkersTitle": "Segítők",
     "alertWorkerDone": "Jelezze, ha egy segítő végzett vagy megállt egy földön",
     "alertSalesTitle": "Riasztási küszöbök – eladás",
     "alertSellNow": "„Add el most” riasztások (Áruk)",

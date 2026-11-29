@@ -68,7 +68,7 @@
     "on": "ACTIVADA"
   },
   "settings": {
-    "alertWorkersTitle": "Umbrales de alerta – ayudantes",
+    "alertWorkersTitle": "Ayudantes",
     "alertWorkerDone": "Avisar de un ayudante que terminó o se detuvo en un campo",
     "alertSalesTitle": "Umbrales de alerta – ventas",
     "alertSellNow": "Alertas «Vender ahora» (Mercancías)",

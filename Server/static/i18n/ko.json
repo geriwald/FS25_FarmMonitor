@@ -68,7 +68,7 @@
     "on": "켜짐"
   },
   "settings": {
-    "alertWorkersTitle": "알림 기준 – 도우미",
+    "alertWorkersTitle": "도우미",
     "alertWorkerDone": "밭에서 작업을 마쳤거나 멈춘 도우미 알림",
     "alertSalesTitle": "알림 기준 – 판매",
     "alertSellNow": "\"지금 판매\" 알림 (상품)",

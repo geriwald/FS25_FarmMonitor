@@ -68,7 +68,7 @@
     "on": "AÇIK"
   },
   "settings": {
-    "alertWorkersTitle": "Uyarı eşikleri – yardımcılar",
+    "alertWorkersTitle": "Yardımcılar",
     "alertWorkerDone": "Bir tarlada işini bitiren veya duran yardımcıyı bildir",
     "alertSalesTitle": "Uyarı eşikleri – satış",
     "alertSellNow": "“Şimdi sat” uyarıları (Mallar)",

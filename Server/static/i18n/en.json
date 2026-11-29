@@ -68,7 +68,7 @@
     "on": "ON"
   },
   "settings": {
-    "alertWorkersTitle": "Alert thresholds – workers",
+    "alertWorkersTitle": "Workers",
     "alertWorkerDone": "Flag a worker that finished or stopped in a field",
     "alertSalesTitle": "Alert thresholds – sales",
     "alertSellNow": "“Sell now” alerts (Goods)",

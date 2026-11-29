@@ -68,7 +68,7 @@
     "on": "LIGADA"
   },
   "settings": {
-    "alertWorkersTitle": "Limites de alerta – ajudantes",
+    "alertWorkersTitle": "Ajudantes",
     "alertWorkerDone": "Sinalizar um ajudante que terminou ou parou num campo",
     "alertSalesTitle": "Limites de alerta – vendas",
     "alertSellNow": "Alertas «Vender agora» (Mercadorias)",

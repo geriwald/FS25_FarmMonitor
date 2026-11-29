@@ -68,7 +68,7 @@
     "on": "オン"
   },
   "settings": {
-    "alertWorkersTitle": "アラートのしきい値 – ヘルパー",
+    "alertWorkersTitle": "ヘルパー",
     "alertWorkerDone": "畑で作業を終えた、または停止したヘルパーを通知",
     "alertSalesTitle": "アラートのしきい値 – 販売",
     "alertSellNow": "「今すぐ売却」アラート（商品）",

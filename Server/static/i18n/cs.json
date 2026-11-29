@@ -68,7 +68,7 @@
     "on": "ZAP"
   },
   "settings": {
-    "alertWorkersTitle": "Prahy upozornění – pomocníci",
+    "alertWorkersTitle": "Pomocníci",
     "alertWorkerDone": "Hlásit pomocníka, který dokončil práci nebo zastavil na poli",
     "alertSalesTitle": "Prahy upozornění – prodej",
     "alertSellNow": "Upozornění „Prodat nyní“ (Zboží)",
