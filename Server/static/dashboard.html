@@ -2776,29 +2776,14 @@
     top: 16px;
     left: 16px;
     max-height: calc(100% - 32px);
-    overflow-y: auto;
     background: #141c14;
     border: 1px solid rgba(255,255,255,.1);
     border-radius: 8px;
-    padding: 10px 14px;
     font-size: 11px;
     z-index: 10;
     display: flex;
     flex-direction: column;
-    gap: 5px;
   }
-  .legend-section-title {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    color: rgba(255,255,255,.35);
-    margin-bottom: 1px;
-    margin-top: 2px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .legend-section-title input[type=checkbox] { margin: 0; accent-color: #4ade80; cursor: pointer; }
   #layer-fields.pf-active polygon { fill: none !important; }
   /* With worked-ground outlines, the map's field polygons stay as a faint hint. */
   /* Original field boundaries: LandStyle.LAND_STYLE.original (long light-grey dashes, 1 px on screen). */
@@ -2900,16 +2885,14 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    color: rgba(255,255,255,.8);
     user-select: none;
   }
   .layer-toggle input { margin: 0; accent-color: #4ade80; cursor: pointer; }
-  .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; }
   #layer-ai-roads path { fill: none; stroke-linecap: round; }
   #layer-ai-roads path.ai-road { stroke-width: calc(2.5px / var(--map-zoom, 1)); pointer-events: stroke; }
   #layer-ai-roads path.ai-traffic { stroke-width: calc(1px / var(--map-zoom, 1)); opacity: .8; }
   #layer-ai-roads.hide-traffic .ai-traffic { display: none; }
-  .layers-iconsize { display: flex; align-items: center; gap: 4px; margin: 4px 0 2px; font-size: 10px; color: rgba(255,255,255,.7); }
+  .layers-iconsize { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
   .layers-iconsize span { flex: 1; }
   .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
   .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
@@ -2918,26 +2901,26 @@
     transition: right .28s cubic-bezier(0.32,0,0.15,1);
     display: flex; flex-direction: column; background: #141c14; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; font-size: 11px; }
   .map-legend-card:empty { display: none; }
-  .mlc-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; }
-  .mlc-head b { flex: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.75); text-align: left; }
+  /* The Layers panel and the Legend card share one typography (the Lead for Géraud, 2026-11-29):
+     title bar (uppercase), category (uppercase, muted), sub-group (semi-bold), item (regular).
+     The case comes from here, never from the strings. Each title bar is one button from edge to edge. */
+  .mp-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; flex: none;
+    width: 100%; cursor: pointer; background: none; border: none; font-family: inherit; text-align: left; }
+  .mp-title { flex: 1; font-size: 11px; font-weight: 600; line-height: 16px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.75); }
   .mlc-fold { color: #9ca3af; font-size: 12px; padding: 0 2px; }
-  /* The legend's and the layers' title bars: one button from edge to edge. */
-  .mlc-head, .layers-title { width: 100%; cursor: pointer; background: none; border: none; font-family: inherit; text-align: left; }
-  .map-legend.collapsed > :not(.layers-title) { display: none; }
+  .mp-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .mp-cat { margin: 2px 0 0; font-size: 10px; font-weight: 400; line-height: 14px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
+  .mp-sub { font-size: 11px; font-weight: 600; line-height: 18px; color: rgba(255,255,255,.8); margin-top: 2px; }
+  .mp-item { font-size: 11px; font-weight: 400; line-height: 18px; color: rgba(255,255,255,.8); }
+  .map-legend.collapsed .mp-body, .map-legend-card.collapsed .mp-body { display: none; }
   /* Clicks and double clicks on the panels never select their text. */
   .map-legend, .map-legend-card { -webkit-user-select: none; user-select: none; }
-  .mlc-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 10px; }
-  .map-legend-card.collapsed .mlc-body { display: none; }
-  .ls-group { display: flex; flex-direction: column; gap: 4px; }
-  .mlc-body h4 { margin: 0 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.45); }
-  .ls-item { display: flex; flex-direction: column; gap: 3px; }
-  .ls-label { color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
+  .ls-group { display: flex; flex-direction: column; gap: 5px; }
   .ls-empty { color: #9ca3af; margin: 0; }
   /* Every symbol centred in the same box and scaled to fit it, so the names start at one x. */
   .ls-sym { display: inline-flex; width: 26px; height: 18px; align-items: center; justify-content: center; flex: none; }
   .ls-sym > svg { height: 16px; width: auto; max-width: 22px; }
-  .ls-sub { color: rgba(255,255,255,.8); font-weight: 600; margin-top: 2px; }
-  .ls-values { display: flex; flex-direction: column; gap: 3px; padding-left: 8px; }
+  .ls-values { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; }
   .layer-row { display: flex; align-items: center; gap: 6px; }
   .layer-row .layer-toggle { flex: 1; }
   .layer-row.sub { padding-left: 16px; }
@@ -10842,7 +10825,7 @@ function setMapLayerOpacity(id, opacity) {
 
 // The icon size (S / M / L) heads the Icons group.
 function _iconSizeHtml() {
-  return `<div class="layers-iconsize"><span>${t('map.iconSize')}</span>${['S', 'M', 'L'].map(l =>
+  return `<div class="layers-iconsize mp-item"><span>${t('map.iconSize')}</span>${['S', 'M', 'L'].map(l =>
     `<button class="layers-legend-btn${mapIconLevel() === l ? ' active' : ''}" onclick="setMapIconLevel('${l}');`
     + `this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === this))">${l}</button>`).join('')}</div>`;
 }
@@ -10854,7 +10837,7 @@ function _mapLayerRowHtml(l) {
   const slider = l.opacity && s.on
     ? `<input type="range" class="layer-opacity" min="0" max="100" value="${Math.round(s.opacity * 100)}" oninput="setMapLayerOpacity('${l.id}', this.value / 100)" title="${t('map.layerOpacity')}">` : '';
   return `<div class="layer-row${l.parent && !l.flat ? ' sub' : ''}">`
-    + `<label class="layer-toggle"${l.tipKey ? ` title="${t(l.tipKey)}"` : ''}><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
+    + `<label class="layer-toggle mp-item"${l.tipKey ? ` title="${t(l.tipKey)}"` : ''}><input type="checkbox"${s.on ? ' checked' : ''}${blocked ? ' disabled' : ''} onchange="setMapLayerOn('${l.id}', this.checked)">`
     + `<span>${t(l.labelKey)}</span></label>${slider}</div>`;
 }
 
@@ -10866,15 +10849,15 @@ function buildMapLayersPanel() {
     // A layer without data on this map (PF without the DLC, no farmland grid) leaves the panel.
     const layers = g.layers.filter(l => !l.available || l.available());
     if (!layers.length) return null;
-    const title = (layers.length > 1 || extras[g.id]) ? `<div class="legend-section-title">${t('map.group.' + g.id)}</div>` : '';
+    const title = (layers.length > 1 || extras[g.id]) ? `<div class="mp-cat">${t('map.group.' + g.id)}</div>` : '';
     return title + (extras[g.id] ? extras[g.id]() : '') + layers.map(_mapLayerRowHtml).join('');
   }).filter(Boolean);
   // The whole title bar folds the panel (Géraud, 2026-11-29).
   const collapsed = _mapUi.layersCollapsed;
   panel.classList.toggle('collapsed', collapsed);
-  panel.innerHTML = `<button type="button" class="layers-title" onclick="toggleMapLayers()" aria-expanded="${!collapsed}" title="${t('map.layersCollapse')}">`
-    + `<span>${t('map.layersTitle')}</span><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
-    + groups.join('<div class="legend-divider"></div>');
+  panel.innerHTML = `<button type="button" class="mp-head" onclick="toggleMapLayers()" aria-expanded="${!collapsed}" title="${t('map.layersCollapse')}">`
+    + `<span class="mp-title">${t('map.layersTitle')}</span><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
+    + `<div class="mp-body">${groups.join('<div class="legend-divider"></div>')}</div>`;
   refreshMapLegend();
   _updatePFAsOf();
 }
@@ -11221,8 +11204,8 @@ function toggleMapLegend() {
 function _legendLinesHtml(legend) {
   if (Array.isArray(legend) && legend.length && legend[0].sub) return legend.map(_legendLinesHtml).join('');
   const lines = (Array.isArray(legend) ? legend : legend.lines)
-    .map(([sym, label]) => `<div class="legend-item"><span class="ls-sym">${sym}</span><span>${_capital(label)}</span></div>`).join('');
-  return Array.isArray(legend) ? lines : `<div class="ls-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
+    .map(([sym, label]) => `<div class="legend-item mp-item"><span class="ls-sym">${sym}</span><span>${_capital(label)}</span></div>`).join('');
+  return Array.isArray(legend) ? lines : `<div class="mp-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
 }
 
 function refreshMapLegend() {
@@ -11231,14 +11214,14 @@ function refreshMapLegend() {
   const groups = mapLayers.legendCard(_mapLayerStateNow())
     .map(g => ({ ...g, items: g.items.filter(item => !item.available || item.available()) }))
     .filter(g => g.items.length);
-  const body = groups.map(g => `<section class="ls-group"><h4>${t('map.group.' + g.id)}</h4>`
+  const body = groups.map(g => `<section class="ls-group"><h4 class="mp-cat">${t('map.group.' + g.id)}</h4>`
     + g.items.map(item => _legendLinesHtml(item.legend())).join('')
-    + '</section>').join('');
+    + '</section>').join('<div class="legend-divider"></div>');
   const collapsed = _mapUi.legendCollapsed;
   card.classList.toggle('collapsed', collapsed);
-  card.innerHTML = `<button type="button" class="mlc-head" onclick="toggleMapLegend()" aria-expanded="${!collapsed}" title="${t('map.legendCollapse')}">`
-    + `<b>${t('map.legendSheet')}</b><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
-    + `<div class="mlc-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
+  card.innerHTML = `<button type="button" class="mp-head" onclick="toggleMapLegend()" aria-expanded="${!collapsed}" title="${t('map.legendCollapse')}">`
+    + `<span class="mp-title">${t('map.legendSheet')}</span><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
+    + `<div class="mp-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
 }
 
 // Ownership: the shared palette of farmlands, buildings and pens.

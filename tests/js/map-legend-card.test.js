@@ -45,7 +45,7 @@ test('the card ends above the zoom buttons and scrolls', () => {
   const gap = +css.match(/max-height: calc\(100% - (\d+)px\)/)[1];
   // Controls: one row of 36px buttons, 16px from the bottom; the card starts 16px from the top, 16px above them.
   assert.ok(gap >= 16 + 36 + 16 + 16, `gap ${gap}`);
-  assert.match(html, /\.mlc-body \{[^}]*overflow-y: auto/);
+  assert.match(html, /\.mp-body \{[^}]*overflow-y: auto/);
 });
 
 // Géraud via the Lead: no colour swatch, gradient or hatch is left in the
@@ -76,11 +76,11 @@ test('the card reads legendCard: groups as headings, one line per layer', () => 
   const card = fn('refreshMapLegend');
   assert.match(card, /mapLayers\.legendCard\(_mapLayerStateNow\(\)\)/);
   assert.match(card, /available/);
-  assert.match(card, /<h4>\$\{t\('map\.group\.' \+ g\.id\)\}<\/h4>/);
+  assert.match(card, /<h4 class=\"mp-cat\">\$\{t\('map\.group\.' \+ g\.id\)\}<\/h4>/);
   assert.match(card, /_legendLinesHtml\(item\.legend\(\)\)/);
   assert.doesNotMatch(card, /ls-label|ls-item/, 'no layer title above its lines');
   assert.match(card, /map\.legendNothing/);
-  assert.match(html, /\.mlc-body h4 \{[^}]*text-transform: uppercase;/);
+  assert.match(html, /\.mp-cat \{[^}]*text-transform: uppercase;/);
 });
 
 test('every legend returns [symbol, name] lines; the name is its layer name or a short legend item', () => {
@@ -125,7 +125,7 @@ test('the card renders lines and subtitled lists through one line builder', () =
   const card = fn('refreshMapLegend');
   assert.match(card, /_legendLinesHtml\(item\.legend\(\)\)/);
   const b = fn('_legendLinesHtml');
-  assert.match(b, /<div class="ls-sub">\$\{legend\.sub\}<\/div>/);
+  assert.match(b, /<div class="mp-sub">\$\{legend\.sub\}<\/div>/);
   assert.match(b, /<span class="ls-sym">\$\{sym\}<\/span>/);
   assert.match(html, /\.ls-sym \{[^}]*width: 26px;[^}]*justify-content: center;/);
 });
