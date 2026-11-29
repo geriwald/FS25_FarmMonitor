@@ -59,3 +59,12 @@ test('glyph details stay at least 2 units wide, so they keep about 1.5 px at M',
     for (const m of svg.matchAll(/[hv](0\.\d+|1\.[0-3]\d*)\b/g)) assert.fail(`${key}: slit ${m[0]}`);
   }
 });
+
+test('MEADOW draws as grass, and the map marker and the field sheet resolve the same key', () => {
+  const L = require('../../Server/static/lib/croplayer.js');
+  assert.equal(C.keyFor('MEADOW'), 'grass');
+  const field = { farmlandId: 50, owned: true, fruitType: 'MEADOW', fruitTitle: 'Herbe', cx: 1, cz: 1, fieldArea: 1, growthStage: 1 };
+  const [marker] = L.cropMarkers({ fields: [field] }, null, null);
+  // The marker carries the lower-cased crop; the sheet passes the raw fruitType.
+  assert.equal(C.keyFor(marker.crop), C.keyFor(field.fruitType));
+});

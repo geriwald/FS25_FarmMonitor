@@ -92,7 +92,7 @@
   };
 
   // Map-specific variants that draw as a base crop.
-  const ALIASES = { meadowalpin: 'grass' };
+  const ALIASES = { meadow: 'grass', meadowalpin: 'grass' };
 
   function keyFor(fruitName) {
     const key = String(fruitName || '').toLowerCase();
