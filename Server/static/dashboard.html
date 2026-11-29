@@ -227,6 +227,19 @@
     color: var(--muted);
     font-size: 14px;
   }
+  /* The top bar on one line on a desktop, even when a side panel pushes the
+     page (Géraud, 2026-11-29): the least useful pills step aside first
+     (auto-refresh, versions, farm), the name beside the logo last. */
+  @media (min-width: 861px) {
+    .topbar { container: topbar / inline-size; }
+    .top-meta { flex-wrap: nowrap; min-width: 0; }
+    .brand { flex-shrink: 0; }
+    .brand h1, .pill { white-space: nowrap; }
+    @container topbar (max-width: 1100px) { .topbar .top-opt-1 { display: none; } }
+    @container topbar (max-width: 900px) { .topbar .top-opt-2 { display: none; } }
+    @container topbar (max-width: 760px) { .topbar .top-opt-3 { display: none; } }
+    @container topbar (max-width: 640px) { .topbar .top-opt-4 { display: none; } }
+  }
 
   .assistant-toggle { cursor: pointer; color: var(--fg); }
   .assistant-toggle[aria-expanded="true"] { color: var(--green, #4ade80); }
@@ -2966,7 +2979,7 @@
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="28" height="28"><path d="M5 21V9.5L12 4l7 5.5V21"/><path d="M8 21v-7h8v7"/><path d="M9.5 10h5"/><path d="M4 21h16"/></svg>
         </div>
-        <h1>FS25 <span>FarmMonitor</span></h1>
+        <h1 class="top-opt-4">FS25 <span>FarmMonitor</span></h1>
       </div>
       <div class="top-meta">
         <span class="pill" id="live-pill">
@@ -2974,10 +2987,10 @@
           <i class="live-dot" id="live-dot" aria-label="Verbindungsstatus" data-i18n-label="header.connectionStatus"></i>
         </span>
         <span class="pill"><span data-i18n-text="header.update">Update:</span> <strong id="last-update">—</strong></span>
-        <span class="pill"><span data-i18n-text="header.farm">Farm</span> <strong id="farm-id">—</strong></span>
-        <span class="pill" id="server-version-pill" style="display:none"><span data-i18n-text="header.server">Server</span> <strong id="server-version">—</strong></span>
-        <span class="pill" id="mod-version-pill" style="display:none"><span data-i18n-text="header.mod">Mod</span> <strong id="mod-version">—</strong></span>
-        <span class="pill"><span data-i18n-text="header.autoRefresh">Auto-Refresh:</span> <strong class="c-green" data-i18n-text="header.on">EIN</strong></span>
+        <span class="pill top-opt-3"><span data-i18n-text="header.farm">Farm</span> <strong id="farm-id">—</strong></span>
+        <span class="pill top-opt-2" id="server-version-pill" style="display:none"><span data-i18n-text="header.server">Server</span> <strong id="server-version">—</strong></span>
+        <span class="pill top-opt-2" id="mod-version-pill" style="display:none"><span data-i18n-text="header.mod">Mod</span> <strong id="mod-version">—</strong></span>
+        <span class="pill top-opt-1"><span data-i18n-text="header.autoRefresh">Auto-Refresh:</span> <strong class="c-green" data-i18n-text="header.on">EIN</strong></span>
         <button type="button" class="pill assistant-toggle" id="assistant-toggle" onclick="toggleAssistant()" aria-controls="assistant-panel" aria-expanded="false"><span aria-hidden="true">✦</span> <span data-i18n-text="assistant.open">Assistent</span></button>
       </div>
     </header>
