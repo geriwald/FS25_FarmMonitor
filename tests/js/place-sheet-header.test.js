@@ -48,3 +48,20 @@ test('the title never wraps under its pin', () => {
   assert.match(css, /min-width: 0/);
   assert.doesNotMatch(html, /\.mdp-title:has\(\.mdp-subtitle\)/, 'flex for every title, not only the barn');
 });
+
+// Géraud, 2026-11-29: the storage rows, icon and name, amount, pieces and
+// the eject button, each in its own column, aligned from one row to the next.
+test('storage rows share one grid: name, amount, pieces, action', () => {
+  const silo = fn('_siloCardHtml');
+  assert.equal((silo.match(/<div class="store-list\$\{/g) || []).length, 1, 'one list for pallet and object storages');
+  assert.match(silo, /s\.type === 'loosePallets' \|\| s\.type === 'objectStorage'/);
+  assert.match(silo, /<span class="store-amount">\$\{FarmFormat\.withUnit\(fmt\(c\.level\), 'L'\)\}<\/span>/);
+  assert.match(silo, /<span class="store-count">\$\{t\('silos\.pieces', \{count: c\.count\}\)\}<\/span>/);
+  assert.doesNotMatch(silo, /style="display:flex;align-items:center;gap:8px"/, 'no inline row layout');
+  const list = html.match(/\.store-list \{[^}]*\}/)[0];
+  assert.match(list, /display: grid/);
+  assert.match(list, /grid-template-columns: minmax\(0, 1fr\) auto auto/);
+  assert.match(html, /\.store-list\.with-action \{ grid-template-columns: minmax\(0, 1fr\) auto auto 28px; \}/);
+  assert.match(html, /\.store-row \{ display: contents; \}/);
+  assert.match(html, /\.store-amount, \.store-count \{[^}]*text-align: right;[^}]*tabular-nums/);
+});

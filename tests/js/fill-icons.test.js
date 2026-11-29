@@ -19,7 +19,7 @@ test('fillTypeIcon delegates to the three components', () => {
 
 test('silos, goods, productions, husbandries, history and contracts use the switch', () => {
   assert.match(html, /\$\{fillTypeIcon\(s\.fillType, ICON_PX\.row\)\}\$\{s\.fillTypeTitle/, 'bunker silos');
-  assert.equal((html.match(/\$\{fillTypeIcon\(c\.fillType, ICON_PX\.row\)\}\$\{c\.title \|\| c\.fillType\}/g) || []).length, 2, 'pallets and object storages');
+  assert.equal((html.match(/\$\{fillTypeIcon\(c\.fillType, ICON_PX\.row\)\}<span>\$\{c\.title \|\| c\.fillType\}<\/span>/g) || []).length, 1, 'pallets and object storages, one row');
   assert.match(html, /metricRow\(fillTypeIcon\(c\.fillType, ICON_PX\.row\) \+ \(c\.title \|\| c\.fillType\)/, 'silos');
   assert.equal((html.match(/good-title">\$\{fillTypeIcon\(g\.fillType, ICON_PX\.(title|nav)\)\}/g) || []).length, 2, 'goods (card at 32 px, navigation inline)');
   assert.match(html, /s\.icon = fillTypeIcon\(s\.key, ICON_PX\.nav\)/, 'history');

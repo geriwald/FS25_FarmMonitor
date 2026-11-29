@@ -2737,6 +2737,18 @@
     padding: 0;
   }
   .mdp-body .card::before { content: none; }
+  /* A storage's pallets and bales: name, amount, pieces, action, one column each. */
+  .store-list {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 12px; row-gap: 6px; align-items: center; margin-top: 8px; font-size: 13px;
+  }
+  .store-list.with-action { grid-template-columns: minmax(0, 1fr) auto auto 28px; }
+  .store-row { display: contents; }
+  .store-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .store-name .inline-icon { flex-shrink: 0; margin: 0; }
+  .store-amount, .store-count { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .store-count { font-size: 11px; color: var(--muted); }
+  .store-list .output-mode-badge { justify-self: end; margin: 0; }
 
   .map-legend {
     position: absolute;
@@ -4590,24 +4602,22 @@ function _siloCardHtml(s, idx) {
     </div>` +
     `<div class="metric"><span>${t('silos.compaction')}</span><div class="bar gray"><i style="width:${compPct}%"></i></div><span class="metric-val">${compPct}%</span></div>` +
     (ferPct  > 0 ? `<div class="metric"><span>${t('silos.fermentation')}</span><div class="bar gray"><i style="width:${ferPct}%"></i></div><span class="metric-val">${ferPct}%</span></div>` : '');
-  } else if (s.type === 'loosePallets') {
-  contents = (Array.isArray(s.contents) ? s.contents : []).map(c =>
-    `<div class="metric">
-      <span>${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
-      <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
-    </div>`
-  ).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
-  } else if (s.type === 'objectStorage') {
-  contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
+  } else if (s.type === 'loosePallets' || s.type === 'objectStorage') {
+  // One grid for the whole list, so amounts, pieces and buttons line up.
+  const withAction = s.type === 'objectStorage';
+  const rows = (Array.isArray(s.contents) ? s.contents : []).map(c => {
     const ejectBtn = (c.objectInfoIndex != null && c.count > 0)
       ? `<button class="output-mode-badge red" title="${t('productions.outputModeKeep')}" onclick="openEjectPopover(event,'${s.uniqueId}',${c.objectInfoIndex},${c.count},'${(c.title || c.fillType).replace(/'/g,"\\'")}')"><i class="ti ti-arrow-bar-up"></i></button>`
-      : '';
-    return `<div class="metric" style="display:flex;align-items:center;gap:8px">
-      <span style="flex:1">${fillTypeIcon(c.fillType, ICON_PX.row)}${c.title || c.fillType}</span>
-      <span class="metric-val">${fmt(c.level)} L <small>${t('silos.pieces', {count: c.count})}</small></span>
-      ${ejectBtn}
+      : '<span></span>';
+    return `<div class="store-row">
+      <span class="store-name">${fillTypeIcon(c.fillType, ICON_PX.row)}<span>${c.title || c.fillType}</span></span>
+      <span class="store-amount">${FarmFormat.withUnit(fmt(c.level), 'L')}</span>
+      <span class="store-count">${t('silos.pieces', {count: c.count})}</span>
+      ${withAction ? ejectBtn : ''}
     </div>`;
-  }).join('') || `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
+  }).join('');
+  contents = rows ? `<div class="store-list${withAction ? ' with-action' : ''}">${rows}</div>`
+    : `<p style="font-size:12px;color:var(--muted);margin-top:8px">${t('silos.empty')}</p>`;
   } else {
   contents = (Array.isArray(s.contents) ? s.contents : []).map(c => {
     const countSuffix = c.count ? ` <small>${t('silos.pieces', {count: c.count})}</small>` : '';
