@@ -75,3 +75,9 @@ test('cycleLine: several harvests a year, or a cycle of several years', () => {
   assert.deepEqual(S.cycleLine({ harvests: 2 }), { key: 'strategy.harvestsPerYear', n: 2 });
   assert.deepEqual(S.cycleLine({ harvests: 3, cycleYears: 3 }), { key: 'strategy.cycle', n: 3, years: 3 });
 });
+
+test('timeLine: a crop that cannot be stored sells at harvest, without a month', () => {
+  assert.deepEqual(S.timeLine({ bestPeriod: 4, soldAtHarvest: true }), [{ key: 'strategy.sellAtHarvest' }]);
+  assert.deepEqual(S.timeLine({ bestPeriod: 4, sowPeriod: 1, soldAtHarvest: true }),
+    [{ key: 'strategy.sowFrom', period: 1 }, { key: 'strategy.sellAtHarvest' }]);
+});

@@ -53,7 +53,7 @@
   function timeLine(c) {
     const out = [];
     if (c.sowPeriod) out.push({ key: 'strategy.sowFrom', period: c.sowPeriod });
-    out.push({ key: 'strategy.sellIn', period: c.bestPeriod });
+    out.push(c.soldAtHarvest ? { key: 'strategy.sellAtHarvest' } : { key: 'strategy.sellIn', period: c.bestPeriod });
     return out;
   }
 

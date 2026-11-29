@@ -334,3 +334,11 @@ func TestStrategyEndpointEquipmentCost(t *testing.T) {
 		}
 	}
 }
+
+func TestStrategyCropsSoldAtHarvest(t *testing.T) {
+	ft, _ := parseGameFillTypes([]byte(`<map><fillTypes><fillType name="SPINACH"><economy pricePerLiter="1"/></fillType><fillType name="WHEAT"><economy pricePerLiter="1"/></fillType></fillTypes></map>`))
+	crops := strategyCrops([]fruitTypeEntry{{Name: "SPINACH", LiterPerSqm: 1, AllowsSeeding: true}, {Name: "WHEAT", LiterPerSqm: 1, AllowsSeeding: true}}, ft)
+	if !crops[0].SoldAtHarvest || crops[1].SoldAtHarvest {
+		t.Errorf("crops = %+v", crops)
+	}
+}

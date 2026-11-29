@@ -169,6 +169,10 @@ type fruitTypeEntry struct {
 // the game's foliage XML).
 var paddyCropsByName = map[string]bool{"RICE": true, "RICELONGGRAIN": true}
 
+// Crops that cannot be stored and sell at harvest (FS Academy 558: "Harvested
+// spinach cannot be stored, so you should sell or process it immediately").
+var soldAtHarvestCrops = map[string]bool{"SPINACH": true}
+
 // strategyCrops keeps the seedable crops whose fill type has a price.
 func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strategyCrop {
 	var out []strategyCrop
@@ -184,7 +188,7 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 			req = "RICE"
 		}
 		out = append(out, strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
-			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req})
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name]})
 	}
 	return out
 }

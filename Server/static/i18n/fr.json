@@ -289,6 +289,7 @@
     "title": "Meilleures cultures",
     "perHa": "{{v}} €/ha",
     "sellIn": "vente en {{month}}",
+    "sellAtHarvest": "vente à la récolte",
     "sowFrom": "semis possible en {{month}}",
     "harvestsPerYear": "{{n}} récoltes par an",
     "cycle": "{{n}} récoltes en {{years}} ans, marge par an",

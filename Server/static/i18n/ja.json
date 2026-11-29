@@ -289,6 +289,7 @@
     "title": "おすすめの作物",
     "perHa": "{{v}} €/ha",
     "sellIn": "{{month}}に販売",
+    "sellAtHarvest": "収穫時に販売",
     "sowFrom": "{{month}}に播種可能",
     "harvestsPerYear": "年{{n}}回収穫",
     "cycle": "{{years}}年で{{n}}回収穫、年あたりの利益",

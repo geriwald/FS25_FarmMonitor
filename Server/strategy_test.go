@@ -264,3 +264,25 @@ func TestStrategyHarvestsPerCycle(t *testing.T) {
 		t.Errorf("one harvest: %+v", r)
 	}
 }
+
+// Spinach cannot be stored (FS Academy 558): each harvest sells at its own
+// period's price, not at the year's best.
+func TestStrategySoldAtHarvest(t *testing.T) {
+	in := testInputs
+	in.Seasonal, in.Period = true, 8
+	c := testWheat
+	c.Factors = []float64{1, 1, 1, 1, 1, 1, 1, 1, 0.9, 2, 1.1, 1}
+	c.Growth, c.MaxHarvests, c.SoldAtHarvest = regrowGrowth(1), 2, true
+	r := strategyForCrop(testField55, c, in)
+	want := r.YieldLPerHa * (0.9 + 1.1) * c.PricePerLiter * in.PriceMultiplier
+	if math.Abs(r.RevenuePerHa-want) > 1e-6 || !r.SoldAtHarvest || r.BestPeriod != 9 {
+		t.Errorf("revenue %.2f want %.2f, sold at harvest %v, period %d", r.RevenuePerHa, want, r.SoldAtHarvest, r.BestPeriod)
+	}
+	// Without the crop's timing, the year's mean price.
+	in.Seasonal = false
+	r = strategyForCrop(testField55, c, in)
+	mean := (9 + 0.9 + 2 + 1.1) / 12
+	if math.Abs(r.RevenuePerHa-r.YieldLPerHa*mean*c.PricePerLiter) > 1e-6 || !r.SoldAtHarvest {
+		t.Errorf("no timing: revenue %.2f", r.RevenuePerHa)
+	}
+}

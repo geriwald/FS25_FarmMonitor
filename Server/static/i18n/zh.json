@@ -289,6 +289,7 @@
     "title": "最佳作物",
     "perHa": "{{v}} €/公顷",
     "sellIn": "{{month}}出售",
+    "sellAtHarvest": "收获时出售",
     "sowFrom": "{{month}}可播种",
     "harvestsPerYear": "每年收获{{n}}次",
     "cycle": "{{years}}年收获{{n}}次，按年计利润",

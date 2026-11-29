@@ -27,6 +27,8 @@ type strategyCrop struct {
 	// unknown; MaxHarvests ends a regrowing crop's cycle (0: one year).
 	Growth      *cropGrowth `json:"-"`
 	MaxHarvests int         `json:"-"`
+	// SoldAtHarvest: the crop cannot be stored, so it sells at harvest.
+	SoldAtHarvest bool `json:"-"`
 }
 
 type strategyInputs struct {
@@ -61,9 +63,12 @@ type strategyCropResult struct {
 	SowPeriod int `json:"sowPeriod,omitempty"`
 	// Harvests per cycle when more than one, and the cycle's years when
 	// more than one; money is then per year.
-	Harvests   int                `json:"harvests,omitempty"`
-	CycleYears int                `json:"cycleYears,omitempty"`
-	Equipment  cropEquipmentNeeds `json:"equipment"`
+	Harvests   int `json:"harvests,omitempty"`
+	CycleYears int `json:"cycleYears,omitempty"`
+	// SoldAtHarvest: sold at each harvest's price (BestPeriod is then the
+	// first harvest's period).
+	SoldAtHarvest bool               `json:"soldAtHarvest,omitempty"`
+	Equipment     cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
@@ -140,6 +145,27 @@ func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strate
 	}
 	r.PricePerLiter = c.PricePerLiter * best * in.PriceMultiplier
 	r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter * float64(harvests)
+	if c.SoldAtHarvest {
+		// Each harvest at its period's price; without the timing, the
+		// year's mean price.
+		r.SoldAtHarvest = true
+		factors := 0.0
+		if cyc != nil {
+			for _, p := range cyc.HarvestPeriods {
+				if p-1 < len(c.Factors) {
+					factors += c.Factors[p-1]
+				}
+			}
+			r.BestPeriod = cyc.HarvestPeriods[0]
+		} else if len(c.Factors) > 0 {
+			for _, f := range c.Factors {
+				factors += f
+			}
+			factors = factors / float64(len(c.Factors)) * float64(harvests)
+		}
+		r.PricePerLiter = c.PricePerLiter * factors / float64(harvests) * in.PriceMultiplier
+		r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter * float64(harvests)
+	}
 
 	r.SeedCostPerHa = c.SeedUsagePerSqm * 10000 * in.SeedPrice * in.CostMultiplier
 	if f.NMean == nil || f.LimeL == nil {

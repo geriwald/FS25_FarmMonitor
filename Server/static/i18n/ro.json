@@ -289,6 +289,7 @@
     "title": "Cele mai bune culturi",
     "perHa": "{{v}} €/ha",
     "sellIn": "vânzare în {{month}}",
+    "sellAtHarvest": "vânzare la recoltare",
     "sowFrom": "semănat posibil în {{month}}",
     "harvestsPerYear": "recolte pe an: {{n}}",
     "cycle": "recolte: {{n}}, ani de ciclu: {{years}}, marjă pe an",

@@ -289,6 +289,7 @@
     "title": "추천 작물",
     "perHa": "{{v}} €/ha",
     "sellIn": "{{month}} 판매",
+    "sellAtHarvest": "수확 시 판매",
     "sowFrom": "{{month}} 파종 가능",
     "harvestsPerYear": "연 {{n}}회 수확",
     "cycle": "{{years}}년간 {{n}}회 수확, 연간 마진",

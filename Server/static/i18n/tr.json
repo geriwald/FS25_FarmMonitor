@@ -289,6 +289,7 @@
     "title": "En iyi ürünler",
     "perHa": "{{v}} €/ha",
     "sellIn": "{{month}} ayında sat",
+    "sellAtHarvest": "hasatta sat",
     "sowFrom": "{{month}} ayında ekilebilir",
     "harvestsPerYear": "yılda {{n}} hasat",
     "cycle": "{{years}} yılda {{n}} hasat, yıllık marj",
