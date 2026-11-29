@@ -16,19 +16,39 @@
 // Pure functions, unit-tested with node (tests/js/) and loaded as-is.
 (function (root) {
   const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 3, MIN_CELLS = 4, MIN_CIRCLE_POINTS = 6,
-    MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35;
+    HEIGHT_JUMP = 1.5, MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35;
 
+  // Roof height per cell (`heights`: one per roof cell, row by row), or null
+  // for a scan written before the probe exported them.
+  function cellHeights(scan) {
+    const { nx, nz, rows, heights } = scan;
+    if (!Array.isArray(heights)) return null;
+    const h = new Float32Array(nx * nz);
+    let k = 0;
+    for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
+      if (rows[iz][ix] === '1') h[iz * nx + ix] = heights[k++] ?? NaN;
+    }
+    return k === heights.length ? h : null;
+  }
+
+  // 4-connected roofs; with heights, two neighbours are one roof only when
+  // their heights differ by at most HEIGHT_JUMP metres or one grid step (a
+  // 45° pitch), so a tank beside a lower box is a part of its own.
   function components(scan) {
     const { nx, nz, rows } = scan;
     const seen = new Uint8Array(nx * nz), out = [];
-    const on = (ix, iz) => ix >= 0 && iz >= 0 && ix < nx && iz < nz && rows[iz][ix] === '1';
+    const H = cellHeights(scan), jump = Math.max(HEIGHT_JUMP, scan.step);
+    const roof = (ix, iz) => ix >= 0 && iz >= 0 && ix < nx && iz < nz && rows[iz][ix] === '1';
+    let from = 0;
+    const on = (ix, iz) => roof(ix, iz) && (!H || !(Math.abs(H[iz * nx + ix] - H[from]) > jump));
     for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
-      if (!on(ix, iz) || seen[iz * nx + ix]) continue;
+      if (!roof(ix, iz) || seen[iz * nx + ix]) continue;
       const comp = [], stack = [[ix, iz]];
       seen[iz * nx + ix] = 1;
       while (stack.length) {
         const [a, b] = stack.pop();
         comp.push([a, b]);
+        from = b * nx + a;
         for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const c = a + da, d = b + db;
           if (on(c, d) && !seen[d * nx + c]) { seen[d * nx + c] = 1; stack.push([c, d]); }
@@ -283,10 +303,13 @@
     const rectsOk = rects.length && rectScore >= MIN_SCORE;
     const circlesOk = circles.length && circleScore >= MIN_SCORE;
     // Both explain the roof: circles only when clearly closer to the refined
-    // boundary points (CIRCLE_MARGIN), and never from fewer than
-    // SURE_CIRCLE_POINTS points, where a small square looks round.
+    // boundary points (CIRCLE_MARGIN), and, from fewer than
+    // SURE_CIRCLE_POINTS points (a small tank on a fine grid), only when each
+    // circle's residual is within MAX_CIRCLE_RESIDUAL of its radius without
+    // the MIN_CIRCLE_RESIDUAL_M floor: a small square stays out (≈ 0.09 r).
     const meanDist = dist => mine.reduce((sum, [x, z]) => sum + dist(x, z), 0) / (mine.length || 1);
-    if (circlesOk && (!rectsOk || (mine.length >= SURE_CIRCLE_POINTS
+    const sure = mine.length >= SURE_CIRCLE_POINTS || circles.every(c => c.resid <= MAX_CIRCLE_RESIDUAL * c.r);
+    if (circlesOk && (!rectsOk || (sure
         && meanDist(circleDist) < CIRCLE_MARGIN * meanDist((x, z) => Math.min(...rects.map(p => polyDist(p, x, z)))))))
       return circles.map(c => ({ circle: [r1(c.cx), r1(c.cz), r1(c.r)], score: r3(circleScore) }));
     if (rectsOk) {

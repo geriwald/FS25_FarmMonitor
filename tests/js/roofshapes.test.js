@@ -7,7 +7,9 @@ const RS = require('../../Server/static/lib/roofshapes.js');
 
 // A scan file for a set of roof points: grid at `step` over [x0, x1] × [z0, z1],
 // a cell is roof when inside(x, z); edges: boundary points found by bisection.
-function scan(inside, { x0 = -30, z0 = -30, x1 = 30, z1 = 30, step = 2, rot = 0 } = {}) {
+// height(x, z), when given: the roof height of each roof cell (`heights`,
+// row by row, as RoofProbe.lua writes it).
+function scan(inside, { x0 = -30, z0 = -30, x1 = 30, z1 = 30, step = 2, rot = 0, height = null } = {}) {
   const nx = Math.floor((x1 - x0) / step) + 1, nz = Math.floor((z1 - z0) / step) + 1;
   const rows = [];
   for (let iz = 0; iz < nz; iz++) {
@@ -16,20 +18,35 @@ function scan(inside, { x0 = -30, z0 = -30, x1 = 30, z1 = 30, step = 2, rot = 0 
     rows.push(r);
   }
   const edges = [];
+  // As RoofProbe.lua: a point is on a's side when it is roof as a is and,
+  // with heights, its height is nearer a's than b's.
+  const jump = Math.max(1.5, step);
   const bisect = (ax, az, bx, bz) => {
-    const sa = inside(ax, az);
+    const sa = inside(ax, az), ha = height && sa ? height(ax, az) : 0, hb = height && inside(bx, bz) ? height(bx, bz) : 0;
+    const sideA = (x, z) => inside(x, z) === sa && (!height || !sa || Math.abs(height(x, z) - ha) <= Math.abs(height(x, z) - hb));
     for (let i = 0; i < 2; i++) {
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      if (inside(mx, mz) === sa) { ax = mx; az = mz; } else { bx = mx; bz = mz; }
+      if (sideA(mx, mz)) { ax = mx; az = mz; } else { bx = mx; bz = mz; }
     }
     edges.push((ax + bx) / 2, (az + bz) / 2);
   };
+  const differ = (xa, za, xb, zb) => {
+    const a = inside(xa, za), b = inside(xb, zb);
+    return a !== b || (height && a && Math.abs(height(xa, za) - height(xb, zb)) > jump);
+  };
   for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
-    const x = x0 + ix * step, z = z0 + iz * step, a = rows[iz][ix];
-    if (ix + 1 < nx && rows[iz][ix + 1] !== a) bisect(x, z, x + step, z);
-    if (iz + 1 < nz && rows[iz + 1][ix] !== a) bisect(x, z, x, z + step);
+    const x = x0 + ix * step, z = z0 + iz * step;
+    if (ix + 1 < nx && differ(x, z, x + step, z)) bisect(x, z, x + step, z);
+    if (iz + 1 < nz && differ(x, z, x, z + step)) bisect(x, z, x, z + step);
   }
-  return { x0, z0, nx, nz, step, rot, rows, edges };
+  const out = { x0, z0, nx, nz, step, rot, rows, edges };
+  if (height) {
+    out.heights = [];
+    for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
+      if (rows[iz][ix] === '1') out.heights.push(Math.round(height(x0 + ix * step, z0 + iz * step) * 10) / 10);
+    }
+  }
+  return out;
 }
 const rotPt = (x, z, a) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
 const inRect = (cx, cz, w, d, a) => (x, z) => {
@@ -134,5 +151,53 @@ test('a square is not mistaken for a round tank', () => {
   for (const a of [0, 0.3, 0.785]) {
     const shapes = RS.fit(scan(inRect(0.7, 0.3, 12, 12, a), { rot: a }));
     assert.ok(shapes.length >= 1 && shapes.every(s => s.rect), `${a}: ${JSON.stringify(shapes)}`);
+  }
+});
+
+// Verification 2026-11-29, « Hay Silage Production »: a black box with small
+// round tanks (~3 m) beside it was drawn as three rectangles. With a finer
+// grid and each cell's roof height, the tanks (taller than the box) are
+// parts of their own, fitted as circles.
+const kit = (() => {
+  const box = inRect(-1, 0, 7, 7, 0);
+  const tanks = [[4.4, -1.8], [4.4, 1.8], [8.0, -1.8]];
+  const tank = (x, z) => tanks.some(([cx, cz]) => Math.hypot(x - cx, z - cz) <= 1.6);
+  return { tanks, inside: (x, z) => box(x, z) || tank(x, z), height: (x, z) => (tank(x, z) ? 7.5 : 3.5) };
+})();
+
+test('a box with three small tanks of another height: one rect and three circles', () => {
+  for (const step of [1, 0.5]) {
+    const shapes = RS.fit(scan(kit.inside, { x0: -8, z0: -6, x1: 12, z1: 6, step, height: kit.height }));
+    assert.equal(shapes.filter(s => s.rect).length, 1, `${step} m: ${JSON.stringify(shapes)}`);
+    const circles = shapes.filter(s => s.circle);
+    assert.equal(circles.length, 3, `${step} m: ${JSON.stringify(shapes)}`);
+    for (const [cx, cz] of kit.tanks) {
+      assert.ok(circles.some(s => Math.hypot(s.circle[0] - cx, s.circle[1] - cz) <= 0.5 && Math.abs(s.circle[2] - 1.6) <= 0.5),
+        `${step} m: no tank at ${cx},${cz}: ${JSON.stringify(circles)}`);
+    }
+  }
+});
+
+test('a pitched roof is one part, not split at every height step', () => {
+  // A gable at 45°: the height changes by a full step from cell to cell.
+  const barn = inRect(0, 0, 20, 12, 0);
+  for (const step of [2, 1]) {
+    const shapes = RS.fit(scan(barn, { step, height: (x, z) => 10 - Math.abs(z) }));
+    assert.equal(shapes.length, 1, `${step} m: ${JSON.stringify(shapes)}`);
+    assert.ok(shapes[0].rect);
+  }
+});
+
+test('a small round silo on a fine grid is a circle', () => {
+  const shapes = RS.fit(scan((x, z) => Math.hypot(x - 0.3, z + 0.2) <= 1.8, { x0: -5, z0: -5, x1: 5, z1: 5, step: 0.5 }));
+  assert.equal(shapes.length, 1, JSON.stringify(shapes));
+  assert.ok(shapes[0].circle, JSON.stringify(shapes[0]));
+  assert.ok(Math.abs(shapes[0].circle[2] - 1.8) <= 0.3, JSON.stringify(shapes[0]));
+});
+
+test('a small square box on a fine grid is not mistaken for a round tank', () => {
+  for (const step of [1, 0.5]) for (const side of [3, 4, 6]) for (const a of [0, 0.4]) {
+    const shapes = RS.fit(scan(inRect(0.3, -0.2, side, side, a), { x0: -6, z0: -6, x1: 6, z1: 6, step, rot: a }));
+    assert.ok(shapes.length === 1 && shapes[0].rect, `${step} m, ${side} m, ${a}: ${JSON.stringify(shapes)}`);
   }
 });
