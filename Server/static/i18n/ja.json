@@ -296,6 +296,8 @@
     "sow": "播種",
     "specificHarvester": "専用収穫機",
     "harvest": "収穫",
+    "pickup": "集草",
+    "pickupAny": "ローダーワゴン、ベーラーまたはフォレージハーベスター",
     "notOwned": "未所有",
     "onlyMine": "手持ちの機械で",
     "none": "手持ちの機械に合う作物がありません",

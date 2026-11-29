@@ -5128,7 +5128,7 @@ function _strategyBlockHtml(farmlandId) {
       : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
     return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${FarmStrategy.timeLine(c).map(p => t(p.key, p.period ? { month: month(p.period) } : {})).join(' · ')} ${plan}</span></div>`
       + (cyc ? `<div class="strategy-equip">${t(cyc.key, cyc)}</div>` : '') + plant
-      + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
+      + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}${e.pickupOwned !== undefined ? ` · ${t('strategy.pickup')} : ${toolBadge(e.pickup, e.pickupOwned)}${need(e.pickup ?? t('strategy.pickupAny'), e.pickupOwned)}` : ''}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
   return `<div class="strategy-block"><div class="pf-block-title">${t('strategy.title')}</div>${rows}<div class="strategy-caveat">${caveats}</div></div>`;

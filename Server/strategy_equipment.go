@@ -70,9 +70,12 @@ type equipmentNeed struct {
 }
 
 type cropEquipmentNeeds struct {
-	Sow             equipmentNeed `json:"sow"`
-	Harvest         equipmentNeed `json:"harvest"`
-	WithMyEquipment bool          `json:"withMyEquipment"`
+	Sow     equipmentNeed `json:"sow"`
+	Harvest equipmentNeed `json:"harvest"`
+	// Pickup is set for a crop harvested into a windrow (grass): the tool
+	// that picks the windrow up.
+	Pickup          *equipmentNeed `json:"pickup,omitempty"`
+	WithMyEquipment bool           `json:"withMyEquipment"`
 }
 
 // isHarvestingTool tells a harvesting tool by its shop category (combines,
@@ -172,4 +175,58 @@ func cropEquipment(crop string, cats map[string][]string, fleet []strategyTool, 
 	}
 	n.WithMyEquipment = sow && (harvest || harvestUnknown)
 	return n
+}
+
+// Shop categories of the tools that pick a windrow up: loader wagons,
+// balers and forage harvesters (Lead, 2026-11-29).
+var pickupCategories = []string{"LOADERWAGONS", "BALERSROUND", "BALERSSQUARE", "FORAGEHARVESTERS"}
+
+// parseWindrowCrops lists the crops a fruit type converter turns into a
+// windrow (<converter from="GRASS" to="GRASS_WINDROW"/>, maps_fruitTypes.xml):
+// harvesting them leaves a windrow to pick up.
+func parseWindrowCrops(raw []byte) map[string]bool {
+	out := map[string]bool{}
+	dec := xml.NewDecoder(bytes.NewReader(raw))
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return out
+		}
+		se, ok := tok.(xml.StartElement)
+		if !ok || se.Name.Local != "converter" {
+			continue
+		}
+		from, to := "", ""
+		for _, a := range se.Attr {
+			switch a.Name.Local {
+			case "from":
+				from = strings.ToUpper(a.Value)
+			case "to":
+				to = strings.ToUpper(a.Value)
+			}
+		}
+		if from != "" && strings.HasSuffix(to, "_WINDROW") {
+			out[from] = true
+		}
+	}
+}
+
+// addPickupNeed adds to a windrow crop's needs the pickup tool, owned when
+// the fleet has a tool of a pickup category.
+func addPickupNeed(n *cropEquipmentNeeds, fleet []strategyTool, fleetKnown bool) {
+	p := &equipmentNeed{Categories: pickupCategories}
+	n.Pickup = p
+	if !fleetKnown {
+		return
+	}
+	owned := false
+	for _, t := range fleet {
+		for _, c := range pickupCategories {
+			if !owned && t.Category == c {
+				owned, p.By = true, t.Name
+			}
+		}
+	}
+	p.Owned = &owned
+	n.WithMyEquipment = n.WithMyEquipment && owned
 }

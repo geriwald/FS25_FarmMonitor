@@ -296,6 +296,8 @@
     "sow": "Setí",
     "specificHarvester": "speciální sklízeč",
     "harvest": "Sklizeň",
+    "pickup": "Sběr řádku",
+    "pickupAny": "samosběrací vůz, lis nebo řezačka",
     "notOwned": "nevlastníš",
     "onlyMine": "S mou technikou",
     "none": "Žádná plodina neodpovídá tvé technice",

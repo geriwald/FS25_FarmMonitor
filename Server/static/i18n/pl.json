@@ -296,6 +296,8 @@
     "sow": "Siew",
     "specificHarvester": "specjalny kombajn",
     "harvest": "Zbiór",
+    "pickup": "Zbieranie pokosu",
+    "pickupAny": "przyczepa samozbierająca, prasa lub sieczkarnia",
     "notOwned": "brak",
     "onlyMine": "Z moim sprzętem",
     "none": "Żadna uprawa nie pasuje do twojego sprzętu",

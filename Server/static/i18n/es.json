@@ -296,6 +296,8 @@
     "sow": "Siembra",
     "specificHarvester": "cosechadora específica",
     "harvest": "Cosecha",
+    "pickup": "Recogida",
+    "pickupAny": "remolque autocargador, empacadora o picadora",
     "notOwned": "no disponible",
     "onlyMine": "Con mi maquinaria",
     "none": "Ningún cultivo encaja con tu maquinaria",

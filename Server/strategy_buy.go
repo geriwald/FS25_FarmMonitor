@@ -189,6 +189,14 @@ func applyEquipmentCost(rep *strategyReport, fleet []strategyTool, catalog []sto
 		for j := range f.Crops {
 			c := &f.Crops[j]
 			buy := equipmentToBuy(c.Crop, fleet, catalog)
+			if pk := c.Equipment.Pickup; pk != nil && pk.Owned != nil && !*pk.Owned {
+				if item, ok := cheapestInCategories(catalog, pk.Categories); ok {
+					buy.Items = append(buy.Items, item)
+					buy.Cost += item.Price
+				} else {
+					buy.Available = false
+				}
+			}
 			c.ToBuy = &buy
 			c.PaybackHarvests = paybackHarvests(buy.Cost, c.MarginPerHa, f.AreaHa)
 			c.AmortisedMarginPerHa = amortisedMarginPerHa(c.MarginPerHa, buy.Cost, horizon, f.AreaHa)
@@ -211,4 +219,19 @@ func strategyHorizon(param string) int {
 		return 5
 	}
 	return h
+}
+
+// cheapestInCategories: the cheapest catalogue item of one of the shop
+// categories.
+func cheapestInCategories(catalog []storeItem, categories []string) (storeItem, bool) {
+	var best storeItem
+	found := false
+	for _, it := range catalog {
+		for _, c := range categories {
+			if it.Category == c && (!found || it.Price < best.Price) {
+				best, found = it, true
+			}
+		}
+	}
+	return best, found
 }

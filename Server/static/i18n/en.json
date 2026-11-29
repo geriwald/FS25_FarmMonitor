@@ -296,6 +296,8 @@
     "sow": "Sowing",
     "specificHarvester": "specific harvester",
     "harvest": "Harvest",
+    "pickup": "Pickup",
+    "pickupAny": "loader wagon, baler or forage harvester",
     "notOwned": "not owned",
     "onlyMine": "With my equipment",
     "none": "No crop fits your equipment",

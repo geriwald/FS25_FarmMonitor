@@ -20,10 +20,14 @@
   // equipment category the game lists; owned is null when unknown.
   function equipmentLine(e) {
     const label = need => (need.owned && need.by) ? need.by : ((need.categories || []).join(' / ') || null);
-    return {
+    const out = {
       sow: label(e.sow), sowOwned: e.sow.owned,
       harvest: label(e.harvest), harvestOwned: e.harvest.owned,
     };
+    // A windrow crop (grass): the tool that picks the windrow up, by name
+    // when owned; null lets the view say which kinds of tool would do.
+    if (e.pickup) Object.assign(out, { pickup: (e.pickup.owned && e.pickup.by) || null, pickupOwned: e.pickup.owned });
+    return out;
   }
 
   // What the margins leave out or do not know yet.

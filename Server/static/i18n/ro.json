@@ -296,6 +296,8 @@
     "sow": "Semănat",
     "specificHarvester": "combină specifică",
     "harvest": "Recoltare",
+    "pickup": "Adunare",
+    "pickupAny": "remorcă autoîncărcătoare, presă sau combină de siloz",
     "notOwned": "nedeținut",
     "onlyMine": "Cu utilajele mele",
     "none": "Nicio cultură nu se potrivește utilajelor tale",

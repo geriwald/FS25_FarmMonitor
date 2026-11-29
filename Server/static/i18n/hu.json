@@ -296,6 +296,8 @@
     "sow": "Vetés",
     "specificHarvester": "speciális betakarítógép",
     "harvest": "Betakarítás",
+    "pickup": "Rendfelszedés",
+    "pickupAny": "rendfelszedő pótkocsi, bálázó vagy járvaszecskázó",
     "notOwned": "nincs meg",
     "onlyMine": "A saját gépeimmel",
     "none": "Egyik növény sem illik a gépeidhez",

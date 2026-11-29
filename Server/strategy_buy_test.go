@@ -146,3 +146,19 @@ func TestStrategyHorizonSetting(t *testing.T) {
 		}
 	}
 }
+
+// A missing pickup tool is bought: the cheapest loader wagon, baler or
+// forage harvester of the catalogue.
+func TestApplyEquipmentCostBuysAPickupTool(t *testing.T) {
+	no := false
+	fleet := []strategyTool{{Name: "Mower", Category: "MOWERS", HarvestFruits: []string{"GRASS"}}, {Name: "Seeder", Category: "SEEDERS", SowFruits: []string{"GRASS"}}}
+	catalog := []storeItem{{Name: "Big baler", Category: "BALERSROUND", Price: 60000}, {Name: "Wagon", Category: "LOADERWAGONS", Price: 40000}, {Name: "Plough", Category: "PLOWS", Price: 1000}}
+	rep := strategyReport{Fields: []strategyField{{FarmlandID: 1, AreaHa: 2, Crops: []strategyCropResult{
+		{Crop: "GRASS", MarginPerHa: 10000, Equipment: cropEquipmentNeeds{Pickup: &equipmentNeed{Categories: pickupCategories, Owned: &no}}},
+	}}}}
+	applyEquipmentCost(&rep, fleet, catalog, 5)
+	b := rep.Fields[0].Crops[0].ToBuy
+	if b == nil || b.Cost != 40000 || len(b.Items) != 1 || b.Items[0].Name != "Wagon" {
+		t.Errorf("to buy = %+v", b)
+	}
+}

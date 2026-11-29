@@ -296,6 +296,8 @@
     "sow": "Sementeira",
     "specificHarvester": "colheitadeira específica",
     "harvest": "Colheita",
+    "pickup": "Recolha",
+    "pickupAny": "reboque autocarregador, enfardadeira ou ensiladora",
     "notOwned": "não possuído",
     "onlyMine": "Com o meu equipamento",
     "none": "Nenhuma cultura serve ao teu equipamento",

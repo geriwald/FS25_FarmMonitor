@@ -87,3 +87,14 @@ test('plantLine: the planting material when it is not seeds, or that it must be 
   assert.deepEqual(S.plantLine({ seedFillType: 'POTATO' }), { key: 'strategy.plantingMaterial', fillType: 'POTATO' });
   assert.deepEqual(S.plantLine({ seedFillType: 'RICESAPLINGS', seedCostUnknown: true }), { key: 'strategy.plantUnpriced', fillType: 'RICESAPLINGS' });
 });
+
+test('equipmentLine: a windrow crop names its pickup tool, or none when it is missing', () => {
+  const e = { sow: { owned: true, by: 'Seeder' }, harvest: { owned: true, by: 'Mower' } };
+  assert.equal(S.equipmentLine(e).pickup, undefined);
+  assert.deepEqual(
+    (({ pickup, pickupOwned }) => ({ pickup, pickupOwned }))(S.equipmentLine({ ...e, pickup: { owned: true, by: 'Baler', categories: ['BALERSSQUARE'] } })),
+    { pickup: 'Baler', pickupOwned: true });
+  assert.deepEqual(
+    (({ pickup, pickupOwned }) => ({ pickup, pickupOwned }))(S.equipmentLine({ ...e, pickup: { owned: false, categories: ['LOADERWAGONS'] } })),
+    { pickup: null, pickupOwned: false });
+});

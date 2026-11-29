@@ -296,6 +296,8 @@
     "sow": "파종",
     "specificHarvester": "전용 수확기",
     "harvest": "수확",
+    "pickup": "집초",
+    "pickupAny": "로더 왜건, 베일러 또는 포리지 하베스터",
     "notOwned": "미보유",
     "onlyMine": "내 장비로",
     "none": "내 장비에 맞는 작물이 없습니다",

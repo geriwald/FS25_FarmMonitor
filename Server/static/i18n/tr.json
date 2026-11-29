@@ -296,6 +296,8 @@
     "sow": "Ekim",
     "specificHarvester": "özel hasat makinesi",
     "harvest": "Hasat",
+    "pickup": "Toplama",
+    "pickupAny": "yükleme römorku, balya makinesi veya silaj makinesi",
     "notOwned": "sahip değil",
     "onlyMine": "Ekipmanımla",
     "none": "Ekipmanına uyan ürün yok",

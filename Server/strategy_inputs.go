@@ -371,8 +371,10 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 
 	// Equipment each crop needs, and whether the farm owns it.
 	cats := map[string][]string{}
+	windrow := map[string]bool{}
 	if len(mapsFruitTypes) > 0 {
 		cats, _ = parseFruitCategories(mapsFruitTypes)
+		windrow = parseWindrowCrops(mapsFruitTypes)
 	}
 	fleet, fleetKnown := strategyFleet(store.dataDir)
 	fleet = expandFleetCategories(fleet, cats)
@@ -380,6 +382,9 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 		for j := range rep.Fields[i].Crops {
 			c := &rep.Fields[i].Crops[j]
 			c.Equipment = cropEquipment(c.Crop, cats, fleet, fleetKnown)
+			if windrow[c.Crop] {
+				addPickupNeed(&c.Equipment, fleet, fleetKnown)
+			}
 		}
 	}
 	equipKnown := false

@@ -296,6 +296,8 @@
     "sow": "Zaaien",
     "specificHarvester": "specifieke oogstmachine",
     "harvest": "Oogsten",
+    "pickup": "Opraapwerk",
+    "pickupAny": "opraapwagen, pers of hakselaar",
     "notOwned": "niet in bezit",
     "onlyMine": "Met mijn machines",
     "none": "Geen gewas past bij je machines",

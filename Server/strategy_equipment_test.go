@@ -174,3 +174,36 @@ func TestStrategyFleetExpandsShopCategories(t *testing.T) {
 		t.Errorf("wheat harvest = %+v, want owned by the header", w.Harvest)
 	}
 }
+
+// Grass is mown into a windrow (MOWER and FORAGEHARVESTER converters give
+// GRASS_WINDROW), so selling it needs a tool that picks the windrow up: a
+// loader wagon, a baler or a forage harvester (Lead, 2026-11-29). Cereals
+// mown into straw are not a windrow harvest of the crop.
+func TestWindrowCropsNeedAPickupTool(t *testing.T) {
+	w := parseWindrowCrops([]byte(`<map><fruitTypeConverters>
+	  <fruitTypeConverter name="MOWER"><converter from="GRASS" to="GRASS_WINDROW" factor="1.0"/><converter from="WHEAT" to="STRAW" factor="1.0"/></fruitTypeConverter>
+	  <fruitTypeConverter name="FORAGEHARVESTER"><converter from="MAIZE" to="CHAFF" factor="7.8"/></fruitTypeConverter>
+	</fruitTypeConverters></map>`))
+	if len(w) != 1 || !w["GRASS"] {
+		t.Fatalf("windrow crops = %v", w)
+	}
+	mower := strategyTool{Name: "DISCO 3600", Category: "MOWERS", HarvestFruits: []string{"GRASS"}}
+	seeder := strategyTool{Name: "Seeder", Category: "SEEDERS", SowFruits: []string{"GRASS"}}
+	n := cropEquipment("GRASS", nil, []strategyTool{mower, seeder}, true)
+	addPickupNeed(&n, []strategyTool{mower, seeder}, true)
+	if n.Pickup == nil || n.Pickup.Owned == nil || *n.Pickup.Owned || n.WithMyEquipment {
+		t.Errorf("mower only: %+v / %+v", n, n.Pickup)
+	}
+	baler := strategyTool{Name: "Baler", Category: "BALERSSQUARE"}
+	fleet := []strategyTool{mower, seeder, baler}
+	n = cropEquipment("GRASS", nil, fleet, true)
+	addPickupNeed(&n, fleet, true)
+	if n.Pickup == nil || !*n.Pickup.Owned || n.Pickup.By != "Baler" || !n.WithMyEquipment {
+		t.Errorf("with a baler: %+v / %+v", n, n.Pickup)
+	}
+	n = cropEquipment("GRASS", nil, nil, false)
+	addPickupNeed(&n, nil, false)
+	if n.Pickup == nil || n.Pickup.Owned != nil || !n.WithMyEquipment {
+		t.Errorf("fleet unknown: %+v", n.Pickup)
+	}
+}

@@ -296,6 +296,8 @@
     "sow": "播种",
     "specificHarvester": "专用收获机",
     "harvest": "收获",
+    "pickup": "捡拾",
+    "pickupAny": "捡拾装载车、打捆机或青贮收获机",
     "notOwned": "未拥有",
     "onlyMine": "使用我的设备",
     "none": "没有适合你设备的作物",

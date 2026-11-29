@@ -296,6 +296,8 @@
     "sow": "Semis",
     "specificHarvester": "récolteuse spécifique",
     "harvest": "Récolte",
+    "pickup": "Ramassage",
+    "pickupAny": "autochargeuse, presse ou ensileuse",
     "notOwned": "non possédé",
     "onlyMine": "Avec mon matériel",
     "none": "Aucune culture ne correspond à ton matériel",
