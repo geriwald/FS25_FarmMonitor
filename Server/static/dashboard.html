@@ -6966,8 +6966,8 @@ const SOIL_LAYER_BANDS = {
   // Level 1 (value 63) = Basissteine überall auf der Karte (Ausgangszustand) → ignorieren
   stone: [
     { t:  63, above: true },  // levels 2–4 (echte Steine)
-    { t: 126, above: true },  // levels 3–4
-    { t: 190, above: true },  // level 4
+    { t: 127, above: true },  // levels 3–4 (value 191, 255; level 2 is 127)
+    { t: 191, above: true },  // level 4 (255)
   ],
 };
 
