@@ -1694,6 +1694,10 @@ func main() {
 	mux.HandleFunc("/api/map/heightmap", handleMapHeightmap(dataDir))
 	pfs := newPFStore(dataDir, resolveModsDir(*mods, dataDir))
 	pfs.settingsFile = settingsPath()
+	// Soil layers per pixel from the savegame (soilraster.go).
+	for name, src := range soilRasterSources(pfs) {
+		rasterSources[name] = src
+	}
 	pfs.livePresent = func() bool { return soilPres.claims("pfLive") }
 	rasterSources["crop-state"] = newCropSource(pfs)
 	if home, err := os.UserHomeDir(); err == nil {

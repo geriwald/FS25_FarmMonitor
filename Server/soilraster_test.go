@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"testing"
@@ -86,5 +87,46 @@ func TestWeedStatesMatchSoilStatesJS(t *testing.T) {
 	}
 	if !regexp.MustCompile(`steps: \{ 1: 1, 2: 1, 3: 2, 4: 2, 6: 2, 5: 3 \}, apart: \[7, 8, 9\]`).Match(js) {
 		t.Error("lib/soilstates.js weed table changed: update weedStep")
+	}
+}
+
+// The savegame source: pfGroundWorld's own farmland 1 has field ground in
+// ground columns 32-479 (1024 ground pixels on a 256 m terrain); farmland 2
+// is for sale. Weeds: killed (8) at (100, 10), heavy (5) at (200, 10), and
+// heavy (5) on farmland 2's ground at (600, 10).
+func TestSoilRasterSourceFromTheSavegame(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	store := newPFStore(dir, filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods"))
+	weed := make([]byte, 1024*1024)
+	weed[10*1024+100], weed[10*1024+200], weed[10*1024+600] = 8, 5, 5
+	os.WriteFile(filepath.Join(store.savegameDir(), "densityMap_weed.gdm"), encodeGDM(1024, weed), 0644)
+	lime := make([]byte, 1024*1024)
+	for i := range lime {
+		lime[i] = 3 // limed everywhere ...
+	}
+	lime[10*1024+150] = 0 // ... but one pixel
+	os.WriteFile(filepath.Join(store.savegameDir(), "infoLayer_limeLevel.grle"), encodeGRLE(1024, 1024, lime), 0644)
+	os.WriteFile(filepath.Join(dir, "fieldMeta.json"), []byte(`{"limeLevelMax":3,"sprayLevelMax":2}`), 0644)
+
+	src := soilRasterSources(store)
+	size, classOf, mtime, err := src["soil-weed"].Load(dir)
+	if err != nil || size != 1024 || mtime.IsZero() {
+		t.Fatalf("weed: size %d, mtime %v, %v", size, mtime, err)
+	}
+	for _, c := range []struct{ x, y, want int }{{100, 10, 3}, {200, 10, 2}, {600, 10, -1}, {300, 10, -1}, {10, 10, -1}} {
+		if got := classOf(c.y*1024 + c.x); got != c.want {
+			t.Errorf("weed (%d, %d) = %d, want %d", c.x, c.y, got, c.want)
+		}
+	}
+	_, classOf, _, err = src["soil-lime"].Load(dir)
+	if err != nil || classOf(10*1024+150) != 2 || classOf(10*1024+151) != -1 {
+		t.Errorf("lime: %v, unlimed pixel %d, limed %d", err, classOf(10*1024+150), classOf(10*1024+151))
+	}
+	r := src["soil-weed"].Rect(dir, size)
+	if r.Min.X > 32 || r.Max.X < 480 || r.Max.X > 512 {
+		t.Errorf("rect %v, want the player's farmland 1 (ground columns 0-511)", r)
+	}
+	if _, _, _, err := src["soil-stone"].Load(dir); err == nil {
+		t.Error("no stone map in the savegame: want an error (the dashboard falls back)")
 	}
 }

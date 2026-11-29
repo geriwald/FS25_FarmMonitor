@@ -6,6 +6,14 @@ package main
 // steps as the dashboard's marching-squares fallback (SOIL_LAYER_BANDS),
 // weeds by state (lib/soilstates.js).
 
+import (
+	"fmt"
+	"image"
+	"os"
+	"path/filepath"
+	"time"
+)
+
 type soilBand struct {
 	T     int
 	Above bool
@@ -47,4 +55,124 @@ func soilStepOf(layer string, state, max int) int {
 		}
 	}
 	return step
+}
+
+// soilRasterSource is one soil layer read from the savegame at its native
+// resolution, clipped to the worked ground of the player's farmlands.
+type soilRasterSource struct {
+	layer  string
+	file   string
+	gdm    bool   // a density map (.gdm), else an info layer (.grle)
+	mask   uint32 // bits of the state in a density map value
+	maxKey string // its maximum in fieldMeta.json, when the mod gives it
+	max    int    // otherwise
+	store  *pfStore
+}
+
+// soilRasterSources are the raster sources of the soil layers, named as the
+// dashboard's layers.
+func soilRasterSources(store *pfStore) map[string]rasterSource {
+	defs := []soilRasterSource{
+		{layer: "weed", file: "densityMap_weed.gdm", gdm: true, mask: 15, max: 9},
+		{layer: "stone", file: "densityMap_stones.gdm", gdm: true, mask: 7, maxKey: "stoneLevelMax", max: 4},
+		{layer: "spray", file: "infoLayer_sprayLevel.grle", maxKey: "sprayLevelMax", max: 2},
+		{layer: "lime", file: "infoLayer_limeLevel.grle", maxKey: "limeLevelMax", max: 3},
+		{layer: "plow", file: "infoLayer_plowLevel.grle", maxKey: "plowLevelMax", max: 1},
+		{layer: "mulch", file: "infoLayer_stubbleShredLevel.grle", maxKey: "stubbleShredLevelMax", max: 1},
+		{layer: "roller", file: "infoLayer_rollerLevel.grle", max: 1},
+	}
+	out := map[string]rasterSource{}
+	for _, d := range defs {
+		d.store = store
+		out["soil-"+d.layer] = d
+	}
+	return out
+}
+
+func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, error) {
+	snap, err := s.store.get()
+	if err != nil {
+		return 0, nil, time.Time{}, err
+	}
+	if !snap.hasGround {
+		return 0, nil, time.Time{}, fmt.Errorf("ground map not available")
+	}
+	path := filepath.Join(s.store.savegameDir(), s.file)
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0, nil, time.Time{}, err
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return 0, nil, time.Time{}, err
+	}
+	var size int
+	var state func(i int) int
+	if s.gdm {
+		g, err := decodeGDM(raw)
+		if err != nil {
+			return 0, nil, time.Time{}, err
+		}
+		size = g.Size
+		state = func(i int) int { return int(g.Values[i] & s.mask) }
+	} else {
+		w, _, px, err := decodeGRLE(raw)
+		if err != nil {
+			return 0, nil, time.Time{}, err
+		}
+		size = w
+		state = func(i int) int { return int(px[i]) }
+	}
+	max := s.max
+	if s.maxKey != "" {
+		var meta map[string]int
+		if pfReadJSON(filepath.Join(dataDir, "fieldMeta.json"), &meta) == nil && meta[s.maxKey] > 0 {
+			max = meta[s.maxKey]
+		}
+	}
+	keep := soilKeep(snap, size)
+	classOf := func(i int) int {
+		if !keep(i) {
+			return -1
+		}
+		return soilStepOf(s.layer, state(i), max)
+	}
+	mtime := info.ModTime()
+	if snap.savedAt.After(mtime) {
+		mtime = snap.savedAt
+	}
+	return size, classOf, mtime, nil
+}
+
+// soilKeep tells whether pixel i of a size × size map lies on worked ground
+// of one of the player's farmlands.
+func soilKeep(snap *pfSnapshot, size int) func(int) bool {
+	fw := snap.own.W
+	return func(i int) bool {
+		x, y := i%size, i/size
+		if !pfHasFarmland(snap.own.Farmland[(y*fw/size)*fw+x*fw/size]) {
+			return false
+		}
+		return snap.types[(y*snap.gSize/size)*snap.gSize+x*snap.gSize/size] != 0
+	}
+}
+
+// Rect is the bounding box, in the layer's pixels, of the player's farmlands.
+func (s soilRasterSource) Rect(dataDir string, size int) image.Rectangle {
+	snap, err := s.store.get()
+	if err != nil || snap.own.W == 0 {
+		return image.Rect(0, 0, size, size)
+	}
+	fw := snap.own.W
+	r := image.Rectangle{}
+	for i, id := range snap.own.Farmland {
+		if pfHasFarmland(id) {
+			x, y := i%fw, i/fw
+			r = r.Union(image.Rect(x, y, x+1, y+1))
+		}
+	}
+	if r.Empty() {
+		return image.Rect(0, 0, size, size)
+	}
+	return image.Rect(r.Min.X*size/fw, r.Min.Y*size/fw, r.Max.X*size/fw, r.Max.Y*size/fw)
 }
