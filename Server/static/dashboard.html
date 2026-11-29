@@ -1738,6 +1738,8 @@
   .soil-bar-row { display: contents; }
   .soil-bar-row:nth-of-type(even) > .soil-bar-label { padding-left: 7px; }
   .soil-bars-gap { grid-column: 1 / -1; height: 2px; }
+  /* Why the stones of the field cannot be picked now, and what to do. */
+  .field-stone-note { margin-top: 6px; font-size: 11px; line-height: 15px; color: var(--yellow); }
   .soil-bar-label {
     font-size: 10px;
     color: var(--muted);
@@ -2928,6 +2930,7 @@
   .ls-sym { display: inline-flex; width: 26px; height: 18px; align-items: center; justify-content: center; flex: none; }
   .ls-sym > svg { height: 16px; width: auto; max-width: 22px; }
   .ls-values { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; }
+  .ls-note { margin: 0; padding-left: 8px; font-size: 10.5px; line-height: 14px; color: rgba(255,255,255,.6); max-width: 220px; }
   .layer-row { display: flex; align-items: center; gap: 6px; }
   .layer-row .layer-toggle { flex: 1; }
   .layer-row.sub { padding-left: 16px; }
@@ -3466,6 +3469,7 @@
 <script src="/lib/ownership.js"></script>
 <script src="/lib/bandfill.js"></script>
 <script src="/lib/soilstates.js"></script>
+<script src="/lib/stonepick.js"></script>
 <script src="/lib/cropstatecolors.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
@@ -5282,6 +5286,8 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
       soilBar(t('fields.soilWeed'),  f.weedPct  ?? 0, true, thr.fieldWeedWarn,  thr.fieldWeedCrit),
       soilBar(t('fields.soilStone'), f.stonePct ?? 0, true, thr.fieldStoneWarn, thr.fieldStoneCrit),
     ].join('');
+    const stoneAdvice = StonePick.advice(f, { minPct: thr.fieldStoneWarn });
+    const stoneNote = stoneAdvice ? `<p class="field-stone-note">${t(stoneAdvice.key)}</p>` : '';
 
     // Need section: seed selector + missing soil treatments
     const _needLocale = FarmFormat.numberLocale(getCurrentLang());
@@ -5343,6 +5349,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
         ${cropSection}
         <div class="need-title" style="margin-top:8px">${t('fields.soilTitle')}</div>
         <div class="soil-bars">${chipsMain}<div class="soil-bars-gap"></div>${chipsExtra}</div>
+        ${stoneNote}
         ${needSection}
       </article>`;
 }
@@ -7775,7 +7782,7 @@ function _soilLegend(name) {
   const colors = _soilStepColors(name);
   const lines = bands.map((b, i) => [_symBar(colors[i]), labels[i] || '']);
   if (name === 'weed') lines.push([_symBar(_soilApartColor(name)), t('map.soilWeedKilled')]);
-  return { sub: _layerName('soil-' + name), lines };
+  return { sub: _layerName('soil-' + name), lines, note: name === 'stone' ? t('map.soilStoneRule') : '' };
 }
 
 // PF layers are clipped by PFMap.clipFor: the soil type to the player's whole
@@ -11297,7 +11304,8 @@ function _legendLinesHtml(legend) {
   if (Array.isArray(legend) && legend.length && legend[0].sub) return legend.map(_legendLinesHtml).join('');
   const lines = (Array.isArray(legend) ? legend : legend.lines)
     .map(([sym, label]) => `<div class="legend-item mp-item"><span class="ls-sym">${sym}</span><span>${_capital(label)}</span></div>`).join('');
-  return Array.isArray(legend) ? lines : `<div class="mp-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
+  return Array.isArray(legend) ? lines : `<div class="mp-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`
+    + (legend.note ? `<p class="ls-note">${legend.note}</p>` : '');
 }
 
 function refreshMapLegend() {
