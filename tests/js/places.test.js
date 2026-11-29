@@ -43,8 +43,8 @@ test('the hotspot and building sheets show the place sections, through one rende
   assert.match(open, /Places\.find\(appData\?\.places, \{ uniqueId: b\.uniqueId, name: b\.name \}\)/, 'building: the same place');
   assert.equal((open.match(/_placeSectionsHtml\(/g) || []).length, 2);
   const r = html.slice(html.indexOf('function _placeSectionsHtml'), html.indexOf('\n}\n', html.indexOf('function _placeSectionsHtml')));
-  for (const k of ['places.sellHere', 'places.buyHere', 'places.property']) assert.ok(r.includes(`t('${k}')`), k);
-  assert.match(r, /fillTypeIcon\(s\.fillType, ICON_PX\.row\)/);
+  for (const k of ['places.buys', 'places.sells', 'places.property']) assert.ok(r.includes(`t('${k}')`), k);
+  assert.match(r, /fillTypeIcon\(ft, ICON_PX\.row\)/);
   assert.match(r, /trendIcon\(s\.trend\)/);
 });
 
@@ -61,4 +61,66 @@ test('the sheet shows the recipes under « Production », except under the playe
   assert.match(r, /t\('productions\.cyclesPerMonth', \{ count: x\.cyclesPerMonth \}\)/);
   const open = html.slice(html.indexOf('function openMapDetail'), html.indexOf('function closeMapDetail'));
   assert.match(open, /_placeSectionsHtml\([^\n]*\{ withRecipes: !hasProdCard \}\)/);
+});
+
+test('priceLevel: the share of the yearly maximum in words, at 100, 95 and 90', () => {
+  assert.equal(P.priceLevel(103), 'best');
+  assert.equal(P.priceLevel(100), 'best');
+  assert.equal(P.priceLevel(99), 'veryGood');
+  assert.equal(P.priceLevel(95), 'veryGood');
+  assert.equal(P.priceLevel(94), 'good');
+  assert.equal(P.priceLevel(90), 'good');
+  assert.equal(P.priceLevel(89), 'low');
+  assert.equal(P.priceLevel(0), 'low');
+  assert.equal(P.priceLevel(null), null);
+});
+
+const fs = require('node:fs');
+const renderer = () => {
+  const html = fs.readFileSync('Server/static/dashboard.html', 'utf8');
+  return html.slice(html.indexOf('function _placeSectionsHtml'), html.indexOf('\n}\n', html.indexOf('function _placeSectionsHtml')));
+};
+
+test('the sections are named from the place’s side, in all 14 languages; the old names are gone', () => {
+  const dir = 'Server/static/i18n';
+  const langs = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  assert.equal(langs.length, 14);
+  for (const f of langs) {
+    const p = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')).places;
+    for (const k of ['buys', 'sells', 'makes', 'ofYearMax']) assert.ok(typeof p[k] === 'string' && p[k], `${f}: places.${k}`);
+    assert.match(p.ofYearMax, /\{\{pct\}\}/, `${f}: the tooltip carries the share`);
+    assert.doesNotMatch(p.ofYearMax, /%/, `${f}: the percent sign comes from formatPercent`);
+    for (const k of ['best', 'veryGood', 'good', 'low']) assert.ok(p.priceLevel?.[k], `${f}: places.priceLevel.${k}`);
+    assert.equal(p.sellHere, undefined, `${f}: sellHere removed`);
+    assert.equal(p.buyHere, undefined, `${f}: buyHere removed`);
+  }
+  const fr = JSON.parse(fs.readFileSync(`${dir}/fr.json`, 'utf8')).places;
+  assert.deepEqual([fr.buys, fr.sells, fr.makes], ['Achète', 'Vend', 'Production']);
+  const r = renderer();
+  assert.match(r, /if \(sh\.sells\) html \+= section\(t\('places\.buys'\)/, 'what the player sells is what the place buys');
+  assert.match(r, /if \(sh\.buys\) html \+= section\(t\('places\.sells'\)/);
+});
+
+test('the price level shows in words, its exact share of the yearly maximum in a tooltip', () => {
+  const r = renderer();
+  assert.match(r, /Places\.priceLevel\(p\)/);
+  assert.match(r, /t\('places\.priceLevel\.' \+ lvl\)/);
+  assert.match(r, /title="\$\{tip\}"/);
+  assert.match(r, /t\('places\.ofYearMax', \{ pct: FarmFormat\.formatPercent\(p, getCurrentLang\(\)\) \}\)/);
+  assert.match(r, /\$\{levelOf\(s\.pct\)\}/);
+  assert.doesNotMatch(r, /<small>\$\{FarmFormat\.formatPercent/, 'no bare percentage shown');
+});
+
+test('a good’s name wraps in the place sheet, never cut with an ellipsis, full name as tooltip', () => {
+  const html = fs.readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(renderer(), /class="place-name" title="\$\{title\(ft\)\}"/);
+  const css = html.match(/<style[^>]*>([\s\S]*?)<\/style>/g).join('\n');
+  const rules = [...css.matchAll(/([^{}]*\.place-(?:section|name|row)[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length > 0);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /text-overflow:\s*ellipsis/, sel.trim());
+  const row = rules.find(([, sel]) => sel.includes('.place-row > .place-name'));
+  assert.ok(row, 'the name overrides the metric label cut');
+  assert.match(row[2], /white-space:\s*normal/);
+  assert.match(row[2], /text-overflow:\s*clip/);
+  assert.match(css, /\.place-name-text \{[^}]*line-clamp: 2/);
 });

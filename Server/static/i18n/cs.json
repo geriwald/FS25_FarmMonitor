@@ -961,8 +961,15 @@
     "skipped": "Vynecháno {{n}} záznamů bez herního dne."
   },
   "places": {
-    "sellHere": "Co tu můžeš prodat",
-    "buyHere": "Co tu můžeš koupit",
+    "buys": "Kupuje",
+    "sells": "Prodává",
+    "ofYearMax": "{{pct}} nejvyšší ceny roku",
+    "priceLevel": {
+      "best": "Nejlepší cena roku",
+      "veryGood": "Velmi dobrá cena",
+      "good": "Dobrá cena",
+      "low": "Nízká cena"
+    },
     "makes": "Výroba",
     "property": "Vlastnictví",
     "status": {

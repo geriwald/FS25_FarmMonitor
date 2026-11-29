@@ -961,8 +961,15 @@
     "skipped": "Oyun günü olmayan {{n}} kayıt atlandı."
   },
   "places": {
-    "sellHere": "Burada satabileceklerin",
-    "buyHere": "Burada alabileceklerin",
+    "buys": "Alır",
+    "sells": "Satar",
+    "ofYearMax": "Yılın en yüksek fiyatına göre {{pct}}",
+    "priceLevel": {
+      "best": "Yılın en iyi fiyatı",
+      "veryGood": "Çok iyi fiyat",
+      "good": "İyi fiyat",
+      "low": "Düşük fiyat"
+    },
     "makes": "Üretim",
     "property": "Mülkiyet",
     "status": {

@@ -961,8 +961,15 @@
     "skipped": "Au fost omise {{n}} înregistrări fără zi de joc."
   },
   "places": {
-    "sellHere": "Ce poți vinde aici",
-    "buyHere": "Ce poți cumpăra aici",
+    "buys": "Cumpără",
+    "sells": "Vinde",
+    "ofYearMax": "{{pct}} din prețul maxim al anului",
+    "priceLevel": {
+      "best": "Cel mai bun preț al anului",
+      "veryGood": "Preț foarte bun",
+      "good": "Preț bun",
+      "low": "Preț mic"
+    },
     "makes": "Producție",
     "property": "Proprietate",
     "status": {

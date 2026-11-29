@@ -961,8 +961,15 @@
     "skipped": "게임 일자가 없는 기록 {{n}}건을 제외했습니다."
   },
   "places": {
-    "sellHere": "여기서 팔 수 있는 것",
-    "buyHere": "여기서 살 수 있는 것",
+    "buys": "매입",
+    "sells": "판매",
+    "ofYearMax": "연중 최고가의 {{pct}}",
+    "priceLevel": {
+      "best": "올해 최고가",
+      "veryGood": "아주 좋은 가격",
+      "good": "좋은 가격",
+      "low": "낮은 가격"
+    },
     "makes": "생산",
     "property": "소유",
     "status": {

@@ -961,8 +961,15 @@
     "skipped": "{{n}} records without a game day were left out."
   },
   "places": {
-    "sellHere": "What you can sell here",
-    "buyHere": "What you can buy here",
+    "buys": "Buys",
+    "sells": "Sells",
+    "ofYearMax": "{{pct}} of the year’s highest price",
+    "priceLevel": {
+      "best": "Best price of the year",
+      "veryGood": "Very good price",
+      "good": "Good price",
+      "low": "Low price"
+    },
     "makes": "Production",
     "property": "Ownership",
     "status": {

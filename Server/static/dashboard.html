@@ -1113,6 +1113,15 @@
   .settings-tab-panel { display: none; }
   .settings-tab-panel.active { display: block; }
   .place-section { margin-top: 10px; }
+  /* A place's goods: the name takes the free width and wraps onto two lines, never cut with an ellipsis. */
+  .place-section .metric.place-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .place-section .metric.place-row > .place-name { display: flex; align-items: center; gap: 6px; white-space: normal; overflow: visible; text-overflow: clip; }
+  .place-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
+  .place-price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .price-level { font-size: 11px; color: var(--muted); }
+  .price-level.lvl-best { color: var(--blue); }
+  .price-level.lvl-veryGood { color: var(--green); }
+  .price-level.lvl-good { color: var(--yellow); }
   .recipe-row { padding: 6px 0; border-top: 1px solid var(--line-soft, rgba(255,255,255,.06)); }
   .recipe-name { font-size: 13px; margin-bottom: 4px; }
   .recipe-name small { color: var(--muted); }
@@ -10886,15 +10895,24 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   const sh = Places.sheet(place);
   if (!sh) return '';
   const title = ft => _esc(appData?.fillTypesByName?.[ft]?.title || ft);
-  const pctOf = p => (p == null ? '' : ` <small>${FarmFormat.formatPercent(p, getCurrentLang())}</small>`);
+  // The name wraps onto two lines rather than being cut; the full name is its tooltip.
+  const name = ft => `<span class="place-name" title="${title(ft)}">${fillTypeIcon(ft, ICON_PX.row)}<span class="place-name-text">${title(ft)}</span></span>`;
+  // The price level in words; the exact share of the yearly maximum in its tooltip.
+  const levelOf = p => {
+    const lvl = Places.priceLevel(p);
+    if (!lvl) return '';
+    const tip = _esc(t('places.ofYearMax', { pct: FarmFormat.formatPercent(p, getCurrentLang()) }));
+    return `<small class="price-level lvl-${lvl}" title="${tip}">${t('places.priceLevel.' + lvl)}</small>`;
+  };
   const section = (title, rows) => `<article class="card content-card place-section"><h3>${title}</h3>${rows}</article>`;
   let html = '';
-  if (sh.sells) html += section(t('places.sellHere'), sh.sells.map(s => `<div class="metric">
-      <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${title(s.fillType)}</span>
-      <span class="metric-val">${fmtPricePerLiter(s.price)}${pctOf(s.pct)} ${trendIcon(s.trend)}</span></div>`).join(''));
-  if (sh.buys) html += section(t('places.buyHere'), sh.buys.map(s => `<div class="metric">
-      <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${title(s.fillType)}</span>
-      <span class="metric-val">${fmtPricePerLiter(s.price)}</span></div>`).join(''));
+  // sh.sells: what the player can sell, so what the place buys; sh.buys the reverse.
+  if (sh.sells) html += section(t('places.buys'), sh.sells.map(s => `<div class="metric place-row">
+      ${name(s.fillType)}
+      <span class="metric-val place-price"><span>${fmtPricePerLiter(s.price)} ${trendIcon(s.trend)}</span>${levelOf(s.pct)}</span></div>`).join(''));
+  if (sh.buys) html += section(t('places.sells'), sh.buys.map(s => `<div class="metric place-row">
+      ${name(s.fillType)}
+      <span class="metric-val place-price">${fmtPricePerLiter(s.price)}</span></div>`).join(''));
   if (sh.recipes && withRecipes) {
     const items = list => list.map(x => `<span class="recipe-item">${fillTypeIcon(x.fillType, ICON_PX.row)}${title(x.fillType)} ${FarmFormat.withUnit(fmt(x.amount), 'l')}</span>`).join('');
     html += section(t('places.makes'), sh.recipes.map(x => `<div class="recipe-row">

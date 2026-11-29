@@ -961,8 +961,15 @@
     "skipped": "Se omitieron {{n}} registros sin día de juego."
   },
   "places": {
-    "sellHere": "Lo que puedes vender aquí",
-    "buyHere": "Lo que puedes comprar aquí",
+    "buys": "Compra",
+    "sells": "Vende",
+    "ofYearMax": "{{pct}} del precio máximo del año",
+    "priceLevel": {
+      "best": "Mejor precio del año",
+      "veryGood": "Muy buen precio",
+      "good": "Buen precio",
+      "low": "Precio bajo"
+    },
     "makes": "Producción",
     "property": "Propiedad",
     "status": {

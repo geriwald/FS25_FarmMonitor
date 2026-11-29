@@ -961,8 +961,15 @@
     "skipped": "{{n}} játéknap nélküli mérés kimaradt."
   },
   "places": {
-    "sellHere": "Amit itt eladhatsz",
-    "buyHere": "Amit itt megvehetsz",
+    "buys": "Vásárol",
+    "sells": "Elad",
+    "ofYearMax": "{{pct}} az év legmagasabb árához képest",
+    "priceLevel": {
+      "best": "Az év legjobb ára",
+      "veryGood": "Nagyon jó ár",
+      "good": "Jó ár",
+      "low": "Alacsony ár"
+    },
     "makes": "Termelés",
     "property": "Tulajdon",
     "status": {

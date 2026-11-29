@@ -961,8 +961,15 @@
     "skipped": "已略去 {{n}} 条没有游戏日的记录。"
   },
   "places": {
-    "sellHere": "此处可出售",
-    "buyHere": "此处可购买",
+    "buys": "收购",
+    "sells": "出售",
+    "ofYearMax": "全年最高价的{{pct}}",
+    "priceLevel": {
+      "best": "全年最佳价格",
+      "veryGood": "很好的价格",
+      "good": "好价格",
+      "low": "低价"
+    },
     "makes": "生产",
     "property": "所有权",
     "status": {
