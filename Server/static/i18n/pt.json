@@ -290,6 +290,7 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "vender em {{month}}",
     "sellAtHarvest": "vender na colheita",
+    "priceToCheck": "valor de venda a verificar",
     "sowFrom": "sementeira possível em {{month}}",
     "harvestsPerYear": "{{n}} colheitas por ano",
     "cycle": "{{n}} colheitas em {{years}} anos, margem por ano",

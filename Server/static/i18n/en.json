@@ -290,6 +290,7 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "sell in {{month}}",
     "sellAtHarvest": "sell at harvest",
+    "priceToCheck": "sale value to check",
     "sowFrom": "can be sown in {{month}}",
     "harvestsPerYear": "{{n}} harvests a year",
     "cycle": "{{n}} harvests over {{years}} years, margin per year",

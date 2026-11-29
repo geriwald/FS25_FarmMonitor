@@ -290,6 +290,7 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "prodej: {{month}}",
     "sellAtHarvest": "prodej při sklizni",
+    "priceToCheck": "prodejní hodnotu je třeba ověřit",
     "sowFrom": "setí možné: {{month}}",
     "harvestsPerYear": "sklizně za rok: {{n}}",
     "cycle": "sklizně: {{n}}, cyklus v letech: {{years}}, marže za rok",

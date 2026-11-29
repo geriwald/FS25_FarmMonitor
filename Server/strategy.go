@@ -34,6 +34,7 @@ type strategyCrop struct {
 	SeedFillType      string   `json:"-"`
 	SeedPricePerLiter *float64 `json:"-"`
 	MassPerLiter      float64  `json:"-"` // of the crop's fill type, t per 1000 l; 0 unknown
+	PriceToCheck      bool     `json:"-"` // the sale value is uncertain
 }
 
 // haulLoad is what a bulky crop gives to haul per hectare and per year:
@@ -89,8 +90,10 @@ type strategyCropResult struct {
 	SeedFillType    string `json:"seedFillType,omitempty"`
 	SeedCostUnknown bool   `json:"seedCostUnknown,omitempty"`
 	// Haul is set for a bulky crop.
-	Haul      *haulLoad          `json:"haul,omitempty"`
-	Equipment cropEquipmentNeeds `json:"equipment"`
+	Haul *haulLoad `json:"haul,omitempty"`
+	// PriceToCheck: the sale value is uncertain and shown as such.
+	PriceToCheck bool               `json:"priceToCheck,omitempty"`
+	Equipment    cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
@@ -122,7 +125,7 @@ func cropTiming(c strategyCrop, in strategyInputs) (cycle *cropCycle, wait int, 
 
 func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {
 	req := in.Requirements[c.Name]
-	r := strategyCropResult{Crop: c.Name, YieldPotential: 1}
+	r := strategyCropResult{Crop: c.Name, YieldPotential: 1, PriceToCheck: c.PriceToCheck}
 	harvests, years := 1, 1
 	cyc, wait, _ := cropTiming(c, in)
 	if cyc != nil {

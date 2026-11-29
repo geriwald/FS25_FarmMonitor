@@ -58,6 +58,7 @@
     const out = [];
     if (c.sowPeriod) out.push({ key: 'strategy.sowFrom', period: c.sowPeriod });
     out.push(c.soldAtHarvest ? { key: 'strategy.sellAtHarvest' } : { key: 'strategy.sellIn', period: c.bestPeriod });
+    if (c.priceToCheck) out.push({ key: 'strategy.priceToCheck' });
     return out;
   }
 

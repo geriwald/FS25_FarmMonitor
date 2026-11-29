@@ -290,6 +290,7 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "verkopen in {{month}}",
     "sellAtHarvest": "verkopen bij de oogst",
+    "priceToCheck": "verkoopwaarde nog te controleren",
     "sowFrom": "zaaien mogelijk in {{month}}",
     "harvestsPerYear": "{{n}} oogsten per jaar",
     "cycle": "{{n}} oogsten in {{years}} jaar, marge per jaar",

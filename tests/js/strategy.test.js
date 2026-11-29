@@ -104,3 +104,8 @@ test('haulLine: the load of a bulky crop, in tonnes when known, else litres, rou
   assert.deepEqual(S.haulLine({ haul: { tonnes: 105.37 } }), { key: 'strategy.haulTonnes', n: 105 });
   assert.deepEqual(S.haulLine({ haul: { litres: 351276 } }), { key: 'strategy.haulLitres', n: 351000 });
 });
+
+test('timeLine: a sale value to check is said after the sale', () => {
+  assert.deepEqual(S.timeLine({ bestPeriod: 3, priceToCheck: true }),
+    [{ key: 'strategy.sellIn', period: 3 }, { key: 'strategy.priceToCheck' }]);
+});

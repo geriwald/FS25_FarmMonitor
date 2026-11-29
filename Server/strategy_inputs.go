@@ -178,6 +178,12 @@ var soldAtHarvestCrops = map[string]bool{"SPINACH": true}
 // planters sugarcane (both also accept SEEDS, which is not used here),
 // tree planters poplar sapling pallets (palletPoplar, fill type POPLAR),
 // rice planters RICESAPLINGS.
+// Crops whose sale value is uncertain: poplar is priced as its fill type
+// POPLAR (0.04 €/l, the sapling pallet's), while a forage harvester turns it
+// into WOODCHIPS ×3 at 0.32 €/l (FORAGEHARVESTER converter); to check in
+// game (Lead, 2026-11-29).
+var priceToCheckCrops = map[string]bool{"POPLAR": true}
+
 var plantingMaterial = map[string]string{"POTATO": "POTATO", "SUGARCANE": "SUGARCANE", "POPLAR": "POPLAR", "RICE": "RICESAPLINGS"}
 
 // strategyCrops keeps the seedable crops whose fill type has a price.
@@ -195,7 +201,7 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 			req = "RICE"
 		}
 		c := strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
-			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name], MassPerLiter: ft.MassPerLiter}
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name], MassPerLiter: ft.MassPerLiter, PriceToCheck: priceToCheckCrops[f.Name]}
 		if m, ok := plantingMaterial[f.Name]; ok {
 			c.SeedFillType = m
 			if mft, ok := fts[m]; ok && mft.PricePerLiter > 0 {

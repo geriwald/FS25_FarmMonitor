@@ -390,3 +390,18 @@ func TestStrategyCropsMassPerLiter(t *testing.T) {
 		t.Errorf("mass = %v", c[0].MassPerLiter)
 	}
 }
+
+// Poplar's sale value is uncertain (Lead, 2026-11-29): its fill type POPLAR
+// is the sapling pallet's, while a forage harvester turns poplar into
+// WOODCHIPS ×3; the price stays, flagged to check.
+func TestStrategyCropsPriceToCheck(t *testing.T) {
+	ft, _ := parseGameFillTypes([]byte(`<map><fillTypes><fillType name="POPLAR"><economy pricePerLiter="0.04"/></fillType><fillType name="WHEAT"><economy pricePerLiter="1"/></fillType></fillTypes></map>`))
+	crops := strategyCrops([]fruitTypeEntry{{Name: "POPLAR", LiterPerSqm: 1, AllowsSeeding: true}, {Name: "WHEAT", LiterPerSqm: 1, AllowsSeeding: true}}, ft)
+	if !crops[0].PriceToCheck || crops[1].PriceToCheck {
+		t.Errorf("crops = %+v", crops)
+	}
+	r := strategyForCrop(testField55, crops[0], testInputs)
+	if !r.PriceToCheck {
+		t.Error("result not flagged")
+	}
+}

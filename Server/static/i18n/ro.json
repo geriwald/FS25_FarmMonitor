@@ -290,6 +290,7 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "vânzare în {{month}}",
     "sellAtHarvest": "vânzare la recoltare",
+    "priceToCheck": "valoare de vânzare de verificat",
     "sowFrom": "semănat posibil în {{month}}",
     "harvestsPerYear": "recolte pe an: {{n}}",
     "cycle": "recolte: {{n}}, ani de ciclu: {{years}}, marjă pe an",
