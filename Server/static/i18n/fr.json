@@ -64,6 +64,10 @@
   "header": {
     "live": "En direct",
     "connectionStatus": "État de la connexion",
+    "gameStopped": "Jeu arrêté",
+    "serverUnreachable": "Serveur injoignable",
+    "lastGameData": "Dernières données du jeu : {{time}}",
+    "noGameData": "Aucune donnée du jeu reçue",
     "update": "Mise à jour :",
     "farm": "Ferme",
     "server": "Serveur",

@@ -64,6 +64,10 @@
   "header": {
     "live": "Canlı",
     "connectionStatus": "Bağlantı durumu",
+    "gameStopped": "Oyun durdu",
+    "serverUnreachable": "Sunucuya ulaşılamıyor",
+    "lastGameData": "Son oyun verisi: {{time}}",
+    "noGameData": "Henüz oyun verisi yok",
     "update": "Güncelleme:",
     "farm": "Çiftlik",
     "server": "Sunucu",

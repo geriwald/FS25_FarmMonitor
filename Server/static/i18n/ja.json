@@ -64,6 +64,10 @@
   "header": {
     "live": "ライブ",
     "connectionStatus": "接続状態",
+    "gameStopped": "ゲーム停止中",
+    "serverUnreachable": "サーバーに接続できません",
+    "lastGameData": "最終ゲームデータ: {{time}}",
+    "noGameData": "ゲームデータはまだありません",
     "update": "更新:",
     "farm": "農場",
     "server": "サーバー",

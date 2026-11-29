@@ -64,6 +64,10 @@
   "header": {
     "live": "Élő",
     "connectionStatus": "Kapcsolat állapota",
+    "gameStopped": "Játék leállítva",
+    "serverUnreachable": "A szerver nem érhető el",
+    "lastGameData": "Utolsó játékadatok: {{time}}",
+    "noGameData": "Még nincsenek játékadatok",
     "update": "Frissítés:",
     "farm": "Farm",
     "server": "Szerver",

@@ -64,6 +64,10 @@
   "header": {
     "live": "实时",
     "connectionStatus": "连接状态",
+    "gameStopped": "游戏已停止",
+    "serverUnreachable": "无法连接服务器",
+    "lastGameData": "最近游戏数据：{{time}}",
+    "noGameData": "尚无游戏数据",
     "update": "更新：",
     "farm": "农场",
     "server": "服务器",

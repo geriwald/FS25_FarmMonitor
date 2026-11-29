@@ -305,6 +305,13 @@
     animation: none;
   }
 
+  /* The server answers but the game no longer writes its exports. */
+  .live-dot.stopped {
+    background: var(--muted);
+    box-shadow: none;
+    animation: none;
+  }
+
   /* ── Shared card / panel ── */
   .card,
   .panel,
@@ -2994,7 +3001,7 @@
       </div>
       <div class="top-meta">
         <span class="pill" id="live-pill">
-          <strong class="c-green" data-i18n-text="header.live">Live</strong>
+          <strong class="c-green" id="live-label" data-i18n-text="header.live">Live</strong>
           <i class="live-dot" id="live-dot" aria-label="Verbindungsstatus" data-i18n-label="header.connectionStatus"></i>
         </span>
         <span class="pill"><span data-i18n-text="header.update">Update:</span> <strong id="last-update">—</strong></span>
@@ -3480,6 +3487,7 @@
 <script src="/lib/producticons.js"></script>
 <script src="/lib/goodsadvice.js"></script>
 <script src="/lib/workerdone.js"></script>
+<script src="/lib/livestatus.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/vehiclerep.js"></script>
 <script src="/lib/sidepanels.js"></script>
@@ -11702,17 +11710,49 @@ async function loadData() {
 // SSE
 // ═══════════════════════════════════════════════════════════
 
+// Header pill: game running, game stopped or server lost (lib/livestatus.js).
+const _live = { sseOk: false, statusOk: false, ageMs: null, at: null };
+
+function renderLivePill() {
+  const state = LiveStatus.stateOf({ serverOk: _live.sseOk && _live.statusOk, ageMs: _live.ageMs });
+  const pill = LiveStatus.PILL[state];
+  const label = document.getElementById('live-label');
+  label.setAttribute('data-i18n-text', pill.textKey);
+  label.textContent = t(pill.textKey);
+  label.className = pill.labelClass;
+  document.getElementById('live-dot').className = pill.dotClass;
+  const time = _live.at == null ? null
+    : new Date(_live.at).toLocaleTimeString(i18next.language || [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('live-pill').title = time ? t('header.lastGameData', { time }) : t('header.noGameData');
+}
+
+async function checkLiveStatus() {
+  try {
+    const res = await fetch('/api/status', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const { dataAgeMs } = await res.json();
+    _live.statusOk = true;
+    _live.ageMs = dataAgeMs;
+    // From the server-side age, so a skewed client clock still shows the right time.
+    _live.at = dataAgeMs == null ? null : Date.now() - dataAgeMs;
+  } catch (e) {
+    _live.statusOk = false;
+  }
+  renderLivePill();
+}
+
 function connect() {
-  const dot = document.getElementById('live-dot');
   const es  = new EventSource('/api/events');
 
   es.onopen = () => {
-    dot.className = 'live-dot';
+    _live.sseOk = true;
+    checkLiveStatus();
     loadData();
   };
   let lastFullLoad = 0;
   es.onmessage = e => {
     if (e.data !== 'update') return;
+    checkLiveStatus();
     const now = Date.now();
     // On map view the vehicle SSE already handles 2s position updates.
     // Suppress full reload here; still refresh every 30s for other data.
@@ -11721,7 +11761,8 @@ function connect() {
     loadData();
   };
   es.onerror = () => {
-    dot.className = 'live-dot disconnected';
+    _live.sseOk = false;
+    renderLivePill();
     es.close();
     setTimeout(connect, 5000);
   };
@@ -11911,6 +11952,7 @@ async function sendAssistant(event) {
   loadGlobalSettings().then(ok => { if (ok) migrateVehicleRep(); applyVehicleRep(); });
   loadData();
   connect();
+  setInterval(checkLiveStatus, 5000);
 })();
 
 // Bust Safari's icon cache: append ?v=<server-start-time> to all AD icon URLs

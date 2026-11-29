@@ -64,6 +64,10 @@
   "header": {
     "live": "실시간",
     "connectionStatus": "연결 상태",
+    "gameStopped": "게임 중지됨",
+    "serverUnreachable": "서버에 연결할 수 없음",
+    "lastGameData": "마지막 게임 데이터: {{time}}",
+    "noGameData": "아직 게임 데이터 없음",
     "update": "업데이트:",
     "farm": "농장",
     "server": "서버",

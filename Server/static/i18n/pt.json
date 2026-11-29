@@ -64,6 +64,10 @@
   "header": {
     "live": "Ao vivo",
     "connectionStatus": "Estado da ligação",
+    "gameStopped": "Jogo parado",
+    "serverUnreachable": "Servidor inacessível",
+    "lastGameData": "Últimos dados do jogo: {{time}}",
+    "noGameData": "Ainda sem dados do jogo",
     "update": "Atualização:",
     "farm": "Quinta",
     "server": "Servidor",

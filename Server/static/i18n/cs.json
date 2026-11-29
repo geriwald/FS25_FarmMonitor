@@ -64,6 +64,10 @@
   "header": {
     "live": "Živě",
     "connectionStatus": "Stav připojení",
+    "gameStopped": "Hra zastavena",
+    "serverUnreachable": "Server nedostupný",
+    "lastGameData": "Poslední data ze hry: {{time}}",
+    "noGameData": "Zatím žádná data ze hry",
     "update": "Aktualizace:",
     "farm": "Farma",
     "server": "Server",

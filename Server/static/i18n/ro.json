@@ -64,6 +64,10 @@
   "header": {
     "live": "Live",
     "connectionStatus": "Starea conexiunii",
+    "gameStopped": "Joc oprit",
+    "serverUnreachable": "Server inaccesibil",
+    "lastGameData": "Ultimele date din joc: {{time}}",
+    "noGameData": "Încă nu există date din joc",
     "update": "Actualizare:",
     "farm": "Fermă",
     "server": "Server",
