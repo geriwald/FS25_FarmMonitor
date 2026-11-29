@@ -131,9 +131,32 @@
     }).join('');
   }
 
-  // The merged footprint of a building as one even-odd SVG path. A building
-  // without areas gets a square of 2*half metres around its position.
-  function outlinePath(building, toMap, half = 5) {
+  // The roof shapes fitted by lib/roofshapes.js as flat world rings: the
+  // rectangles merged into one outline (they overlap, and the body path is
+  // even-odd), a circle as a 72-gon, a convex hull as it is.
+  const CIRCLE_SIDES = 72;
+  function roofRings(shapes) {
+    const rects = [], rings = [];
+    for (const s of shapes || []) {
+      if (s.rect) rects.push(s.rect);
+      else if (s.ring) rings.push(s.ring);
+      else if (s.circle) {
+        const [cx, cz, r] = s.circle, ring = [];
+        for (let i = 0; i < CIRCLE_SIDES; i++) {
+          const a = 2 * Math.PI * i / CIRCLE_SIDES;
+          ring.push(cx + r * Math.cos(a), cz + r * Math.sin(a));
+        }
+        rings.push(ring);
+      }
+    }
+    return [...(rects.length ? unionOutline(rects, { cell: 0.25, tolerance: 0.2 }) : []), ...rings];
+  }
+
+  // The merged footprint of a building as one even-odd SVG path: its fitted
+  // roof when the roof scan found one, else the union of its areas. A
+  // building with neither gets a square of 2*half metres around its position.
+  function outlinePath(building, toMap, half = 5, roof = null) {
+    if (roof && roof.length) return ringsPath(roofRings(roof), toMap);
     const areas = building.areas || [];
     if (areas.length > 0) return ringsPath(unionOutline(areas), toMap);
     if (building.x == null || building.z == null) return '';
@@ -168,22 +191,22 @@
     return { kind: 'building' };
   }
 
-  function tooltip(building, owner, t) {
+  function tooltip(building, owner, t, roof = null) {
     const parts = [building.name, t(`map.buildingOwner.${owner}`)];
-    if (!(building.areas || []).length) parts.push(t('map.buildingNoFootprint'));
+    if (!(building.areas || []).length && !(roof && roof.length)) parts.push(t('map.buildingNoFootprint'));
     return parts.join(' · ');
   }
 
   // Re-render guard: the layer only changes with the set of buildings, their
-  // owner or their footprint.
-  function signature(data) {
+  // owner, their footprint or the roofs (roofsStamp: the roof scan's stamp).
+  function signature(data, roofsStamp = '') {
     if (!data) return '';
-    return `${data.playerFarmId}|` + (data.buildings || [])
+    return `${roofsStamp}|${data.playerFarmId}|` + (data.buildings || [])
       .map(b => `${b.uniqueId}:${b.farmId}:${JSON.stringify(b.areas)}:${JSON.stringify(b.yards || null)}:${b.x},${b.z}:${JSON.stringify(b.fence || null)}`).join('|')
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, outlinePath, yardsPath, fencePath, tooltip, signature };
+  const api = { detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

@@ -3387,6 +3387,7 @@
 <script src="/lib/contracts.js"></script>
 <script src="/lib/industry.js"></script>
 <script src="/lib/buildings.js"></script>
+<script src="/lib/roofshapes.js"></script>
 <script src="/lib/places.js"></script>
 <script src="/lib/assistant.js"></script>
 <script src="/lib/historycharts.js"></script>
@@ -7709,8 +7710,27 @@ function sendCommand(body) {
 // Buildings layer (spec: docs/specs/2026-11-28-map-buildings-design.md)
 let _buildingsSig = null;
 
+// Roofs from the in-game roof scan (spec: docs/specs/2026-11-28-map-building-roofs-design.md),
+// fitted once per scan into simple shapes by uniqueId; /api/data carries the
+// scan's stamp, so a new scan is fetched as soon as the probe finishes.
+const roofsState = { stamp: null, loaded: '', shapes: {} };
+
+async function refreshRoofs(stamp) {
+  roofsState.stamp = stamp;
+  const res = stamp ? await fetch(`/api/map/roofs?t=${Date.now()}`).catch(() => null) : null;
+  const body = res && res.ok ? await res.json() : null;
+  const shapes = {};
+  for (const scan of body?.buildings || []) {
+    const fitted = RoofShapes.fit(scan);
+    if (fitted.length) shapes[scan.uniqueId] = fitted;
+  }
+  roofsState.shapes = shapes;
+  roofsState.loaded = stamp;
+  if (appData && mapLayerVisible('buildings')) renderBuildings(appData.buildings, _mapLayerCtx(appData).terrainSize);
+}
+
 function renderBuildings(data, terrainSize) {
-  _buildingsSig = Buildings.signature(data);
+  _buildingsSig = Buildings.signature(data, roofsState.loaded);
   const layer = document.getElementById('layer-buildings');
   layer.innerHTML = '';
   const toMap = (x, z) => worldToMap(x, z, terrainSize);
@@ -7731,9 +7751,11 @@ function renderBuildings(data, terrainSize) {
   for (const b of data?.buildings || []) {
     const owner = Buildings.ownerOf(b, data.playerFarmId);
     const color = Buildings.OWNER_COLORS[owner];
+    const roof = roofsState.shapes[b.uniqueId];
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('building', `building-${owner}`);
-    if (!(b.areas || []).length) g.classList.add('building-fallback');
+    if (roof) g.classList.add('building-roof');
+    else if (!(b.areas || []).length) g.classList.add('building-fallback');
     // Yards first, so the building is drawn over them; the merged body is
     // filled in the neutral building colour and outlined in the owner's.
     const yards = Buildings.yardsPath(b, toMap);
@@ -7744,7 +7766,7 @@ function renderBuildings(data, terrainSize) {
       el.classList.add('building-yards');
       g.appendChild(el);
     }
-    const body = Buildings.outlinePath(b, toMap);
+    const body = Buildings.outlinePath(b, toMap, 5, roof);
     if (body) {
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       el.setAttribute('d', body);
@@ -7772,7 +7794,7 @@ function renderBuildings(data, terrainSize) {
       pensG.appendChild(pen);
     }
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = Buildings.tooltip(b, owner, t);
+    title.textContent = Buildings.tooltip(b, owner, t, roof);
     g.appendChild(title);
     layer.appendChild(g);
   }
@@ -10654,7 +10676,10 @@ mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
   // Fill = building, outline = owner (see the Ownership section).
   legend: () => [[_symBuilding(), t('map.legendItem.buildingsAndPens')]],
-  render: (g, data, ctx) => { if (Buildings.signature(data.buildings) !== _buildingsSig) renderBuildings(data.buildings, ctx.terrainSize); },
+  render: (g, data, ctx) => {
+    if ((data.roofsStamp || '') !== roofsState.stamp) refreshRoofs(data.roofsStamp || '');
+    if (Buildings.signature(data.buildings, roofsState.loaded) !== _buildingsSig) renderBuildings(data.buildings, ctx.terrainSize);
+  },
 });
 // Yards: the clear and level areas around a building that has indoor areas
 // (material stores, levelled ground); off by default.
@@ -11004,7 +11029,7 @@ function openMapDetail(type, id) {
     else if (d.kind === 'station') html = '';
     else {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
-      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t))}</p></article>`;
+      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t, roofsState.shapes[b.uniqueId]))}</p></article>`;
     }
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }

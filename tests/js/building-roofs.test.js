@@ -1,0 +1,92 @@
+// Run from the repository root: node --test tests/js/building-roofs.test.js
+// The Map view draws a building's fitted roof instead of its areas' union
+// (spec: docs/specs/2026-11-28-map-building-roofs-design.md).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const B = require('../../Server/static/lib/buildings.js');
+const RS = require('../../Server/static/lib/roofshapes.js');
+
+const id = (x, z) => ({ x, y: z });
+const ringArea = r => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
+const area = rings => rings.reduce((s, r) => s + ringArea(r), 0);
+const quad = (x0, z0, x1, z1) => [x0, z0, x1, z0, x1, z1, x0, z1];
+
+test('overlapping roof rectangles are merged into one outline, not cut by even-odd', () => {
+  const rings = B.roofRings([{ rect: quad(0, 0, 20, 10) }, { rect: quad(0, 0, 10, 30) }]);
+  assert.equal(rings.length, 1);
+  assert.ok(Math.abs(area(rings) - 400) < 8, `L area ${area(rings)}`);
+});
+
+test('a roof circle is drawn as a round ring of its radius', () => {
+  const [ring] = B.roofRings([{ circle: [5, -5, 6] }]);
+  assert.ok(ring.length >= 64, 'smooth enough');
+  for (let i = 0; i < ring.length; i += 2) assert.ok(Math.abs(Math.hypot(ring[i] - 5, ring[i + 1] + 5) - 6) < 0.01);
+  assert.ok(Math.abs(area([ring]) - Math.PI * 36) < 1.5);
+});
+
+test('a convex hull roof is drawn as it is', () => {
+  const ring = [0, 0, 10, 0, 5, 8];
+  assert.deepEqual(B.roofRings([{ ring }]), [ring]);
+});
+
+test('a building with a fitted roof is drawn from the roof, not from its areas', () => {
+  const b = { uniqueId: 'b', x: 0, z: 0, areas: [quad(-50, -50, 50, 50)] };
+  const roof = [{ rect: quad(0, 0, 10, 6) }];
+  const d = B.outlinePath(b, id, 5, roof);
+  assert.match(d, /^M/);
+  assert.ok(!d.includes('-50.0'), 'the areas are not drawn');
+  assert.equal(B.outlinePath(b, id, 5, []), B.outlinePath(b, id), 'no roof: the areas union, as before');
+  assert.equal(B.outlinePath(b, id, 5, undefined), B.outlinePath(b, id));
+});
+
+test('a building with a roof is not announced as having no footprint', () => {
+  const t = k => k;
+  assert.ok(B.tooltip({ name: 'Barn' }, 'own', t).includes('map.buildingNoFootprint'));
+  assert.ok(!B.tooltip({ name: 'Barn' }, 'own', t, [{ ring: [0, 0, 1, 0, 0, 1] }]).includes('map.buildingNoFootprint'));
+});
+
+test('the layer is redrawn when the roofs change', () => {
+  const data = { playerFarmId: 1, buildings: [{ uniqueId: 'b', farmId: 1 }] };
+  assert.notEqual(B.signature(data, 'r1'), B.signature(data, 'r2'));
+  assert.equal(B.signature(data, 'r1'), B.signature(data, 'r1'));
+});
+
+test('the synthetic barn scan (committed) becomes one rectangle roof', () => {
+  const scan = JSON.parse(fs.readFileSync(path.join(__dirname, '../../Server/testdata/roofs/synthetic_barn.json')));
+  const shapes = RS.fit(scan);
+  assert.equal(shapes.length, 1);
+  assert.ok(shapes[0].rect, JSON.stringify(shapes));
+  const a = area(B.roofRings(shapes));
+  assert.ok(a > 80 && a < 260, `area ${a}`);
+});
+
+// Real in-game scans, kept out of the repository (map-derived geometry):
+// copy them from modSettings/FS25_FarmMonitor/roofs/ to Server/testdata/local/roofs/.
+const local = path.join(__dirname, '../../Server/testdata/local/roofs');
+const real = name => JSON.parse(fs.readFileSync(path.join(local, name)));
+const GEA = 'placeable8678c0933d50278f19d3d55758f4a3ae.json';
+const COOP = 'placeable3cc8155bad733ceb90c403f141bda299.json';
+const SILO = 'placeablee98c34c360637f89fa535362771de599.json';
+const skip = !fs.existsSync(path.join(local, GEA)) && 'Server/testdata/local/roofs absent (map-derived, not committed)';
+
+test('the GEA cow barn becomes its barn and annex rectangles, about the size of its body', { skip }, () => {
+  const shapes = RS.fit(real(GEA));
+  assert.ok(shapes.length >= 1 && shapes.length <= 3 && shapes.every(s => s.rect), JSON.stringify(shapes));
+  const rings = B.roofRings(shapes);
+  assert.equal(rings.length, 1, 'one merged outline');
+  const a = area(rings);
+  // Body meshes: 53.6 × 27.7 m plus the annex; the 2 m grid holds 389 cells (1556 m²).
+  assert.ok(a > 1300 && a < 1800, `area ${a}`);
+});
+
+test('the chicken coop and the farm silo each give one roof shape', { skip }, () => {
+  for (const f of [COOP, SILO]) {
+    const shapes = RS.fit(real(f));
+    assert.equal(shapes.length, 1, f);
+    const a = area(B.roofRings(shapes));
+    const cells = real(f).rows.join('').split('1').length - 1;
+    assert.ok(a > cells * 4 * 0.5 && a < cells * 4 * 1.8, `${f}: area ${a} for ${cells} cells`);
+  }
+});
