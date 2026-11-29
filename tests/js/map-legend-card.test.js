@@ -40,11 +40,11 @@ test('the card folds, and its fold survives a reload', () => {
 
 test('the card ends above the zoom buttons and scrolls', () => {
   const css = html.match(/\.map-legend-card \{[^}]*\}/)[0];
-  assert.match(css, /right: 16px/);
+  assert.match(css, /right: calc\(16px \+ var\(--map-cover, 0px\)\)/);
   assert.match(css, /max-height: calc\(100% - \d+px\)/);
   const gap = +css.match(/max-height: calc\(100% - (\d+)px\)/)[1];
-  // Controls: 3 buttons of 36px, 2 gaps of 6px, 16px from the bottom; the card starts 16px from the top.
-  assert.ok(gap >= 16 + 3 * 36 + 2 * 6 + 16 + 8, `gap ${gap}`);
+  // Controls: one row of 36px buttons, 16px from the bottom; the card starts 16px from the top, 16px above them.
+  assert.ok(gap >= 16 + 36 + 16 + 16, `gap ${gap}`);
   assert.match(html, /\.mlc-body \{[^}]*overflow-y: auto/);
 });
 

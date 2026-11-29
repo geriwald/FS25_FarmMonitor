@@ -2664,14 +2664,16 @@
   }
   .vd-action-btn.primary:hover { background: rgba(154,227,58,.2); border-color: rgba(154,227,58,.5); }
 
+  /* Side by side, clear of an open sheet (--map-cover: updateSidePanels). */
   .map-controls {
     position: absolute;
     bottom: 16px;
-    right: 16px;
+    right: calc(16px + var(--map-cover, 0px));
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 6px;
     z-index: 10;
+    transition: right .28s cubic-bezier(0.32,0,0.15,1);
   }
   .map-btn {
     width: 36px; height: 36px;
@@ -2860,8 +2862,9 @@
   .layers-iconsize span { flex: 1; }
   .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
   .layers-legend-btn { font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; cursor: pointer; }
-  /* Legend card: top right, ends above the zoom buttons (3 x 36px + 2 x 6px, 16px from the bottom). */
-  .map-legend-card { position: absolute; top: 16px; right: 16px; z-index: 10; width: 248px; max-height: calc(100% - 168px);
+  /* Legend card: top right, clear of an open sheet, ends above the zoom buttons (36px, 16px from the bottom, 16px gap). */
+  .map-legend-card { position: absolute; top: 16px; right: calc(16px + var(--map-cover, 0px)); z-index: 10; width: 248px; max-height: calc(100% - 84px);
+    transition: right .28s cubic-bezier(0.32,0,0.15,1);
     display: flex; flex-direction: column; background: rgba(20,28,20,.85); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; font-size: 11px; }
   .map-legend-card:empty { display: none; }
   .mlc-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; }
@@ -3435,6 +3438,7 @@
 <script src="/lib/goodsadvice.js"></script>
 <script src="/lib/workerdone.js"></script>
 <script src="/lib/iconscale.js"></script>
+<script src="/lib/sidepanels.js"></script>
 <script src="/lib/fleetfilter.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
@@ -11191,6 +11195,44 @@ function closeMapDetail() {
   setMapSelection(null);
   sendSoilPresence();
 }
+
+// ── Side panels (lib/sidepanels.js): the sheets and drawers that open from
+// the right; the legend and the zoom buttons stay clear of what they hide ──
+const _SIDE_PANELS = [
+  { sel: '#map-detail-panel', scope: 'map', open: el => el.classList.contains('open'), box: el => el },
+  { sel: '#vehicle-detail-overlay', scope: 'page', open: el => el.classList.contains('open'), box: el => el.querySelector('.vd-panel') },
+  { sel: '#assistant-panel', scope: 'page', open: el => !el.hidden, box: el => el },
+];
+
+function updateSidePanels() {
+  const open = [];
+  for (const p of _SIDE_PANELS) {
+    const el = document.querySelector(p.sel);
+    if (el && p.open(el)) open.push({ scope: p.scope, width: Math.round(p.box(el).getBoundingClientRect().width) });
+  }
+  const map = document.getElementById('map-container');
+  const l = SidePanels.layout(open, 'overlay', { viewportW: window.innerWidth, mapRight: map ? map.getBoundingClientRect().right : 0 });
+  document.documentElement.style.setProperty('--map-cover', `${l.cover}px`);
+}
+
+// A panel that opens, closes or changes width (the AutoDrive drawer) updates the layout.
+function initSidePanels() {
+  const mo = new MutationObserver(updateSidePanels);
+  const ro = new ResizeObserver(updateSidePanels);
+  for (const p of _SIDE_PANELS) {
+    const el = document.querySelector(p.sel);
+    if (!el) continue;
+    mo.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    ro.observe(p.box(el));
+  }
+  // The map's own size: shown, hidden, or pushed by a page panel.
+  const map = document.getElementById('map-container');
+  if (map) ro.observe(map);
+  window.addEventListener('resize', updateSidePanels);
+  updateSidePanels();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSidePanels);
+else initSidePanels();
 
 // ── Map selection: the object whose sheet is open, outlined on the map ──
 let _mapSel = null;   // "field:12", "building:<uniqueId>", "hotspot:3", "vehicle:<id>"
