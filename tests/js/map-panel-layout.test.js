@@ -40,8 +40,8 @@ test('Land comes first, with the background, farmlands, fields and original boun
 
 // Géraud, 2026-11-29: one « Véhicules » switch shows or hides the vehicles;
 // how they are drawn lives in Settings › Display › Vehicle representation.
-test('Icons, flat and in this order: size, crops, vehicles, places, player names', () => {
-  assert.deepEqual(panel()[3][1], ['crops', 'vehicle-pins', 'hotspots', 'player-labels']);
+test('Icons, flat and in this order: size, crops, vehicles, places, player names, follow the player', () => {
+  assert.deepEqual(panel()[3][1], ['crops', 'vehicle-pins', 'hotspots', 'player-labels', 'follow-player']);
   assert.match(fn('buildMapLayersPanel'), /icons: _iconSizeHtml/);
   assert.match(fn('_iconSizeHtml'), /setMapIconLevel/);
   for (const id of ['vehicle-pins', 'hotspots', 'player-labels', 'crops'])

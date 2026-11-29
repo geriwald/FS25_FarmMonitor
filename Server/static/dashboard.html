@@ -3483,6 +3483,7 @@
 <script src="/lib/autosave.js"></script>
 <script src="/lib/cropicons.js"></script>
 <script src="/lib/mapgesture.js"></script>
+<script src="/lib/mapfollow.js"></script>
 <script src="/lib/poiicons.js"></script>
 <script src="/lib/producticons.js"></script>
 <script src="/lib/goodsadvice.js"></script>
@@ -5182,6 +5183,7 @@ function openFieldOnMap(farmlandId) {
     const span = 1 / fr.scale;
     const p = worldToMap(fr.x0 + span / 2, fr.z0 + span / 2, ts);
     const spanPx = span / (2 * ts) * MAP_PX;
+    stopMapFollow();
     mapZoom = Math.min(40, Math.max(1, Math.min(c.clientWidth, c.clientHeight) / spanPx));
     mapPanX = c.clientWidth / 2 - p.x * mapZoom;
     mapPanY = c.clientHeight / 2 - p.y * mapZoom;
@@ -6959,6 +6961,64 @@ function centerMap() {
   applyMapTransform();
 }
 
+// ── Follow the player (Layers panel › Icons): the map keeps the local player
+// at its centre and glides with each 2 s update, as its pin does (lib/mapfollow.js).
+// A drag, the centre button or a focus elsewhere unchecks it; a zoom keeps it.
+let _follow = null;   // { from, to, t0, dur, raf } in map px
+function mapFollowing() { return mapLayerVisible('follow-player'); }
+
+function stopMapFollow() {
+  if (mapFollowing()) setMapLayerOn('follow-player', false);
+}
+
+function _followStop() {
+  if (_follow?.raf) cancelAnimationFrame(_follow.raf);
+  _follow = null;
+}
+
+function _followMapUpdate(vehicles, terrainSize, dur) {
+  if (!mapFollowing() || currentView !== 'map') return;
+  const p = MapFollow.localPlayer(vehicles);
+  if (p) _followGlideTo(worldToMap(p.x, p.z, terrainSize), dur ?? 2000);
+}
+
+function _followGlideTo(to, dur) {
+  const c = document.getElementById('map-container');
+  if (!c || !c.clientWidth) return;
+  const from = MapFollow.centreOf(mapPanX, mapPanY, mapZoom, c.clientWidth, c.clientHeight);
+  _followStop();
+  const f = _follow = { from, to, t0: performance.now(), dur, raf: 0 };
+  const step = now => {
+    if (_follow !== f) return;
+    const pt = MapFollow.glide(f.from, f.to, now - f.t0, f.dur);
+    const pan = MapFollow.panFor(pt, mapZoom, c.clientWidth, c.clientHeight);
+    mapPanX = pan.panX; mapPanY = pan.panY;
+    if (now - f.t0 < f.dur) {
+      // In between, only the map moves; the screen-sized markers follow at the end.
+      document.getElementById('map-inner').style.transform = `translate(${mapPanX}px,${mapPanY}px) scale(${mapZoom})`;
+      f.raf = requestAnimationFrame(step);
+    } else {
+      f.raf = 0;
+      applyMapTransform();
+    }
+  };
+  f.raf = requestAnimationFrame(step);
+}
+
+// Zoom buttons and pinch: around the map's corner as before, around the
+// player at the centre while following.
+function _zoomMapBy(k) {
+  const nz = Math.min(Math.max(mapZoom * k, 0.15), 30);
+  if (mapFollowing()) {
+    const c = document.getElementById('map-container');
+    const pt = MapFollow.centreOf(mapPanX, mapPanY, mapZoom, c.clientWidth, c.clientHeight);
+    const pan = MapFollow.panFor(pt, nz, c.clientWidth, c.clientHeight);
+    mapPanX = pan.panX; mapPanY = pan.panY;
+  }
+  mapZoom = nz;
+  applyMapTransform();
+}
+
 function initMapInteraction() {
   const container = document.getElementById('map-container');
   let dragging = false, dragX, dragY, panX0, panY0;
@@ -6966,8 +7026,9 @@ function initMapInteraction() {
   container.addEventListener('wheel', e => {
     e.preventDefault();
     const r   = container.getBoundingClientRect();
-    const mx  = e.clientX - r.left;
-    const my  = e.clientY - r.top;
+    // Following, the zoom pivots around the player, at the centre.
+    const mx  = mapFollowing() ? r.width / 2 : e.clientX - r.left;
+    const my  = mapFollowing() ? r.height / 2 : e.clientY - r.top;
     const d   = e.deltaY > 0 ? 0.85 : 1.18;
     const nz  = Math.min(Math.max(mapZoom * d, 0.15), 30);
     mapPanX   = mx - (mx - mapPanX) * (nz / mapZoom);
@@ -7000,6 +7061,8 @@ function initMapInteraction() {
   window.addEventListener('mousemove', e => {
     if (!dragging) return;
     _mapGesture.move(e.clientX, e.clientY);
+    // A real drag ends the follow, from where the map is now: no jump.
+    if (_mapGesture.dragged() && mapFollowing()) { stopMapFollow(); dragX = e.clientX; dragY = e.clientY; panX0 = mapPanX; panY0 = mapPanY; }
     mapPanX = panX0 + e.clientX - dragX;
     mapPanY = panY0 + e.clientY - dragY;
     applyMapTransform();
@@ -7009,9 +7072,9 @@ function initMapInteraction() {
     document.getElementById('map-container').classList.remove('dragging');
   });
 
-  document.getElementById('map-zoom-in') .addEventListener('click', () => { mapZoom = Math.min(mapZoom * 1.3, 30); applyMapTransform(); });
-  document.getElementById('map-zoom-out').addEventListener('click', () => { mapZoom = Math.max(mapZoom * 0.77, 0.15); applyMapTransform(); });
-  document.getElementById('map-center')  .addEventListener('click', centerMap);
+  document.getElementById('map-zoom-in') .addEventListener('click', () => _zoomMapBy(1.3));
+  document.getElementById('map-zoom-out').addEventListener('click', () => _zoomMapBy(0.77));
+  document.getElementById('map-center')  .addEventListener('click', () => { stopMapFollow(); centerMap(); });
 
 
   // Touch: one-finger pan, two-finger pinch-zoom
@@ -7048,12 +7111,20 @@ function initMapInteraction() {
     const r = container.getBoundingClientRect();
     if (e.touches.length === 1) {
       _mapGesture.move(e.touches[0].clientX, e.touches[0].clientY);
+      // Own threshold from this finger's start: the one left after a pinch
+      // (which marks the gesture as dragged) does not end the follow by a jitter.
+      if (mapFollowing() && Math.hypot(e.touches[0].clientX - touchStartX, e.touches[0].clientY - touchStartY) > 5) {
+        stopMapFollow();
+        touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+        touchPanX0 = mapPanX; touchPanY0 = mapPanY;
+      }
       mapPanX = touchPanX0 + e.touches[0].clientX - touchStartX;
       mapPanY = touchPanY0 + e.touches[0].clientY - touchStartY;
       applyMapTransform();
     } else if (e.touches.length === 2) {
       const dist = touchDist(e.touches[0], e.touches[1]);
       const nz   = Math.min(Math.max(pinchZoom0 * (dist / pinchDist0), 0.15), 30);
+      if (mapFollowing()) { _zoomMapBy(nz / mapZoom); return; }
       mapPanX    = pinchMidX - (pinchMidX - touchPanX0) * (nz / pinchZoom0);
       mapPanY    = pinchMidY - (pinchMidY - touchPanY0) * (nz / pinchZoom0);
       mapZoom    = nz;
@@ -8340,6 +8411,7 @@ function goToVehicleOnMap(id) {
   setTimeout(() => {
     const c = document.getElementById('map-container');
     const p = worldToMap(v.x, v.z, appData?.mapMeta?.terrainSize || 2048);
+    stopMapFollow();
     mapZoom = Math.max(mapZoom, 6);
     mapPanX = c.clientWidth / 2 - p.x * mapZoom;
     mapPanY = c.clientHeight / 2 - p.y * mapZoom;
@@ -8567,6 +8639,7 @@ function updateVehicles(vehiclesData, terrainSize) {
   // By zoom, a footprint follows its root's: decided once every pin is placed.
   layer.parentNode.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility);
   refreshVehicleMarkers();
+  _followMapUpdate(vehicles, terrainSize);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -11051,6 +11124,15 @@ mapLayers.register({
 mapLayers.register({
   id: 'player-labels', group: 'icons', order: 71, panelOrder: 76, defaultOn: false, labelKey: 'map.layer.playerLabels',
   apply: vis => document.querySelectorAll('.player-label-g').forEach(el => { el.style.display = vis ? '' : 'none'; }),
+});
+// Not a layer but a view setting, kept with the layers (fm_mapLayers): the
+// map follows the local player (see _followGlideTo). Switched on, it glides there.
+mapLayers.register({
+  id: 'follow-player', group: 'icons', order: 72, panelOrder: 77, defaultOn: false, labelKey: 'map.layer.followPlayer',
+  onToggle: on => {
+    if (!on) { _followStop(); return; }
+    if (appData?.mapMeta) _followMapUpdate(appData.vehicles?.vehicles, appData.mapMeta.terrainSize || 2048, 800);
+  },
 });
 // One switch shows or hides the vehicles; how they are drawn (icons, outlines,
 // both, by zoom) is Settings › General › Display › Vehicle representation.
