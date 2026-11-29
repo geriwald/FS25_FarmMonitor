@@ -10773,7 +10773,7 @@ mapLayers.register({
   // Markers persist while hidden, so a toggle realigns without a re-render.
   onToggle: () => _alignCropLabels(),
   legend: () => {
-    const diamond = opts => `<svg width="16" height="16" viewBox="0 0 32 32" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), opts)}</svg>`;
+    const diamond = opts => `<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), opts)}</svg>`;
     return ({ sub: _layerName('crops'), lines: [
       [diamond({ halo: false }), t('map.legendItem.cropSown')],
       [diamond({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });
@@ -10860,6 +10860,7 @@ function renderCrops(g, ctx) {
     el.dataset.x = p.x.toFixed(2);
     el.dataset.y = p.y.toFixed(2);
     el.dataset.area = String(m.areaHa || 0);
+    if (m.planned) el.dataset.planned = '1';
     const h = cropMarkerPx() / 2;
     el.innerHTML = `<svg x="${-h}" y="${-h}" width="${cropMarkerPx()}" height="${cropMarkerPx()}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
       + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop)), { planned: !!m.planned }) + '</svg>';
@@ -10885,7 +10886,9 @@ function _alignCropLabels() {
       const text = lg && lg.querySelector('text');
       inner.setAttribute('x', String(-cropMarkerPx() / 2));
       if (!text) { inner.setAttribute('y', String(-cropMarkerPx() / 2)); return; }
-      const stack = CropLayer.labelStack(FIELD_LABEL_PX, cropMarkerPx(), 3);
+      // A planned crop's ring reaches past the diamond: the label keeps clear of it.
+      const gap = 3 + (el.dataset.planned ? Math.ceil(CropLayer.RING_OVERHANG * cropMarkerPx() / 32) : 0);
+      const stack = CropLayer.labelStack(FIELD_LABEL_PX, cropMarkerPx(), gap);
       el.dataset.x = lg.dataset.x;
       el.dataset.y = lg.dataset.y;
       inner.setAttribute('y', String(Math.round(stack.markerDy - cropMarkerPx() / 2)));   // whole pixels

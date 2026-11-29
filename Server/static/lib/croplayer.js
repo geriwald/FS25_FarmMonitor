@@ -90,19 +90,20 @@
   // The marker in a 32x32 box centred on (16,16): the rounded diamond Géraud
   // chose (white halo on the map, then the crop colour with a darker outline)
   // and the pictogram in a contrasting ink.
-  // A planned crop (not sown yet) is the same diamond in dashed outline of
-  // the crop colour, its pictogram faded in that colour.
+  // A planned crop (not sown yet) is the same icon, unchanged, inside a
+  // dashed light ring over a dark halo (Géraud, 2026-11-29), 3 units outside
+  // the diamond's corners.
   function markerMarkup(bg, ink, glyph, { halo = true, planned = false } = {}) {
     const shape = (fill, stroke, width, extra = '') =>
       `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
-    if (planned) {
-      return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
-        + shape('none', bg, 1.8, ' stroke-dasharray="3 2"')
-        + `<g transform="translate(7 7) scale(0.75)" color="${bg}" fill="currentColor" opacity="0.55">${glyph}</g>`;
-    }
-    return (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
+    const icon = (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shape(bg, darker(bg), 1.6)
       + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
+    if (!planned) return icon;
+    const ring = extra => `<circle cx="16" cy="16" r="19" fill="none" ${extra}/>`;
+    return ring('stroke="#000000" stroke-opacity="0.7" stroke-width="3.5"')
+      + ring('stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"')
+      + icon;
   }
 
   // The field label above its marker, the pair stacked and centred on the
@@ -113,7 +114,10 @@
     return { textDy: top + labelPx / 2, markerDy: top + labelPx + gapPx + markerPx / 2 };
   }
 
-  const api = { plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
+  // How far the planned ring reaches past the diamond, in the 32-unit box.
+  const RING_OVERHANG = 5;
+
+  const api = { RING_OVERHANG, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

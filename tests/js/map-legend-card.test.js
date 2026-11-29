@@ -178,6 +178,17 @@ test('Crops lists a sown and a planned diamond under its name', () => {
   }
 });
 
+// Géraud, 2026-11-29: the planned crop's legend says what it means.
+test('the planned crop legend reads « Culture prévue », as the field card, in every language', () => {
+  for (const f of require('node:fs').readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const d = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8'));
+    assert.equal(d.map.legendItem.cropPlanned, d.fields.plannedCrop, f);
+  }
+  assert.equal(JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).map.legendItem.cropPlanned, 'Culture prévue');
+  // Both diamonds in one box wide enough for the ring, so they share a size.
+  assert.match(reg('crops'), /<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">/);
+});
+
 // Géraud via the Lead, 2026-11-29: a legend line says what a symbol MEANS,
 // never what it looks like (the symbol is drawn beside it).
 test('no legend value describes a colour, a pattern or a shape, in any language', () => {
