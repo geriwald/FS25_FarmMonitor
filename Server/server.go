@@ -1426,6 +1426,7 @@ func slowDataFiles(dataDir string) []string {
 		"mapMeta.json",
 		"hotspots.json",
 		"buildings.json",
+		"places.json",
 		"vehicleMeta.json",
 		"vehicleCategories.json",
 		"autoDriveMarkers.json",
@@ -1452,6 +1453,7 @@ func handleData(dataDir string) http.HandlerFunc {
 		MapMeta     json.RawMessage `json:"mapMeta"`
 		Hotspots    json.RawMessage `json:"hotspots"`
 		Buildings   json.RawMessage `json:"buildings"`
+		Places      json.RawMessage `json:"places"`
 		Vehicles          json.RawMessage `json:"vehicles"`
 		VehicleMeta       json.RawMessage `json:"vehicleMeta"`
 		VehicleCategories json.RawMessage `json:"vehicleCategories"`
@@ -1484,6 +1486,7 @@ func handleData(dataDir string) http.HandlerFunc {
 			MapMeta:     readFile("mapMeta.json"),
 			Hotspots:    readFile("hotspots.json"),
 			Buildings:   readFile("buildings.json"),
+			Places:      readFile("places.json"),
 			Vehicles:          readFile("vehicles.json"),
 			VehicleMeta:       readFile("vehicleMeta.json"),
 			VehicleCategories: readFile("vehicleCategories.json"),

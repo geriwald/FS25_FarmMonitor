@@ -50,3 +50,21 @@ func TestBuildingsFileIsWatched(t *testing.T) {
 		t.Fatal("buildings.json is not in the watched slow files")
 	}
 }
+
+func TestDataCarriesPlacesAndWatchesThem(t *testing.T) {
+	dir := t.TempDir()
+	content := `{"savegameId":"s","places":[{"uniqueId":"p","name":"Dairy","sells":[{"fillType":"MILK","price":1.1,"maxPrice":1,"trend":"FALLING"}],"buys":[]}]}`
+	if err := os.WriteFile(filepath.Join(dir, "places.json"), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := fetchData(t, dir); string(got["places"]) != content {
+		t.Fatalf("places = %s, want %s", got["places"], content)
+	}
+	found := false
+	for _, f := range slowDataFiles("/data") {
+		found = found || f == filepath.Join("/data", "places.json")
+	}
+	if !found {
+		t.Fatal("places.json is not watched")
+	}
+}
