@@ -68,6 +68,8 @@
     "on": "开"
   },
   "settings": {
+    "alertWorkersTitle": "警报阈值 – 雇工",
+    "alertWorkerDone": "提示在田地中完成或停止工作的雇工",
     "alertSalesTitle": "提醒阈值 – 销售",
     "alertSellNow": "“立即出售”提醒（商品）",
     "autonomy": "剩余供应天数",
@@ -172,6 +174,7 @@
     "accessibility": "无障碍"
   },
   "home": {
+    "badgeDone": "完成",
     "badgeSell": "出售",
     "weatherAria": "天气",
     "kpisAria": "概览",
@@ -661,6 +664,10 @@
     "showInProductions": "在生产中显示"
   },
   "alerts": {
+    "workerSrc": "雇工",
+    "workerFinished": "{{field}} 的工作已完成",
+    "workerProblem": "{{field}}：{{reason}}",
+    "workerReason": {"outOfFuel": "燃料耗尽", "outOfFill": "物料耗尽", "outOfMoney": "资金不足", "grainTankFull": "粮箱已满", "blocked": "被障碍物阻挡", "vehicleBroken": "车辆故障", "notReachable": "目的地无法到达", "fieldNotReady": "田地未准备好", "unloadingFull": "卸货点已满", "palletsFull": "托盘已满", "unknown": "意外停止"},
     "sellNow": "{{product}}，在{{station}}。",
     "title": "提醒",
     "subtitle": "所有活跃通知和危险状态",
@@ -684,6 +691,7 @@
     "sellNowTitle": "立即出售"
   },
   "fleet": {
+    "statusWorker": "雇工：{{name}}",
     "paintColors": "车辆颜色",
     "title": "车辆",
     "subtitle": "机械的状态、燃料和载货量",

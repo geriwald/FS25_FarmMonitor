@@ -68,6 +68,8 @@
     "on": "PORNIT"
   },
   "settings": {
+    "alertWorkersTitle": "Praguri de alertă – ajutoare",
+    "alertWorkerDone": "Semnalează un ajutor care a terminat sau s-a oprit pe un câmp",
     "alertSalesTitle": "Praguri de alertă – vânzări",
     "alertSellNow": "Alerte „Vinde acum” (Mărfuri)",
     "autonomy": "Zile de aprovizionare rămase",
@@ -172,6 +174,7 @@
     "accessibility": "Accesibilitate"
   },
   "home": {
+    "badgeDone": "Gata",
     "badgeSell": "Vinde",
     "weatherAria": "Vreme",
     "kpisAria": "Prezentare generală",
@@ -661,6 +664,10 @@
     "showInProductions": "Arată în Producții"
   },
   "alerts": {
+    "workerSrc": "Ajutor",
+    "workerFinished": "lucru terminat pe {{field}}",
+    "workerProblem": "{{reason}} pe {{field}}",
+    "workerReason": {"outOfFuel": "fără combustibil", "outOfFill": "fără material", "outOfMoney": "fără bani", "grainTankFull": "buncăr plin", "blocked": "blocat de un obstacol", "vehicleBroken": "vehicul defect", "notReachable": "destinație inaccesibilă", "fieldNotReady": "câmp nepregătit", "unloadingFull": "punct de descărcare plin", "palletsFull": "paleți pline", "unknown": "oprire neprevăzută"},
     "sellNow": "{{product}}, la {{station}}.",
     "title": "Alerte",
     "subtitle": "Toate notificările active și stările critice",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Vinde acum"
   },
   "fleet": {
+    "statusWorker": "Ajutor: {{name}}",
     "paintColors": "Culorile vehiculului",
     "title": "Vehicule",
     "subtitle": "Stare, combustibil și încărcătură a mașinilor tale",

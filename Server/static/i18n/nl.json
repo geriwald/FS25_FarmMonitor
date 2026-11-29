@@ -68,6 +68,8 @@
     "on": "AAN"
   },
   "settings": {
+    "alertWorkersTitle": "Waarschuwingsdrempels – helpers",
+    "alertWorkerDone": "Een helper melden die klaar is of stilstaat op een veld",
     "alertSalesTitle": "Waarschuwingsdrempels – verkoop",
     "alertSellNow": "Meldingen „Nu verkopen” (Goederen)",
     "autonomy": "Resterende voorraaddagen",
@@ -172,6 +174,7 @@
     "accessibility": "Toegankelijkheid"
   },
   "home": {
+    "badgeDone": "Klaar",
     "badgeSell": "Verkopen",
     "weatherAria": "Weer",
     "kpisAria": "Overzicht",
@@ -661,6 +664,10 @@
     "showInProductions": "Tonen in Productie"
   },
   "alerts": {
+    "workerSrc": "Helper",
+    "workerFinished": "werk klaar op {{field}}",
+    "workerProblem": "{{reason}} op {{field}}",
+    "workerReason": {"outOfFuel": "geen brandstof", "outOfFill": "geen materiaal", "outOfMoney": "geen geld", "grainTankFull": "graantank vol", "blocked": "geblokkeerd door een obstakel", "vehicleBroken": "voertuig defect", "notReachable": "bestemming onbereikbaar", "fieldNotReady": "veld niet klaar", "unloadingFull": "losplaats vol", "palletsFull": "pallets vol", "unknown": "onverwachte stop"},
     "sellNow": "{{product}}, bij {{station}}.",
     "title": "Waarschuwingen",
     "subtitle": "Alle actieve meldingen en kritieke statussen",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Nu verkopen"
   },
   "fleet": {
+    "statusWorker": "Helper: {{name}}",
     "paintColors": "Kleuren van het voertuig",
     "title": "Voertuigen",
     "subtitle": "Status, brandstof en lading van uw machines",

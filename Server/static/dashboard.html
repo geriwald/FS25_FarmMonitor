@@ -1814,6 +1814,11 @@
     will-change: transform;            /* zoom updates this instantly (no transition) */
   }
   .vehicle-footprint { pointer-events: all; }
+  /* A game worker stopped in a field: a slow, soft halo (green finished, orange problem), never a flash. */
+  @keyframes worker-done-pulse { 0%, 100% { filter: drop-shadow(0 0 2px var(--wd)); } 50% { filter: drop-shadow(0 0 9px var(--wd)) drop-shadow(0 0 3px var(--wd)); } }
+  #layer-vehicle-badges .vehicle-pos.worker-done .vehicle-badge { --wd: #22c55e; animation: worker-done-pulse 2.4s ease-in-out infinite; }
+  #layer-vehicle-badges .vehicle-pos.worker-problem .vehicle-badge { --wd: #f59e0b; }
+  @media (prefers-reduced-motion: reduce) { #layer-vehicle-badges .vehicle-pos.worker-done .vehicle-badge { animation: none; filter: drop-shadow(0 0 6px var(--wd)); } }
   .vehicle-badge { pointer-events: all; will-change: transform; }
   .vehicle-footprint rect { fill-opacity: 0.85; stroke: #000; stroke-width: calc(0.6px / var(--map-zoom, 1)); }
   .vehicle-footprint polygon { fill: #000; fill-opacity: 0.55; stroke: none; }
@@ -3375,6 +3380,7 @@
 <script src="/lib/poiicons.js"></script>
 <script src="/lib/producticons.js"></script>
 <script src="/lib/goodsadvice.js"></script>
+<script src="/lib/workerdone.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/fleetfilter.js"></script>
 <script>
@@ -3574,6 +3580,7 @@ function alertThresholds() {
     fieldStoneWarn: a.fieldStoneWarn ?? 0.5, fieldStoneCrit: a.fieldStoneCrit ?? 1,
     siloWarn:       a.siloWarn       ?? 80,  siloCrit:       a.siloCrit       ?? 90,
     sellNow:        a.sellNow        ?? true,   // "sell now" alerts from the Goods advice
+    workerDone:     a.workerDone     ?? true,   // a game worker stopped in a field
   };
 }
 let editMode         = false;
@@ -5120,6 +5127,19 @@ function collectAllAlerts(data) {
     if ((f.stonePct ?? 0) >= fSW)        alerts.push({ src: fSrc, text: t('alerts.fieldStone', { pct: (f.stonePct ?? 0).toFixed(0) }), level: 'warn' });
   });
 
+  // A game worker that stopped in one of the player's fields (server: /api/worker-done).
+  if (alertThresholds().workerDone) {
+    for (const e of data.workerDone || []) {
+      const a = WorkerDone.alertOf(e);
+      const meta = (data.vehicleMeta?.vehicles || []).find(m => String(m.id) === e.vehicleId);
+      const st = (data.vehicles?.vehicles || []).find(v => String(v.id) === e.vehicleId);
+      const field = t('fields.fieldNum', { id: a.field });
+      alerts.push({ src: t('alerts.workerSrc'), icon: `<span class="inline-icon">${vehicleBadgeHtml({ category: meta?.category, motorized: st?.motorized }, ICON_PX.row)}</span>`,
+        text: a.reasonKey ? t(a.textKey, { reason: t(a.reasonKey), field }) : t(a.textKey, { field }),
+        level: a.level, onclick: `goToVehicleOnMap('${e.vehicleId}')` });
+    }
+  }
+
   // Goods to sell now: the Goods cards' own rule (lib/goodsadvice.js), no
   // second one. Short: the product and where; the card tells why.
   if (alertThresholds().sellNow) {
@@ -5153,11 +5173,13 @@ function renderAlerts(data) {
 
 // One alert row for the Alerts view and the Home block; a sell alert opens its good.
 function alertRowHtml(a) {
-    const dot = a.level === 'crit' ? 'red' : a.level === 'sell' ? 'green' : 'orange';
+    const dot = a.level === 'crit' ? 'red' : a.level === 'sell' || a.level === 'done' ? 'green' : 'orange';
     const badge = a.level === 'crit' ? `<span class="badge red alert-badge">${t('home.badgeCrit')}</span>`
       : a.level === 'sell' ? `<span class="badge green alert-badge">${t('home.badgeSell')}</span>`
+      : a.level === 'done' ? `<span class="badge green alert-badge">${t('home.badgeDone')}</span>`
       : `<span class="badge orange alert-badge">${t('home.badgeWarn')}</span>`;
-    const go = a.goto ? ` onclick="goToGood('${a.goto}')" style="cursor:pointer"` : '';
+    const go = a.onclick ? ` onclick="${a.onclick}" style="cursor:pointer"`
+      : a.goto ? ` onclick="goToGood('${a.goto}')" style="cursor:pointer"` : '';
     return `
       <div class="alert-row"${go}>
         <span class="alert-dot ${dot}" aria-hidden="true"></span>
@@ -6165,6 +6187,10 @@ function renderSettings() {
     + '<div class="placeable-list" style="gap:18px;padding:16px">'
     + '<label class="omm-check-row" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cfg-sell-now"' + (al2.sellNow !== false ? ' checked' : '') + '> ' + t('settings.alertSellNow') + '</label>'
     + '</div>'
+    + '<div class="settings-section-title" style="margin-top:24px">' + t('settings.alertWorkersTitle') + '</div>'
+    + '<div class="placeable-list" style="gap:18px;padding:16px">'
+    + '<label class="omm-check-row" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cfg-worker-done"' + (al2.workerDone !== false ? ' checked' : '') + '> ' + t('settings.alertWorkerDone') + '</label>'
+    + '</div>'
     + '<div class="settings-section-title" style="margin-top:24px">' + t('settings.alertFieldsTitle') + '</div>'
     + '<div class="placeable-list" style="gap:18px;padding:16px">'
     + inputPairField(t('fields.soilPlow'),  t('settings.yellowBelow'), 'var(--yellow)', 'cfg-field-plow-w',  al2.fieldPlowWarn  ?? 90,  t('settings.redBelow'), 'var(--red)', 'cfg-field-plow-c',  al2.fieldPlowCrit  ?? 50)
@@ -6381,6 +6407,7 @@ const SETTINGS_FIELDS = [
   ['cfg-days-warn', { type: 'float', min: 0, max: 365, key: 'alerts.daysWarn', group: _G.days, after: _alertsChanged }],
   ['cfg-days-crit', { type: 'float', min: 0, max: 365, key: 'alerts.daysCrit', group: _G.days, after: _alertsChanged }],
   ['cfg-sell-now', { mode: 'immediate', type: 'bool', key: 'alerts.sellNow', after: _alertsChanged }],
+  ['cfg-worker-done', { mode: 'immediate', type: 'bool', key: 'alerts.workerDone', after: _alertsChanged }],
   ...['plow', 'fert', 'lime', 'mulch', 'weed', 'stone'].flatMap(k => {
     const cap = k[0].toUpperCase() + k.slice(1);
     return [[`cfg-field-${k}-w`, { ..._pct, key: `alerts.field${cap}Warn`, group: _G[k], after: _alertsChanged }],
@@ -7885,6 +7912,40 @@ function vehicleBadgesAlways() {
 }
 
 // Badge or footprint for every pin, from which footprints are currently shown.
+// ── Worker done (spec 2026-11-29-worker-done-signal): a game worker stopped in a field ──
+// The server keeps the list (GET /api/worker-done); the badge pulses until it clears.
+function applyWorkerDonePulse() {
+  const byId = Object.fromEntries((appData?.workerDone || []).map(e => [e.vehicleId, e]));
+  document.querySelectorAll('#layer-vehicle-badges .vehicle-pos').forEach(bp => {
+    const e = byId[bp.id.slice(3)];
+    bp.classList.toggle('worker-done', !!e);
+    bp.classList.toggle('worker-problem', !!e && e.kind === 'problem');
+  });
+}
+
+// A click on the vehicle acknowledges its signal, here and on every device.
+function ackWorkerDone(id) {
+  if (!(appData?.workerDone || []).some(e => e.vehicleId === String(id))) return;
+  appData.workerDone = appData.workerDone.filter(e => e.vehicleId !== String(id));
+  applyWorkerDonePulse();
+  fetch('/api/worker-done/ack?id=' + encodeURIComponent(id), { method: 'POST' }).catch(() => {});
+}
+
+// From an alert: the map, centred on the vehicle.
+function goToVehicleOnMap(id) {
+  const v = (appData?.vehicles?.vehicles || []).find(x => String(x.id) === String(id));
+  showView('map');
+  if (!v) return;
+  setTimeout(() => {
+    const c = document.getElementById('map-container');
+    const p = worldToMap(v.x, v.z, appData?.mapMeta?.terrainSize || 2048);
+    mapZoom = Math.max(mapZoom, 6);
+    mapPanX = c.clientWidth / 2 - p.x * mapZoom;
+    mapPanY = c.clientHeight / 2 - p.y * mapZoom;
+    applyMapTransform();
+  }, 50);
+}
+
 function refreshVehicleMarkers() {
   // Vehicles (badges) and Vehicle outlines show alone or together; both off, no vehicle is drawn.
   const anyOn = mapLayerVisible('vehicles-icons') || mapLayerVisible('vehicles-footprint');
@@ -7895,6 +7956,7 @@ function refreshVehicleMarkers() {
     return { id, rootId: bg.parentNode.dataset.rootId, fpShown: !!fp && fp.style.display !== 'none', bg };
   });
   const vis = VehicleIcons.markerVisibility(pins, vehicleBadgesAlways());
+  applyWorkerDonePulse();
   for (const p of pins) {
     p.bg.querySelector('[data-role="own"]').style.display = vis.own[p.id] ? '' : 'none';
     const hitch = p.bg.querySelector('.vehicle-hitch');
@@ -8014,7 +8076,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         bp.classList.add('vehicle-pos');
         bp.dataset.rootId = el.dataset.rootId;
         bp.style.cursor = 'pointer';
-        addTapListener(bp, () => openMapDetail('vehicle', v.id));
+        addTapListener(bp, () => { ackWorkerDone(v.id); openMapDetail('vehicle', v.id); });
         bp.appendChild(bg);
         bp.style.transition = 'none';
         bp.style.transform = `translate3d(${tx}px,${ty}px,0)`;
@@ -8079,6 +8141,7 @@ function updateVehicles(vehiclesData, terrainSize) {
     if (title) {
       let txt = v.name || v.type;
       if (v.fillPct != null) txt += ` (${v.fillPct}%)`;
+      if (v.isAIActive && v.workerName) txt += '\n' + t('fleet.statusWorker', { name: v.workerName });
       if (v.type !== 'PLAYER' && catById[String(v.id)] !== undefined) txt += '\n' + vehicleTitle(catById[String(v.id)], v.motorized);
       title.textContent = txt;
     }
@@ -9496,7 +9559,7 @@ function _renderVehicleDetail(id) {
     } else if (rootState.cpActive) {
       statusBadge = _cpStatusBadge(rootState);
     } else if (rootState.motorRunning) {
-      if (rootState.isAIActive)      statusBadge = `<span class="fleet-badge badge-ai">${t('fleet.statusAIActive')}</span>`;
+      if (rootState.isAIActive)      statusBadge = `<span class="fleet-badge badge-ai">${rootState.workerName ? t('fleet.statusWorker', { name: rootState.workerName }) : t('fleet.statusAIActive')}</span>`;
       else if (rootState.isEntered)  statusBadge = `<span class="fleet-badge badge-active">${t('fleet.statusInOperation')}</span>`;
       else                           statusBadge = `<span class="fleet-badge badge-active">${t('fleet.statusMotorRunning')}</span>`;
     } else {
@@ -10129,7 +10192,7 @@ function renderVehicleFleet(appData) {
       } else if (state.cpActive) {
         statusLabel = _cpStatusBadge(state);
       } else if (state.motorRunning) {
-        if (state.isAIActive)      statusLabel = `<span class="fleet-badge badge-ai">${t('fleet.statusAIActive')}</span>`;
+        if (state.isAIActive)      statusLabel = `<span class="fleet-badge badge-ai">${state.workerName ? t('fleet.statusWorker', { name: state.workerName }) : t('fleet.statusAIActive')}</span>`;
         else if (state.isEntered)  statusLabel = `<span class="fleet-badge badge-active">${t('fleet.statusInOperation')}</span>`;
         else                       statusLabel = `<span class="fleet-badge badge-active">${t('fleet.statusMotorRunning')}</span>`;
       } else {
@@ -10788,6 +10851,10 @@ function startVehicleTracking() {
       const data = await res.json();
       if (data) {
         appData.vehicles = data;
+        try {
+          const wd = await fetch('/api/worker-done');
+          appData.workerDone = wd.ok ? await wd.json() : appData.workerDone;
+        } catch (e) {}
         updateFleetLastMoved(data.vehicles || []);
         if (currentView === 'map' && appData?.mapMeta)
           updateVehicles(data, appData.mapMeta.terrainSize || 2048);
@@ -11007,6 +11074,10 @@ async function loadData() {
     const res = await fetch('/api/data');
     if (!res.ok) throw new Error(res.status);
     const d = FarmFormat.cleanGameNames(await res.json());
+    try {
+      const wr = await fetch('/api/worker-done');
+      d.workerDone = wr.ok ? await wr.json() : [];
+    } catch (e) { d.workerDone = []; }
     try {
       const ar = await fetch('/api/animals');
       d.animals = ar.ok ? FarmAnimals.reportsById(await ar.json()) : {};

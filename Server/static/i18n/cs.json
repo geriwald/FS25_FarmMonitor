@@ -68,6 +68,8 @@
     "on": "ZAP"
   },
   "settings": {
+    "alertWorkersTitle": "Prahy upozornění – pomocníci",
+    "alertWorkerDone": "Hlásit pomocníka, který dokončil práci nebo zastavil na poli",
     "alertSalesTitle": "Prahy upozornění – prodej",
     "alertSellNow": "Upozornění „Prodat nyní“ (Zboží)",
     "autonomy": "Zbývající dny zásob",
@@ -172,6 +174,7 @@
     "accessibility": "Přístupnost"
   },
   "home": {
+    "badgeDone": "Hotovo",
     "badgeSell": "Prodat",
     "weatherAria": "Počasí",
     "kpisAria": "Přehled",
@@ -661,6 +664,10 @@
     "showInProductions": "Zobrazit ve Výrobách"
   },
   "alerts": {
+    "workerSrc": "Pomocník",
+    "workerFinished": "práce dokončena na {{field}}",
+    "workerProblem": "{{reason}} na {{field}}",
+    "workerReason": {"outOfFuel": "došlo palivo", "outOfFill": "došel materiál", "outOfMoney": "došly peníze", "grainTankFull": "plný zásobník zrna", "blocked": "zablokováno překážkou", "vehicleBroken": "vozidlo porouchané", "notReachable": "cíl nedosažitelný", "fieldNotReady": "pole nepřipravené", "unloadingFull": "místo vykládky plné", "palletsFull": "palety plné", "unknown": "nečekané zastavení"},
     "sellNow": "{{product}}, v {{station}}.",
     "title": "Upozornění",
     "subtitle": "Všechna aktivní oznámení a kritické stavy",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Prodej teď"
   },
   "fleet": {
+    "statusWorker": "Pomocník: {{name}}",
     "paintColors": "Barvy vozidla",
     "title": "Vozidla",
     "subtitle": "Stav, palivo a náklad vašich strojů",

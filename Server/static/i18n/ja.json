@@ -68,6 +68,8 @@
     "on": "オン"
   },
   "settings": {
+    "alertWorkersTitle": "アラートのしきい値 – ヘルパー",
+    "alertWorkerDone": "畑で作業を終えた、または停止したヘルパーを通知",
     "alertSalesTitle": "アラートのしきい値 – 販売",
     "alertSellNow": "「今すぐ売却」アラート（商品）",
     "autonomy": "残りの供給日数",
@@ -172,6 +174,7 @@
     "accessibility": "アクセシビリティ"
   },
   "home": {
+    "badgeDone": "完了",
     "badgeSell": "売却",
     "weatherAria": "天気",
     "kpisAria": "概要",
@@ -661,6 +664,10 @@
     "showInProductions": "生産で表示"
   },
   "alerts": {
+    "workerSrc": "ヘルパー",
+    "workerFinished": "{{field}} の作業が完了",
+    "workerProblem": "{{field}}: {{reason}}",
+    "workerReason": {"outOfFuel": "燃料切れ", "outOfFill": "資材切れ", "outOfMoney": "資金不足", "grainTankFull": "グレンタンク満杯", "blocked": "障害物で停止", "vehicleBroken": "車両故障", "notReachable": "目的地に到達不可", "fieldNotReady": "畑の準備未完了", "unloadingFull": "荷下ろし先が満杯", "palletsFull": "パレット満杯", "unknown": "予期しない停止"},
     "sellNow": "{{product}}、{{station}}で。",
     "title": "アラート",
     "subtitle": "すべてのアクティブな通知と危険状態",
@@ -684,6 +691,7 @@
     "sellNowTitle": "今すぐ売却"
   },
   "fleet": {
+    "statusWorker": "ヘルパー: {{name}}",
     "paintColors": "車両の塗装色",
     "title": "車両",
     "subtitle": "機械の状態、燃料、積載量",

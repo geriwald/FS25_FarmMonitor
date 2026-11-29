@@ -68,6 +68,8 @@
     "on": "EIN"
   },
   "settings": {
+    "alertWorkersTitle": "Warnschwellen – Helfer",
+    "alertWorkerDone": "Helfer melden, die auf einem Feld fertig sind oder angehalten haben",
     "alertSalesTitle": "Warnschwellen – Verkauf",
     "alertSellNow": "Warnungen „Jetzt verkaufen“ (Waren)",
     "autonomy": "Verbleibende Vorratstage",
@@ -172,6 +174,7 @@
     "accessibility": "Barrierefreiheit"
   },
   "home": {
+    "badgeDone": "Fertig",
     "badgeSell": "Verkaufen",
     "weatherAria": "Wetter",
     "kpisAria": "Übersicht",
@@ -661,6 +664,10 @@
     "showInProductions": "In Produktionen anzeigen"
   },
   "alerts": {
+    "workerSrc": "Helfer",
+    "workerFinished": "Arbeit auf {{field}} beendet",
+    "workerProblem": "{{reason}} auf {{field}}",
+    "workerReason": {"outOfFuel": "kein Kraftstoff", "outOfFill": "kein Material", "outOfMoney": "kein Geld", "grainTankFull": "Korntank voll", "blocked": "durch Hindernis blockiert", "vehicleBroken": "Fahrzeug defekt", "notReachable": "Ziel nicht erreichbar", "fieldNotReady": "Feld nicht bereit", "unloadingFull": "Abladestelle voll", "palletsFull": "Paletten voll", "unknown": "unerwarteter Halt"},
     "sellNow": "{{product}}, bei {{station}}.",
     "title": "Warnungen",
     "subtitle": "Alle aktiven Hinweise und kritischen Zustände",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Jetzt verkaufen"
   },
   "fleet": {
+    "statusWorker": "Helfer: {{name}}",
     "paintColors": "Fahrzeugfarben",
     "title": "Fahrzeuge",
     "subtitle": "Status, Kraftstoff und Ladung deiner Maschinen",

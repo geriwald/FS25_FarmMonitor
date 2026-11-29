@@ -68,6 +68,8 @@
     "on": "BE"
   },
   "settings": {
+    "alertWorkersTitle": "Riasztási küszöbök – segítők",
+    "alertWorkerDone": "Jelezze, ha egy segítő végzett vagy megállt egy földön",
     "alertSalesTitle": "Riasztási küszöbök – eladás",
     "alertSellNow": "„Add el most” riasztások (Áruk)",
     "autonomy": "Hátralévő ellátási napok",
@@ -172,6 +174,7 @@
     "accessibility": "Akadálymentesség"
   },
   "home": {
+    "badgeDone": "Kész",
     "badgeSell": "Eladás",
     "weatherAria": "Időjárás",
     "kpisAria": "Áttekintés",
@@ -661,6 +664,10 @@
     "showInProductions": "Megjelenítés a Termelésekben"
   },
   "alerts": {
+    "workerSrc": "Segítő",
+    "workerFinished": "a munka kész ezen: {{field}}",
+    "workerProblem": "{{reason}} – {{field}}",
+    "workerReason": {"outOfFuel": "nincs üzemanyag", "outOfFill": "nincs anyag", "outOfMoney": "nincs pénz", "grainTankFull": "teli magtartály", "blocked": "akadály blokkolja", "vehicleBroken": "a jármű meghibásodott", "notReachable": "a cél elérhetetlen", "fieldNotReady": "a föld nincs kész", "unloadingFull": "teli lerakodóhely", "palletsFull": "teli raklapok", "unknown": "váratlan megállás"},
     "sellNow": "{{product}}, itt: {{station}}.",
     "title": "Figyelmeztetések",
     "subtitle": "Összes aktív értesítés és kritikus állapot",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Add el most"
   },
   "fleet": {
+    "statusWorker": "Segítő: {{name}}",
     "paintColors": "A jármű színei",
     "title": "Járművek",
     "subtitle": "Géped állapota, üzemanyaga és rakománya",

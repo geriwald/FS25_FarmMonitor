@@ -68,6 +68,8 @@
     "on": "ACTIVÉE"
   },
   "settings": {
+    "alertWorkersTitle": "Seuils d’alerte – ouvriers",
+    "alertWorkerDone": "Signaler un ouvrier qui a fini ou s’est arrêté dans un champ",
     "alertSalesTitle": "Seuils d’alerte – ventes",
     "alertSellNow": "Alertes « vendre maintenant » (Marchandises)",
     "autonomy": "Jours de stock restants",
@@ -172,6 +174,7 @@
     "accessibility": "Accessibilité"
   },
   "home": {
+    "badgeDone": "Terminé",
     "badgeSell": "Vendre",
     "weatherAria": "Météo",
     "kpisAria": "Aperçu",
@@ -661,6 +664,10 @@
     "showInProductions": "Afficher dans Productions"
   },
   "alerts": {
+    "workerSrc": "Ouvrier",
+    "workerFinished": "travail terminé sur {{field}}",
+    "workerProblem": "{{reason}} sur {{field}}",
+    "workerReason": {"outOfFuel": "plus de carburant", "outOfFill": "plus de produit", "outOfMoney": "plus d’argent", "grainTankFull": "trémie pleine", "blocked": "bloqué par un obstacle", "vehicleBroken": "véhicule en panne", "notReachable": "destination inaccessible", "fieldNotReady": "champ pas prêt", "unloadingFull": "point de déchargement plein", "palletsFull": "palettes pleines", "unknown": "arrêt imprévu"},
     "sellNow": "{{product}}, chez {{station}}.",
     "title": "Alertes",
     "subtitle": "Toutes les notifications actives et états critiques",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Vendre maintenant"
   },
   "fleet": {
+    "statusWorker": "Ouvrier : {{name}}",
     "paintColors": "Couleurs du véhicule",
     "title": "Véhicules",
     "subtitle": "État, carburant et chargement de vos machines",

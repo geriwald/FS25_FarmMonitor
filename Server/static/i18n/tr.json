@@ -68,6 +68,8 @@
     "on": "AÇIK"
   },
   "settings": {
+    "alertWorkersTitle": "Uyarı eşikleri – yardımcılar",
+    "alertWorkerDone": "Bir tarlada işini bitiren veya duran yardımcıyı bildir",
     "alertSalesTitle": "Uyarı eşikleri – satış",
     "alertSellNow": "“Şimdi sat” uyarıları (Mallar)",
     "autonomy": "Kalan tedarik günü",
@@ -172,6 +174,7 @@
     "accessibility": "Erişilebilirlik"
   },
   "home": {
+    "badgeDone": "Bitti",
     "badgeSell": "Sat",
     "weatherAria": "Hava durumu",
     "kpisAria": "Genel bakış",
@@ -661,6 +664,10 @@
     "showInProductions": "Üretimlerde göster"
   },
   "alerts": {
+    "workerSrc": "Yardımcı",
+    "workerFinished": "{{field}} üzerinde iş bitti",
+    "workerProblem": "{{field}} üzerinde: {{reason}}",
+    "workerReason": {"outOfFuel": "yakıt bitti", "outOfFill": "malzeme bitti", "outOfMoney": "para bitti", "grainTankFull": "tahıl deposu dolu", "blocked": "bir engel tarafından engellendi", "vehicleBroken": "araç arızalı", "notReachable": "hedefe ulaşılamıyor", "fieldNotReady": "tarla hazır değil", "unloadingFull": "boşaltma noktası dolu", "palletsFull": "paletler dolu", "unknown": "beklenmeyen duruş"},
     "sellNow": "{{product}}, {{station}} istasyonunda.",
     "title": "Uyarılar",
     "subtitle": "Tüm aktif bildirimler ve kritik durumlar",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Şimdi sat"
   },
   "fleet": {
+    "statusWorker": "Yardımcı: {{name}}",
     "paintColors": "Araç renkleri",
     "title": "Araçlar",
     "subtitle": "Makinelerinizin durumu, yakıtı ve yükü",

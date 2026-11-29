@@ -68,6 +68,8 @@
     "on": "WŁ."
   },
   "settings": {
+    "alertWorkersTitle": "Progi alertów – pomocnicy",
+    "alertWorkerDone": "Zgłaszaj pomocnika, który skończył lub zatrzymał się na polu",
     "alertSalesTitle": "Progi alertów – sprzedaż",
     "alertSellNow": "Alerty „Sprzedaj teraz” (Towary)",
     "autonomy": "Pozostałe dni zapasów",
@@ -172,6 +174,7 @@
     "accessibility": "Dostępność"
   },
   "home": {
+    "badgeDone": "Gotowe",
     "badgeSell": "Sprzedaj",
     "weatherAria": "Pogoda",
     "kpisAria": "Przegląd",
@@ -661,6 +664,10 @@
     "showInProductions": "Pokaż w Produkcjach"
   },
   "alerts": {
+    "workerSrc": "Pomocnik",
+    "workerFinished": "praca zakończona na {{field}}",
+    "workerProblem": "{{reason}} na {{field}}",
+    "workerReason": {"outOfFuel": "brak paliwa", "outOfFill": "brak materiału", "outOfMoney": "brak pieniędzy", "grainTankFull": "pełny zbiornik ziarna", "blocked": "zablokowany przez przeszkodę", "vehicleBroken": "pojazd uszkodzony", "notReachable": "cel nieosiągalny", "fieldNotReady": "pole nieprzygotowane", "unloadingFull": "punkt rozładunku pełny", "palletsFull": "palety pełne", "unknown": "nieoczekiwany postój"},
     "sellNow": "{{product}}, w {{station}}.",
     "title": "Alerty",
     "subtitle": "Wszystkie aktywne powiadomienia i stany krytyczne",
@@ -684,6 +691,7 @@
     "sellNowTitle": "Sprzedaj teraz"
   },
   "fleet": {
+    "statusWorker": "Pomocnik: {{name}}",
     "paintColors": "Kolory pojazdu",
     "title": "Pojazdy",
     "subtitle": "Status, paliwo i ładunek Twoich maszyn",

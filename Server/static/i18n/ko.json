@@ -68,6 +68,8 @@
     "on": "켜짐"
   },
   "settings": {
+    "alertWorkersTitle": "알림 기준 – 도우미",
+    "alertWorkerDone": "밭에서 작업을 마쳤거나 멈춘 도우미 알림",
     "alertSalesTitle": "알림 기준 – 판매",
     "alertSellNow": "\"지금 판매\" 알림 (상품)",
     "autonomy": "남은 공급 일수",
@@ -172,6 +174,7 @@
     "accessibility": "접근성"
   },
   "home": {
+    "badgeDone": "완료",
     "badgeSell": "판매",
     "weatherAria": "날씨",
     "kpisAria": "개요",
@@ -661,6 +664,10 @@
     "showInProductions": "생산에서 보기"
   },
   "alerts": {
+    "workerSrc": "도우미",
+    "workerFinished": "{{field}} 작업 완료",
+    "workerProblem": "{{field}}: {{reason}}",
+    "workerReason": {"outOfFuel": "연료 없음", "outOfFill": "자재 없음", "outOfMoney": "자금 부족", "grainTankFull": "곡물 탱크 가득", "blocked": "장애물에 막힘", "vehicleBroken": "차량 고장", "notReachable": "목적지 도달 불가", "fieldNotReady": "밭 준비 안 됨", "unloadingFull": "하역 지점 가득", "palletsFull": "팔레트 가득", "unknown": "예기치 않은 정지"},
     "sellNow": "{{product}}, {{station}}에서.",
     "title": "알림",
     "subtitle": "모든 활성 알림 및 위험 상태",
@@ -684,6 +691,7 @@
     "sellNowTitle": "지금 판매"
   },
   "fleet": {
+    "statusWorker": "도우미: {{name}}",
     "paintColors": "차량 색상",
     "title": "차량",
     "subtitle": "기계의 상태, 연료 및 적재량",
