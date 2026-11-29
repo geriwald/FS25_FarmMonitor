@@ -2847,7 +2847,9 @@ function FarmMonitor:collectVehicles()
                     "x",         MathUtil.round(x * 10) / 10,
                     "z",         MathUtil.round(z * 10) / 10,
                     "rot",       MathUtil.round((rot or 0) * 1000) / 1000,
-                    "fillPct",   nil
+                    "fillPct",   nil,
+                    -- The player at this keyboard: the map follows it (multiplayer lists everyone).
+                    "isLocal",   (g_localPlayer ~= nil and player == g_localPlayer) or nil
                 ))
             end
         end
