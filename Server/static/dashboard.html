@@ -7163,7 +7163,7 @@ async function refreshPF() {
     pfState.fieldLayer = gl && gl.ok ? await gl.json() : null;
     if (currentView === 'map') {
       renderGroundFields();
-      if (appData && mapLayerVisible('crop-state')) renderCropStateFill(mapLayerG('crop-state'), _mapLayerCtx(appData));
+      if (appData && mapLayerVisible('crop-state')) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData));
       if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
     }
     if (prevPlayers !== JSON.stringify(pfState.playerFields) && currentView === 'home') rerenderCurrentView();
@@ -10431,6 +10431,37 @@ function _cropStateFill(f) {
   return `hsl(${Math.round(110 - 58 * t)},${Math.round(65 + 20 * t)}%,${Math.round(28 + 16 * t)}%)`;
 }
 
+// The per-pixel palette, in the server's order (Server/cropstate.go): four
+// growing shades at the middle of each quarter of growth (the same formula
+// as _cropStateFill), then ready, preparation, withered, empty or cut.
+function _hslHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+  return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function _cropStatePalette() {
+  const grow = [0.125, 0.375, 0.625, 0.875].map(t => _hslHex(110 - 58 * t, 65 + 20 * t, 28 + 16 * t));
+  return [...grow, CROP_STATE_COLORS.harvestReady, CROP_STATE_COLORS.preparation, CROP_STATE_COLORS.withered, CROP_STATE_COLORS.empty];
+}
+
+// Crop state: the savegame's per-pixel map when the server has it, else one
+// solid fill per field. The raster is fetched again at most every 30 s.
+let _cropRasterAt = 0, _cropRasterOk = false;
+async function renderCropState(g, ctx, force) {
+  if (force || Date.now() - _cropRasterAt > 30000) {
+    _cropRasterAt = Date.now();
+    _cropRasterOk = await drawRasterLayer(g, 'crop-state', _cropStatePalette());
+  }
+  if (_cropRasterOk) {
+    g.querySelectorAll('path').forEach(p => p.remove());
+    _cropFillSig = null;
+    return;
+  }
+  g.querySelectorAll('image.raster').forEach(i => i.remove());
+  renderCropStateFill(g, ctx);
+}
+
 function renderCropStateFill(g, ctx) {
   const layer = pfState.fieldLayer;
   const sig = `${layer ? `${layer.savegameId}|${layer.savedAt}|${JSON.stringify(layer.bbox)}` : 'polys'}|${_fieldsSignature(appData?.fields)}|${ctx.terrainSize}`;
@@ -10467,7 +10498,8 @@ function renderCropStateFill(g, ctx) {
 
 mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
-  render: (g, data, ctx) => renderCropStateFill(g, ctx),
+  render: (g, data, ctx) => renderCropState(g, ctx),
+  onToggle: on => { if (on && appData) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true); },
   legend: () => ({ sub: _layerName('crop-state'), lines: [
     [_symBar(`linear-gradient(to right,hsl(110,65%,28%),${CROP_STATE_COLORS.growing})`), t('map.legendGrowing')], [_symBar(CROP_STATE_COLORS.harvestReady), t('map.legendHarvestReady')],
     [_symBar(CROP_STATE_COLORS.preparation), t('map.legendPreparation')], [_symBar(CROP_STATE_COLORS.withered), t('map.legendWithered')], [_symBar(CROP_STATE_COLORS.empty), t('map.legendEmpty')]] }),

@@ -35,17 +35,31 @@ func classifyCropPixel(v uint32, l cropLayout, c cropClasses) cropStateInfo {
 	return cropStateInfo{Class: "unknown"}
 }
 
-// cropStateOrder is the palette order of the crop state raster: the
-// dashboard sends its CROP_STATE_COLORS in this order (empty shares cut).
-var cropStateOrder = []string{"growing", "harvestReady", "preparation", "withered", "cut"}
+// The palette order of the crop state raster, as the dashboard sends it:
+// cropGrowSteps shades of growing (by progress), then harvestReady,
+// preparation, withered and cut (empty shares cut).
+const cropGrowSteps = 4
 
-func cropStateIndex(class string) int {
+var cropStateOrder = []string{"harvestReady", "preparation", "withered", "cut"}
+
+func cropStateIndex(info cropStateInfo) int {
+	class := info.Class
+	if class == "growing" {
+		step := int(info.Progress * cropGrowSteps)
+		if step >= cropGrowSteps {
+			step = cropGrowSteps - 1
+		}
+		if step < 0 {
+			step = 0
+		}
+		return step
+	}
 	if class == "empty" {
 		class = "cut"
 	}
 	for i, c := range cropStateOrder {
 		if c == class {
-			return i
+			return cropGrowSteps + i
 		}
 	}
 	return -1
@@ -59,6 +73,6 @@ func cropClassOf(img gdmImage, l cropLayout, c cropClasses) func(i int) int {
 		if info.Class == "" {
 			return -1
 		}
-		return cropStateIndex(info.Class)
+		return cropStateIndex(info)
 	}
 }

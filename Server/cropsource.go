@@ -25,30 +25,37 @@ var cropFruitLayout = cropLayout{TypeShift: 0, TypeBits: 5, StateShift: 7, State
 // the mod's cropStates.json, else the diagnostic's cropLiveDebug.json.
 func loadCropClasses(dataDir string) (cropClasses, bool) {
 	out := cropClasses{}
-	add := func(plane int, classes map[string]string) {
+	// A growing state's progress is its rank over the fruit's growth states.
+	add := func(plane, numGrowth int, classes map[string]string) {
 		m := map[int]cropStateInfo{}
 		for k, v := range classes {
 			if s, err := strconv.Atoi(k); err == nil && v != "unknown" {
-				m[s] = cropStateInfo{Class: v}
+				info := cropStateInfo{Class: v}
+				if v == "growing" && numGrowth > 0 {
+					info.Progress = float64(s) / float64(numGrowth)
+				}
+				m[s] = info
 			}
 		}
 		out[plane] = m
 	}
 	var states struct {
 		Fruits []struct {
-			Plane   int               `json:"plane"`
-			Classes map[string]string `json:"classes"`
+			Plane     int               `json:"plane"`
+			NumGrowth int               `json:"numGrowthStates"`
+			Classes   map[string]string `json:"classes"`
 		} `json:"fruits"`
 	}
 	if raw, err := os.ReadFile(filepath.Join(dataDir, "cropStates.json")); err == nil && json.Unmarshal(raw, &states) == nil && len(states.Fruits) > 0 {
 		for _, f := range states.Fruits {
-			add(f.Plane, f.Classes)
+			add(f.Plane, f.NumGrowth, f.Classes)
 		}
 		return out, true
 	}
 	var debug struct {
 		FruitTypes []struct {
-			Fields struct {
+			NumGrowth int `json:"numGrowthStates"`
+			Fields    struct {
 				Plane *int `json:"terrainDataPlaneIndex"`
 			} `json:"fields"`
 			Classes map[string]string `json:"classes"`
@@ -57,7 +64,7 @@ func loadCropClasses(dataDir string) (cropClasses, bool) {
 	if raw, err := os.ReadFile(filepath.Join(dataDir, "cropLiveDebug.json")); err == nil && json.Unmarshal(raw, &debug) == nil {
 		for _, f := range debug.FruitTypes {
 			if f.Fields.Plane != nil {
-				add(*f.Fields.Plane, f.Classes)
+				add(*f.Fields.Plane, f.NumGrowth, f.Classes)
 			}
 		}
 	}
