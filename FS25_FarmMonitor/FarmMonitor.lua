@@ -32,6 +32,7 @@ FarmMonitor.strategyDebugExported = false
 FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.cropLiveDebugExported = false
 FarmMonitor.cropStatesExported = false
+FarmMonitor.soilLiveDebugExported = false
 FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.storeCatalogExported = false
@@ -296,6 +297,8 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.cropLiveDebug = outputDir .. "cropLiveDebug.json"
     FarmMonitor.paths.cropStates = outputDir .. "cropStates.json"
     FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
+    FarmMonitor.paths.soilLiveDebug = outputDir .. "soilLiveDebug.json"
+    FarmMonitor.paths.soilLiveDir = outputDir .. "soilLive/"
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
@@ -456,6 +459,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.cropLiveDebugExported = false
         FarmMonitor.cropStatesExported = false
+        FarmMonitor.soilLiveDebugExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.storeCatalogExported = false
@@ -558,6 +562,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.cropStatesExported then
         FarmMonitor:exportCropStates()
+    end
+    if not FarmMonitor.soilLiveDebugExported then
+        FarmMonitor:exportSoilLiveDebug()
     end
     if not FarmMonitor.storeCatalogDebugExported then
         FarmMonitor:exportStoreCatalogDebug()
@@ -5501,6 +5508,93 @@ function FarmMonitor:exportCropLiveDebug()
         FarmMonitor:writeJSON(FarmMonitor.paths.cropLiveDebug, FarmMonitor:collectCropLiveDebug())
     end)
     if not ok then print("[FarmMonitor] crop live debug failed: " .. tostring(err)) end
+end
+
+-- One-shot diagnostic of the live options for the soil rasters
+-- (soilLiveDebug.json, Lead 2026-11-29): (a) saving the weed and stone
+-- density maps whole with saveBitVectorMapToFile, timed; (b) reading 2 m
+-- cells of the player's fields the way a live scan would (the weed states
+-- in WEED_SCAN_ORDER, all of them for an empty cell, the worst case), timed
+-- per executeGet, with the number of cells and the frames a full scan takes
+-- at a 4 ms budget per frame. The cheaper option is chosen from this dump.
+local SOIL_LIVE_PROBES = 100
+local SOIL_LIVE_BUDGET_MS = 4
+
+function FarmMonitor:collectSoilLiveDebug()
+    local mission = g_currentMission
+    local d = { save = {}, cells = {}, errors = {} }
+    local function step(name, fn)
+        local ok, err = pcall(fn)
+        if not ok then d.errors[name] = tostring(err) end
+    end
+    local systems = { weed = mission.weedSystem, stone = mission.stoneSystem }
+    for _, name in ipairs({ "weed", "stone" }) do
+        step("save_" .. name, function()
+            local sys = systems[name]
+            if sys == nil then d.save[name] = { error = "no system" }; return end
+            local id = sys:getDensityMapData()
+            local row = { id = id, path = FarmMonitor.paths.soilLiveDir .. name .. ".grle" }
+            if getBitVectorMapSize ~= nil then
+                local ok, w = pcall(getBitVectorMapSize, id)
+                if ok then row.size = w end
+            end
+            local t0 = getTimeSec()
+            local ok, err = pcall(saveBitVectorMapToFile, id, row.path)
+            row.ms = MathUtil.round((getTimeSec() - t0) * 1000)
+            row.ok = ok
+            if not ok then row.error = tostring(err) end
+            d.save[name] = row
+        end)
+    end
+    step("cells", function()
+        local farmId = mission:getFarmId()
+        local cx, cz, ownHa = nil, nil, 0
+        for _, farmland in pairs(g_farmlandManager ~= nil and g_farmlandManager.farmlands or {}) do
+            if farmland.farmId == farmId then
+                if farmland.field ~= nil then
+                    ownHa = ownHa + (farmland.field.areaHa or 0)
+                    if cx == nil then cx, cz = farmland.field:getCenterOfFieldWorldPosition() end
+                else
+                    ownHa = ownHa + (farmland.areaInHa or 0)
+                end
+            end
+        end
+        local id, first, num = mission.weedSystem:getDensityMapData()
+        local mod = DensityMapModifier.new(id, first, num, g_terrainNode)
+        local flt = DensityMapFilter.new(mod)
+        local order = FarmMonitor.WEED_SCAN_ORDER
+        local n, size = SOIL_LIVE_PROBES, 2
+        cx, cz = cx or 0, cz or 0
+        local t0 = getTimeSec()
+        for i = 0, n - 1 do
+            local x, z = cx + (i % 10) * size, cz + math.floor(i / 10) * size
+            mod:setParallelogramWorldCoords(x, z, x + size, z, x, z + size, DensityCoordType.POINT_POINT_POINT)
+            for _, lv in ipairs(order) do
+                flt:setValueCompareParams(DensityValueCompareType.EQUAL, lv)
+                mod:executeGet(flt)
+            end
+        end
+        local ms = (getTimeSec() - t0) * 1000
+        local c = d.cells
+        c.probes, c.getsPerCell, c.msTotal = n, #order, MathUtil.round(ms * 100) / 100
+        c.usPerGet = MathUtil.round(ms * 1000 / (n * #order) * 100) / 100
+        c.ownHa = ownHa
+        c.ownCells = math.floor(ownHa * 10000 / (size * size))
+        c.budgetMsPerFrame = SOIL_LIVE_BUDGET_MS
+        c.scanFrames = math.ceil(c.ownCells * #order * c.usPerGet / 1000 / SOIL_LIVE_BUDGET_MS)
+        c.at = { cx, cz }
+    end)
+    return d
+end
+
+function FarmMonitor:exportSoilLiveDebug()
+    if g_currentMission == nil or g_currentMission.weedSystem == nil then return end
+    FarmMonitor.soilLiveDebugExported = true
+    local ok, err = pcall(function()
+        if createFolder ~= nil then createFolder(FarmMonitor.paths.soilLiveDir) end
+        FarmMonitor:writeJSON(FarmMonitor.paths.soilLiveDebug, FarmMonitor:collectSoilLiveDebug())
+    end)
+    if not ok then print("[FarmMonitor] soil live debug failed: " .. tostring(err)) end
 end
 
 -- One-shot diagnostic of the shop catalogue (storeCatalogDebug.json): item
