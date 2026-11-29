@@ -456,6 +456,7 @@
     "legendSoilLayers": "Bodenlayer",
     "soilWeed": "Unkraut",
     "soilWeedTip": "jung → penalisierend → stark",
+    "soilWeedKilled": "Abgetötet (Herbizid)",
     "soilStone": "Steine",
     "soilStoneTip": "wenig → mittel → viel",
     "soilPlow": "Pflug nötig",

@@ -3354,6 +3354,7 @@
 <script src="/lib/animals.js"></script>
 <script src="/lib/ownership.js"></script>
 <script src="/lib/bandfill.js"></script>
+<script src="/lib/soilstates.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
 <script src="/lib/contracts.js"></script>
@@ -6916,12 +6917,14 @@ const SOIL_LAYER_BANDS = {
   plow:   [{ t: 127, above: false }],
   mulch:  [{ t: 127, above: false }],
   roller: [{ t: 127, above: true }],
-  // weed: levels 0–9 → exported as 0/28/56/85/113/141/170/198/227/255
-  //   1–2 = young weed (not penalizing), 3–5 = penalizing, 6–9 = severe
+  // weed: classed by state (lib/soilstates.js), not by value: the herbicide
+  // turns live weeds 3/4/5 into treated 7/8/9. Steps on the rank:
+  //   1 = young (states 1–2), 2 = penalizing (3, 4 and 6, hoed), 3 = heavy
+  //   (5); weeds killed by the herbicide (7–9) are drawn apart, in brown.
   weed: [
-    { t:   0, above: true },  // levels 1–9 (any weed)
-    { t:  56, above: true },  // levels 3–9 (penalizing)
-    { t: 141, above: true },  // levels 6–9 (severe)
+    { t: 0, above: true },
+    { t: 1, above: true },
+    { t: 2, above: true },
   ],
   // stone: levels 0–4 → exported as 0/64/127/191/255
   // Level 1 (value 63) = Basissteine überall auf der Karte (Ausgangszustand) → ignorieren
@@ -7002,7 +7005,8 @@ function renderSoilLayerData(name, layerData) {
   const paths = soilLayerElements[name];
 
   // Create missing path elements
-  while (paths.length < bands.length) {
+  const states = SoilStates.SOIL_STATES[name];
+  while (paths.length < bands.length + (states ? 1 : 0)) {
     const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     p.setAttribute('fill-rule', 'evenodd');
     p.setAttribute('stroke', 'none');
@@ -7014,13 +7018,22 @@ function renderSoilLayerData(name, layerData) {
   // above:false layers use noDataVal=254 (distinct from real max 255) so edge
   // interpolation can snap to the exact cell boundary instead of bleeding into
   // non-field cells (roads, industrial areas).
-  const perStep = bands.map(band => _marchingSquares(values, res, band.t, band.above, cellSize, ox, oy, band.above ? undefined : 254));
+  // A layer whose states are not ordered by severity is classed by state:
+  // its steps run on the rank, and the states set apart get their own region.
+  const graded = states ? SoilStates.rankGrid(values, states) : null;
+  const grid = graded ? graded.ranks : values;
+  const perStep = bands.map(band => _marchingSquares(grid, res, band.t, band.above, cellSize, ox, oy, band.above ? undefined : 254));
   // Each step its own region in its solid colour; the slider sets the group's opacity.
   const colors = _soilStepColors(name);
   BandFill.exclusiveSteps(perStep).forEach((loops, i) => {
     paths[i].setAttribute('fill', colors[i]);
     paths[i].setAttribute('d', _loopsToPath(loops) || '');
   });
+  if (graded) {
+    const p = paths[bands.length];
+    p.setAttribute('fill', states.apartColor);
+    p.setAttribute('d', _loopsToPath(_marchingSquares(graded.apart, res, 127, true, cellSize, ox, oy)) || '');
+  }
 }
 
 // Marching Squares (lib/bandfill.js).
@@ -7304,6 +7317,7 @@ function _soilLegend(name) {
   const labels = t(tipKey).split('→').map(x => x.trim()).map(_capital);
   const colors = _soilStepColors(name);
   const lines = bands.map((b, i) => [_symBar(colors[i]), labels[i] || '']);
+  if (name === 'weed') lines.push([_symBar(SoilStates.SOIL_STATES.weed.apartColor), t('map.soilWeedKilled')]);
   return { sub: _layerName('soil-' + name), lines };
 }
 

@@ -456,6 +456,7 @@
     "legendSoilLayers": "토양 레이어",
     "soilWeed": "잡초",
     "soilWeedTip": "어린 → 감수 → 강한",
+    "soilWeedKilled": "고사 (제초제)",
     "soilStone": "돌",
     "soilStoneTip": "적음 → 중간 → 많음",
     "soilPlow": "쟁기질 필요",

@@ -456,6 +456,7 @@
     "legendSoilLayers": "Toprak katmanları",
     "soilWeed": "Yabani otlar",
     "soilWeedTip": "genç → cezalandırıcı → güçlü",
+    "soilWeedKilled": "Ölmüş (herbisit)",
     "soilStone": "Taşlar",
     "soilStoneTip": "az → orta → çok",
     "soilPlow": "Sürme gerekiyor",

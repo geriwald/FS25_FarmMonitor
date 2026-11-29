@@ -456,6 +456,7 @@
     "legendSoilLayers": "Calques de sol",
     "soilWeed": "Mauvaises herbes",
     "soilWeedTip": "jeune → pénalisant → fort",
+    "soilWeedKilled": "Tuées (herbicide)",
     "soilStone": "Pierres",
     "soilStoneTip": "peu → moyen → beaucoup",
     "soilPlow": "Labour nécessaire",

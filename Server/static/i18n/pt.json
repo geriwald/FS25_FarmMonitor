@@ -456,6 +456,7 @@
     "legendSoilLayers": "Camadas do solo",
     "soilWeed": "Ervas daninhas",
     "soilWeedTip": "jovem → penalizante → forte",
+    "soilWeedKilled": "Mortas (herbicida)",
     "soilStone": "Pedras",
     "soilStoneTip": "poucas → médias → muitas",
     "soilPlow": "Arado necessário",

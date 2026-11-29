@@ -456,6 +456,7 @@
     "legendSoilLayers": "Capas del suelo",
     "soilWeed": "Malas hierbas",
     "soilWeedTip": "joven → penalizante → fuerte",
+    "soilWeedKilled": "Eliminadas (herbicida)",
     "soilStone": "Piedras",
     "soilStoneTip": "pocas → medio → muchas",
     "soilPlow": "Arado necesario",

@@ -456,6 +456,7 @@
     "legendSoilLayers": "Straturi sol",
     "soilWeed": "Buruieni",
     "soilWeedTip": "tânăr → penalizant → puternic",
+    "soilWeedKilled": "Distruse (erbicid)",
     "soilStone": "Pietre",
     "soilStoneTip": "puține → mediu → multe",
     "soilPlow": "Arat necesar",

@@ -456,6 +456,7 @@
     "legendSoilLayers": "Talajtérképrétegek",
     "soilWeed": "Gyomok",
     "soilWeedTip": "fiatal → büntető → erős",
+    "soilWeedKilled": "Elpusztult (gyomirtó)",
     "soilStone": "Kövek",
     "soilStoneTip": "kevés → közepes → sok",
     "soilPlow": "Szántás szükséges",

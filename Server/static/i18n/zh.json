@@ -456,6 +456,7 @@
     "legendSoilLayers": "土壤层",
     "soilWeed": "杂草",
     "soilWeedTip": "幼苗 → 减产 → 严重",
+    "soilWeedKilled": "已杀灭（除草剂）",
     "soilStone": "石块",
     "soilStoneTip": "少 → 中等 → 多",
     "soilPlow": "需要犁耕",

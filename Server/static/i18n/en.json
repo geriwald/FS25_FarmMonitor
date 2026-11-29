@@ -456,6 +456,7 @@
     "legendSoilLayers": "Soil layers",
     "soilWeed": "Weeds",
     "soilWeedTip": "young → penalizing → heavy",
+    "soilWeedKilled": "Killed (herbicide)",
     "soilStone": "Stones",
     "soilStoneTip": "few → medium → many",
     "soilPlow": "Plow needed",

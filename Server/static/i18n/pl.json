@@ -456,6 +456,7 @@
     "legendSoilLayers": "Warstwy gleby",
     "soilWeed": "Chwasty",
     "soilWeedTip": "młode → penalizujące → mocne",
+    "soilWeedKilled": "Zniszczone (herbicyd)",
     "soilStone": "Kamienie",
     "soilStoneTip": "mało → średnio → dużo",
     "soilPlow": "Potrzebna orka",

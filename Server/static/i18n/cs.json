@@ -456,6 +456,7 @@
     "legendSoilLayers": "Vrstvy půdy",
     "soilWeed": "Plevel",
     "soilWeedTip": "mladý → penalizující → silný",
+    "soilWeedKilled": "Zničené (herbicid)",
     "soilStone": "Kameny",
     "soilStoneTip": "málo → střední → hodně",
     "soilPlow": "Potřebná orba",

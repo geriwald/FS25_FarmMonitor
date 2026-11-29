@@ -456,6 +456,7 @@
     "legendSoilLayers": "Bodemlagen",
     "soilWeed": "Onkruid",
     "soilWeedTip": "jong → penaliserend → sterk",
+    "soilWeedKilled": "Gedood (herbicide)",
     "soilStone": "Stenen",
     "soilStoneTip": "weinig → matig → veel",
     "soilPlow": "Ploegen vereist",

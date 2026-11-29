@@ -456,6 +456,7 @@
     "legendSoilLayers": "土壌レイヤー",
     "soilWeed": "雑草",
     "soilWeedTip": "若い → ペナルティ → 強い",
+    "soilWeedKilled": "枯死（除草剤）",
     "soilStone": "石",
     "soilStoneTip": "少ない → 中程度 → 多い",
     "soilPlow": "耕起が必要",
