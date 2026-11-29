@@ -141,6 +141,40 @@ test('a roof scoring under 0.85 or thinner than a metre falls back to the areas 
   assert.equal(B.roofFor(bare, poor), poor, 'without areas a poor roof still beats a square marker');
 });
 
+// Verification 2026-11-29: six map buildings with good scores fell back to
+// their areas only because a thin filler part was under a metre (the
+// tailor's 0.8 m strip beside its 714 m² roof, the biogas plant's 0.3 m lip,
+// the concrete plant's railing lines). The filler is dropped and the rest
+// drawn, when it still covers ROOF_MIN_KEPT of the roof cells.
+test('thin filler parts are dropped and the rest of the roof drawn, when it covers enough of the roof cells', () => {
+  const b = { uniqueId: 'b', preplaced: true, x: 0, z: 0, areas: [quad(-40, -40, 40, 40)] };
+  const body = { rect: quad(0, 0, 20, 36), score: 1, foreign: 0, roofArea: 746 };
+  const strip = { rect: quad(-0.8, 16, 0, 22), score: 1, foreign: 0, roofArea: 746 };
+  assert.equal(B.ROOF_MIN_KEPT, 0.75);
+  assert.deepEqual(B.roofFor(b, [body, strip]), [body], 'tailor: the strip is dropped, the body kept');
+  const lip = { rect: quad(0, 0, 0.3, 7), score: 1, foreign: 0, roofArea: 100 };
+  const small = { rect: quad(2, 0, 10, 8), score: 1, foreign: 0, roofArea: 100 };
+  assert.equal(B.roofFor(b, [small, lip]), null, 'the rest covers 64 % of the roof cells: areas');
+  const walls = [quad(0, 0, 1, 15.5), quad(0, 15.5, 20.5, 16.5), quad(19.5, 0, 20.5, 15.5)]
+    .map(rect => ({ rect, score: 1, foreign: 0, roofArea: 53 }));
+  assert.equal(B.roofFor(b, walls), null, 'bunker silo: 1 m walls only, nothing left: areas');
+});
+
+test('a part is thin by its narrowest width, so a small square roof is not a line', () => {
+  const b = { uniqueId: 'b', x: 0, z: 0, areas: [quad(-1, -1, 1, 1)] };
+  const charger = [{ rect: [-891.3, -806.2, -890.8, -807.9, -889.2, -807.3, -889.8, -805.7], score: 1, foreign: 0, roofArea: 4 }];
+  assert.equal(B.roofFor(b, charger), charger, 'charging station: a 1.7 m square');
+  assert.equal(B.roofFor(b, [{ ring: [0, 0, 14, 0, 14, 0.6], score: 1 }]), null, 'a sliver ring is still a line');
+});
+
+test('fitted shapes carry the area of the roof cells they were fitted to', () => {
+  const s = { x0: 0, z0: 0, nx: 8, nz: 6, step: 2, rot: 0,
+    rows: ['00000000', '01111000', '01111000', '01111000', '01111001', '00000000'], edges: [] };
+  const shapes = RS.fit(s);
+  assert.ok(shapes.length >= 1);
+  for (const sh of shapes) assert.equal(sh.roofArea, 64, 'the 16 roof cells of 4 m², not the lone speck');
+});
+
 test('the map, the tooltip and the sheet all take the roof through roofFor', () => {
   const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
   assert.match(html, /const roof = Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\);/);
@@ -202,4 +236,19 @@ test('a mostly missed roof is flagged, and drawn in the fallback style', () => {
   assert.equal(B.missedRoof({ ...ring, areas: [] }, sliver), false);
   const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
   assert.match(html, /else if \(!\(b\.areas \|\| \[\]\)\.length \|\| Buildings\.missedRoof\(b, roofsState\.shapes\[b\.uniqueId\]\)\) g\.classList\.add\('building-fallback'\);/);
+});
+
+// Verification 2026-11-29 on the live scans (map-derived, not committed;
+// buildings.json is the FarmMonitor export of the same savegame).
+const LIVE = path.join(__dirname, '../../Server/testdata/local/buildings.json');
+test('live: thin fillers dropped for the tailor, the biogas plant and the concrete plant; walls and rims still fall back', { skip: !(fs.existsSync(LIVE) && fs.existsSync(path.join(local, 'preplaced_tailorAlpin_41eb64aeec7aac1cc1aa88d2d9cc007c.json'))) && 'live scans absent (map-derived, not committed)' }, () => {
+  const buildings = JSON.parse(fs.readFileSync(LIVE)).buildings;
+  const drawn = file => { const scan = real(file); return B.roofFor(buildings.find(b => b.uniqueId === scan.uniqueId), RS.fit(scan)); };
+  const tailor = drawn('preplaced_tailorAlpin_41eb64aeec7aac1cc1aa88d2d9cc007c.json');
+  assert.equal(tailor?.length, 1, 'the tailor: its body rect');
+  assert.ok(drawn('preplaced_alpsBGA_a20286451df36555cc712a019d281874.json')?.length >= 1, 'the biogas plant');
+  assert.ok(drawn('preplaced_quarryAlpin_641103bcd3b22e2df603414e29054c7f.json')?.length >= 5, 'the concrete plant');
+  assert.equal(drawn('preplaced_chargingStation_9adf26f37c74ac52008371b18ce575c2.json')?.length, 1, 'the charging station, a 1.7 m square');
+  assert.equal(drawn('preplaced_bgaBunkerSilo_6077501f9b8f9cce7404c5a3ca507941.json'), null, 'bunker silo: 1 m walls only');
+  assert.equal(drawn('placeableb686896c4e3e27ef8dbaf2c22aaf1f92.json'), null, 'slurry tank extension: its open rim');
 });

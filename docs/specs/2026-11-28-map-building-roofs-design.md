@@ -136,18 +136,29 @@ readable, the dump being truncated, see decision 9):
    150 000 cells. A grid row is one character per cell and the edges a few
    bytes each, so a building file stays in the tens of kilobytes.
 7. **Fallback**: a building with no roof keeps today's footprint. So does
-   one whose roof is poor (a part scoring under 0.85 or thinner than 1 m),
-   and a map building (preplaced) whose scan rejected more rays on other
+   one whose roof is poor (a part scoring under 0.85), and a map building (preplaced) whose scan rejected more rays on other
    placeables than it found roof cells (`foreign`, carried by each shape)
    while its roof covers under half of its areas' union (the Chocolatier, a
-   square ring drawn as a bar, 2026-11-29). Outline corners are written to
+   square ring drawn as a bar, 2026-11-29). A part at most 1 m across
+   (narrowest width of the rect or hull, `ROOF_MIN_WIDTH`) is a line at the
+   map's scale: a lip, a railing, a wall. It is dropped, and the rest drawn
+   when it still covers 75 % (`ROOF_MIN_KEPT`) of the roof cells fitted
+   (`roofArea`, carried by each shape); otherwise, or when nothing is left,
+   the areas are drawn (a bunker silo's 1 m walls, a slurry tank's open rim).
+   Changed on 2026-11-29: until then one thin part rejected the whole roof,
+   and the width was twice the area over the perimeter, which calls a
+   1.7 m square 0.84 m. Four live buildings changed: the tailor's workshop
+   (a 0.8 m strip beside its 714 m² roof), the Alpine biogas plant (a 0.3 m
+   lip), the concrete plant (0.2 m railing lines; the rest covers 82 %) and
+   the charging station (a 1.7 m square, drawn whole). Outline corners are written to
    0.001 map px (0.1 px drew round tanks as staircases).
 8. **Output**: `roofs/<uniqueId>.json` per building (id with every character
    outside `[A-Za-z0-9_-]` replaced by `_`), compact:
    `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, foreignHits, rows: ["0110…"], heights: [h, …], edges: [x, z, …]}`
    (`heights`: one per roof cell, row by row, metres above the terrain).
    The dashboard turns it into `roofs` shapes: `{rect: [x1, z1, …, x4, z4]}`,
-   `{circle: [cx, cz, r]}` or `{ring: [x1, z1, …]}`, each with its `score`.
+   `{circle: [cx, cz, r]}` or `{ring: [x1, z1, …]}`, each with its `score`,
+   `foreign` and `roofArea` (m² of the roof cells fitted).
 9. **Checked writing**: the v1 dump was cut at 5.4 MB while its status said
    "done". Every file is now written by `RoofProbe.writeChecked` (the return
    of `write`, then of `close`). `roofs/status.json` lists, per building, the

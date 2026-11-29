@@ -4,7 +4,8 @@
 // from `x0`, `z0`) and boundary points refined by bisection (`edges`, flat
 // [x, z, …]). Output: a list of shapes in world metres, each one of
 //   {rect: [x1, z1, …, x4, z4], score}, {circle: [cx, cz, r], score}, {ring: [x1, z1, …], score}
-// plus `foreign`, the scan's rays rejected on other placeables per roof cell.
+// plus `foreign`, the scan's rays rejected on other placeables per roof cell,
+// and `roofArea`, the m² of roof cells fitted.
 // Each 4-connected roof is fitted with up to MAX_RECTS rectangles sharing its
 // best orientation, or up to MAX_CIRCLES circles (silos side by side), kept
 // when its agreement score with the scan reaches MIN_SCORE; when both pass,
@@ -365,8 +366,11 @@
     const foreign = Math.round((scan.foreignHits || 0) / Math.max(roofCells, 1) * 100) / 100;
     // A roof needs MIN_CELLS cells and, on a fine grid, MIN_AREA m².
     const minCells = Math.max(MIN_CELLS, Math.ceil(MIN_AREA / (scan.step * scan.step)));
-    return comps.filter(c => c.length >= minCells).flatMap(c => fitComponent(scan, c, edges))
-      .map(s => ({ ...s, foreign }));
+    const roofs = comps.filter(c => c.length >= minCells);
+    // The area of the roof cells fitted (m²): what the drawn parts must still
+    // cover when lib/buildings.js roofFor drops thin ones.
+    const roofArea = Math.round(roofs.reduce((n, c) => n + c.length, 0) * scan.step * scan.step * 10) / 10;
+    return roofs.flatMap(c => fitComponent(scan, c, edges)).map(s => ({ ...s, foreign, roofArea }));
   }
 
   const api = { fit, MIN_SCORE, MAX_RECTS };
