@@ -6831,6 +6831,7 @@ function applyColorBlind() {
   cropState.sig = null;
   if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
   for (const name of activePFLayers) fetchAndRenderPFLayer(name);
+  for (const name of activeSoilLayers) fetchAndRenderSoilLayer(name);
   refreshMapLegend();
 }
 
@@ -7218,10 +7219,9 @@ function renderFieldPolygons(fieldsData, terrainSize) {
   _alignCropLabels();   // the new labels take their place above the crop markers
 }
 
-// Base color per layer (opacity is defined per band below)
+// Base color per layer (opacity is defined per band below); stones and weeds
+// take the game's map colours instead (SoilStates.gameColors).
 const SOIL_LAYER_COLORS = {
-  weed:   '#ef4444',
-  stone:  '#9ca3af',
   plow:   '#a78bfa',
   spray:  '#34d399',
   lime:   '#1d4ed8',
@@ -7300,7 +7300,7 @@ function pollSoilLayerUntilFresh(name) {
 // states set apart (the weeds killed by the herbicide).
 function _soilRasterColors(name) {
   const states = SoilStates.SOIL_STATES[name];
-  return states ? [..._soilStepColors(name), states.apartColor] : _soilStepColors(name);
+  return states ? [..._soilStepColors(name), _soilApartColor(name)] : _soilStepColors(name);
 }
 
 async function fetchAndRenderSoilLayer(name) {
@@ -7377,7 +7377,7 @@ function renderSoilLayerData(name, layerData) {
   });
   if (graded) {
     const p = paths[bands.length];
-    p.setAttribute('fill', states.apartColor);
+    p.setAttribute('fill', _soilApartColor(name));
     p.setAttribute('d', _loopsToPath(_marchingSquares(graded.apart, res, 127, true, cellSize, ox, oy)) || '');
   }
 }
@@ -7397,8 +7397,16 @@ const SOIL_LAYER_META = {
 };
 
 // The solid colour of each step of a soil layer, light to full, distinct.
+// Stones and weeds: the game's map colours, as its colour-blind setting.
 function _soilStepColors(name) {
+  const game = SoilStates.gameColors(name, colorBlindOn());
+  if (game) return game.steps;
   return BandFill.steps(SOIL_LAYER_COLORS[name] || '#ffffff', (SOIL_LAYER_BANDS[name] || []).length);
+}
+
+// The colour of a soil layer's states set apart (the weeds killed by the herbicide).
+function _soilApartColor(name) {
+  return SoilStates.gameColors(name, colorBlindOn())?.apart;
 }
 
 // Colour steps of a soil layer, shown next to its name in the layers panel.
@@ -7663,7 +7671,7 @@ function _soilLegend(name) {
   const labels = t(tipKey).split('→').map(x => x.trim()).map(_capital);
   const colors = _soilStepColors(name);
   const lines = bands.map((b, i) => [_symBar(colors[i]), labels[i] || '']);
-  if (name === 'weed') lines.push([_symBar(SoilStates.SOIL_STATES.weed.apartColor), t('map.soilWeedKilled')]);
+  if (name === 'weed') lines.push([_symBar(_soilApartColor(name)), t('map.soilWeedKilled')]);
   return { sub: _layerName('soil-' + name), lines };
 }
 

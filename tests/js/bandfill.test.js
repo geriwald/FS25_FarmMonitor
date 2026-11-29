@@ -56,8 +56,9 @@ const SOIL = Function(`return ${html.match(/const SOIL_LAYER_COLORS = (\{[\s\S]*
 const SOIL_BANDS = Function(`return ${html.match(/const SOIL_LAYER_BANDS = (\{[\s\S]*?\n\});/)[1]}`)();
 
 test('every soil layer: its steps are distinct, and its legend shows those exact colours', () => {
-  for (const [name, bands] of Object.entries(SOIL_BANDS)) assertDistinct(B.steps(SOIL[name], bands.length), name);
-  assert.match(html, /function _soilStepColors\(name\) \{\s*return BandFill\.steps\(SOIL_LAYER_COLORS\[name\] \|\| '#ffffff', \(SOIL_LAYER_BANDS\[name\] \|\| \[\]\)\.length\);/);
+  // Stones and weeds take the game's colours (soilstates.test.js).
+  for (const [name, bands] of Object.entries(SOIL_BANDS)) if (SOIL[name]) assertDistinct(B.steps(SOIL[name], bands.length), name);
+  assert.match(html, /function _soilStepColors\(name\) \{[\s\S]*?return BandFill\.steps\(SOIL_LAYER_COLORS\[name\] \|\| '#ffffff', \(SOIL_LAYER_BANDS\[name\] \|\| \[\]\)\.length\);/);
   const legend = (html.match(/function _soilLegend\(name\) \{([\s\S]*?)\n\}/) || [])[1];
   assert.match(legend, /_symBar\(colors\[i\]\)/);
   assert.ok(!/rgba\(\$\{rgb\}/.test(html), 'no stacked rgba swatches left');

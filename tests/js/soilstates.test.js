@@ -15,7 +15,6 @@ test('the weed state table follows maps_weed.xml', () => {
   assert.equal(w.maxVal, 9);
   assert.deepEqual(w.steps, { 1: 1, 2: 1, 3: 2, 4: 2, 6: 2, 5: 3 }, 'young, penalizing, heavy');
   assert.deepEqual(w.apart, [7, 8, 9], 'killed');
-  assert.equal(w.apartColor, '#6b3c1c', 'the game\'s brown of states 7 8 9 (linear 0.1441 0.0452 0.0123)');
 });
 
 test('the exported value gives back the state (Lua: floor(state / maxVal × 255))', () => {
@@ -42,7 +41,6 @@ test('the dashboard draws weeds by step rank, killed weeds apart, with their leg
   const fn = name => (html.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
   assert.match(html, /<script src="\/lib\/soilstates\.js"><\/script>/);
   assert.match(fn('renderSoilLayerData'), /SoilStates\.rankGrid\(values, states\)/);
-  assert.match(fn('renderSoilLayerData'), /states\.apartColor/);
   assert.match(fn('_soilLegend'), /t\('map\.soilWeedKilled'\)/);
   assert.match(html, /weed: \[\s*\{ t: 0, above: true \},\s*\{ t: 1, above: true \},\s*\{ t: 2, above: true \},?\s*\]/);
   for (const lang of ['en', 'fr', 'de', 'es', 'pt', 'nl', 'pl', 'cs', 'hu', 'ro', 'tr', 'ja', 'ko', 'zh'])
@@ -55,4 +53,41 @@ test('a soil layer draws the savegame raster when the server has it, the contour
   assert.match(f, /await drawRasterLayer\(mapLayerG\('soil-' \+ name\), 'soil-' \+ name, _soilRasterColors\(name\)\)/);
   assert.ok(f.indexOf('drawRasterLayer') < f.indexOf('renderSoilLayerData'), 'raster first, contours as the fallback');
   assert.match(fn('_soilRasterColors'), /SoilStates\.SOIL_STATES\[name\]/, 'the weeds\' killed colour comes after the steps');
+});
+
+// The game's map colours of stones and weeds (Lead, 2026-11-29): the values
+// of data/maps/maps_stones.xml and maps_weed.xml <mapColors>, linear RGB,
+// which base/MapOverlayGenerator.lua hands to the overlay unchanged (lines
+// 289-320, stoneSystem/weedSystem:getColors()). The dashboard shows them in sRGB.
+test('a linear game colour becomes its sRGB hex', () => {
+  assert.equal(S.linearToHex([0, 0, 0]), '#000000');
+  assert.equal(S.linearToHex([1, 1, 1]), '#ffffff');
+  assert.equal(S.linearToHex([0.2158, 0.2158, 0.2158]), '#808080');
+});
+
+test('stones take the game\'s yellow, orange and red, the same when colour-blind', () => {
+  const steps = ['#fed800', '#ed8000', '#d91400'];   // states 2, 3, 4
+  assert.deepEqual(S.gameColors('stone', false), { steps, apart: null });
+  assert.deepEqual(S.gameColors('stone', true), { steps, apart: null }, 'maps_stones.xml gives the same colours');
+});
+
+test('weeds take the game\'s greens light to dark, killed weeds its brown', () => {
+  // young (1-2, unseen in the game) takes state 3's light green, penalizing
+  // state 4's, heavy state 5's; killed (7-9) the brown.
+  assert.deepEqual(S.gameColors('weed', false), { steps: ['#83c724', '#72b621', '#62a61e'], apart: '#6a3c1d' });
+  assert.deepEqual(S.gameColors('weed', true), { steps: ['#fff983', '#fff41e', '#c5b714'], apart: '#615f55' }, 'the game\'s colour-blind yellows');
+});
+
+test('the other soil layers have no game colours here', () => {
+  for (const name of ['plow', 'spray', 'lime', 'mulch', 'roller']) assert.equal(S.gameColors(name, false), null, name);
+});
+
+test('the dashboard paints stones and weeds with the game colours, colour-blind aware', () => {
+  const fn = name => (html.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
+  assert.match(fn('_soilStepColors'), /SoilStates\.gameColors\(name, colorBlindOn\(\)\)/);
+  assert.match(fn('_soilApartColor'), /SoilStates\.gameColors\(name, colorBlindOn\(\)\)/);
+  assert.match(fn('_soilRasterColors'), /_soilApartColor\(name\)/);
+  assert.match(fn('renderSoilLayerData'), /_soilApartColor\(name\)/);
+  assert.match(fn('_soilLegend'), /_soilApartColor\(name\)/);
+  assert.match(fn('applyColorBlind'), /for \(const name of activeSoilLayers\) fetchAndRenderSoilLayer\(name\)/);
 });
