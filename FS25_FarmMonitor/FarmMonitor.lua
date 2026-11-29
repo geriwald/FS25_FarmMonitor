@@ -4221,7 +4221,7 @@ function FarmMonitor:initSoilState()
     --   above:false Layer (lime/spray/plow/mulch): 255 = "optimal, kein Problem" → wird nicht als Warnung gerendert
     --   above:true  Layer (weed/stone/roller):       0 = "kein Problem"           → wird nicht als Warnung gerendert
     local defs = {
-        { name = "weed",   getMap = function() return mission.weedSystem and mission.weedSystem:getDensityMapData() end, maxVal = 9,                                        noDataVal = 0   },
+        { name = "weed",   getMap = function() return mission.weedSystem and mission.weedSystem:getDensityMapData() end, maxVal = 9, order = FarmMonitor.WEED_SCAN_ORDER, noDataVal = 0   },
         { name = "stone",  getMap = function() return mission.stoneSystem and mission.stoneSystem:getDensityMapData() end, maxVal = 4,                                      noDataVal = 0   },
         { name = "plow",   getMap = function() return fgs:getDensityMapData(FieldDensityMap.PLOW_LEVEL) end,           minVal = 1,                                          noDataVal = 254 },
         { name = "spray",  getMap = function() return fgs:getDensityMapData(FieldDensityMap.SPRAY_LEVEL) end,          maxVal = fgs:getMaxValue(FieldDensityMap.SPRAY_LEVEL), noDataVal = 254 },
@@ -4243,6 +4243,7 @@ function FarmMonitor:initSoilState()
                 mod       = mod,
                 flt       = DensityMapFilter.new(mod),
                 maxVal    = def.maxVal,
+                order     = def.order,
                 minVal    = def.minVal or 1,
                 noDataVal = def.noDataVal or 0,
             }
@@ -4271,6 +4272,12 @@ function FarmMonitor:initSoilState()
     }
 end
 
+-- Weed states by severity, not by number (data/maps/maps_weed.xml): live
+-- weeds first (5 heavy; 4, 3 and 6 hoed penalize; 2, 1 young), then the
+-- weeds the herbicide killed (7-9), which carry higher numbers. A cell
+-- exports the first state it holds in this order.
+FarmMonitor.WEED_SCAN_ORDER = { 5, 4, 3, 6, 2, 1, 9, 8, 7 }
+
 function FarmMonitor:stepSoilExport()
     local st = FarmMonitor.soilState
     local layer = st.layers[st.layerIdx]
@@ -4285,6 +4292,13 @@ function FarmMonitor:stepSoilExport()
     local half     = st.half
     local endRow   = math.min(st.currentRow + st.rowsPerTick - 1, res - 1)
     local mask     = FarmMonitor.soilFieldMask  -- nil → kein Filter, alles scannen
+    -- States in the order they are looked for: by severity when the layer
+    -- gives one, otherwise from maxVal down.
+    local order = layer.order
+    if order == nil and maxVal then
+        order = {}
+        for lv = maxVal, 1, -1 do order[#order + 1] = lv end
+    end
 
     for zi = st.currentRow, endRow do
         for xi = 0, res - 1 do
@@ -4300,7 +4314,7 @@ function FarmMonitor:stepSoilExport()
 
                 local v = 0
                 if maxVal then
-                    for lv = maxVal, 1, -1 do
+                    for _, lv in ipairs(order) do
                         flt:setValueCompareParams(DensityValueCompareType.EQUAL, lv)
                         local _, area, _ = mod:executeGet(flt)
                         if area > 0 then
