@@ -308,6 +308,8 @@
     "gross": "brutto {{v}} €/ha",
     "notInShop": "sprzętu nie ma w sklepie",
     "nothingToBuy": "nic do kupienia",
+    "plantingMaterial": "Materiał sadzeniowy: {{name}}",
+    "plantUnpriced": "Zaplanuj materiał sadzeniowy: {{name}} (cena nieznana)",
     "toBuy": "Sprzęt do kupienia: {{cost}} € ({{items}})",
     "payback": "zbiory do zwrotu: {{n}}",
     "neverPaysBack": "nigdy się nie zwróci na tym polu",

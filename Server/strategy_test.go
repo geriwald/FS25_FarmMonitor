@@ -286,3 +286,23 @@ func TestStrategySoldAtHarvest(t *testing.T) {
 		t.Errorf("no timing: revenue %.2f", r.RevenuePerHa)
 	}
 }
+
+// A crop planted with its own material pays that material's price; an
+// unpriced material costs nothing in the margin and is flagged.
+func TestStrategyPlantingMaterialCost(t *testing.T) {
+	c := testWheat
+	price := 0.2
+	c.SeedFillType, c.SeedPricePerLiter = "POTATO", &price
+	r := strategyForCrop(testField55, c, testInputs)
+	if math.Abs(r.SeedCostPerHa-0.0308*10000*0.2) > 1e-9 || r.SeedFillType != "POTATO" || r.SeedCostUnknown {
+		t.Errorf("priced material: %+v", r)
+	}
+	c.SeedPricePerLiter = nil
+	r = strategyForCrop(testField55, c, testInputs)
+	if r.SeedCostPerHa != 0 || !r.SeedCostUnknown {
+		t.Errorf("unpriced material: %+v", r)
+	}
+	if r := strategyForCrop(testField55, testWheat, testInputs); math.Abs(r.SeedCostPerHa-277.2) > 1e-9 || r.SeedFillType != "" {
+		t.Errorf("seeds: %+v", r)
+	}
+}

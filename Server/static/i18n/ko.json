@@ -308,6 +308,8 @@
     "gross": "총 {{v}} €/ha",
     "notInShop": "상점에서 장비를 찾을 수 없음",
     "nothingToBuy": "구매할 것 없음",
+    "plantingMaterial": "심기 재료: {{name}}",
+    "plantUnpriced": "심기 재료 준비: {{name}} (가격 미상)",
     "toBuy": "구매할 장비: {{cost}} € ({{items}})",
     "payback": "회수까지 수확 횟수: {{n}}",
     "neverPaysBack": "이 밭에서는 회수되지 않음",

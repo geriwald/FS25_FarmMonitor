@@ -308,6 +308,8 @@
     "gross": "毛利 {{v}} €/ha",
     "notInShop": "商店中未找到该设备",
     "nothingToBuy": "无需购买",
+    "plantingMaterial": "种植材料：{{name}}",
+    "plantUnpriced": "需备种植材料：{{name}}（价格未知）",
     "toBuy": "需购买的设备：{{cost}} €（{{items}}）",
     "payback": "回本所需收获次数：{{n}}",
     "neverPaysBack": "在此田地永远无法回本",

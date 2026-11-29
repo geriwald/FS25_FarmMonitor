@@ -64,7 +64,14 @@
     return null;
   }
 
-  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine, cycleLine };
+  // The planting material when it is not seeds: priced, or to plan when the
+  // game gives it no price.
+  function plantLine(c) {
+    if (!c.seedFillType) return null;
+    return { key: c.seedCostUnknown ? 'strategy.plantUnpriced' : 'strategy.plantingMaterial', fillType: c.seedFillType };
+  }
+
+  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine, cycleLine, plantLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmStrategy = api;
 })(this);

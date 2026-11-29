@@ -29,6 +29,10 @@ type strategyCrop struct {
 	MaxHarvests int         `json:"-"`
 	// SoldAtHarvest: the crop cannot be stored, so it sells at harvest.
 	SoldAtHarvest bool `json:"-"`
+	// SeedFillType is the planting material when it is not SEEDS, priced
+	// SeedPricePerLiter (nil: no price known).
+	SeedFillType      string   `json:"-"`
+	SeedPricePerLiter *float64 `json:"-"`
 }
 
 type strategyInputs struct {
@@ -67,8 +71,12 @@ type strategyCropResult struct {
 	CycleYears int `json:"cycleYears,omitempty"`
 	// SoldAtHarvest: sold at each harvest's price (BestPeriod is then the
 	// first harvest's period).
-	SoldAtHarvest bool               `json:"soldAtHarvest,omitempty"`
-	Equipment     cropEquipmentNeeds `json:"equipment"`
+	SoldAtHarvest bool `json:"soldAtHarvest,omitempty"`
+	// SeedFillType: the planting material when it is not SEEDS;
+	// SeedCostUnknown when that material has no price.
+	SeedFillType    string             `json:"seedFillType,omitempty"`
+	SeedCostUnknown bool               `json:"seedCostUnknown,omitempty"`
+	Equipment       cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
@@ -167,7 +175,16 @@ func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strate
 		r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter * float64(harvests)
 	}
 
-	r.SeedCostPerHa = c.SeedUsagePerSqm * 10000 * in.SeedPrice * in.CostMultiplier
+	seedPrice := in.SeedPrice
+	if c.SeedFillType != "" {
+		r.SeedFillType = c.SeedFillType
+		if c.SeedPricePerLiter != nil {
+			seedPrice = *c.SeedPricePerLiter
+		} else {
+			seedPrice, r.SeedCostUnknown = 0, true
+		}
+	}
+	r.SeedCostPerHa = c.SeedUsagePerSqm * 10000 * seedPrice * in.CostMultiplier
 	if f.NMean == nil || f.LimeL == nil {
 		r.SoilStateUnknown = true
 	} else {

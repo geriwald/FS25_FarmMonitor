@@ -308,6 +308,8 @@
     "gross": "bruttó {{v}} €/ha",
     "notInShop": "a gép nem található a boltban",
     "nothingToBuy": "nincs mit venni",
+    "plantingMaterial": "Szaporítóanyag: {{name}}",
+    "plantUnpriced": "Szaporítóanyag szükséges: {{name}} (ár ismeretlen)",
     "toBuy": "Megvásárolandó gépek: {{cost}} € ({{items}})",
     "payback": "megtérüléshez szükséges aratások: {{n}}",
     "neverPaysBack": "ezen a táblán soha nem térül meg",

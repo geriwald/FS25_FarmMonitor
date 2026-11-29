@@ -308,6 +308,8 @@
     "gross": "brüt {{v}} €/ha",
     "notInShop": "ekipman mağazada bulunamadı",
     "nothingToBuy": "alınacak bir şey yok",
+    "plantingMaterial": "Dikim materyali: {{name}}",
+    "plantUnpriced": "Dikim materyali planlanmalı: {{name}} (fiyat bilinmiyor)",
     "toBuy": "Alınacak ekipman: {{cost}} € ({{items}})",
     "payback": "geri ödeme için hasat: {{n}}",
     "neverPaysBack": "bu tarlada asla geri ödemez",

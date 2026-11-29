@@ -173,6 +173,13 @@ var paddyCropsByName = map[string]bool{"RICE": true, "RICELONGGRAIN": true}
 // spinach cannot be stored, so you should sell or process it immediately").
 var soldAtHarvestCrops = map[string]bool{"SPINACH": true}
 
+// The planting material of the crops not sown with SEEDS, from the game's
+// planters (fillUnit fillTypes): potato planters take potatoes, sugarcane
+// planters sugarcane (both also accept SEEDS, which is not used here),
+// tree planters poplar sapling pallets (palletPoplar, fill type POPLAR),
+// rice planters RICESAPLINGS.
+var plantingMaterial = map[string]string{"POTATO": "POTATO", "SUGARCANE": "SUGARCANE", "POPLAR": "POPLAR", "RICE": "RICESAPLINGS"}
+
 // strategyCrops keeps the seedable crops whose fill type has a price.
 func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strategyCrop {
 	var out []strategyCrop
@@ -187,8 +194,16 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 		} else if paddyCropsByName[f.Name] {
 			req = "RICE"
 		}
-		out = append(out, strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
-			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name]})
+		c := strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name]}
+		if m, ok := plantingMaterial[f.Name]; ok {
+			c.SeedFillType = m
+			if mft, ok := fts[m]; ok && mft.PricePerLiter > 0 {
+				p := mft.PricePerLiter
+				c.SeedPricePerLiter = &p
+			}
+		}
+		out = append(out, c)
 	}
 	return out
 }

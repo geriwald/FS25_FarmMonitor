@@ -81,3 +81,9 @@ test('timeLine: a crop that cannot be stored sells at harvest, without a month',
   assert.deepEqual(S.timeLine({ bestPeriod: 4, sowPeriod: 1, soldAtHarvest: true }),
     [{ key: 'strategy.sowFrom', period: 1 }, { key: 'strategy.sellAtHarvest' }]);
 });
+
+test('plantLine: the planting material when it is not seeds, or that it must be planned', () => {
+  assert.equal(S.plantLine({}), null);
+  assert.deepEqual(S.plantLine({ seedFillType: 'POTATO' }), { key: 'strategy.plantingMaterial', fillType: 'POTATO' });
+  assert.deepEqual(S.plantLine({ seedFillType: 'RICESAPLINGS', seedCostUnknown: true }), { key: 'strategy.plantUnpriced', fillType: 'RICESAPLINGS' });
+});

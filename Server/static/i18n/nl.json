@@ -308,6 +308,8 @@
     "gross": "bruto {{v}} €/ha",
     "notInShop": "materieel niet gevonden in de winkel",
     "nothingToBuy": "niets te kopen",
+    "plantingMaterial": "Plantgoed: {{name}}",
+    "plantUnpriced": "Plantgoed voorzien: {{name}} (prijs onbekend)",
     "toBuy": "Te kopen materieel: {{cost}} € ({{items}})",
     "payback": "oogsten om het terug te verdienen: {{n}}",
     "neverPaysBack": "verdient zich op dit veld nooit terug",

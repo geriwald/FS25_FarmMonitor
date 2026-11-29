@@ -5113,6 +5113,8 @@ function _strategyBlockHtml(farmlandId) {
     const e = c.equipment ? FarmStrategy.equipmentLine(c.equipment) : null;
     const b = FarmStrategy.buyLine(c);
     const cyc = FarmStrategy.cycleLine(c);
+    const pl = FarmStrategy.plantLine(c);
+    const plant = pl ? `<div class="strategy-equip">${t(pl.key, { name: `${fillTypeIcon(pl.fillType, ICON_PX.nav)}${_esc(appData?.fillTypesByName?.[pl.fillType]?.title || pl.fillType)}`, interpolation: { escapeValue: false } })}</div>` : '';
     // With the shop catalogue the ranking uses the amortised margin; the
     // gross margin stays visible next to it.
     const margin = b ? `<b>${t('strategy.perHa', { v: money(b.amortised) })}</b> (${t('strategy.gross', { v: money(c.marginPerHa) })})`
@@ -5125,7 +5127,7 @@ function _strategyBlockHtml(farmlandId) {
       ? `<span class="strategy-planned">${t('strategy.planned')}</span>`
       : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
     return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${FarmStrategy.timeLine(c).map(p => t(p.key, p.period ? { month: month(p.period) } : {})).join(' · ')} ${plan}</span></div>`
-      + (cyc ? `<div class="strategy-equip">${t(cyc.key, cyc)}</div>` : '')
+      + (cyc ? `<div class="strategy-equip">${t(cyc.key, cyc)}</div>` : '') + plant
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');

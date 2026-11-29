@@ -308,6 +308,8 @@
     "gross": "hrubě {{v}} €/ha",
     "notInShop": "stroj v obchodě nenalezen",
     "nothingToBuy": "nic ke koupi",
+    "plantingMaterial": "Sadba: {{name}}",
+    "plantUnpriced": "Počítejte se sadbou: {{name}} (cena neznámá)",
     "toBuy": "Stroje ke koupi: {{cost}} € ({{items}})",
     "payback": "sklizně do návratnosti: {{n}}",
     "neverPaysBack": "na tomto poli se nikdy nevrátí",

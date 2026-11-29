@@ -308,6 +308,8 @@
     "gross": "brutto {{v}} €/ha",
     "notInShop": "Gerät nicht im Shop gefunden",
     "nothingToBuy": "nichts zu kaufen",
+    "plantingMaterial": "Pflanzgut: {{name}}",
+    "plantUnpriced": "Pflanzgut einplanen: {{name}} (Preis unbekannt)",
     "toBuy": "Zu kaufende Geräte: {{cost}} € ({{items}})",
     "payback": "Ernten bis zur Amortisation: {{n}}",
     "neverPaysBack": "amortisiert sich auf diesem Feld nie",

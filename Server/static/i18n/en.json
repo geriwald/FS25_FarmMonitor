@@ -308,6 +308,8 @@
     "gross": "gross {{v}} €/ha",
     "notInShop": "equipment not found in the shop",
     "nothingToBuy": "nothing to buy",
+    "plantingMaterial": "Planting material: {{name}}",
+    "plantUnpriced": "Planting material to plan: {{name}} (price unknown)",
     "toBuy": "Equipment to buy: {{cost}} € ({{items}})",
     "payback": "harvests to pay it back: {{n}}",
     "neverPaysBack": "never pays back on this field",

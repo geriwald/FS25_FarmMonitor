@@ -308,6 +308,8 @@
     "gross": "brut {{v}} €/ha",
     "notInShop": "echipament negăsit în magazin",
     "nothingToBuy": "nimic de cumpărat",
+    "plantingMaterial": "Material de plantare: {{name}}",
+    "plantUnpriced": "Prevedeți material de plantare: {{name}} (preț necunoscut)",
     "toBuy": "Echipament de cumpărat: {{cost}} € ({{items}})",
     "payback": "recolte până la amortizare: {{n}}",
     "neverPaysBack": "nu se amortizează niciodată pe acest câmp",

@@ -308,6 +308,8 @@
     "gross": "粗利 {{v}} €/ha",
     "notInShop": "ショップに機材が見つかりません",
     "nothingToBuy": "購入不要",
+    "plantingMaterial": "植え付け材料：{{name}}",
+    "plantUnpriced": "植え付け材料の用意：{{name}}（価格不明）",
     "toBuy": "購入する機材：{{cost}} €（{{items}}）",
     "payback": "回収までの収穫回数：{{n}}",
     "neverPaysBack": "この畑では回収できません",

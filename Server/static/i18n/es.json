@@ -308,6 +308,8 @@
     "gross": "bruto {{v}} €/ha",
     "notInShop": "equipo no encontrado en la tienda",
     "nothingToBuy": "nada que comprar",
+    "plantingMaterial": "Material de plantación: {{name}}",
+    "plantUnpriced": "Prever material de plantación: {{name}} (precio desconocido)",
     "toBuy": "Equipo a comprar: {{cost}} € ({{items}})",
     "payback": "cosechas para amortizarlo: {{n}}",
     "neverPaysBack": "nunca se amortiza en este campo",

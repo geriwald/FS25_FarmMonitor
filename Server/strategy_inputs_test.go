@@ -342,3 +342,44 @@ func TestStrategyCropsSoldAtHarvest(t *testing.T) {
 		t.Errorf("crops = %+v", crops)
 	}
 }
+
+// Planting material (Lead, 2026-11-29): potatoes, sugarcane, poplar and
+// rice are planted with their own material, priced as that fill type, never
+// at the seed price; without a price the cost is unknown.
+func TestStrategyCropsPlantingMaterial(t *testing.T) {
+	ft, _ := parseGameFillTypes([]byte(`<map><fillTypes>
+		<fillType name="POTATO"><economy pricePerLiter="0.222"/></fillType>
+		<fillType name="RICE"><economy pricePerLiter="1"/></fillType>
+		<fillType name="RICESAPLINGS"><economy pricePerLiter="3.33"/></fillType>
+		<fillType name="POPLAR"><economy pricePerLiter="0.04"/></fillType>
+		<fillType name="SUGARCANE"><economy pricePerLiter="0.119"/></fillType>
+		<fillType name="WHEAT"><economy pricePerLiter="1"/></fillType>
+	</fillTypes></map>`))
+	delete(ft, "SUGARCANE_MISSING")
+	fruits := []fruitTypeEntry{}
+	for _, n := range []string{"POTATO", "RICE", "POPLAR", "SUGARCANE", "WHEAT"} {
+		fruits = append(fruits, fruitTypeEntry{Name: n, LiterPerSqm: 1, AllowsSeeding: true})
+	}
+	got := map[string]strategyCrop{}
+	for _, c := range strategyCrops(fruits, ft) {
+		got[c.Name] = c
+	}
+	for name, want := range map[string]struct {
+		ft    string
+		price float64
+	}{"POTATO": {"POTATO", 0.222}, "RICE": {"RICESAPLINGS", 3.33}, "POPLAR": {"POPLAR", 0.04}, "SUGARCANE": {"SUGARCANE", 0.119}} {
+		c := got[name]
+		if c.SeedFillType != want.ft || c.SeedPricePerLiter == nil || *c.SeedPricePerLiter != want.price {
+			t.Errorf("%s: %q %v", name, c.SeedFillType, c.SeedPricePerLiter)
+		}
+	}
+	if c := got["WHEAT"]; c.SeedFillType != "" || c.SeedPricePerLiter != nil {
+		t.Errorf("wheat sows seeds: %+v", c)
+	}
+	delete(ft, "RICESAPLINGS")
+	for _, c := range strategyCrops(fruits[1:2], ft) {
+		if c.SeedFillType != "RICESAPLINGS" || c.SeedPricePerLiter != nil {
+			t.Errorf("unpriced saplings: %+v", c)
+		}
+	}
+}
