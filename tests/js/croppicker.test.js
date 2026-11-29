@@ -36,7 +36,7 @@ test('groupCrops keeps the table order, sorts by title in each group, unknown cr
 
 test('no crop <select> is left: the crop choices are the picker button', () => {
   assert.doesNotMatch(fn('_plannedCropHtml'), /<select/);
-  assert.match(fn('_plannedCropHtml'), /cropPickerButtonHtml\('planned', current, \[farmlandId\]\)/);
+  assert.match(fn('_plannedCropHtml'), /cropPickerButtonHtml\('planned', current, \[farmlandId\]/);
   assert.doesNotMatch(html, /class="seed-select"/);
   assert.match(html, /cropPickerButtonHtml\('seed', activeSeed, \[f\.id, fieldAreaHa\]\)/);
 });
@@ -80,3 +80,13 @@ test('the closed picker is not drawn', () => {
   assert.match(html, /<div id="crop-picker" class="crop-picker"[^>]* hidden>/);
   assert.match(html, /\.crop-picker\[hidden\], \.cp-backdrop\[hidden\] \{ display: none; \}/);
 });
+
+// Lead's reader pass, 2026-11-29: the planned row's marker already shows the
+// crop, so its picker button shows the name only.
+test('the planned row shows its crop once: the button carries the name only', () => {
+  assert.match(fn('_plannedCropHtml'), /cropPickerButtonHtml\('planned', current, \[farmlandId\], \{ icon: false \}\)/);
+  assert.match(fn('cropPickerButtonHtml'), /\$\{icon \? '' : ' data-noicon="1"'\}/);
+  assert.match(fn('_cropPickerLabelHtml'), /current && icon \? _cropIconAny\(current, ICON_PX\.row\) : ''/);
+  assert.match(fn('pickCrop'), /_cropPickerLabelHtml\(kind, name, !btn\.dataset\.noicon\)/);
+});
+

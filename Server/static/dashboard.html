@@ -2815,6 +2815,7 @@
   /* The crop picker's button (cropPickerButtonHtml) and modal (openCropPicker). */
   .crop-pick-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; padding: 3px 10px 3px 4px;
     border: 1px solid var(--border); border-radius: 8px; background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+  .crop-pick-btn:not(:has(> .inline-icon)) { padding: 7px 10px; }
   .crop-pick-btn:hover { border-color: rgba(154,227,58,.5); }
   .crop-pick-btn > .inline-icon { margin: 0; flex-shrink: 0; }
   .crop-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4953,7 +4954,7 @@ async function setPlannedCrop(farmlandId, crop) {
 function _plannedCropHtml(farmlandId) {
   const current = _plannedCropsNow()[farmlandId] || '';
   return `<div class="planned-crop-row"><span class="planned-crop-label">${plannedCropIconHtml(current, ICON_PX.row)}<span>${t('fields.plannedCrop')}</span></span>`
-    + `${cropPickerButtonHtml('planned', current, [farmlandId])}</div>`;
+    + `${cropPickerButtonHtml('planned', current, [farmlandId], { icon: false })}</div>`;
 }
 
 // ── Crop picker (Géraud, 2026-11-29): every crop choice of the app is a
@@ -4971,16 +4972,17 @@ const _CROP_PICKERS = {
 };
 let _cropPicker = null;   // the open picker: { btn, kind, args }
 
-function _cropPickerLabelHtml(kind, current) {
+// icon: false where the row already shows the crop (the planned row's marker).
+function _cropPickerLabelHtml(kind, current, icon = true) {
   const p = _CROP_PICKERS[kind];
-  return (current ? _cropIconAny(current, ICON_PX.row) : '')
+  return (current && icon ? _cropIconAny(current, ICON_PX.row) : '')
     + `<span class="crop-pick-name">${_esc(current ? _cropTitle(current) : t(p.none))}</span><i class="ti ti-chevron-down" aria-hidden="true"></i>`;
 }
 
-function cropPickerButtonHtml(kind, current, args) {
+function cropPickerButtonHtml(kind, current, args, { icon = true } = {}) {
   const p = _CROP_PICKERS[kind];
-  return `<button type="button" class="crop-pick-btn" title="${_esc(t(p.tip || p.title))}" data-kind="${kind}" data-current="${_esc(current || '')}"`
-    + ` data-args="${_esc(JSON.stringify(args))}" onclick="openCropPicker(this)">${_cropPickerLabelHtml(kind, current)}</button>`;
+  return `<button type="button" class="crop-pick-btn" title="${_esc(t(p.tip || p.title))}" data-kind="${kind}" data-current="${_esc(current || '')}"${icon ? '' : ' data-noicon="1"'}`
+    + ` data-args="${_esc(JSON.stringify(args))}" onclick="openCropPicker(this)">${_cropPickerLabelHtml(kind, current, icon)}</button>`;
 }
 
 function _cropPickerItemHtml(name, title, current) {
@@ -5018,7 +5020,7 @@ function pickCrop(name) {
   const { btn, kind, args } = _cropPicker;
   closeCropPicker();
   btn.dataset.current = name;
-  btn.innerHTML = _cropPickerLabelHtml(kind, name);
+  btn.innerHTML = _cropPickerLabelHtml(kind, name, !btn.dataset.noicon);
   _CROP_PICKERS[kind].pick(args, name);
 }
 
