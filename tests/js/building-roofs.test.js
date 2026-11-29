@@ -116,3 +116,15 @@ test('the map, the tooltip and the sheet all take the roof through roofFor', () 
   assert.match(html, /Buildings\.facts\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
   assert.equal((html.match(/roofsState\.shapes\[b\.uniqueId\]/g) || []).length, 2, 'no other use of the raw roof');
 });
+
+test('a round roof is drawn without stair-steps: outline corners keep sub-pixel precision', () => {
+  // 0.25 map px per metre (the Map view's scale): a 3 m tank spans 1.5 px.
+  const toMap = (x, z) => ({ x: x * 0.25, y: z * 0.25 });
+  const d = B.outlinePath({ areas: [] }, toMap, 5, [{ circle: [10, 20, 3], score: 1 }]);
+  const pts = [...d.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map(m => [+m[1], +m[2]]);
+  assert.equal(pts.length, 72);
+  for (const [x, y] of pts) {
+    const r = Math.hypot(x - 2.5, y - 5);
+    assert.ok(Math.abs(r - 0.75) < 0.002, `corner ${x},${y} off the circle by ${(r - 0.75).toFixed(4)} px`);
+  }
+});

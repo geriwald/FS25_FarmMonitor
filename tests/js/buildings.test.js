@@ -73,7 +73,7 @@ test('outlinePath draws the merged outline as one even-odd path in map coordinat
 
 test('a building without areas gets a fallback square around its position', () => {
   const toMap = (x, z) => ({ x, y: z });
-  assert.equal(B.outlinePath({ areas: [], x: 100, z: 50 }, toMap, 4), 'M96.0,46.0L104.0,46.0L104.0,54.0L96.0,54.0Z');
+  assert.equal(B.outlinePath({ areas: [], x: 100, z: 50 }, toMap, 4), 'M96,46L104,46L104,54L96,54Z');
   assert.equal(B.outlinePath({ areas: [] }, toMap), '');
 });
 
@@ -111,7 +111,7 @@ test('building outlines stay thin at every map zoom', () => {
 
 test('fencePath draws segments as one SVG path in map coordinates', () => {
   const toMap = (x, z) => ({ x: x / 2, y: z / 2 });
-  assert.equal(B.fencePath([[0, 0, 10, 0], [10, 0, 10, 4]], toMap), 'M0.0,0.0L5.0,0.0M5.0,0.0L5.0,2.0');
+  assert.equal(B.fencePath([[0, 0, 10, 0], [10, 0, 10, 4]], toMap), 'M0,0L5,0M5,0L5,2');
   assert.equal(B.fencePath([], toMap), '');
   assert.equal(B.fencePath(undefined, toMap), '');
 });

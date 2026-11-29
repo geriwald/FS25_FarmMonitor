@@ -16,7 +16,10 @@
     return farmId === playerFarmId ? 'own' : 'other';
   }
 
-  const pt = p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  // Map coordinates to 0.001 px: at the Map view's 0.25 px per metre, 0.1 px
+  // was 0.4 m, enough to turn a small round tank into a staircase.
+  const fmt = v => String(Math.round(v * 1000) / 1000);
+  const pt = p => `${fmt(p.x)},${fmt(p.y)}`;
 
   // Union of footprint quads [x1, z1, …, x4, z4] into outlines: rasterise at
   // `cell` metres, trace the boundary of the covered cells (holes included),
