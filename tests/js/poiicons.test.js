@@ -15,7 +15,7 @@ const GAME_TYPES = {
   PRODUCTION_POINT: 'prod',
   COW: 'farm', PIG: 'farm', SHEEP: 'farm', CHICKEN: 'farm', HORSE: 'farm', GOAT: 'farm', BUFFALO: 'farm',
   FUEL: 'fuel', ELECTRICITY: 'fuel',
-  SHOP: 'shop', SHOP_ANIMAL: 'shop',
+  SHOP: 'shop', SHOP_ANIMAL: 'farm',
   TRAIN: 'train', UNLOADING_TRAIN: 'train',
   LOADING: 'store', STORAGE: 'store',
   BEE: 'other', FARM: 'other', EXCLAMATION_MARK: 'other', MISC: 'other',
@@ -48,29 +48,34 @@ test('the legend lists each family once, in order, with a type drawn in it', () 
   assert.deepEqual(Object.keys(P.KINDS).sort(), P.LEGEND.map(([k]) => k).sort());
 });
 
-test('the existing families keep their colours, the new ones stay apart from them and from the work domains', () => {
-  assert.equal(P.KINDS.sell.color, '#0e7490');
-  assert.equal(P.KINDS.prod.color, '#7c3aed');
-  assert.equal(P.KINDS.farm.color, '#db2777');
-  assert.equal(P.KINDS.other.color, '#f1f5f9');
-  const B = require('../../Server/static/lib/bandfill.js');
-  const kinds = Object.keys(P.KINDS);
-  for (const k of ['fuel', 'shop', 'train', 'store']) {
-    for (const d of Object.values(V.DOMAINS)) assert.ok(B.deltaE(P.KINDS[k].color, d.color) >= 24, `${k} vs ${d.color}`);
-    for (const o of kinds) if (o !== k) assert.ok(B.deltaE(P.KINDS[k].color, P.KINDS[o].color) >= 24, `${k} vs ${o}`);
-  }
+test('each family wears the colour of its tile in the in-game map legend', () => {
+  // Game legend tiles (Géraud, 2026-11-29): unloading/selling, loading/fuel,
+  // productions, animals, others. Fuel and storage share the loading tile.
+  assert.deepEqual(Object.fromEntries(Object.entries(P.KINDS).map(([k, v]) => [k, v.color])), {
+    sell: '#8d0d5f', prod: '#16c6c8', farm: '#166a5f', fuel: '#264bb0',
+    shop: '#cdc60d', train: '#cdc60d', store: '#264bb0', other: '#cdc60d',
+  });
+  assert.equal(P.colorOf('SHOP_ANIMAL'), '#166a5f', 'the animal dealer is with the livestock, as in the game');
 });
 
-test('the pictogram keeps a contrast of at least 4.5 on its pin', () => {
-  for (const k of Object.keys(P.KINDS)) assert.equal(P.KINDS[k].ink, V.inkOn(P.KINDS[k].color), k);
-  assert.equal(P.KINDS.other.ink, '#1c1917');
+test('pictograms are white as in the game, outlined in dark where white alone is too faint', () => {
+  for (const [k, v] of Object.entries(P.KINDS)) {
+    assert.equal(v.ink, '#ffffff', k);
+    const white = (1.05) / (V.luminance(v.color) + 0.05);
+    if (white >= 4.5) { assert.equal(v.edge, undefined, `${k} needs no outline`); continue; }
+    assert.ok(v.edge, `${k}: white on ${v.color} needs an outline`);
+    assert.ok(1.05 / (V.luminance(v.edge) + 0.05) >= 4.5, `${k}: white on its outline`);
+  }
+  for (const k of ['prod', 'shop', 'train', 'other']) assert.ok(P.KINDS[k].edge, k);
+  assert.equal(P.edgeOf('PRODUCTION_POINT'), P.KINDS.prod.edge);
+  assert.equal(P.edgeOf('COW'), undefined);
 });
 
 test('pin markup is inline-fill SVG with the pictogram inside', () => {
   const svg = P.pinSvg('COW', 26, '<svg viewBox="0 0 512 512"><path d="M0 0"/></svg>');
   assert.ok(!/<style|class=/.test(svg));
   assert.match(svg, /^<svg [^>]*width="26"/);
-  assert.ok(svg.includes('#db2777') && svg.includes('M0 0'));
+  assert.ok(svg.includes('#166a5f') && svg.includes('M0 0'));
 });
 
 test('the tip sits exactly on the place: anchor offset of the pin', () => {
@@ -101,10 +106,12 @@ test('a titled place pin carries <title> and aria-label', () => {
 });
 
 test('each family has its own pictogram, and the legend lists every family', () => {
-  const picto = html.match(/function poiPicto\(type, ink\) \{[\s\S]*?\n\}/)[0];
+  const picto = html.match(/function poiPicto\(type, ink, edge\) \{[\s\S]*?\n\}/)[0];
   for (const k of ['fuel', 'shop', 'train', 'store']) assert.match(picto, new RegExp(`kind === '${k}'`), k);
   for (const t of ['ELECTRICITY', 'BEE', 'FARM', 'EXCLAMATION_MARK']) assert.ok(picto.includes(`'${t}'`), t);
   assert.ok(!/<style|class=/.test(picto));
+  assert.match(picto, /type === 'SHOP_ANIMAL'\) return stroke\(POI_STROKE\.shop\)/, 'the animal dealer keeps the shop pictogram');
+  assert.match(picto, /edge \? `<g stroke="\$\{edge\}"/, 'outlined under the white pictogram');
   assert.match(html, /lines: PoiIcons\.LEGEND\s*\.map\(\(\[kind, type\]\) => \[poiPin\(type, ICON_PX\.nav, false\), t\(PLACE_KIND_KEYS\[kind\]\)\]\)/);
   for (const k of Object.keys(P.KINDS)) assert.match(html, new RegExp(`${k}: 'icons\\.placeKind\\.${k}'`), k);
 });

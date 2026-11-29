@@ -5,19 +5,20 @@
 // same hue, white halo, pictogram with a contrast of at least 4.5. The pin is
 // the shape of places; its tip marks the exact position. Inline fills only.
 (function (root) {
-  // One colour per family of place, outside the 8 work-domain colours (dE >= 24).
-  // ink = the pictogram colour VehicleIcons.inkOn picks for that background.
-  // The families of the in-game map (2026-11-29); sell, prod, farm and other
-  // keep their colours of the 2026-11-28 board.
+  // One colour per family: the tile colour of the in-game map legend
+  // (Géraud, 2026-11-29): unloading/selling, loading/fuel, productions,
+  // animals, others. Pictograms are white as in the game; on the two light
+  // tiles white alone is too faint, so it gets a thin dark outline (edge).
+  const EDGE_CYAN = '#0a5354', EDGE_YELLOW = '#4d4a05';
   const KINDS = {
-    sell:  { color: '#0e7490', ink: '#ffffff' },
-    prod:  { color: '#7c3aed', ink: '#ffffff' },
-    farm:  { color: '#db2777', ink: '#ffffff' },
-    fuel:  { color: '#fde047', ink: '#1c1917' },
-    shop:  { color: '#38bdf8', ink: '#1c1917' },
-    train: { color: '#1e1b4b', ink: '#ffffff' },
-    store: { color: '#84cc16', ink: '#1c1917' },
-    other: { color: '#f1f5f9', ink: '#1c1917' },
+    sell:  { color: '#8d0d5f', ink: '#ffffff' },
+    prod:  { color: '#16c6c8', ink: '#ffffff', edge: EDGE_CYAN },
+    farm:  { color: '#166a5f', ink: '#ffffff' },
+    fuel:  { color: '#264bb0', ink: '#ffffff' },
+    shop:  { color: '#cdc60d', ink: '#ffffff', edge: EDGE_YELLOW },
+    train: { color: '#cdc60d', ink: '#ffffff', edge: EDGE_YELLOW },
+    store: { color: '#264bb0', ink: '#ffffff' },
+    other: { color: '#cdc60d', ink: '#ffffff', edge: EDGE_YELLOW },
   };
   const FARM = new Set(['COW', 'PIG', 'SHEEP', 'CHICKEN', 'HORSE', 'GOOSE', 'RABBIT', 'GOAT', 'BUFFALO']);
   // The game's PlaceableHotspot types (and our placeable types) by family.
@@ -26,7 +27,7 @@
     SELLING_STATION: 'sell', UNLOADING: 'sell', UNLOADING_PALLET: 'sell',
     PRODUCTION_POINT: 'prod',
     FUEL: 'fuel', ELECTRICITY: 'fuel',
-    SHOP: 'shop', SHOP_ANIMAL: 'shop',
+    SHOP: 'shop', SHOP_ANIMAL: 'farm',
     TRAIN: 'train', UNLOADING_TRAIN: 'train',
     LOADING: 'store', STORAGE: 'store',
   };
@@ -50,6 +51,7 @@
     ['shop', 'SHOP'], ['train', 'TRAIN'], ['store', 'STORAGE'], ['other', 'MISC']];
   const colorOf = type => KINDS[kindOf(type)].color;
   const inkOf = type => KINDS[kindOf(type)].ink;
+  const edgeOf = type => KINDS[kindOf(type)].edge;
 
   function darker(hex, f = 0.55) {
     return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
@@ -83,7 +85,7 @@
     return { x: -size * TIP_X / VB_W, y: -h * TIP_Y_FROM_TOP / VB_H };
   }
 
-  const api = { KINDS, LEGEND, kindOf, hotspotKey, colorOf, inkOf, pinSvg, tipOffset };
+  const api = { KINDS, LEGEND, kindOf, hotspotKey, colorOf, inkOf, edgeOf, pinSvg, tipOffset };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoiIcons = api;
 })(this);

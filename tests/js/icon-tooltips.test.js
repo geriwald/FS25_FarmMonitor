@@ -25,7 +25,7 @@ test('the helpers build "Family · Domain · Function" from the taxonomy names',
 test('the components get their title from the helpers, never from a view', () => {
   assert.match(fn('vehicleBadgeHtml'), /VehicleIcons\.vehicleBadge\(vehicle, size, vehicleTitle\(vehicle\?\.category, vehicle\?\.motorized\)\)/);
   assert.match(fn('fillTypeIcon'), /ProductIcons\.productBadge\(r\.type, px, productTitle\(r\.type\)\)/);
-  assert.match(fn('poiPin'), /PoiIcons\.pinSvg\(type, size, poiPicto\(type, PoiIcons\.inkOf\(type\)\), titled === false \? undefined : placeTitle\(type\)\)/);
+  assert.match(fn('poiPin'), /PoiIcons\.pinSvg\(type, size, poiPicto\(type, PoiIcons\.inkOf\(type\), PoiIcons\.edgeOf\(type\)\), titled === false \? undefined : placeTitle\(type\)\)/);
   assert.match(fn('cropIconHtml'), /<title>\$\{_esc\(cropTitle\(name\)\)\}<\/title>/);
   assert.match(fn('cropIconHtml'), /role="img" aria-label="\$\{_esc\(cropTitle\(name\)\)\}"/);
   const outside = html.replace(/function vehicleBadgeHtml\([\s\S]*?\n\}\n/, '').replace(/function fillTypeIcon\([\s\S]*?\n\}\n/, '').replace(/function poiPin\([\s\S]*?\n\}\n/, '');
