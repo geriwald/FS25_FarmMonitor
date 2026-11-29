@@ -463,6 +463,8 @@ function FarmMonitor:update(dt)
         FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.cropLiveDebugExported = false
         FarmMonitor.cropStatesExported = false
+        FarmMonitor.cropLiveJob = nil
+        FarmMonitor.cropLiveSince = nil
         FarmMonitor.soilLiveDebugExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
@@ -635,6 +637,8 @@ function FarmMonitor:update(dt)
 
     -- Live PF maps, only while a browser shows PF data.
     FarmMonitor:tickPFLive(dt)
+    -- Live crop state, only while a browser shows the crop state layer.
+    FarmMonitor:tickCropLive(dt)
 
     FarmMonitor.vehicleTimer = FarmMonitor.vehicleTimer + dt
     if FarmMonitor.vehicleTimer >= FarmMonitor.vehicleInterval then
@@ -5767,6 +5771,188 @@ function FarmMonitor:exportCropLiveDebug()
     if not ok then print("[FarmMonitor] crop live debug failed: " .. tostring(err)) end
 end
 
+-- ---------------------------------------------------------------------------
+-- Live crop state (spec: docs/specs/2026-11-30-map-crop-state-live-design.md).
+-- While a dashboard shows the crop state layer (presence token cropLive),
+-- the owned farmlands are read on a 1 m grid with the game's own fruit
+-- lookup, at most 4 ms per frame, once per « Champs » interval. Each cell
+-- is packed as the savegame's crop map packs a pixel (plane | state << 7)
+-- so the server classes it with the same tables; rows are run-length
+-- coded into cropLive/crop.json, written once per full scan.
+-- ---------------------------------------------------------------------------
+FarmMonitor.CROP_LIVE_CELL      = 1
+FarmMonitor.CROP_LIVE_BUDGET_MS = 4
+FarmMonitor.cropLiveActive = false
+FarmMonitor.cropLiveJob    = nil
+FarmMonitor.cropLiveSince  = nil -- ms since the last scan started; nil: start at once
+
+function FarmMonitor:cropLivePack(fruitIndex, state)
+    if fruitIndex == nil or fruitIndex <= 0 then return 0 end
+    local ft = g_fruitTypeManager:getFruitTypeByIndex(fruitIndex)
+    local plane = ft ~= nil and ft.terrainDataPlaneIndex or nil
+    if type(plane) ~= "number" or plane <= 0 or plane > 31 then return 0 end
+    local s = math.max(0, math.min(15, math.floor(state or 0)))
+    return plane + s * 128
+end
+
+-- "-" (not scanned) and packed values, as "v" or "v*n" runs.
+function FarmMonitor.cropLiveRLE(values)
+    local out, last, n = {}, nil, 0
+    local function flush()
+        if n > 0 then out[#out + 1] = n == 1 and tostring(last) or (tostring(last) .. "*" .. n) end
+    end
+    for _, v in ipairs(values) do
+        if v == last then n = n + 1 else flush(); last, n = v, 1 end
+    end
+    flush()
+    return table.concat(out, ",")
+end
+
+-- The cells to read: the 8 m blocks of the owned farmlands (the cached grid
+-- of the player-made fields), grown by one block so the edges are covered.
+-- Per block row, the merged spans of blocks, in cells.
+function FarmMonitor:newCropLiveJob()
+    local mission = g_currentMission
+    if mission == nil or g_farmlandManager == nil or g_farmlandManager.getFarmlandIdAtWorldPosition == nil then return nil end
+    local farmlands = ownedFarmlands(mission:getFarmId(), false)
+    if #farmlands == 0 then return nil end
+    local owned = {}
+    for _, f in ipairs(farmlands) do owned[f.id] = true end
+    local terrain = mission.terrainSize or 2048
+    local half, block, cell = terrain / 2, FarmMonitor.PLAYER_FIELD_CELL, FarmMonitor.CROP_LIVE_CELL
+    local nBlocks = math.floor(terrain / block)
+    local set, minBx, maxBx, minBz, maxBz = {}, math.huge, -1, math.huge, -1
+    for _, list in pairs(ownedFarmlandCells(farmlands)) do
+        for _, c in ipairs(list) do
+            local bx, bz = math.floor((c[1] + half) / block), math.floor((c[2] + half) / block)
+            for dz = -1, 1 do
+                for dx = -1, 1 do
+                    local x, z = bx + dx, bz + dz
+                    if x >= 0 and z >= 0 and x < nBlocks and z < nBlocks then
+                        set[z] = set[z] or {}
+                        set[z][x] = true
+                        minBx, maxBx = math.min(minBx, x), math.max(maxBx, x)
+                        minBz, maxBz = math.min(minBz, z), math.max(maxBz, z)
+                    end
+                end
+            end
+        end
+    end
+    if maxBx < 0 then return nil end
+    local per = block / cell
+    local spans = {}
+    for bz, xs in pairs(set) do
+        local list, x = {}, minBx
+        while x <= maxBx do
+            if xs[x] then
+                local s = x
+                while xs[x + 1] do x = x + 1 end
+                list[#list + 1] = { s * per, (x + 1) * per - 1 }
+            end
+            x = x + 1
+        end
+        spans[bz] = list
+    end
+    return {
+        owned = owned, spans = spans, per = per, half = half, cell = cell, terrain = terrain,
+        size = math.floor(terrain / cell),
+        x0 = minBx * per, z0 = minBz * per, w = (maxBx - minBx + 1) * per, h = (maxBz - minBz + 1) * per,
+        j = 0, span = 1, x = nil, values = {}, rows = {},
+        cells = 0, frames = 0, cpuMs = 0, maxFrameMs = 0, lastCellMs = 0, startedAt = getTimeSec(),
+    }
+end
+
+-- Reads cells until the frame's budget is spent; true when the scan is done
+-- (its files are then written). A frame stops before a cell when the time
+-- spent plus the last cell's cost would pass the budget.
+function FarmMonitor:stepCropLive(job)
+    local t0 = getTimeSec()
+    local prev, n = t0, 0
+    local budget = FarmMonitor.CROP_LIVE_BUDGET_MS
+    local fm = g_farmlandManager
+    while job.j < job.h do
+        local z = job.z0 + job.j
+        local spans = job.spans[math.floor(z / job.per)] or {}
+        local span = spans[job.span]
+        if span == nil then
+            for _ = #job.values + 1, job.w do job.values[#job.values + 1] = "-" end
+            job.rows[#job.rows + 1] = FarmMonitor.cropLiveRLE(job.values)
+            job.values, job.j, job.span, job.x = {}, job.j + 1, 1, nil
+        else
+            if job.x == nil then
+                for _ = #job.values + 1, span[1] - job.x0 do job.values[#job.values + 1] = "-" end
+                job.x = span[1]
+            end
+            if job.x > span[2] then
+                job.span, job.x = job.span + 1, nil
+            else
+                local wx = -job.half + (job.x + 0.5) * job.cell
+                local wz = -job.half + (z + 0.5) * job.cell
+                local v = "-"
+                if job.owned[fm:getFarmlandIdAtWorldPosition(wx, wz)] then
+                    local now = getTimeSec()
+                    if n > 0 and (now - t0) * 1000 + job.lastCellMs > budget then break end
+                    local ft, gs = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(wx, wz)
+                    v = FarmMonitor:cropLivePack(ft, gs)
+                    local after = getTimeSec()
+                    job.lastCellMs = (after - now) * 1000
+                    n, job.cells = n + 1, job.cells + 1
+                end
+                job.values[#job.values + 1] = v
+                job.x = job.x + 1
+            end
+        end
+    end
+    local ms = (getTimeSec() - t0) * 1000
+    job.frames, job.cpuMs, job.maxFrameMs = job.frames + 1, job.cpuMs + ms, math.max(job.maxFrameMs, ms)
+    if job.j < job.h then return false end
+    FarmMonitor:writeCropLive(job)
+    return true
+end
+
+function FarmMonitor:writeCropLive(job)
+    local dir = FarmMonitor.paths.cropLiveDir
+    local sg = tostring(FarmMonitor.savegameId or "")
+    local ok, err = pcall(function()
+        if createFolder ~= nil then createFolder(dir) end
+        local f = io.open(dir .. "crop.json", "w")
+        if f == nil then error("cannot open crop.json") end
+        f:write('{"savegameId":"', sg, '","terrainSize":', tostring(job.terrain), ',"cell":', tostring(job.cell),
+            ',"size":', tostring(job.size), ',"x0":', tostring(job.x0), ',"z0":', tostring(job.z0),
+            ',"w":', tostring(job.w), ',"h":', tostring(job.h), ',"rows":["', table.concat(job.rows, '","'), '"]}')
+        f:close()
+    end)
+    if not ok then print("[FarmMonitor] crop live write failed: " .. tostring(err)) end
+    pcall(function()
+        FarmMonitor:writeJSON(dir .. "status.json", {
+            savegameId = sg, cells = job.cells, frames = job.frames,
+            cpuMs = MathUtil.round(job.cpuMs, 1), wallMs = MathUtil.round((getTimeSec() - job.startedAt) * 1000),
+            usPerCell = job.cells > 0 and MathUtil.round(job.cpuMs * 1000 / job.cells, 1) or 0,
+            maxFrameMs = MathUtil.round(job.maxFrameMs, 2), budgetMs = FarmMonitor.CROP_LIVE_BUDGET_MS,
+            intervalMs = FarmMonitor.fieldInterval, cell = job.cell, ok = ok,
+        })
+    end)
+end
+
+-- A scan starts once per « Champs » interval (exportIntervals.fields), or
+-- right after the previous one when that one took longer.
+function FarmMonitor:tickCropLive(dt)
+    if not FarmMonitor.cropLiveActive then
+        FarmMonitor.cropLiveJob = nil
+        return
+    end
+    if FarmMonitor.cropLiveSince ~= nil then FarmMonitor.cropLiveSince = FarmMonitor.cropLiveSince + dt end
+    if FarmMonitor.cropLiveJob == nil then
+        if FarmMonitor.cropLiveSince ~= nil and FarmMonitor.cropLiveSince < (FarmMonitor.fieldInterval or 60000) then return end
+        FarmMonitor.cropLiveJob = FarmMonitor:newCropLiveJob()
+        FarmMonitor.cropLiveSince = 0
+        if FarmMonitor.cropLiveJob == nil then return end
+    end
+    local ok, done = pcall(FarmMonitor.stepCropLive, FarmMonitor, FarmMonitor.cropLiveJob)
+    if not ok then print("[FarmMonitor] crop live scan failed: " .. tostring(done)) end
+    if not ok or done then FarmMonitor.cropLiveJob = nil end
+end
+
 -- One-shot diagnostic of the live options for the soil rasters
 -- (soilLiveDebug.json, Lead 2026-11-29): (a) saving the weed and stone
 -- density maps whole with saveBitVectorMapToFile, timed; (b) reading 2 m
@@ -6081,12 +6267,17 @@ function FarmMonitor:cmdSoilScanSetLayers(cmd)
     }
     local newSet = {}
     local listStr = cmd.layers or ""
-    local pfLive = false
+    local pfLive, cropLive = false, false
     for name in string.gmatch(listStr, "[^,]+") do
         name = name:gsub("%s", "")
         if valid[name] then newSet[name] = true end
         if name == "pfLive" then pfLive = true end
+        if name == "cropLive" then cropLive = true end
     end
+    -- cropLive too: a browser shows the crop state layer (live crop scan).
+    if cropLive and not FarmMonitor.cropLiveActive then FarmMonitor.cropLiveSince = nil end
+    FarmMonitor.cropLiveActive = cropLive
+    if not cropLive then FarmMonitor.cropLiveJob = nil end
     -- pfLive rides on the same presence union: a browser shows PF data.
     if pfLive and not FarmMonitor.pfLiveActive then
         FarmMonitor.pfLiveTimer = FarmMonitor.pfLiveInterval -- export at the next tick
