@@ -15,16 +15,18 @@
   // data/maps/maps_stones.xml and maps_weed.xml; base/MapOverlayGenerator.lua
   // passes them to the overlay as they are (stoneSystem/weedSystem:getColors()).
   // One colour per step of the dashboard, then the colour of the states set apart.
-  // Stones: steps are states 2, 3, 4. Weeds: young (1-2) is unseen in the
-  // game and takes state 3's colour, penalizing (3, 4, 6) state 4's, heavy (5)
-  // state 5's; killed (7-9) the brown.
+  // Stones: steps are states 2, 3, 4. Weeds: the game's own weed greens are
+  // too close to tell three steps apart, so young (1-2), penalizing (3, 4, 6)
+  // and heavy (5) take the game's growing greens 1, 5 and 8 of
+  // MapOverlayGenerator.FRUIT_COLORS_GROWING (light, mid, dark); killed (7-9)
+  // the weed brown. Colour-blind: maps_weed.xml's own yellows.
   const GAME_COLORS = {
     stone: {
       default:    [[0.995, 0.685, 0], [0.846, 0.216, 0], [0.695, 0.007, 0]],
       colorBlind: [[0.995, 0.685, 0], [0.846, 0.216, 0], [0.695, 0.007, 0]],
     },
     weed: {
-      default:    [[0.2270, 0.5711, 0.0176], [0.1683, 0.4678, 0.0152], [0.1221, 0.3813, 0.0130]],
+      default:    [[0.227, 0.5711, 0.0176], [0.0529, 0.2346, 0.0091], [0.0048, 0.0844, 0.0048]],
       colorBlind: [[1.0000, 0.9473, 0.2270], [1.0000, 0.9046, 0.0130], [0.5583, 0.4735, 0.0070]],
       apart:      { default: [0.1441, 0.0452, 0.0123], colorBlind: [0.1195, 0.1144, 0.0908] },
     },

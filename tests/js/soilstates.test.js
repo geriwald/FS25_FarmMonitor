@@ -72,9 +72,10 @@ test('stones take the game\'s yellow, orange and red, the same when colour-blind
 });
 
 test('weeds take the game\'s greens light to dark, killed weeds its brown', () => {
-  // young (1-2, unseen in the game) takes state 3's light green, penalizing
-  // state 4's, heavy state 5's; killed (7-9) the brown.
-  assert.deepEqual(S.gameColors('weed', false), { steps: ['#83c724', '#72b621', '#62a61e'], apart: '#6a3c1d' });
+  // The three steps spread over the game's growing greens so they stand
+  // apart (Lead, 2026-11-29): FRUIT_COLORS_GROWING 1, 5, 8 (light, mid,
+  // dark); killed (7-9) the weed brown of maps_weed.xml.
+  assert.deepEqual(S.gameColors('weed', false), { steps: ['#83c724', '#418518', '#0f520f'], apart: '#6a3c1d' });
   assert.deepEqual(S.gameColors('weed', true), { steps: ['#fff983', '#fff41e', '#c5b714'], apart: '#615f55' }, 'the game\'s colour-blind yellows');
 });
 
