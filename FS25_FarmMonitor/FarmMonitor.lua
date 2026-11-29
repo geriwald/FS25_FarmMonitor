@@ -1283,6 +1283,20 @@ end
 -- Fruit type growth stage registry  (written once per session)
 -- ---------------------------------------------------------------------------
 
+-- Name of the field type a fruit can only be sown on ("" for none):
+-- FruitTypeDesc.seedRequiredFieldType, FieldType.RICE for rice and long grain
+-- rice (seeding requiredFieldType="RICE" in their foliage XML). The sowing
+-- machine refuses to sow such a fruit elsewhere (SowingMachine.lua,
+-- processSowingMachineArea: getFieldTypeAtWorldPos ~= seedRequiredFieldType).
+function FarmMonitor.requiredFieldTypeName(ft)
+    local req = ft and ft.seedRequiredFieldType
+    if req == nil then return "" end
+    for name, value in pairs(FieldType or {}) do
+        if value == req and type(name) == "string" then return name end
+    end
+    return tostring(req)
+end
+
 function FarmMonitor:exportFruitTypes()
     local ok, err = pcall(function()
         local entries = {}
@@ -1325,6 +1339,7 @@ function FarmMonitor:exportFruitTypes()
                     "literPerSqm",       ft.literPerSqm or 0,
                     "seedUsagePerSqm",   ft.seedUsagePerSqm or 0,
                     "allowsSeeding",     ft.allowsSeeding == true,
+                    "requiredFieldType", FarmMonitor.requiredFieldTypeName(ft),
                     "stages",            stages
                 ))
             end
@@ -4616,6 +4631,31 @@ function FarmMonitor:farmlandMajorityFruit(farmlandId)
     return ftIdx, gs
 end
 
+-- Rice paddy area of one of the farm's farmlands, in ha: its cells whose
+-- field type is the game's rice field, read with the sowing machine's own
+-- check (FSDensityMapUtil.getFieldTypeAtWorldPos). 0 on a map without the
+-- field type layer (that function reads it unchecked), nil when the game
+-- has no field types.
+function FarmMonitor:farmlandRicePaddyHa(farmlandId)
+    if FieldType == nil or FieldType.RICE == nil or FSDensityMapUtil == nil
+        or FSDensityMapUtil.getFieldTypeAtWorldPos == nil
+        or g_farmlandManager == nil or g_farmlandManager.getFarmlandIdAtWorldPosition == nil then
+        return nil
+    end
+    local fgs = g_currentMission.fieldGroundSystem
+    if FieldDensityMap == nil or FieldDensityMap.FIELD_TYPE == nil or fgs == nil
+        or fgs:getDensityMapData(FieldDensityMap.FIELD_TYPE) == nil then
+        return 0
+    end
+    local cells = ownedFarmlandCells(ownedFarmlands(g_currentMission:getFarmId(), false))
+    local n = 0
+    for _, c in ipairs(cells[farmlandId] or {}) do
+        if FSDensityMapUtil.getFieldTypeAtWorldPos(c[1], c[2]) == FieldType.RICE then n = n + 1 end
+    end
+    local step = FarmMonitor.PLAYER_FIELD_CELL
+    return MathUtil.round(n * step * step / 100) / 100
+end
+
 -- Crop state of a fruit type at a growth stage, as in fields.json.
 local function fruitState(ft, gs)
     return {
@@ -4663,7 +4703,8 @@ function FarmMonitor:collectPlayerMadeFields()
             "harvestReady",     state.harvestReady,
             "needsPreparation", state.needsPreparation,
             "withered",         state.withered,
-            "cut",              state.cut
+            "cut",              state.cut,
+            "ricePaddyHa",      self:farmlandRicePaddyHa(farmland.id)
         ))
     end
     return result
@@ -4831,6 +4872,7 @@ function FarmMonitor:collectFields()
                 "growthStage",     growthStage,
                 "minHarvest",      minHarvest,
                 "maxHarvest",      maxHarvest,
+                "ricePaddyHa",     self:farmlandRicePaddyHa(farmland.id),
                 "harvestReady",       harvestReady,
                 "needsPreparation",  needsPreparation,
                 "withered",          withered,
