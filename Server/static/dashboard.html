@@ -3396,6 +3396,9 @@
                  re-ordering (which would break the movement transition). -->
             <g id="layer-vehicles-top" data-order="70.5"></g>
             <g id="layer-vehicle-badges" data-order="70.7"></g>
+            <!-- The player's position, above every layer and pin, even those
+                 mapLayerG adds without a rank (999); it never catches a tap. -->
+            <g id="layer-player" data-order="1000" pointer-events="none"></g>
           </svg>
         </div>
       </div>
@@ -8372,6 +8375,7 @@ function updateVehicles(vehiclesData, terrainSize) {
   const layer = document.getElementById('layer-vehicles');
   const topLayer = document.getElementById('layer-vehicles-top');
   const badgeLayer = document.getElementById('layer-vehicle-badges');
+  const playerLayer = document.getElementById('layer-player');
   const vehicles = vehiclesData?.vehicles || [];
   const seen = new Set();
   const typeColor  = { PLAYER:'#3b82f6' };
@@ -8424,7 +8428,8 @@ function updateVehicles(vehiclesData, terrainSize) {
 
       const inner = document.createElementNS('http://www.w3.org/2000/svg','g');
       if (isPlayer) {
-        const rr = 13;
+        // Row size: 18 px across, 23 px with the heading arrow.
+        const rr = 9;
         inner.classList.add('vehicle-scale');
         inner.dataset.realPx = '0';        // 0 → screen-constant
         inner.style.transform = `scale(${(1 / mapZoom).toFixed(4)})`;
@@ -8434,7 +8439,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         circle.setAttribute('stroke', '#000');
         circle.setAttribute('stroke-width', '1');
         const arrow = document.createElementNS('http://www.w3.org/2000/svg','polygon');
-        arrow.setAttribute('points', `0,${-(rr + 6)} -3,${-rr} 3,${-rr}`);
+        arrow.setAttribute('points', `0,${-(rr + 5)} -3,${-rr} 3,${-rr}`);
         arrow.setAttribute('fill', color);
         arrow.setAttribute('stroke','#000');
         arrow.setAttribute('stroke-width', '0.5');
@@ -8487,7 +8492,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         // The name alone, light text with a dark halo: readable on any background.
         const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
         txt.setAttribute('text-anchor','middle');
-        txt.setAttribute('y', -25);
+        txt.setAttribute('y', -18);
         txt.setAttribute('fill', VehicleIcons.readableOn(color, '#0b0f0b'));
         txt.setAttribute('stroke', '#0b0f0b');
         txt.setAttribute('stroke-width', '3');
@@ -8503,7 +8508,7 @@ function updateVehicles(vehiclesData, terrainSize) {
       el.style.transition = 'none';
       el.style.transform  = `translate3d(${tx}px,${ty}px,0)`;
       if (v.type === 'PLAYER') {
-        layer.insertBefore(el, layer.firstChild);
+        playerLayer.appendChild(el);
       } else if (v.type === 'TRAILER' && (v.trailerKind === 'wechselbruecke' || v.trailerKind === 'container')) {
         topLayer.appendChild(el);   // ride on top of the carrier (separate layer keeps the move transition)
       } else {
@@ -8548,7 +8553,7 @@ function updateVehicles(vehiclesData, terrainSize) {
     if (bpin) bpin.dataset.rootId = rid;
   }
 
-  document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"], #layer-vehicle-badges [id^="vb-"]').forEach(el => {
+  document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"], #layer-vehicle-badges [id^="vb-"], #layer-player [id^="vm-"]').forEach(el => {
     if (!seen.has(el.id.slice(3))) el.remove();
   });
   applyPaintOrder(layer, sizeById);
