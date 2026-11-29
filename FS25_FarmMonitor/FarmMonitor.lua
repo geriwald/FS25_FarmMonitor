@@ -303,6 +303,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.mapMeta      = outputDir .. "mapMeta.json"
     FarmMonitor.paths.hotspots     = outputDir .. "hotspots.json"
     FarmMonitor.paths.buildings    = outputDir .. "buildings.json"
+    FarmMonitor.paths.places       = outputDir .. "places.json"
     FarmMonitor.paths.aiRoads      = outputDir .. "aiRoads.json"
     FarmMonitor.paths.vehicles     = outputDir .. "vehicles.json"
     FarmMonitor.paths.vehicleMeta       = outputDir .. "vehicleMeta.json"
@@ -971,6 +972,7 @@ function FarmMonitor:collectAndSave()
             "hasPSC",    g_modIsLoaded["FS25_ProductionStorageControl"] and true or false,
             "goods",     FarmMonitor:collectGoods()
         ))
+        FarmMonitor:exportPlaces()
     end)
 
     if not ok then
@@ -1570,6 +1572,7 @@ function FarmMonitor:exportHotspots()
                     if x ~= nil and z ~= nil then
                         table.insert(result, FarmMonitor.obj(
                             "name", FarmMonitor:placeableName(placeable),
+                            "uniqueId", placeable.uniqueId ~= nil and tostring(placeable.uniqueId) or nil,
                             "type", pType,
                             "x",    MathUtil.round(x * 10) / 10,
                             "z",    MathUtil.round(z * 10) / 10
@@ -3300,6 +3303,107 @@ function FarmMonitor:collectSellingStations()
     return stations
 end
 
+-- Trend of a fill type's price at a selling station.
+function FarmMonitor.stationTrend(station, ftIdx)
+    local t = station:getCurrentPricingTrend(ftIdx)
+    if Utils.isBitSet(t, SellingStation.PRICE_GREAT_DEMAND) then return "GREAT_DEMAND" end
+    if Utils.isBitSet(t, SellingStation.PRICE_CLIMBING) then return "CLIMBING" end
+    if Utils.isBitSet(t, SellingStation.PRICE_FALLING) then return "FALLING" end
+    return "STABLE"
+end
+
+-- Highest price of a fill type over the 12 periods, with the economic
+-- difficulty factor that getEffectiveFillTypePrice includes; and its period.
+function FarmMonitor.fillTypeMaxPrice(ft, priceMult)
+    local maxPrice, bestPeriod = 0, 1
+    if ft.economy ~= nil and ft.economy.factors ~= nil and ft.pricePerLiter ~= nil then
+        for period = SeasonPeriod.EARLY_SPRING, SeasonPeriod.LATE_WINTER do
+            local p = ft.pricePerLiter * (ft.economy.factors[period] or 1.0) * priceMult
+            if p > maxPrice then maxPrice, bestPeriod = p, period end
+        end
+    end
+    return maxPrice, bestPeriod
+end
+
+-- Places (spec: docs/specs/2026-11-29-place-sheets-design.md): per placeable,
+-- what its selling station accepts (every fill type, price, yearly maximum,
+-- trend), what its buying station provides, and whether it is for sale.
+function FarmMonitor:collectPlaces()
+    local farmId = g_currentMission:getFarmId()
+    local priceMult = EconomyManager.getPriceMultiplier()
+    local list, byKey = FarmMonitor.arr(), {}
+    local function entry(placeable, station)
+        local key = placeable ~= nil and placeable.uniqueId or ("station:" .. tostring(station:getName()))
+        if byKey[key] == nil then
+            local okName, name = pcall(function() return placeable ~= nil and placeable:getName() or station:getName() end)
+            byKey[key] = { uniqueId = placeable ~= nil and tostring(placeable.uniqueId) or nil,
+                name = okName and tostring(name) or "", sells = FarmMonitor.arr(), buys = FarmMonitor.arr() }
+            list[#list + 1] = byKey[key]
+        end
+        return byKey[key]
+    end
+    for _, station in ipairs(FarmMonitor:collectSellingStations()) do
+        local e = entry(station.owningPlaceable, station)
+        for ftIdx, accepted in pairs(station.acceptedFillTypes or {}) do
+            local ft = accepted and g_fillTypeManager:getFillTypeByIndex(ftIdx) or nil
+            local ok, price = pcall(function() return station:getEffectiveFillTypePrice(ftIdx) end)
+            if ft ~= nil and ok and type(price) == "number" then
+                local maxPrice = FarmMonitor.fillTypeMaxPrice(ft, priceMult)
+                table.insert(e.sells, { fillType = ft.name, price = MathUtil.round(price * 10000) / 10000,
+                    maxPrice = MathUtil.round(maxPrice * 10000) / 10000, trend = FarmMonitor.stationTrend(station, ftIdx) })
+            end
+        end
+        table.sort(e.sells, function(a, b) return a.fillType < b.fillType end)
+    end
+    local storage, seen = g_currentMission.storageSystem, {}
+    if storage ~= nil and BuyingStation ~= nil then
+        for _, getter in ipairs({ "getLoadingStations", "getUnloadingStations" }) do
+            local ok, stations = pcall(function() return storage[getter](storage) end)
+            for _, station in pairs(ok and type(stations) == "table" and stations or {}) do
+                if not seen[station] and type(station.isa) == "function" and station:isa(BuyingStation) then
+                    seen[station] = true
+                    local e = entry(station.owningPlaceable, station)
+                    for ftIdx, provided in pairs(station.providedFillTypes or {}) do
+                        local name = provided and g_fillTypeManager:getFillTypeNameByIndex(ftIdx) or nil
+                        local okP, price = pcall(function() return station:getEffectiveFillTypePrice(ftIdx) end)
+                        if name ~= nil and okP and type(price) == "number" then
+                            table.insert(e.buys, { fillType = name, price = MathUtil.round(price * 10000) / 10000 })
+                        end
+                    end
+                    table.sort(e.buys, function(a, b) return a.fillType < b.fillType end)
+                end
+            end
+        end
+    end
+    -- Production points: for sale when nobody owns them (getPrice not
+    -- confirmed at runtime), else the player's or another farm's.
+    for _, placeable in pairs(g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}) do
+        if placeable.spec_productionPoint ~= nil and placeable.uniqueId ~= nil then
+            local okP, price = pcall(function() return placeable:getPrice() end)
+            local owner = placeable.ownerFarmId or 0
+            local status = owner == farmId and "own" or (owner == AccessHandler.EVERYONE and "forSale" or "other")
+            local key = placeable.uniqueId
+            if byKey[key] == nil then
+                local okName, name = pcall(function() return placeable:getName() end)
+                byKey[key] = { uniqueId = tostring(key), name = okName and tostring(name) or "", sells = FarmMonitor.arr(), buys = FarmMonitor.arr() }
+                list[#list + 1] = byKey[key]
+            end
+            byKey[key].sale = { status = status, price = okP and type(price) == "number" and MathUtil.round(price) or nil }
+        end
+    end
+    return list
+end
+
+function FarmMonitor:exportPlaces()
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.places, FarmMonitor.obj(
+            "savegameId", FarmMonitor.savegameId,
+            "places",     FarmMonitor:collectPlaces()
+        ))
+    end)
+    if not ok then print("[FarmMonitor] ERROR writing places.json: " .. tostring(err)) end
+end
+
 function FarmMonitor:collectGoods()
     local farmId = g_currentMission:getFarmId()
     local totals    = {}   -- fillTypeIndex -> total liters
@@ -3498,17 +3602,7 @@ function FarmMonitor:collectGoods()
                 for _, station in ipairs(stations) do
                     if station.acceptedFillTypes and station.acceptedFillTypes[ftIdx] then
                         local price = station:getEffectiveFillTypePrice(ftIdx)
-                        local t     = station:getCurrentPricingTrend(ftIdx)
-                        local trend
-                        if Utils.isBitSet(t, SellingStation.PRICE_GREAT_DEMAND) then
-                            trend = "GREAT_DEMAND"
-                        elseif Utils.isBitSet(t, SellingStation.PRICE_CLIMBING) then
-                            trend = "CLIMBING"
-                        elseif Utils.isBitSet(t, SellingStation.PRICE_FALLING) then
-                            trend = "FALLING"
-                        else
-                            trend = "STABLE"
-                        end
+                        local trend = FarmMonitor.stationTrend(station, ftIdx)
                         table.insert(sellingStationEntries, FarmMonitor.obj(
                             "name",  station:getName() or "",
                             "price", MathUtil.round(price * 10000) / 10000,
@@ -3522,17 +3616,7 @@ function FarmMonitor:collectGoods()
                 -- Max theoretical price over all 12 season periods
                 -- Apply priceMult (economic difficulty) so maxPrice is comparable to
                 -- getEffectiveFillTypePrice() which already includes this factor.
-                local maxPrice   = 0
-                local bestPeriod = 1
-                if ft.economy ~= nil and ft.economy.factors ~= nil and ft.pricePerLiter ~= nil then
-                    for period = SeasonPeriod.EARLY_SPRING, SeasonPeriod.LATE_WINTER do
-                        local p = ft.pricePerLiter * (ft.economy.factors[period] or 1.0) * priceMult
-                        if p > maxPrice then
-                            maxPrice   = p
-                            bestPeriod = period
-                        end
-                    end
-                end
+                local maxPrice, bestPeriod = FarmMonitor.fillTypeMaxPrice(ft, priceMult)
 
                 -- Storage locations for this fill type
                 local storageLocationEntries = FarmMonitor.arr()
