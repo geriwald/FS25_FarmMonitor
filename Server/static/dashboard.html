@@ -2879,6 +2879,8 @@
   /* The legend's and the layers' title bars: one button from edge to edge. */
   .mlc-head, .layers-title { width: 100%; cursor: pointer; background: none; border: none; font-family: inherit; text-align: left; }
   .map-legend.collapsed > :not(.layers-title) { display: none; }
+  /* Clicks and double clicks on the panels never select their text. */
+  .map-legend, .map-legend-card { -webkit-user-select: none; user-select: none; }
   .mlc-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 10px; }
   .map-legend-card.collapsed .mlc-body { display: none; }
   .ls-group { display: flex; flex-direction: column; gap: 4px; }

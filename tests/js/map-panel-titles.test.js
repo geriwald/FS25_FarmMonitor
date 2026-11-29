@@ -32,3 +32,8 @@ test('the Layers panel folds from its whole title bar, and remembers it', () => 
 test('both title bars are buttons with a pointer from end to end', () => {
   assert.match(html, /\.mlc-head, \.layers-title \{[^}]*width: 100%;[^}]*cursor: pointer;[^}]*background: none;[^}]*border: none;/);
 });
+
+// Géraud, 2026-11-29: a double click on a title bar selected its text.
+test('the Layers panel and the Legend card never select their text', () => {
+  assert.match(html, /\.map-legend, \.map-legend-card \{ -webkit-user-select: none; user-select: none; \}/);
+});
