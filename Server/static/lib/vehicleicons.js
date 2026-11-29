@@ -213,14 +213,8 @@
     return out;
   }
 
-  // Badges stay on every vehicle when the Icons sub-layer is on, and also when
-  // both sub-layers are off: a vehicle is never hidden completely.
-  function badgesAlways(iconsOn, realSizeOn) {
-    return iconsOn || !realSizeOn;
-  }
-
   // Which badge each pin shows. pins: [{id, rootId, fpShown}]; `always` from
-  // badgesAlways(). A root carries its tools behind it (hitch) while its own
+  // VehicleRep.badgesAlways(). A root carries its tools behind it (hitch) while its own
   // footprint is not drawn. With `always`, every drawn footprint also gets its
   // badge on top; without it, a drawn footprint replaces the badge.
   function markerVisibility(pins, always) {
@@ -253,7 +247,7 @@
     return '#ffffff';
   }
 
-  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, inkOn, luminance, readableOn, swatch, legendShape, hitchOffsets, badgesAlways, markerVisibility };
+  const api = { BADGE_PX, TOOL_PX, DOMAINS, GLYPHS, classify, badgeMarkup, vehicleBadge, vehicleBadgeByName, inkOn, luminance, readableOn, swatch, legendShape, hitchOffsets, markerVisibility };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleIcons = api;
 })(this);

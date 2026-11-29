@@ -1122,6 +1122,20 @@
     margin: 20px 0 8px;
   }
   .settings-section-title:first-child { margin-top: 0; }
+  /* Settings › Display › Vehicle representation: one card per mode, its far and close views. */
+  .rep-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .rep-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 900px; }
+  @media (max-width: 640px) { .rep-cards { grid-template-columns: minmax(0, 1fr); } }
+  .rep-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); cursor: pointer; transition: border-color .15s, background .15s; }
+  .rep-card:hover { border-color: rgba(154,227,58,.45); }
+  .rep-card:has(input:checked) { border-color: var(--green, #4ade80); background: rgba(154,227,58,.08); box-shadow: inset 0 0 0 1px var(--green, #4ade80); }
+  .rep-card:has(input:focus-visible) { outline: 2px solid var(--green, #4ade80); outline-offset: 2px; }
+  .rep-name { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .rep-name input { accent-color: var(--green, #4ade80); margin: 0; }
+  .rep-views { display: flex; gap: 8px; }
+  .rep-views figure { margin: 0; flex: 1; min-width: 0; }
+  .rep-views svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .rep-views figcaption { font-size: 11px; color: var(--muted); margin-top: 3px; text-align: center; }
 
   .settings-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
   .settings-tab-btn {
@@ -3459,6 +3473,7 @@
 <script src="/lib/ownership.js"></script>
 <script src="/lib/bandfill.js"></script>
 <script src="/lib/soilstates.js"></script>
+<script src="/lib/cropstatecolors.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
 <script src="/lib/contracts.js"></script>
@@ -3480,6 +3495,7 @@
 <script src="/lib/goodsadvice.js"></script>
 <script src="/lib/workerdone.js"></script>
 <script src="/lib/iconscale.js"></script>
+<script src="/lib/vehiclerep.js"></script>
 <script src="/lib/sidepanels.js"></script>
 <script src="/lib/fleetfilter.js"></script>
 <script>
@@ -4188,8 +4204,9 @@ async function saveSavegameSettings() {
 async function loadGlobalSettings() {
   try {
     const res = await fetch('/api/settings');
-    if (res.ok) globalSettings = await res.json();
+    if (res.ok) { globalSettings = await res.json(); return true; }
   } catch (e) { console.warn('Failed to load global settings:', e); }
+  return false;
 }
 
 async function saveGlobalSettings() {
@@ -6336,6 +6353,13 @@ function renderSettings() {
           </select>
         </div>
       </div>
+      <div class="placeable-item" style="flex-direction:column;align-items:stretch;gap:10px">
+        <div class="placeable-item-info">
+          <div class="placeable-item-name" id="cfg-vehicle-rep-title">${t('settings.vehicleRep')}</div>
+          <div class="rep-hint">${t('settings.vehicleRepHint')}</div>
+        </div>
+        ${vehicleRepCardsHtml()}
+      </div>
     </div>`;
 
   const serverBlock = `
@@ -6661,6 +6685,7 @@ const SETTINGS_FIELDS = [
   ['cfg-history', { mode: 'immediate', type: 'bool', key: 'history.enabled', restart: true }],
   ['cfg-colorblind', { mode: 'immediate', type: 'bool', key: 'colorBlind', after: applyColorBlind }],
   ['cfg-side-panels', { mode: 'immediate', type: 'text', key: 'sidePanels', after: updateSidePanels }],
+  ['cfg-vehicle-rep', { mode: 'immediate', type: 'text', key: 'vehicleRepresentation', after: applyVehicleRep }],
   ['cfg-silo-warn', { ..._pct, key: 'alerts.siloWarn', group: _G.silo, after: _alertsChanged }],
   ['cfg-silo-crit', { ..._pct, key: 'alerts.siloCrit', group: _G.silo, after: _alertsChanged }],
   ['cfg-warn', { ..._pct, key: 'alerts.warn', group: _G.inputs, after: _alertsChanged }],
@@ -6832,6 +6857,8 @@ function applyColorBlind() {
   if (appData && mapLayerVisible('crops')) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
   for (const name of activePFLayers) fetchAndRenderPFLayer(name);
   for (const name of activeSoilLayers) fetchAndRenderSoilLayer(name);
+  _cropFillSig = null;
+  if (appData && mapLayerVisible('crop-state')) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true);
   refreshMapLegend();
 }
 
@@ -8129,9 +8156,13 @@ function shortestAngle(prev, next) {
   return prev + d;
 }
 
-// Real-size rectangle above the threshold, the icon (.vehicle-scale) below it.
+// The footprint (real size) or the icon, from Settings › Vehicle representation
+// (VehicleRep): by zoom, a combination switches with its root vehicle's length.
 function applyFootprintVisibility(fp) {
-  const show = mapLayerVisible('vehicles-footprint') && parseFloat(fp.dataset.minPx) * mapZoom >= Footprint.FOOTPRINT_MIN_PX;
+  const pin = fp.closest('.vehicle-pos');
+  const rootFp = (pin && document.getElementById('vm-' + pin.dataset.rootId)?.querySelector('.vehicle-footprint')) || fp;
+  const show = mapLayerVisible('vehicle-pins')
+    && VehicleRep.footprintShown(vehicleRep(), parseFloat(fp.dataset.minPx), parseFloat(rootFp.dataset.lenPx), mapZoom);
   fp.style.display = show ? '' : 'none';
   const icon = fp.parentNode && fp.parentNode.querySelector('.vehicle-scale');
   if (icon) icon.style.display = show ? 'none' : '';
@@ -8142,6 +8173,7 @@ function buildFootprint(size, color, svgPxPerM, family) {
   const g = document.createElementNS('http://www.w3.org/2000/svg','g');
   g.classList.add('vehicle-footprint');
   g.dataset.minPx = (Math.min(size.width, size.length) * svgPxPerM).toFixed(5);
+  g.dataset.lenPx = (size.length * svgPxPerM).toFixed(5);
   const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
   rect.setAttribute('x', r.x.toFixed(4));
   rect.setAttribute('y', r.y.toFixed(4));
@@ -8228,9 +8260,48 @@ function refreshHitches(vehicles, catById) {
   });
 }
 
-// Icons and Footprint sub-layers; both on outside the layers panel.
+// Settings › General › Display › Vehicle representation (VehicleRep.MODES).
+function vehicleRep() {
+  return VehicleRep.mode(globalSettings?.vehicleRepresentation);
+}
+
+// Icons over the drawn footprints: « Icônes et contours » only.
 function vehicleBadgesAlways() {
-  return VehicleIcons.badgesAlways(mapLayerVisible('vehicles-icons'), mapLayerVisible('vehicles-footprint'));
+  return VehicleRep.badgesAlways(vehicleRep());
+}
+
+// The setting changed (or arrived): redraw the vehicles and the legend.
+function applyVehicleRep() {
+  document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility);
+  refreshVehicleMarkers();
+  refreshMapLegend();
+}
+
+// The former Layers toggles (icons, outlines) as read before any save of the
+// layer state drops them: the setting starts from them when it has never been set.
+const _legacyVehicleRep = VehicleRep.fromLayers(_lsGet('fm_mapLayers'));
+function migrateVehicleRep() {
+  if (globalSettings.vehicleRepresentation || !_legacyVehicleRep) return;
+  globalSettings = { ...globalSettings, vehicleRepresentation: _legacyVehicleRep };
+  _settingsSave('settings', { vehicleRepresentation: _legacyVehicleRep }).catch(() => {});
+}
+
+// One card per mode, its far and close views drawn by VehicleRep.illustration;
+// the radios feed the hidden field the autosave watches.
+function vehicleRepCardsHtml() {
+  const cur = vehicleRep();
+  const keys = { icons: 'settings.vehicleRepIcons', outlines: 'settings.vehicleRepOutlines', both: 'settings.vehicleRepBoth', zoom: 'settings.vehicleRepZoom' };
+  const view = (m, v) => `<figure>${VehicleRep.illustration(m, v)}<figcaption>${t(v === 'far' ? 'settings.viewFar' : 'settings.viewNear')}</figcaption></figure>`;
+  return `<input type="hidden" id="cfg-vehicle-rep" value="${cur}">`
+    + `<div class="rep-cards" role="radiogroup" aria-labelledby="cfg-vehicle-rep-title">${VehicleRep.MODES.map(m =>
+      `<label class="rep-card"><span class="rep-name"><input type="radio" name="vehicle-rep" value="${m}"${m === cur ? ' checked' : ''}`
+      + ` onchange="pickVehicleRep(this.value)">${t(keys[m])}</span><span class="rep-views">${view(m, 'far')}${view(m, 'near')}</span></label>`).join('')}</div>`;
+}
+
+function pickVehicleRep(m) {
+  const el = document.getElementById('cfg-vehicle-rep');
+  el.value = m;
+  el.dispatchEvent(new Event('change'));
 }
 
 // Badge or footprint for every pin, from which footprints are currently shown.
@@ -8269,9 +8340,8 @@ function goToVehicleOnMap(id) {
 }
 
 function refreshVehicleMarkers() {
-  // Vehicles (badges) and Vehicle outlines show alone or together; both off, no vehicle is drawn.
-  const anyOn = mapLayerVisible('vehicles-icons') || mapLayerVisible('vehicles-footprint');
-  document.getElementById('layer-vehicle-badges').style.display = anyOn ? '' : 'none';
+  // Layers › Vehicles off: no vehicle is drawn, in any representation.
+  document.getElementById('layer-vehicle-badges').style.display = mapLayerVisible('vehicle-pins') ? '' : 'none';
   const pins = [...document.querySelectorAll('.vehicle-badge')].map(bg => {
     const id = bg.parentNode.id.slice(3);
     const fp = document.getElementById('vm-' + id)?.querySelector('.vehicle-footprint');
@@ -8484,6 +8554,8 @@ function updateVehicles(vehiclesData, terrainSize) {
   applyPaintOrder(layer, sizeById);
   applyPaintOrder(badgeLayer, sizeById);
   refreshHitches(vehicles, catById);
+  // By zoom, a footprint follows its root's: decided once every pin is placed.
+  layer.parentNode.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility);
   refreshVehicleMarkers();
 }
 
@@ -10845,36 +10917,31 @@ mapLayers.register({
 // ── Crop state: the fill of the owned fields, in the colour of their crop
 // state (LandStyle.fieldFill, as in the field mini-maps), under the outlines.
 let _cropFillSig = null;
-// Crop state colours, consecutive states kept apart (lib/bandfill.js):
-// growing (its ripe end), ready, preparation, withered, empty.
-const CROP_STATE_COLORS = (() => {
-  const [growing, harvestReady, preparation, withered, empty] = BandFill.distinct(['#cfb711', '#f59e0b', '#f97316', '#ef4444', '#6b7280']);
-  return { growing, harvestReady, preparation, withered, empty };
-})();
+// Crop state colours: the game's map legend (lib/cropstatecolors.js), as
+// its colour-blind setting: growing (four greens), ready, preparation,
+// withered, empty or cut.
+function _cropStateColors() {
+  return CropStateColors.cropStateColors(colorBlindOn());
+}
 
-// A field's solid crop-state colour: growing runs green → ripe as it grows.
+// A field's solid crop-state colour: growing runs light → dark green as it grows.
 function _cropStateFill(f) {
-  if (!f || !f.fruitType || f.cut) return CROP_STATE_COLORS.empty;
-  if (f.withered) return CROP_STATE_COLORS.withered;
-  if (f.harvestReady) return CROP_STATE_COLORS.harvestReady;
-  if (f.needsPreparation) return CROP_STATE_COLORS.preparation;
+  const c = _cropStateColors();
+  if (!f || !f.fruitType || f.cut) return c.empty;
+  if (f.withered) return c.withered;
+  if (f.harvestReady) return c.harvestReady;
+  if (f.needsPreparation) return c.preparation;
   const ftMeta = (appData?.fruitTypes?.fruitTypes ?? []).find(ft => ft.name === f.fruitType);
   const t = Math.min(1, Math.max(0, (f.growthStage || 0) / (ftMeta?.numGrowthStates || 1)));
-  return `hsl(${Math.round(110 - 58 * t)},${Math.round(65 + 20 * t)}%,${Math.round(28 + 16 * t)}%)`;
+  return CropStateColors.growingColor(t, colorBlindOn());
 }
 
-// The per-pixel palette, in the server's order (Server/cropstate.go): four
-// growing shades at the middle of each quarter of growth (the same formula
-// as _cropStateFill), then ready, preparation, withered, empty or cut.
-function _hslHex(h, s, l) {
-  s /= 100; l /= 100;
-  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
-  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
-  return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
-}
+// The per-pixel palette, in the server's order (Server/cropstate.go): the
+// four growing shades, one per quarter of growth (as _cropStateFill), then
+// ready, preparation, withered, empty or cut.
 function _cropStatePalette() {
-  const grow = [0.125, 0.375, 0.625, 0.875].map(t => _hslHex(110 - 58 * t, 65 + 20 * t, 28 + 16 * t));
-  return [...grow, CROP_STATE_COLORS.harvestReady, CROP_STATE_COLORS.preparation, CROP_STATE_COLORS.withered, CROP_STATE_COLORS.empty];
+  const c = _cropStateColors();
+  return [...c.growing, c.harvestReady, c.preparation, c.withered, c.empty];
 }
 
 // Crop state: the savegame's per-pixel map when the server has it, else one
@@ -10932,9 +10999,9 @@ mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropState(g, ctx),
   onToggle: on => { if (on && appData) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true); },
-  legend: () => ({ sub: _layerName('crop-state'), lines: [
-    [_symBar(`linear-gradient(to right,hsl(110,65%,28%),${CROP_STATE_COLORS.growing})`), t('map.legendGrowing')], [_symBar(CROP_STATE_COLORS.harvestReady), t('map.legendHarvestReady')],
-    [_symBar(CROP_STATE_COLORS.preparation), t('map.legendPreparation')], [_symBar(CROP_STATE_COLORS.withered), t('map.legendWithered')], [_symBar(CROP_STATE_COLORS.empty), t('map.legendEmpty')]] }),
+  legend: () => { const c = _cropStateColors(); return { sub: _layerName('crop-state'), lines: [
+    [_symBar(`linear-gradient(to right,${c.growing.join(',')})`), t('map.legendGrowing')], [_symBar(c.harvestReady), t('map.legendHarvestReady')],
+    [_symBar(c.preparation), t('map.legendPreparation')], [_symBar(c.withered), t('map.legendWithered')], [_symBar(c.empty), t('map.legendEmpty')]] }; },
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
@@ -10976,22 +11043,20 @@ mapLayers.register({
   id: 'player-labels', group: 'icons', order: 71, panelOrder: 76, defaultOn: false, labelKey: 'map.layer.playerLabels',
   apply: vis => document.querySelectorAll('.player-label-g').forEach(el => { el.style.display = vis ? '' : 'none'; }),
 });
+// One switch shows or hides the vehicles; how they are drawn (icons, outlines,
+// both, by zoom) is Settings › General › Display › Vehicle representation.
 mapLayers.register({
-  id: 'vehicles-footprint', group: 'icons', order: 72, panelOrder: 71, defaultOn: true, labelKey: 'map.layer.vehiclesFootprint',
-  apply: () => { document.querySelectorAll('.vehicle-footprint').forEach(applyFootprintVisibility); refreshVehicleMarkers(); },
+  id: 'vehicle-pins', group: 'icons', order: 73, panelOrder: 70, defaultOn: true, labelKey: 'fleet.legendSection',
+  apply: () => applyVehicleRep(),
   legend: () => {
+    const icons = { sub: _layerName('vehicle-pins'), lines: [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
+      .map(([f, label]) => [VehicleIcons.legendShape(f), label]) };
+    if (vehicleRep() === 'icons') return icons;
     const outline = hollow => '<svg width="22" height="12" viewBox="0 0 22 12">'
       + '<rect x="1" y="1" width="20" height="10" rx="1" fill="#334155" stroke="#000" stroke-width="0.6"/>'
       + (hollow ? '<polygon points="4,6 8,3.5 8,8.5" fill="none" stroke="#000" stroke-width="0.8"/>' : '<polygon points="4,6 8,3.5 8,8.5" fill="#000" fill-opacity="0.55"/>') + '</svg>';
-    return { sub: _layerName('vehicles-footprint'), lines: [[outline(false), t('map.vehicles.familyAuto')], [outline(true), t('map.legendItem.trailerOrTool')]] };
+    return [icons, { sub: t('map.legendItem.vehicleOutlines'), lines: [[outline(false), t('map.vehicles.familyAuto')], [outline(true), t('map.legendItem.trailerOrTool')]] }];
   },
-});
-mapLayers.register({
-  id: 'vehicles-icons', group: 'icons', order: 73, panelOrder: 70, defaultOn: true, labelKey: 'fleet.legendSection',
-  // Badges stay the fallback when this is off (see badgesAlways): refresh, never hide the layer.
-  apply: () => refreshVehicleMarkers(),
-  legend: () => ({ sub: _layerName('vehicles-icons'), lines: [['auto', t('map.vehicles.familyAuto')], ['trailer', t('map.vehicles.familyTrailer')], ['tool', t('map.vehicles.familyTool')]]
-    .map(([f, label]) => [VehicleIcons.legendShape(f), label]) }),
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
 // One marker per field with a crop: the game's map colour of the crop, the
@@ -11135,8 +11200,10 @@ function toggleMapLegend() {
   refreshMapLegend();
 }
 
-// A legend: [symbol, name] lines, or { sub, lines } for a layer with several values.
+// A legend: [symbol, name] lines, or { sub, lines } for a layer with several
+// values, or a list of those (the vehicles: icons, then outlines).
 function _legendLinesHtml(legend) {
+  if (Array.isArray(legend) && legend.length && legend[0].sub) return legend.map(_legendLinesHtml).join('');
   const lines = (Array.isArray(legend) ? legend : legend.lines)
     .map(([sym, label]) => `<div class="legend-item"><span class="ls-sym">${sym}</span><span>${_capital(label)}</span></div>`).join('');
   return Array.isArray(legend) ? lines : `<div class="ls-sub">${legend.sub}</div><div class="ls-values">${lines}</div>`;
@@ -11841,7 +11908,8 @@ async function sendAssistant(event) {
   };
   window.addEventListener('popstate', followHash);
   window.addEventListener('hashchange', followHash);
-  loadGlobalSettings();
+  // Only settings read from the server may be written back (migration).
+  loadGlobalSettings().then(ok => { if (ok) migrateVehicleRep(); applyVehicleRep(); });
   loadData();
   connect();
 })();

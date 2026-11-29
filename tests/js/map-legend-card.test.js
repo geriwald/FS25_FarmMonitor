@@ -112,7 +112,7 @@ test('Buildings: one line, a building inside its dashed fence, named Buildings',
 });
 
 test('Icons: the vehicle families, one line per layer, no domain, hitch or player line', () => {
-  const v = reg('vehicles-icons');
+  const v = reg('vehicle-pins');
   for (const f of ['auto', 'trailer', 'tool']) assert.match(v, new RegExp(`'${f}'`));
   assert.doesNotMatch(v, /badgeMarkup|DOMAIN|legendPlayer/);
   assert.doesNotMatch(reg('player-labels'), /legend:/);
@@ -208,9 +208,12 @@ test('every symbol sits centred in a fixed box, scaled to fit, the text starting
 });
 
 test('every Icons layer has a subtitle and its values; the buildings line names pens too', () => {
-  for (const id of ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots']) assert.match(reg(id), new RegExp(`sub: _layerName\\('${id}'\\)`), id);
+  for (const id of ['crops', 'vehicle-pins', 'hotspots']) assert.match(reg(id), new RegExp(`sub: _layerName\\('${id}'\\)`), id);
   assert.match(reg('hotspots'), /PLACE_KIND_KEYS/);
-  assert.match(reg('vehicles-footprint'), /t\('map\.legendItem\.trailerOrTool'\)/);
+  // The vehicles: their icons, then « Contour des véhicules » unless drawn as icons only.
+  assert.match(reg('vehicle-pins'), /if \(vehicleRep\(\) === 'icons'\) return icons;/);
+  assert.match(reg('vehicle-pins'), /sub: t\('map\.legendItem\.vehicleOutlines'\), lines: \[\[outline\(false\), t\('map\.vehicles\.familyAuto'\)\], \[outline\(true\), t\('map\.legendItem\.trailerOrTool'\)\]\]/);
+  assert.match(fn('_legendLinesHtml'), /legend\.map\(_legendLinesHtml\)/);
   assert.match(reg('buildings'), /t\('map\.legendItem\.buildingsAndPens'\)/);
 });
 

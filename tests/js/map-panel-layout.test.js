@@ -38,25 +38,28 @@ test('Land comes first, with the background, farmlands, fields and original boun
   assert.deepEqual(groups[0][1], ['background', 'farmlands', 'fields', 'field-polygons']);
 });
 
-test('Icons, flat and in this order: size, crops, vehicles, vehicle outlines, places, player names', () => {
-  assert.deepEqual(panel()[3][1], ['crops', 'vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels']);
+// Géraud, 2026-11-29: one « Véhicules » switch shows or hides the vehicles;
+// how they are drawn lives in Settings › Display › Vehicle representation.
+test('Icons, flat and in this order: size, crops, vehicles, places, player names', () => {
+  assert.deepEqual(panel()[3][1], ['crops', 'vehicle-pins', 'hotspots', 'player-labels']);
   assert.match(fn('buildMapLayersPanel'), /icons: _iconSizeHtml/);
   assert.match(fn('_iconSizeHtml'), /setMapIconLevel/);
-  for (const id of ['vehicles-icons', 'vehicles-footprint', 'hotspots', 'player-labels', 'crops'])
+  for (const id of ['vehicle-pins', 'hotspots', 'player-labels', 'crops'])
     assert.equal(field(id, 'parent'), undefined, `${id} has no parent box`);
-  assert.doesNotMatch(html, /mapLayers\.register\(\{\s*id: 'vehicles',/, 'no parent Vehicles box');
+  assert.doesNotMatch(html, /mapLayers\.register\(\{\s*id: 'vehicles(-icons|-footprint)?',/, 'no icons or outlines switch, no parent box');
   assert.doesNotMatch(html, /data-layer-of="vehicles"/);
   const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8'));
-  assert.deepEqual([fr.map.iconSize, fr.map.layer.crops, fr.fleet.legendSection, fr.map.layer.vehiclesFootprint, fr.map.layer.hotspots, fr.map.layer.playerLabels],
-    ['Taille', 'Cultures', 'Véhicules', 'Profil des véhicules', 'Points d’intérêt', 'Nom des joueurs']);
-  assert.match(reg('vehicles-icons'), /labelKey: 'fleet\.legendSection'/);
+  assert.deepEqual([fr.map.iconSize, fr.map.layer.crops, fr.fleet.legendSection, fr.map.layer.hotspots, fr.map.layer.playerLabels],
+    ['Taille', 'Cultures', 'Véhicules', 'Points d’intérêt', 'Nom des joueurs']);
+  assert.match(reg('vehicle-pins'), /labelKey: 'fleet\.legendSection'/);
+  assert.equal(field('vehicle-pins', 'defaultOn'), 'true');
 });
 
-test('Vehicles and outlines show alone or together; with both off no vehicle is drawn', () => {
-  const f = fn('refreshVehicleMarkers');
-  assert.match(f, /const anyOn = mapLayerVisible\('vehicles-icons'\) \|\| mapLayerVisible\('vehicles-footprint'\);/);
-  assert.match(f, /document\.getElementById\('layer-vehicle-badges'\)\.style\.display = anyOn \? '' : 'none';/);
+test('the Vehicles switch off: no vehicle is drawn, in any representation', () => {
+  assert.match(fn('refreshVehicleMarkers'), /document\.getElementById\('layer-vehicle-badges'\)\.style\.display = mapLayerVisible\('vehicle-pins'\) \? '' : 'none';/);
+  assert.match(fn('applyFootprintVisibility'), /const show = mapLayerVisible\('vehicle-pins'\)\s*&& VehicleRep\.footprintShown\(vehicleRep\(\),/);
 });
+
 test('Crop state comes first in the soil group', () => {
   assert.deepEqual(panel()[1][1], ['crop-state', 'soil-weed']);
 });
