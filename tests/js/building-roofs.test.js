@@ -81,14 +81,15 @@ test('the GEA cow barn becomes its barn and annex rectangles, about the size of 
   assert.ok(a > 1300 && a < 1800, `area ${a}`);
 });
 
-test('the chicken coop and the farm silo each give one roof shape', { skip }, () => {
-  for (const f of [COOP, SILO]) {
-    const shapes = RS.fit(real(f));
-    assert.equal(shapes.length, 1, f);
-    const a = area(B.roofRings(shapes));
-    const cells = real(f).rows.join('').split('1').length - 1;
-    assert.ok(a > cells * 4 * 0.5 && a < cells * 4 * 1.8, `${f}: area ${a} for ${cells} cells`);
-  }
+// Since the 1 m grid (2026-11-29) the coop's small round part beside the
+// house is a circle of its own; the house stays one rect.
+test('the chicken coop gives one rect roof, beside at most a small tank', { skip }, () => {
+  const shapes = RS.fit(real(COOP));
+  assert.equal(shapes.filter(s => s.rect).length, 1, JSON.stringify(shapes));
+  assert.ok(shapes.every(s => s.rect || (s.circle && s.circle[2] < 2)), JSON.stringify(shapes));
+  const a = area(B.roofRings(shapes.filter(s => s.rect)));
+  const { rows, step } = real(COOP), cells = rows.join('').split('1').length - 1;
+  assert.ok(a > cells * step * step * 0.5 && a < cells * step * step * 1.8, `area ${a} for ${cells} cells of ${step} m`);
 });
 
 // In-game check 2026-11-29: Hay Silage Production (1 m grid) is its box and
