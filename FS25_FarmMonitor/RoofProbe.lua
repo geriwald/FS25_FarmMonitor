@@ -1,11 +1,14 @@
 -- Roof scan (spec: docs/specs/2026-11-28-map-building-roofs-design.md)
 -- Once per session, DELAY_MS after the map loads (or on demand with the
 -- console command fmRoofProbe), casts one vertical ray per grid cell over
--- the bounding box of every placeable's areas, marks the cells whose first
+-- the bounding box of every placeable's areas (a 2 m grid, finer for small
+-- buildings: RoofProbe.cellStep), marks the cells whose first
 -- hit that is the building's own (RoofProbe.roofHeight: its subtree, never a
--- neighbour placeable's) is a roof, then refines each
--- roof / no-roof boundary by bisection to EDGE_PRECISION metres. The scan is
--- spread over frames (MAX_RAYS_PER_FRAME rays and BUDGET_MS per frame).
+-- neighbour placeable's) is a roof, then refines each roof / no-roof
+-- boundary, and each jump of roof height (a tank beside a lower box), by
+-- bisection to a quarter step. The scan is spread over frames
+-- (MAX_RAYS_PER_FRAME rays and BUDGET_MS per frame, a frame stopping before
+-- the ray that would overrun it).
 -- Output, in the mod's modSettings folder: roofs/<uniqueId>.json, one small
 -- file per building, every write checked, and roofs/status.json, "done"
 -- only when every file was written in full. The dashboard fits rectangles
@@ -13,6 +16,8 @@
 
 RoofProbe = {
     STEP = 2, MARGIN = 2, TOP = 50, MIN_ROOF_M = 2, EDGE_ITERATIONS = 2,
+    FINE_STEPS = { 0.5, 1 }, FINE_MAX_CELLS = 1600, -- small buildings: finer grid
+    HEIGHT_JUMP = 1.5,         -- metres between neighbour roof cells that make two parts
     DELAY_MS = 20000, MAX_RAYS_PER_FRAME = 300, BUDGET_MS = 4,
     MAX_CELLS = 150000,        -- size guard: the grid coarsens beyond this
     MAX_EDGE_TASKS = 4000,     -- per building; a bigger boundary is not refined
@@ -83,6 +88,16 @@ function RoofProbe.chooseStep(cellsAtBase, baseStep, maxCells)
     local step = baseStep
     while cellsAtBase * (baseStep / step) ^ 2 > maxCells do step = step + 1 end
     return step
+end
+
+-- Grid step for a scan box of w x d metres: the finest of FINE_STEPS that
+-- keeps it within FINE_MAX_CELLS cells, else the base step. A 3 m tank is
+-- one or two cells on the 2 m grid, a disc of cells on the 0.5 m one.
+function RoofProbe.cellStep(w, d, baseStep)
+    for _, s in ipairs(RoofProbe.FINE_STEPS) do
+        if s < baseStep and (math.floor(w / s) + 1) * (math.floor(d / s) + 1) <= RoofProbe.FINE_MAX_CELLS then return s end
+    end
+    return baseStep
 end
 
 -- Write a whole file and check it: bytes written, or nil and the error.
@@ -194,25 +209,34 @@ local function newJob()
     end
     local step = RoofProbe.chooseStep(cells, RoofProbe.STEP, RoofProbe.MAX_CELLS)
     for _, e in ipairs(list) do
-        e.nx = math.floor((e.bx1 - e.bx0) / step) + 1
-        e.nz = math.floor((e.bz1 - e.bz0) / step) + 1
+        e.step = RoofProbe.cellStep(e.bx1 - e.bx0, e.bz1 - e.bz0, step)
+        e.nx = math.floor((e.bx1 - e.bx0) / e.step) + 1
+        e.nz = math.floor((e.bz1 - e.bz0) / e.step) + 1
         e.grid, e.h, e.ci, e.edges, e.tasks, e.ti, e.foreignHits = {}, {}, 0, {}, nil, 1, 0
     end
-    return { list = list, roots = roots, i = 1, step = step, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0, results = {} }
+    return { list = list, roots = roots, i = 1, step = step, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0, opMs = 0, results = {} }
 end
 
--- Boundaries between roof and no-roof neighbours: one bisection task each.
-local function edgeTasks(e, step)
-    local tasks = {}
+-- Boundaries between roof and no-roof neighbours, and between roof
+-- neighbours whose heights differ by more than HEIGHT_JUMP (or one step, a
+-- 45° pitch): one bisection task each.
+local function edgeTasks(e)
+    local tasks, step = {}, e.step
+    local jump = math.max(RoofProbe.HEIGHT_JUMP, step)
     local function cell(ix, iz) return e.grid[iz * e.nx + ix + 1] end
     for iz = 0, e.nz - 1 do
         for ix = 0, e.nx - 1 do
             local a = cell(ix, iz)
+            local ha = e.h[iz * e.nx + ix + 1]
             for _, d in ipairs({ { 1, 0 }, { 0, 1 } }) do
                 local jx, jz = ix + d[1], iz + d[2]
-                if jx < e.nx and jz < e.nz and cell(jx, jz) ~= a then
-                    tasks[#tasks + 1] = { ax = e.bx0 + ix * step, az = e.bz0 + iz * step,
-                                          bx = e.bx0 + jx * step, bz = e.bz0 + jz * step, sa = a, it = 0 }
+                if jx < e.nx and jz < e.nz then
+                    local hb = e.h[jz * e.nx + jx + 1]
+                    if cell(jx, jz) ~= a or (a and math.abs(ha - hb) > jump) then
+                        tasks[#tasks + 1] = { ax = e.bx0 + ix * step, az = e.bz0 + iz * step,
+                                              bx = e.bx0 + jx * step, bz = e.bz0 + jz * step, sa = a,
+                                              ha = a and cell(jx, jz) and ha or nil, hb = hb, it = 0 }
+                    end
                 end
             end
         end
@@ -229,11 +253,24 @@ local function num(v, d)
     return t
 end
 
-local function encode(e, step)
-    local rows = {}
+-- Bisection side of a sample of height h (nil: no roof): a's when it is
+-- roof as a is and, across a height jump, nearer a's height than b's.
+function RoofProbe.sideA(t, h)
+    if (h ~= nil) ~= t.sa then return false end
+    if t.ha ~= nil and h ~= nil then return math.abs(h - t.ha) <= math.abs(h - t.hb) end
+    return true
+end
+
+local function encode(e)
+    local step = e.step
+    local rows, heights = {}, {}
     for iz = 0, e.nz - 1 do
         local r = {}
-        for ix = 0, e.nx - 1 do r[#r + 1] = e.grid[iz * e.nx + ix + 1] and "1" or "0" end
+        for ix = 0, e.nx - 1 do
+            local k = iz * e.nx + ix + 1
+            r[#r + 1] = e.grid[k] and "1" or "0"
+            if e.grid[k] then heights[#heights + 1] = num(e.h[k]) end
+        end
         rows[#rows + 1] = '"' .. table.concat(r) .. '"'
     end
     local hs, n = 0, 0
@@ -242,10 +279,10 @@ local function encode(e, step)
     local rx, _, rz = getWorldTranslation(p.rootNode)
     local _, ry = getWorldRotation(p.rootNode)
     local esc = function(s) return (tostring(s or ""):gsub('[%c"\\]', "")) end
-    return string.format('{"uniqueId":"%s","name":"%s","xml":"%s","x":%s,"z":%s,"rot":%s,"step":%s,"x0":%s,"z0":%s,"nx":%d,"nz":%d,"roofH":%s,"foreignHits":%d,"rows":[%s],"edges":[%s]}\n',
+    return string.format('{"uniqueId":"%s","name":"%s","xml":"%s","x":%s,"z":%s,"rot":%s,"step":%s,"x0":%s,"z0":%s,"nx":%d,"nz":%d,"roofH":%s,"foreignHits":%d,"rows":[%s],"heights":[%s],"edges":[%s]}\n',
         esc(p.uniqueId), esc(p.getName ~= nil and p:getName() or "?"), esc(p.configFileName),
         num(rx), num(rz), num(ry or 0, 3), num(step), num(e.bx0, 2), num(e.bz0, 2), e.nx, e.nz,
-        n > 0 and num(hs / n) or "null", e.foreignHits, table.concat(rows, ","), table.concat(e.edges, ","))
+        n > 0 and num(hs / n) or "null", e.foreignHits, table.concat(rows, ","), table.concat(heights, ","), table.concat(e.edges, ","))
 end
 
 local function safeName(id)
@@ -253,11 +290,16 @@ local function safeName(id)
 end
 
 -- Casts rays until the frame's budget is spent; true when all is scanned.
+-- A frame stops before an operation (a ray, a file write) when the last
+-- one's duration would take it past BUDGET_MS.
 function RoofProbe.step(job, dir)
-    local t0, n = getTimeSec(), 0
-    local step = job.step
+    local t0, n, ops = getTimeSec(), 0, 0
     while job.i <= #job.list do
+        local tOp = getTimeSec()
+        if ops > 0 and (tOp - t0) * 1000 + job.opMs > RoofProbe.BUDGET_MS then break end
+        ops = ops + 1
         local e = job.list[job.i]
+        local step = e.step
         local cast = true
         if e.ci < e.nx * e.nz then
             local ix, iz = e.ci % e.nx, math.floor(e.ci / e.nx)
@@ -266,11 +308,11 @@ function RoofProbe.step(job, dir)
             e.grid[e.ci] = h ~= nil
             if h ~= nil then e.h[e.ci] = h end
         else
-            e.tasks = e.tasks or edgeTasks(e, step)
+            e.tasks = e.tasks or edgeTasks(e)
             local t = e.tasks[e.ti]
             if t ~= nil then
                 local mx, mz = (t.ax + t.bx) / 2, (t.az + t.bz) / 2
-                if (sample(job, e, mx, mz) ~= nil) == t.sa then t.ax, t.az = mx, mz else t.bx, t.bz = mx, mz end
+                if RoofProbe.sideA(t, sample(job, e, mx, mz)) then t.ax, t.az = mx, mz else t.bx, t.bz = mx, mz end
                 t.it = t.it + 1
                 if t.it >= RoofProbe.EDGE_ITERATIONS then
                     e.edges[#e.edges + 1] = num((t.ax + t.bx) / 2, 2) .. "," .. num((t.az + t.bz) / 2, 2)
@@ -279,14 +321,15 @@ function RoofProbe.step(job, dir)
             else
                 cast = false
                 local file = safeName(e.p.uniqueId) .. ".json"
-                local bytes, err = RoofProbe.writeChecked(dir .. file, encode(e, step))
+                local bytes, err = RoofProbe.writeChecked(dir .. file, encode(e))
                 job.results[#job.results + 1] = { uniqueId = e.p.uniqueId or "", file = file, bytes = bytes, error = err, foreignHits = e.foreignHits }
                 job.i = job.i + 1
             end
         end
+        job.opMs = (getTimeSec() - tOp) * 1000
         if cast then
             job.rays, n = job.rays + 1, n + 1
-            if n >= RoofProbe.MAX_RAYS_PER_FRAME or (getTimeSec() - t0) * 1000 >= RoofProbe.BUDGET_MS then break end
+            if n >= RoofProbe.MAX_RAYS_PER_FRAME then break end
         end
     end
     local ms = (getTimeSec() - t0) * 1000

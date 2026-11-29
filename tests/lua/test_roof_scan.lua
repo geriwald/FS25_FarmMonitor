@@ -79,6 +79,13 @@ eq(R.insideQuads({ { 0, 0, 0, 4, 10, 4, 10, 0 } }, 5, 2), true, "either winding"
 -- 3. Size guard: the step grows until the cells fit the budget.
 eq(R.chooseStep(17000, 2, 150000), 2, "a small scan keeps 2 m")
 eq(R.chooseStep(1000000, 2, 150000), 6, "a huge scan coarsens the grid (cells fall with the step squared)")
+-- Finer grid for small buildings (verification 2026-11-29: tanks of 3 m
+-- lost on the 2 m grid): the finest of 0.5 m and 1 m within FINE_MAX_CELLS.
+eq(R.cellStep(12, 10, 2), 0.5, "a small pump house: 0.5 m")
+eq(R.cellStep(22, 16, 2), 0.5, "the hay silage kit: 0.5 m")
+eq(R.cellStep(30, 34, 2), 1, "a pair of farm silos on their pad: 1 m")
+eq(R.cellStep(72, 54, 2), 2, "a big barn keeps the 2 m grid")
+eq(R.cellStep(12, 10, 4), 0.5, "small stays fine even when the size guard coarsened the base grid")
 
 -- 4. Checked writing: a partial write is an error, never a silent success.
 local files = {}
@@ -157,7 +164,7 @@ R:update(R.DELAY_MS)
 for _ = 1, 50 do R:update(16) end
 local st = R.lastStatus
 eq(st.state, "done", "scan done")
-eq(st.step, 2, "2 m grid")
+eq(st.step, 2, "2 m base grid")
 eq(#st.buildings, 1, "one building in the status")
 eq(st.buildings[1].error, nil, "no write error")
 local path = "/out/roofs/barn_1.json"
@@ -173,7 +180,9 @@ local rows = {}
 for r in rowsTxt:gmatch('"([01]+)"') do rows[#rows + 1] = r end
 local x0 = tonumber(out:match('"x0":(%-?[%d.]+)'))
 local z0 = tonumber(out:match('"z0":(%-?[%d.]+)'))
-local function at(x, z) local r = rows[(z - z0) / 2 + 1]; return r:sub((x - x0) / 2 + 1, (x - x0) / 2 + 1) end
+local fstep = tonumber(out:match('"step":([%d.]+)'))
+eq(fstep, 1, "a 34 x 24 m scan box takes the 1 m grid")
+local function at(x, z) local r = rows[(z - z0) / fstep + 1]; return r:sub((x - x0) / fstep + 1, (x - x0) / fstep + 1) end
 eq(at(-1, 0), "1", "roof under the tree")
 eq(at(3, 2), "1", "roof")
 eq(at(9, 0), "0", "ground beside the barn")
@@ -186,7 +195,13 @@ for ex, ez in out:match('"edges":%[(.-)%]'):gmatch('(%-?[%d.]+),(%-?[%d.]+)') do
     local dz = math.min(math.abs(math.abs(ez) - 3), 99)
     worst = math.max(worst, math.min(dx, dz))
 end
-eq(worst <= 0.5, true, "edges refined to 0.5 m (worst " .. worst .. ")")
+eq(worst <= 0.25, true, "edges refined to a quarter step (worst " .. worst .. ")")
+local nh = 0
+for _ in out:match('"heights":%[(.-)%]'):gmatch('[%d.]+') do nh = nh + 1 end
+local roofCells = 0
+for _, r in ipairs(rows) do for _ in r:gmatch("1") do roofCells = roofCells + 1 end end
+eq(nh, roofCells, "one roof height per roof cell")
+eq(out:match('"heights":%[([%d.]+)'), "8", "heights in metres above the terrain")
 
 -- 6. A failed write makes the whole scan an error, with the building named.
 g_currentMission.placeableSystem.placeables[1].uniqueId = "full"
@@ -238,9 +253,10 @@ do
         g.x0 = tonumber(out:match('"x0":(%-?[%d.]+)'))
         g.z0 = tonumber(out:match('"z0":(%-?[%d.]+)'))
         g.foreign = tonumber(out:match('"foreignHits":(%d+)'))
+        g.step = tonumber(out:match('"step":([%d.]+)'))
         g.cells = function(f)
             for iz, r in ipairs(g.rows) do
-                for ix = 1, #r do f(g.x0 + (ix - 1) * 2, g.z0 + (iz - 1) * 2, r:sub(ix, ix) == "1") end
+                for ix = 1, #r do f(g.x0 + (ix - 1) * g.step, g.z0 + (iz - 1) * g.step, r:sub(ix, ix) == "1") end
             end
         end
         return g
@@ -279,6 +295,65 @@ do
     local inStatus = false
     for _, b in ipairs(R.lastStatus.buildings) do if b.uniqueId == "siloB" and (b.foreignHits or 0) > 0 then inStatus = true end end
     eq(inStatus, true, "the status carries each building's rejected foreign hits")
+end
+
+-- 8. A box with small round tanks, taller than it (« Hay Silage
+-- Production », 2026-11-29): a 0.5 m grid, each roof cell's height, and the
+-- boundary between box and tank refined like a roof edge.
+do
+    getParent = function(n) return n == 801 and 800 or 0 end
+    groups = { [801] = BUILDING, [0] = 0x100 }
+    local tanks = { { 4.4, -1.8 }, { 4.4, 1.8 } }
+    local function tank(x, z)
+        for _, t in ipairs(tanks) do if (x - t[1]) ^ 2 + (z - t[2]) ^ 2 <= 1.6 ^ 2 then return true end end
+        return false
+    end
+    raycastAll = function(x, y, z, dx, dy, dz, dist, cb, t)
+        if tank(x, z) and t[cb](t, 801, x, 107.5, z, 1) == false then return end
+        if x >= -4.5 and x <= 2.5 and z >= -3.5 and z <= 3.5 and t[cb](t, 801, x, 103.5, z, 1) == false then return end
+        t[cb](t, 0, x, 100, z, 50)
+    end
+    g_currentMission.placeableSystem.placeables = { {
+        rootNode = 800, uniqueId = "kit", configFileName = "kit.xml", getName = function() return "kit" end,
+        spec_clearAreas = { areas = { { start = n2(-6, -5), width = n2(7, -5), height = n2(-6, 5) } } } } }
+    files = {}
+    R.done, R.job = false, nil
+    R:consoleCommand()
+    for _ = 1, 400 do R:update(16) end
+    local out = files["/out/roofs/kit.json"]
+    eq(out:match('"step":([%d.]+)'), "0.5", "kit: 0.5 m grid")
+    local hs = {}
+    for v in out:match('"heights":%[(.-)%]'):gmatch('[%d.]+') do hs[v] = true end
+    eq(hs["7.5"] and hs["3.5"] or false, true, "kit: the tanks' and the box's heights")
+    -- Boundary points between box (x <= 2.5) and tank, on the tank's circle.
+    local onTank = 0
+    for ex, ez in out:match('"edges":%[(.-)%]'):gmatch('(%-?[%d.]+),(%-?[%d.]+)') do
+        ex, ez = tonumber(ex), tonumber(ez)
+        if ex > 2.6 and ex < 3.2 and math.abs(ez) > 0.6 then
+            for _, t in ipairs(tanks) do
+                if math.abs(math.sqrt((ex - t[1]) ^ 2 + (ez - t[2]) ^ 2) - 1.6) <= 0.2 then onTank = onTank + 1 end
+            end
+        end
+    end
+    eq(onTank >= 2, true, "kit: the box-to-tank boundary is refined (" .. onTank .. " points)")
+end
+
+-- 9. The frame budget holds: a frame stops before the ray that would
+-- overrun it (status of 2026-11-29: 4.34 ms for a 4 ms budget).
+do
+    getParent = function() return 0 end
+    raycastAll = function(x, y, z, dx, dy, dz, dist, cb, t)
+        now = now + 0.0009                       -- 0.9 ms per ray
+        t[cb](t, 0, x, 100, z, 50)
+    end
+    g_currentMission.placeableSystem.placeables = { {
+        rootNode = 900, uniqueId = "field", configFileName = "f.xml", getName = function() return "f" end,
+        spec_clearAreas = { areas = { { start = n2(0, 0), width = n2(60, 0), height = n2(0, 60) } } } } }
+    R.done, R.job = false, nil
+    R:consoleCommand()
+    for _ = 1, 2000 do if R.done then break end R:update(16) end
+    eq(R.lastStatus.state, "done", "budget: scan done")
+    eq(R.lastStatus.maxFrameMs <= R.BUDGET_MS, true, "budget: no frame over " .. R.BUDGET_MS .. " ms (max " .. R.lastStatus.maxFrameMs .. ")")
 end
 
 print(string.format("%d passed, %d failed", passes, failures))
