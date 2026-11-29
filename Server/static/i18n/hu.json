@@ -667,7 +667,19 @@
     "workerSrc": "Segítő",
     "workerFinished": "a munka kész ezen: {{field}}",
     "workerProblem": "{{reason}} – {{field}}",
-    "workerReason": {"outOfFuel": "nincs üzemanyag", "outOfFill": "nincs anyag", "outOfMoney": "nincs pénz", "grainTankFull": "teli magtartály", "blocked": "akadály blokkolja", "vehicleBroken": "a jármű meghibásodott", "notReachable": "a cél elérhetetlen", "fieldNotReady": "a föld nincs kész", "unloadingFull": "teli lerakodóhely", "palletsFull": "teli raklapok", "unknown": "váratlan megállás"},
+    "workerReason": {
+      "outOfFuel": "nincs üzemanyag",
+      "outOfFill": "nincs anyag",
+      "outOfMoney": "nincs pénz",
+      "grainTankFull": "teli magtartály",
+      "blocked": "akadály blokkolja",
+      "vehicleBroken": "a jármű meghibásodott",
+      "notReachable": "a cél elérhetetlen",
+      "fieldNotReady": "a föld nincs kész",
+      "unloadingFull": "teli lerakodóhely",
+      "palletsFull": "teli raklapok",
+      "unknown": "váratlan megállás"
+    },
     "sellNow": "{{product}}, itt: {{station}}.",
     "title": "Figyelmeztetések",
     "subtitle": "Összes aktív értesítés és kritikus állapot",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Amit itt eladhatsz",
     "buyHere": "Amit itt megvehetsz",
+    "makes": "Termelés",
     "property": "Tulajdon",
     "status": {
       "own": "A tiéd",

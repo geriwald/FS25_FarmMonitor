@@ -667,7 +667,19 @@
     "workerSrc": "Worker",
     "workerFinished": "work finished on {{field}}",
     "workerProblem": "{{reason}} on {{field}}",
-    "workerReason": {"outOfFuel": "out of fuel", "outOfFill": "out of material", "outOfMoney": "out of money", "grainTankFull": "grain tank full", "blocked": "blocked by an obstacle", "vehicleBroken": "vehicle broken down", "notReachable": "destination not reachable", "fieldNotReady": "field not ready", "unloadingFull": "unloading point full", "palletsFull": "pallets full", "unknown": "unexpected stop"},
+    "workerReason": {
+      "outOfFuel": "out of fuel",
+      "outOfFill": "out of material",
+      "outOfMoney": "out of money",
+      "grainTankFull": "grain tank full",
+      "blocked": "blocked by an obstacle",
+      "vehicleBroken": "vehicle broken down",
+      "notReachable": "destination not reachable",
+      "fieldNotReady": "field not ready",
+      "unloadingFull": "unloading point full",
+      "palletsFull": "pallets full",
+      "unknown": "unexpected stop"
+    },
     "sellNow": "{{product}}, at {{station}}.",
     "title": "Alerts",
     "subtitle": "All active notices and critical states",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "What you can sell here",
     "buyHere": "What you can buy here",
+    "makes": "Production",
     "property": "Ownership",
     "status": {
       "own": "Yours",

@@ -11,7 +11,8 @@ const places = { places: [
       { fillType: 'MILK', price: 1.1, maxPrice: 1.0, trend: 'FALLING' },
       { fillType: 'BARLEY', price: 0.2, maxPrice: 0.4, trend: 'CLIMBING' }], buys: [] },
   { uniqueId: 'pShop', name: 'Magasin', sells: [], buys: [{ fillType: 'SEEDS', price: 0.9 }, { fillType: 'FERTILIZER', price: 1.7 }] },
-  { uniqueId: 'pMill', name: 'Moulin à huile', sells: [], buys: [], sale: { status: 'forSale', price: 125000 } },
+  { uniqueId: 'pMill', name: 'Moulin à huile', sells: [], buys: [], sale: { status: 'forSale', price: 125000 },
+    recipes: [{ name: 'Huile', cyclesPerMonth: 120, inputs: [{ fillType: 'CANOLA', amount: 90 }], outputs: [{ fillType: 'OIL_CANOLA', amount: 45 }] }] },
 ] };
 
 test('find: by uniqueId first, else by name; nothing when neither matches', () => {
@@ -45,4 +46,19 @@ test('the hotspot and building sheets show the place sections, through one rende
   for (const k of ['places.sellHere', 'places.buyHere', 'places.property']) assert.ok(r.includes(`t('${k}')`), k);
   assert.match(r, /fillTypeIcon\(s\.fillType, ICON_PX\.row\)/);
   assert.match(r, /trendIcon\(s\.trend\)/);
+});
+
+test('sheet: what the place makes, its recipes as exported; none for a plain station', () => {
+  assert.deepEqual(P.sheet(P.find(places, { uniqueId: 'pMill' })).recipes.map(r => r.name), ['Huile']);
+  assert.equal(P.sheet(P.find(places, { uniqueId: 'pDairy' })).recipes, null);
+});
+
+test('the sheet shows the recipes under « Production », except under the player’s own production card', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const r = html.slice(html.indexOf('function _placeSectionsHtml'), html.indexOf('\n}\n', html.indexOf('function _placeSectionsHtml')));
+  assert.match(r, /t\('places\.makes'\)/);
+  assert.match(r, /if \(sh\.recipes && withRecipes\)/);
+  assert.match(r, /t\('productions\.cyclesPerMonth', \{ count: x\.cyclesPerMonth \}\)/);
+  const open = html.slice(html.indexOf('function openMapDetail'), html.indexOf('function closeMapDetail'));
+  assert.match(open, /_placeSectionsHtml\([^\n]*\{ withRecipes: !hasProdCard \}\)/);
 });

@@ -667,7 +667,19 @@
     "workerSrc": "Ouvrier",
     "workerFinished": "travail terminé sur {{field}}",
     "workerProblem": "{{reason}} sur {{field}}",
-    "workerReason": {"outOfFuel": "plus de carburant", "outOfFill": "plus de produit", "outOfMoney": "plus d’argent", "grainTankFull": "trémie pleine", "blocked": "bloqué par un obstacle", "vehicleBroken": "véhicule en panne", "notReachable": "destination inaccessible", "fieldNotReady": "champ pas prêt", "unloadingFull": "point de déchargement plein", "palletsFull": "palettes pleines", "unknown": "arrêt imprévu"},
+    "workerReason": {
+      "outOfFuel": "plus de carburant",
+      "outOfFill": "plus de produit",
+      "outOfMoney": "plus d’argent",
+      "grainTankFull": "trémie pleine",
+      "blocked": "bloqué par un obstacle",
+      "vehicleBroken": "véhicule en panne",
+      "notReachable": "destination inaccessible",
+      "fieldNotReady": "champ pas prêt",
+      "unloadingFull": "point de déchargement plein",
+      "palletsFull": "palettes pleines",
+      "unknown": "arrêt imprévu"
+    },
     "sellNow": "{{product}}, chez {{station}}.",
     "title": "Alertes",
     "subtitle": "Toutes les notifications actives et états critiques",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Ce qu’on peut vendre ici",
     "buyHere": "Ce qu’on peut acheter ici",
+    "makes": "Production",
     "property": "Propriété",
     "status": {
       "own": "À vous",

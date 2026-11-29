@@ -667,7 +667,19 @@
     "workerSrc": "Helper",
     "workerFinished": "werk klaar op {{field}}",
     "workerProblem": "{{reason}} op {{field}}",
-    "workerReason": {"outOfFuel": "geen brandstof", "outOfFill": "geen materiaal", "outOfMoney": "geen geld", "grainTankFull": "graantank vol", "blocked": "geblokkeerd door een obstakel", "vehicleBroken": "voertuig defect", "notReachable": "bestemming onbereikbaar", "fieldNotReady": "veld niet klaar", "unloadingFull": "losplaats vol", "palletsFull": "pallets vol", "unknown": "onverwachte stop"},
+    "workerReason": {
+      "outOfFuel": "geen brandstof",
+      "outOfFill": "geen materiaal",
+      "outOfMoney": "geen geld",
+      "grainTankFull": "graantank vol",
+      "blocked": "geblokkeerd door een obstakel",
+      "vehicleBroken": "voertuig defect",
+      "notReachable": "bestemming onbereikbaar",
+      "fieldNotReady": "veld niet klaar",
+      "unloadingFull": "losplaats vol",
+      "palletsFull": "pallets vol",
+      "unknown": "onverwachte stop"
+    },
     "sellNow": "{{product}}, bij {{station}}.",
     "title": "Waarschuwingen",
     "subtitle": "Alle actieve meldingen en kritieke statussen",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Wat je hier kunt verkopen",
     "buyHere": "Wat je hier kunt kopen",
+    "makes": "Productie",
     "property": "Eigendom",
     "status": {
       "own": "Van jou",

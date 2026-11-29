@@ -667,7 +667,19 @@
     "workerSrc": "Pomocník",
     "workerFinished": "práce dokončena na {{field}}",
     "workerProblem": "{{reason}} na {{field}}",
-    "workerReason": {"outOfFuel": "došlo palivo", "outOfFill": "došel materiál", "outOfMoney": "došly peníze", "grainTankFull": "plný zásobník zrna", "blocked": "zablokováno překážkou", "vehicleBroken": "vozidlo porouchané", "notReachable": "cíl nedosažitelný", "fieldNotReady": "pole nepřipravené", "unloadingFull": "místo vykládky plné", "palletsFull": "palety plné", "unknown": "nečekané zastavení"},
+    "workerReason": {
+      "outOfFuel": "došlo palivo",
+      "outOfFill": "došel materiál",
+      "outOfMoney": "došly peníze",
+      "grainTankFull": "plný zásobník zrna",
+      "blocked": "zablokováno překážkou",
+      "vehicleBroken": "vozidlo porouchané",
+      "notReachable": "cíl nedosažitelný",
+      "fieldNotReady": "pole nepřipravené",
+      "unloadingFull": "místo vykládky plné",
+      "palletsFull": "palety plné",
+      "unknown": "nečekané zastavení"
+    },
     "sellNow": "{{product}}, v {{station}}.",
     "title": "Upozornění",
     "subtitle": "Všechna aktivní oznámení a kritické stavy",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Co tu můžeš prodat",
     "buyHere": "Co tu můžeš koupit",
+    "makes": "Výroba",
     "property": "Vlastnictví",
     "status": {
       "own": "Tvoje",

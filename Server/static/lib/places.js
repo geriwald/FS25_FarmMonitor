@@ -9,14 +9,16 @@
       || (name && list.find(p => p.name === name)) || null;
   }
 
-  // Its sections, each null when empty. Sells: best price share of the yearly
+  // Its sections, each null when empty. Recipes: what a production point
+  // makes, whoever owns it. Sells: best price share of the yearly
   // maximum first (the Goods order); buys: by fill type name.
   function sheet(place) {
     if (!place) return null;
     const sells = (place.sells || []).map(s => ({ ...s, pct: s.maxPrice ? Math.round(s.price / s.maxPrice * 100) : null }))
       .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
     const buys = [...(place.buys || [])].sort((a, b) => a.fillType.localeCompare(b.fillType));
-    return { sells: sells.length ? sells : null, buys: buys.length ? buys : null, sale: place.sale || null };
+    const recipes = (place.recipes || []).length ? place.recipes : null;
+    return { sells: sells.length ? sells : null, buys: buys.length ? buys : null, sale: place.sale || null, recipes };
   }
 
   const api = { find, sheet };

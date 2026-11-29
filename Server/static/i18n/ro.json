@@ -667,7 +667,19 @@
     "workerSrc": "Ajutor",
     "workerFinished": "lucru terminat pe {{field}}",
     "workerProblem": "{{reason}} pe {{field}}",
-    "workerReason": {"outOfFuel": "fără combustibil", "outOfFill": "fără material", "outOfMoney": "fără bani", "grainTankFull": "buncăr plin", "blocked": "blocat de un obstacol", "vehicleBroken": "vehicul defect", "notReachable": "destinație inaccesibilă", "fieldNotReady": "câmp nepregătit", "unloadingFull": "punct de descărcare plin", "palletsFull": "paleți pline", "unknown": "oprire neprevăzută"},
+    "workerReason": {
+      "outOfFuel": "fără combustibil",
+      "outOfFill": "fără material",
+      "outOfMoney": "fără bani",
+      "grainTankFull": "buncăr plin",
+      "blocked": "blocat de un obstacol",
+      "vehicleBroken": "vehicul defect",
+      "notReachable": "destinație inaccesibilă",
+      "fieldNotReady": "câmp nepregătit",
+      "unloadingFull": "punct de descărcare plin",
+      "palletsFull": "paleți pline",
+      "unknown": "oprire neprevăzută"
+    },
     "sellNow": "{{product}}, la {{station}}.",
     "title": "Alerte",
     "subtitle": "Toate notificările active și stările critice",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Ce poți vinde aici",
     "buyHere": "Ce poți cumpăra aici",
+    "makes": "Producție",
     "property": "Proprietate",
     "status": {
       "own": "Al tău",

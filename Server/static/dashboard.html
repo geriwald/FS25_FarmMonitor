@@ -1113,6 +1113,11 @@
   .settings-tab-panel { display: none; }
   .settings-tab-panel.active { display: block; }
   .place-section { margin-top: 10px; }
+  .recipe-row { padding: 6px 0; border-top: 1px solid var(--line-soft, rgba(255,255,255,.06)); }
+  .recipe-name { font-size: 13px; margin-bottom: 4px; }
+  .recipe-name small { color: var(--muted); }
+  .recipe-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; }
+  .recipe-item { display: inline-flex; align-items: center; gap: 3px; }
   .good-why { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -2px 0 8px; }
   .as-status { font-size: 11px; color: var(--green, #4ade80); margin-left: 8px; white-space: nowrap; }
   .as-status.as-bad { color: var(--red); white-space: normal; }
@@ -10877,7 +10882,7 @@ function stopVehicleTracking() {
 // ═══════════════════════════════════════════════════════════
 // What a place buys from the player, what it sells, and its own price
 // (spec: docs/specs/2026-11-29-place-sheets-design.md); empty sections hidden.
-function _placeSectionsHtml(place) {
+function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   const sh = Places.sheet(place);
   if (!sh) return '';
   const title = ft => _esc(appData?.fillTypesByName?.[ft]?.title || ft);
@@ -10890,6 +10895,12 @@ function _placeSectionsHtml(place) {
   if (sh.buys) html += section(t('places.buyHere'), sh.buys.map(s => `<div class="metric">
       <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${title(s.fillType)}</span>
       <span class="metric-val">${fmtPricePerLiter(s.price)}</span></div>`).join(''));
+  if (sh.recipes && withRecipes) {
+    const items = list => list.map(x => `<span class="recipe-item">${fillTypeIcon(x.fillType, ICON_PX.row)}${title(x.fillType)} ${FarmFormat.withUnit(fmt(x.amount), 'l')}</span>`).join('');
+    html += section(t('places.makes'), sh.recipes.map(x => `<div class="recipe-row">
+      <div class="recipe-name">${_esc(x.name)} <small>${t('productions.cyclesPerMonth', { count: x.cyclesPerMonth })}</small></div>
+      <div class="recipe-flow">${items(x.inputs)}<i class="ti ti-arrow-right"></i>${items(x.outputs)}</div></div>`).join(''));
+  }
   if (sh.sale) html += section(t('places.property'), `<div class="metric">
       <span>${t('places.status.' + sh.sale.status)}</span>
       <span class="metric-val">${sh.sale.price ? fmtCurrency(sh.sale.price) : ''}</span></div>`);
@@ -10908,7 +10919,7 @@ function openMapDetail(type, id) {
   const panel = document.getElementById('map-detail-panel');
   const body  = document.getElementById('mdp-body');
   const title = document.getElementById('mdp-title');
-  let html = '', titleStr = '', titleHtml = '';
+  let html = '', titleStr = '', titleHtml = '', hasProdCard = false;
 
   if (type === 'field') {
     const f = (appData?.fields?.fields || []).find(f => String(f.id) === String(id));
@@ -10930,8 +10941,7 @@ function openMapDetail(type, id) {
     const animalTypes = new Set(['COW','PIG','SHEEP','CHICKEN','HORSE','GOOSE','RABBIT','BEE']);
     if (hs.type === 'PRODUCTION_POINT') {
       const pp = (appData?.productions?.productions || []).find(p => p.name === hs.name);
-      if (pp) html = _productionCardHtml(pp, null);
-      else html = `<div class="state-box"><span>${hs.name}</span></div>`;
+      if (pp) { html = _productionCardHtml(pp, null); hasProdCard = true; }
     } else if (animalTypes.has(hs.type)) {
       const h = (appData?.husbandries?.husbandries || []).find(h => h.name === hs.name);
       if (h) html = renderHusbandryCard(h, null);
@@ -10942,14 +10952,15 @@ function openMapDetail(type, id) {
       html = `<article class="card content-card"><h3>${hs.name}</h3>
         <p style="font-size:12px;color:var(--muted);margin-top:8px">${hs.type}</p></article>`;
     }
-    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: hs.uniqueId, name: hs.name }));
-    if (!html) html = `<article class="card content-card"><p style="font-size:12px;color:var(--muted);margin:0">${t('map.sellingStation')}</p></article>`;
+    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: hs.uniqueId, name: hs.name }), { withRecipes: !hasProdCard });
+    if (!html) html = `<article class="card content-card"><p style="font-size:12px;color:var(--muted);margin:0">${_esc(hs.name)}</p></article>`;
   } else if (type === 'building') {
     const b = (appData?.buildings?.buildings || []).find(x => x.uniqueId === id);
     if (!b) return;
     titleStr = b.name;
     titleHtml = placeIconHtml(b.type, ICON_PX.detail);
     const d = Buildings.detailKind(b, appData);
+    hasProdCard = d.kind === 'production';
     if (d.kind === 'production') html = _productionCardHtml(d.production, null)
       + `<button class="edit-mode-btn" style="margin-top:10px" onclick="closeMapDetail();goToProduction('${_esc(d.production.name).replace(/'/g, "\\'")}')">${t('productions.showInProductions')}</button>`;
     else if (d.kind === 'husbandry') html = renderHusbandryCard(d.husbandry, null);
@@ -10959,7 +10970,7 @@ function openMapDetail(type, id) {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
       html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t))}</p></article>`;
     }
-    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }));
+    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }
 
   if (titleHtml) title.innerHTML = titleHtml + _esc(titleStr); else title.textContent = titleStr;

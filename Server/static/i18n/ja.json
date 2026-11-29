@@ -667,7 +667,19 @@
     "workerSrc": "ヘルパー",
     "workerFinished": "{{field}} の作業が完了",
     "workerProblem": "{{field}}: {{reason}}",
-    "workerReason": {"outOfFuel": "燃料切れ", "outOfFill": "資材切れ", "outOfMoney": "資金不足", "grainTankFull": "グレンタンク満杯", "blocked": "障害物で停止", "vehicleBroken": "車両故障", "notReachable": "目的地に到達不可", "fieldNotReady": "畑の準備未完了", "unloadingFull": "荷下ろし先が満杯", "palletsFull": "パレット満杯", "unknown": "予期しない停止"},
+    "workerReason": {
+      "outOfFuel": "燃料切れ",
+      "outOfFill": "資材切れ",
+      "outOfMoney": "資金不足",
+      "grainTankFull": "グレンタンク満杯",
+      "blocked": "障害物で停止",
+      "vehicleBroken": "車両故障",
+      "notReachable": "目的地に到達不可",
+      "fieldNotReady": "畑の準備未完了",
+      "unloadingFull": "荷下ろし先が満杯",
+      "palletsFull": "パレット満杯",
+      "unknown": "予期しない停止"
+    },
     "sellNow": "{{product}}、{{station}}で。",
     "title": "アラート",
     "subtitle": "すべてのアクティブな通知と危険状態",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "ここで売れるもの",
     "buyHere": "ここで買えるもの",
+    "makes": "生産",
     "property": "所有",
     "status": {
       "own": "あなたのもの",

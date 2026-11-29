@@ -667,7 +667,19 @@
     "workerSrc": "雇工",
     "workerFinished": "{{field}} 的工作已完成",
     "workerProblem": "{{field}}：{{reason}}",
-    "workerReason": {"outOfFuel": "燃料耗尽", "outOfFill": "物料耗尽", "outOfMoney": "资金不足", "grainTankFull": "粮箱已满", "blocked": "被障碍物阻挡", "vehicleBroken": "车辆故障", "notReachable": "目的地无法到达", "fieldNotReady": "田地未准备好", "unloadingFull": "卸货点已满", "palletsFull": "托盘已满", "unknown": "意外停止"},
+    "workerReason": {
+      "outOfFuel": "燃料耗尽",
+      "outOfFill": "物料耗尽",
+      "outOfMoney": "资金不足",
+      "grainTankFull": "粮箱已满",
+      "blocked": "被障碍物阻挡",
+      "vehicleBroken": "车辆故障",
+      "notReachable": "目的地无法到达",
+      "fieldNotReady": "田地未准备好",
+      "unloadingFull": "卸货点已满",
+      "palletsFull": "托盘已满",
+      "unknown": "意外停止"
+    },
     "sellNow": "{{product}}，在{{station}}。",
     "title": "提醒",
     "subtitle": "所有活跃通知和危险状态",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "此处可出售",
     "buyHere": "此处可购买",
+    "makes": "生产",
     "property": "所有权",
     "status": {
       "own": "你的",

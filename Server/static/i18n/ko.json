@@ -667,7 +667,19 @@
     "workerSrc": "도우미",
     "workerFinished": "{{field}} 작업 완료",
     "workerProblem": "{{field}}: {{reason}}",
-    "workerReason": {"outOfFuel": "연료 없음", "outOfFill": "자재 없음", "outOfMoney": "자금 부족", "grainTankFull": "곡물 탱크 가득", "blocked": "장애물에 막힘", "vehicleBroken": "차량 고장", "notReachable": "목적지 도달 불가", "fieldNotReady": "밭 준비 안 됨", "unloadingFull": "하역 지점 가득", "palletsFull": "팔레트 가득", "unknown": "예기치 않은 정지"},
+    "workerReason": {
+      "outOfFuel": "연료 없음",
+      "outOfFill": "자재 없음",
+      "outOfMoney": "자금 부족",
+      "grainTankFull": "곡물 탱크 가득",
+      "blocked": "장애물에 막힘",
+      "vehicleBroken": "차량 고장",
+      "notReachable": "목적지 도달 불가",
+      "fieldNotReady": "밭 준비 안 됨",
+      "unloadingFull": "하역 지점 가득",
+      "palletsFull": "팔레트 가득",
+      "unknown": "예기치 않은 정지"
+    },
     "sellNow": "{{product}}, {{station}}에서.",
     "title": "알림",
     "subtitle": "모든 활성 알림 및 위험 상태",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "여기서 팔 수 있는 것",
     "buyHere": "여기서 살 수 있는 것",
+    "makes": "생산",
     "property": "소유",
     "status": {
       "own": "내 것",

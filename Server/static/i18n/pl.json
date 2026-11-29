@@ -667,7 +667,19 @@
     "workerSrc": "Pomocnik",
     "workerFinished": "praca zakończona na {{field}}",
     "workerProblem": "{{reason}} na {{field}}",
-    "workerReason": {"outOfFuel": "brak paliwa", "outOfFill": "brak materiału", "outOfMoney": "brak pieniędzy", "grainTankFull": "pełny zbiornik ziarna", "blocked": "zablokowany przez przeszkodę", "vehicleBroken": "pojazd uszkodzony", "notReachable": "cel nieosiągalny", "fieldNotReady": "pole nieprzygotowane", "unloadingFull": "punkt rozładunku pełny", "palletsFull": "palety pełne", "unknown": "nieoczekiwany postój"},
+    "workerReason": {
+      "outOfFuel": "brak paliwa",
+      "outOfFill": "brak materiału",
+      "outOfMoney": "brak pieniędzy",
+      "grainTankFull": "pełny zbiornik ziarna",
+      "blocked": "zablokowany przez przeszkodę",
+      "vehicleBroken": "pojazd uszkodzony",
+      "notReachable": "cel nieosiągalny",
+      "fieldNotReady": "pole nieprzygotowane",
+      "unloadingFull": "punkt rozładunku pełny",
+      "palletsFull": "palety pełne",
+      "unknown": "nieoczekiwany postój"
+    },
     "sellNow": "{{product}}, w {{station}}.",
     "title": "Alerty",
     "subtitle": "Wszystkie aktywne powiadomienia i stany krytyczne",
@@ -951,6 +963,7 @@
   "places": {
     "sellHere": "Co możesz tu sprzedać",
     "buyHere": "Co możesz tu kupić",
+    "makes": "Produkcja",
     "property": "Własność",
     "status": {
       "own": "Twoje",
