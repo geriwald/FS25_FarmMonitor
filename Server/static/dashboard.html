@@ -7992,6 +7992,7 @@ function sendSoilPresence() {
     // claims the live export too, not only one toggled by a click.
     view: currentView, soilLayers: [...activeSoilLayers], pfLayers: Object.keys(PF_LAYER_META).filter(n => mapLayerVisible(n)).length,
     fieldDetail: !!_mdpCurrent && /field/i.test(_mdpCurrent.type),
+    cropState: mapLayerVisible('crop-state'),
   });
   fetch('/api/soil/presence', {
     method: 'POST',
@@ -11033,11 +11034,12 @@ function _cropStatePalette() {
   return [...c.growing, c.harvestReady, c.preparation, c.withered, c.empty];
 }
 
-// Crop state: the savegame's per-pixel map when the server has it, else one
-// solid fill per field. The raster is fetched again at most every 30 s.
+// Crop state: the per-pixel map when the server has it (the mod's live scan,
+// or the savegame's), else one solid fill per field. The raster is fetched
+// again at most every 15 s, so a finished live scan shows within 15 s.
 let _cropRasterAt = 0, _cropRasterOk = false;
 async function renderCropState(g, ctx, force) {
-  if (force || Date.now() - _cropRasterAt > 30000) {
+  if (force || Date.now() - _cropRasterAt > 15000) {
     _cropRasterAt = Date.now();
     _cropRasterOk = await drawRasterLayer(g, 'crop-state', _cropStatePalette());
   }
@@ -11087,7 +11089,10 @@ function renderCropStateFill(g, ctx) {
 mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropState(g, ctx),
-  onToggle: on => { if (on && appData) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true); },
+  onToggle: on => {
+    if (on && appData) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true);
+    sendSoilPresence(); // claim or release the live crop scan at once
+  },
   legend: () => ({ sub: _layerName('crop-state'), lines: [
     [_symBar(`linear-gradient(to right,${_cropStateColors().growing.join(',')})`), t('map.legendGrowing')], [_symBar(_cropStateColors().harvestReady), t('map.legendHarvestReady')],
     [_symBar(_cropStateColors().preparation), t('map.legendPreparation')], [_symBar(_cropStateColors().withered), t('map.legendWithered')], [_symBar(_cropStateColors().empty), t('map.legendEmpty')]] }),

@@ -186,9 +186,11 @@
   // map shows them, and pfLive while PF data is on screen (a PF layer or a
   // field's detail on the map, or the Fields view), so the mod exports the
   // live PF maps only then.
-  function presenceLayers({ view, soilLayers, pfLayers, fieldDetail }) {
+  function presenceLayers({ view, soilLayers, pfLayers, fieldDetail, cropState }) {
     const out = view === 'map' ? [...soilLayers] : [];
     if ((view === 'map' && (pfLayers > 0 || fieldDetail)) || view === 'fields') out.push('pfLive');
+    // The crop state layer on the map: the mod scans the crop state live.
+    if (view === 'map' && cropState) out.push('cropLive');
     return out;
   }
 

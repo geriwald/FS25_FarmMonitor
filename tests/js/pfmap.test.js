@@ -260,3 +260,13 @@ test('the dashboard clips each PF layer by clipFor, not by the Fields layer', ()
   assert.ok(!/_mapLayerStateNow|mapLayerVisible\('fields'\)/.test(fn), 'the Fields layer\'s state plays no part');
   assert.ok(!/pfClipTarget/.test(html));
 });
+
+test('presenceLayers claims the live crop scan while the map shows the crop state layer', () => {
+  // Spec: docs/specs/2026-11-30-map-crop-state-live-design.md.
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: [], pfLayers: 0, fieldDetail: false, cropState: true }), ['cropLive']);
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: ['weed'], pfLayers: 1, fieldDetail: false, cropState: true }), ['weed', 'pfLive', 'cropLive']);
+  // The layer off, or another view: no scan.
+  assert.deepEqual(P.presenceLayers({ view: 'map', soilLayers: [], pfLayers: 0, fieldDetail: false, cropState: false }), []);
+  assert.deepEqual(P.presenceLayers({ view: 'fields', soilLayers: [], pfLayers: 0, fieldDetail: false, cropState: true }), ['pfLive']);
+  assert.deepEqual(P.presenceLayers({ view: 'home', soilLayers: [], pfLayers: 0, fieldDetail: false, cropState: true }), []);
+});
