@@ -25,3 +25,7 @@ farmmonitor.exe
 
 # Third-party map data used by some tests, never committed (see Server/testdata/README.md)
 Server/testdata/local/
+
+# GIANTS icon reference: local only, never committed (see reference/giants-icons/README.md)
+reference/giants-icons/*
+!reference/giants-icons/README.md
