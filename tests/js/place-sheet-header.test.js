@@ -65,3 +65,22 @@ test('storage rows share one grid: name, amount, pieces, action', () => {
   assert.match(html, /\.store-row \{ display: contents; \}/);
   assert.match(html, /\.store-amount, \.store-count \{[^}]*text-align: right;[^}]*tabular-nums/);
 });
+
+// Géraud, 2026-11-29: the field sheet read « Champ 51 » in its title bar and
+// again in its body. The name shows once, in the title bar.
+test('a field sheet names its field once, in the title bar', () => {
+  const open = fn('openMapDetail');
+  assert.match(open, /head\.titleStr = _plotTitle\(f\);\s*html = _fieldCardHtml\(f, null, null\);/);
+  assert.match(open, /head\.titleStr = _plotTitle\(f\);\s*html = _playerFieldCardHtml\(f, true\);/);
+  assert.match(fn('_fieldCardHtml'), /\$\{idx === null \? '' : `<span class="field-num">\$\{_plotTitle\(f\)\}<\/span>`\}/);
+  assert.match(fn('_playerFieldCardHtml'), /\$\{inPanel \? '' : `<span class="field-num">/);
+});
+
+// A building that is a place on the in-game map opens the place's sheet; a
+// bare building's line does not repeat its name under the title bar.
+test('a building sheet never repeats the name of its title bar', () => {
+  const open = fn('openMapDetail');
+  assert.match(open, /if \(d\.kind === 'building' && hsIdx >= 0\) return openMapDetail\('hotspot', hsIdx\);/);
+  assert.match(open, /Buildings\.facts\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
+  assert.doesNotMatch(open, /Buildings\.tooltip\(/);
+});

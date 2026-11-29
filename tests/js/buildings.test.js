@@ -152,3 +152,10 @@ test('a click on a building opens its sheet in the map detail panel, through the
   assert.match(open, /placeSheetTitle\(b\.type, b\.name, /, 'our pin in the title bar of every place sheet');
   assert.match(open, /goToProduction\(/, 'a production sheet links to its view');
 });
+
+// The map sheet's title bar names the building: its line carries the rest.
+test('facts are the tooltip without the name', () => {
+  const t = k => ({ 'map.buildingOwner.own': 'Yours', 'map.buildingNoFootprint': 'no footprint' })[k] || k;
+  assert.equal(B.facts({ name: 'A · B', areas: [] }, 'own', t), 'Yours · no footprint');
+  assert.equal(B.facts({ name: 'Barn', areas: [[0, 0, 1, 0, 1, 1, 0, 1]] }, 'own', t), 'Yours');
+});

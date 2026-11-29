@@ -113,6 +113,6 @@ test('a roof scoring under 0.85 or thinner than a metre falls back to the areas 
 test('the map, the tooltip and the sheet all take the roof through roofFor', () => {
   const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
   assert.match(html, /const roof = Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\);/);
-  assert.match(html, /Buildings\.tooltip\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
+  assert.match(html, /Buildings\.facts\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
   assert.equal((html.match(/roofsState\.shapes\[b\.uniqueId\]/g) || []).length, 2, 'no other use of the raw roof');
 });

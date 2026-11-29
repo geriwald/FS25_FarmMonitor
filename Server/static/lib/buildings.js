@@ -214,10 +214,16 @@
     return { kind: 'building' };
   }
 
-  function tooltip(building, owner, t, roof = null) {
-    const parts = [building.name, t(`map.buildingOwner.${owner}`)];
+  // What a building's sheet says under the title bar that names it: its
+  // owner, and a missing footprint.
+  function facts(building, owner, t, roof = null) {
+    const parts = [t(`map.buildingOwner.${owner}`)];
     if (!(building.areas || []).length && !(roof && roof.length)) parts.push(t('map.buildingNoFootprint'));
     return parts.join(' · ');
+  }
+
+  function tooltip(building, owner, t, roof = null) {
+    return `${building.name} · ${facts(building, owner, t, roof)}`;
   }
 
   // Re-render guard: the layer only changes with the set of buildings, their
@@ -229,7 +235,7 @@
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { ROOF_MIN_SCORE, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, tooltip, signature };
+  const api = { ROOF_MIN_SCORE, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, facts, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

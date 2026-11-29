@@ -4872,12 +4872,13 @@ function renderFields(data) {
   el.innerHTML = filtered.map((f, idx) => _fieldCardHtml(f, idx, fruitTypeLookup)).join('') + playerCards;
 }
 
-function _playerFieldCardHtml(f) {
+// inPanel: the map sheet, whose title bar names the field.
+function _playerFieldCardHtml(f, inPanel = false) {
   return `
       <article id="field-card-p${f.farmlandId}" class="card field-card">
         <div class="field-card-head">
           <div class="field-id-area">
-            <span class="field-num">${t('fields.fieldNum', { id: f.farmlandId })}</span>
+            ${inPanel ? '' : `<span class="field-num">${t('fields.fieldNum', { id: f.farmlandId })}</span>`}
             <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(f.areaHa)}</span>
             ${_farmlandAreaHtml(f.farmlandId)}
             <div class="field-pills"><span class="field-area-label" style="opacity:.7">${t('fields.playerMade')}</span></div>
@@ -5204,7 +5205,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
       <article id="field-card-${_idx}" class="card field-card${editMode && fieldHidden ? ' card-edit-hidden' : ''}">
         <div class="field-card-head">
           <div class="field-id-area">
-            <span class="field-num">${_plotTitle(f)}</span>
+            ${idx === null ? '' : `<span class="field-num">${_plotTitle(f)}</span>`}
             <span class="field-area-label">${t('fields.fieldArea')} ${fmtArea(pfState.workedArea[f.farmlandId] ?? f.fieldArea ?? f.area)}</span>
             ${_farmlandAreaHtml(f.farmlandId, f.area)}
             <div class="field-pills">${visFieldBtn(f.farmlandId)}${badges}</div>
@@ -11184,14 +11185,14 @@ function openMapDetail(type, id) {
   if (type === 'field') {
     const f = (appData?.fields?.fields || []).find(f => String(f.id) === String(id));
     if (!f) return;
-    head.titleStr = t('fields.fieldNum', { id: f.id });
+    head.titleStr = _plotTitle(f);
     html = _fieldCardHtml(f, null, null);
 
   } else if (type === 'playerField') {
     const f = CropLayer.ownFields(appData?.fields, pfState.playerFields).find(f => f.playerMade && f.farmlandId === Number(id));
     if (!f) return;
-    head.titleStr = t('fields.fieldNum', { id: f.farmlandId });
-    html = _playerFieldCardHtml(f);
+    head.titleStr = _plotTitle(f);
+    html = _playerFieldCardHtml(f, true);
 
   } else if (type === 'hotspot') {
     const hs = (appData?.hotspots?.hotspots || [])[id];
@@ -11211,6 +11212,9 @@ function openMapDetail(type, id) {
     const b = (appData?.buildings?.buildings || []).find(x => x.uniqueId === id);
     if (!b) return;
     const d = Buildings.detailKind(b, appData);
+    // A building that is a place of the in-game map opens that place's sheet.
+    const hsIdx = (appData?.hotspots?.hotspots || []).findIndex(h => h.uniqueId === b.uniqueId);
+    if (d.kind === 'building' && hsIdx >= 0) return openMapDetail('hotspot', hsIdx);
     head = placeSheetTitle(b.type, b.name, placeKindName(b.type));
     hasProdCard = d.kind === 'production';
     if (d.kind === 'production') {
@@ -11223,7 +11227,7 @@ function openMapDetail(type, id) {
     else if (d.kind === 'station') html = '';
     else {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
-      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t, Buildings.roofFor(b, roofsState.shapes[b.uniqueId])))}</p></article>`;
+      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.facts(b, owner, t, Buildings.roofFor(b, roofsState.shapes[b.uniqueId])))}</p></article>`;
     }
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }
