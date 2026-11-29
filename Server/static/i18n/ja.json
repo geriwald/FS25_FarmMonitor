@@ -963,8 +963,8 @@
     "skipped": "ゲーム日のない記録 {{n}} 件を除外しました。"
   },
   "places": {
-    "buys": "買う",
-    "sells": "売る",
+    "buys": "買い取り",
+    "sells": "販売",
     "ofYearMax": "年間最高価格の{{pct}}",
     "priceLevel": {
       "best": "年間最高値",

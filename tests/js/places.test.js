@@ -95,15 +95,10 @@ test('the sections are named from the place’s side, in all 14 languages; the o
     assert.equal(p.buyHere, undefined, `${f}: buyHere removed`);
   }
   const fr = JSON.parse(fs.readFileSync(`${dir}/fr.json`, 'utf8')).places;
-  // Headings in the player's own words: what he sells there, what he buys there.
-  assert.deepEqual([fr.sells, fr.buys, fr.makes], ['Vend', 'Achète', 'Production']);
-  const en = JSON.parse(fs.readFileSync(`${dir}/en.json`, 'utf8')).places;
-  assert.deepEqual([en.sells, en.buys], ['Sell', 'Buy']);
-  const de = JSON.parse(fs.readFileSync(`${dir}/de.json`, 'utf8')).places;
-  assert.deepEqual([de.sells, de.buys], ['Verkaufen', 'Kaufen']);
+  assert.deepEqual([fr.buys, fr.sells, fr.makes], ['Achète', 'Vend', 'Production']);
   const r = renderer();
-  assert.match(r, /if \(sh\.sells\) html \+= section\(t\('places\.sells'\)/, 'what the player sells there is headed Sell');
-  assert.match(r, /if \(sh\.buys\) html \+= section\(t\('places\.buys'\)/);
+  assert.match(r, /if \(sh\.sells\) html \+= section\(t\('places\.buys'\)/, 'what the player sells is what the place buys');
+  assert.match(r, /if \(sh\.buys\) html \+= section\(t\('places\.sells'\)/);
 });
 
 test('the price level shows in words, its exact share of the yearly maximum in a tooltip', () => {

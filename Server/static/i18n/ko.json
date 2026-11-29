@@ -963,7 +963,7 @@
     "skipped": "게임 일자가 없는 기록 {{n}}건을 제외했습니다."
   },
   "places": {
-    "buys": "구매",
+    "buys": "매입",
     "sells": "판매",
     "ofYearMax": "연중 최고가의 {{pct}}",
     "priceLevel": {

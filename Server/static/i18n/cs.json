@@ -963,8 +963,8 @@
     "skipped": "Vynecháno {{n}} záznamů bez herního dne."
   },
   "places": {
-    "buys": "Koupit",
-    "sells": "Prodat",
+    "buys": "Kupuje",
+    "sells": "Prodává",
     "ofYearMax": "{{pct}} nejvyšší ceny roku",
     "priceLevel": {
       "best": "Nejlepší cena roku",

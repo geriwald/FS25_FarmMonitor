@@ -963,8 +963,8 @@
     "skipped": "{{n}} Einträge ohne Spieltag wurden ausgelassen."
   },
   "places": {
-    "buys": "Kaufen",
-    "sells": "Verkaufen",
+    "buys": "Kauft",
+    "sells": "Verkauft",
     "ofYearMax": "{{pct}} des Jahreshöchstpreises",
     "priceLevel": {
       "best": "Bester Preis des Jahres",
