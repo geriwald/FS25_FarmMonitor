@@ -1,0 +1,47 @@
+// Run from the repository root: node --test tests/js/map-selection.test.js
+// The object whose sheet is open is outlined on the map (Géraud, 2026-11-29):
+// a 3 px amber outline with a dark halo, kept while the sheet is open.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+const fn = name => {
+  const i = html.indexOf(`function ${name}(`);
+  assert.ok(i >= 0, `${name} exists`);
+  return html.slice(i, html.indexOf('\n}\n', i));
+};
+
+test('every clickable object carries its selection key', () => {
+  assert.match(fn('renderFieldPolygons'), /el\.dataset\.sel = `field:\$\{f\.id\}`;/);
+  assert.match(fn('_wireFieldClick'), /path\.dataset\.sel = `\$\{target\.kind === 'map' \? 'field' : 'playerField'\}:\$\{target\.id\}`;/);
+  assert.match(fn('renderBuildings'), /el\.dataset\.sel = `building:\$\{b\.uniqueId\}`;/);
+  assert.match(fn('renderHotspotPins'), /g\.dataset\.sel = `hotspot:\$\{hsIdx\}`;/);
+  const veh = fn('updateVehicles');
+  assert.match(veh, /el\.dataset\.sel = `vehicle:\$\{v\.id\}`;/);
+  assert.match(veh, /bp\.dataset\.sel = el\.dataset\.sel;/);
+});
+
+test('opening a sheet selects its object, closing it clears the selection', () => {
+  assert.match(fn('openMapDetail'), /closeVehicleDetail\(\);[\s\S]*setMapSelection\(`\$\{type\}:\$\{id\}`\);/);
+  assert.match(fn('closeMapDetail'), /setMapSelection\(null\);/);
+  assert.match(fn('openVehicleDetail'), /closeMapDetail\(\);[\s\S]*setMapSelection\(`vehicle:\$\{id\}`\);/);
+  assert.match(fn('closeVehicleDetail'), /setMapSelection\(null\);/);
+});
+
+test('the selection survives the map redraws', () => {
+  assert.match(fn('renderMap'), /_applyMapSelection\(\);$/);
+  assert.match(fn('renderGroundFields'), /_applyMapSelection\(\);/);
+  assert.match(fn('startVehicleTracking'), /updateVehicles\(data, appData\.mapMeta\.terrainSize \|\| 2048\);\s*_applyMapSelection\(\);/);
+});
+
+test('shapes get an amber outline over a dark halo, pins an amber contour', () => {
+  assert.match(html, /<g id="layer-selection" data-order="54"><\/g>/);
+  const apply = fn('_applyMapSelection');
+  assert.match(apply, /'sel-halo', 'sel-line'/);
+  assert.match(apply, /classList\.add\('map-selected'\)/);
+  assert.match(html, /#layer-selection \.sel-line \{[^}]*stroke: #ffb300;[^}]*stroke-width: calc\(3px \/ var\(--map-zoom, 1\)\)/);
+  assert.match(html, /#layer-selection \.sel-halo \{[^}]*stroke: rgba\(0,0,0,\.75\);[^}]*stroke-width: calc\(7px \/ var\(--map-zoom, 1\)\)/);
+  assert.match(html, /#layer-selection \{ pointer-events: none; \}/);
+  assert.match(html, /\.hotspot-pin\.map-selected > g, \.map-selected \.vehicle-badge \{\s*filter:[^}]*#ffb300/);
+});

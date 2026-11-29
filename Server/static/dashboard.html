@@ -2829,6 +2829,14 @@
   .legend-step  { width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.3); }
   /* One screen-pixel-ish outline at any zoom (--map-zoom comes from applyMapTransform). */
   #layer-buildings path.building-body { fill-opacity: 0.85; stroke-opacity: 0.95; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
+  /* The selected object (_applyMapSelection): amber over a dark halo, 3 px on screen at any zoom. */
+  #layer-selection { pointer-events: none; }
+  #layer-selection .sel-halo { fill: none; stroke: rgba(0,0,0,.75); stroke-width: calc(7px / var(--map-zoom, 1)); stroke-linejoin: round; }
+  #layer-selection .sel-line { fill: none; stroke: #ffb300; stroke-width: calc(3px / var(--map-zoom, 1)); stroke-linejoin: round; }
+  /* Pins are drawn at screen size: four 1.5 px amber shadows make a 3 px contour, then a dark halo. */
+  .hotspot-pin.map-selected > g, .map-selected .vehicle-badge {
+    filter: drop-shadow(1.5px 0 0 #ffb300) drop-shadow(-1.5px 0 0 #ffb300) drop-shadow(0 1.5px 0 #ffb300) drop-shadow(0 -1.5px 0 #ffb300) drop-shadow(0 0 1.5px rgba(0,0,0,.9));
+  }
   #layer-buildings path.building-yards { fill-opacity: 0.1; stroke: none; }
   /* Animal pens in their building's colour, decorative fences in quiet grey. */
   #layer-buildings path.building-pen { fill: none; stroke-opacity: 0.9; }
@@ -3318,6 +3326,8 @@
             <g id="layer-fields" data-order="40"></g>
             <g id="layer-groundfields" data-order="41" data-layer-of="fields"></g>
             <g id="layer-buildings" data-order="50"></g>
+            <!-- The outline of the object whose sheet is open (setMapSelection). -->
+            <g id="layer-selection" data-order="54"></g>
             <!-- Field and farmland labels and crop markers: above the buildings, under roads and pins. -->
             <g id="layer-land-labels" data-order="55"></g>
             <g id="layer-hotspots" data-order="66"></g>
@@ -7012,6 +7022,7 @@ function renderFieldPolygons(fieldsData, terrainSize) {
       el.setAttribute('stroke-width', '1');
       el.setAttribute('stroke-dasharray', '3,3');
     } else {
+      el.dataset.sel = `field:${f.id}`;
       el.setAttribute('fill', 'none');
       el.setAttribute('stroke', LandStyle.LAND_STYLE.field.stroke);
       el.setAttribute('stroke-width', '1.5');
@@ -7559,6 +7570,7 @@ function _wireFieldClick(path, farmlandId) {
   // The map SVG ignores pointer events unless an element opts in.
   path.style.pointerEvents = 'all';
   path.style.cursor = 'pointer';
+  if (path.tagName === 'path') path.dataset.sel = `${target.kind === 'map' ? 'field' : 'playerField'}:${target.id}`;
   addTapListener(path, () => openMapDetail(target.kind === 'map' ? 'field' : 'playerField', target.id));
 }
 
@@ -7634,6 +7646,7 @@ function renderGroundFields() {
   }
   _alignCropLabels();
   _applyFarmlandLabels();
+  _applyMapSelection();
 }
 
 let _farmlandSig = null;
@@ -7854,6 +7867,7 @@ function renderBuildings(data, terrainSize) {
       el.classList.add('building-body');
       el.style.pointerEvents = 'all';
       el.style.cursor = 'pointer';
+      el.dataset.sel = `building:${b.uniqueId}`;
       addTapListener(el, () => openMapDetail('building', b.uniqueId));
       g.appendChild(el);
       const hole = document.createElementNS(SVG, 'path');
@@ -7939,6 +7953,7 @@ function renderHotspotPins(hotspotsData, terrainSize) {
     g.dataset.y = p.y.toFixed(1);
     g.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(1/mapZoom).toFixed(4)})`;
     g.style.cursor = 'pointer';
+    g.dataset.sel = `hotspot:${hsIdx}`;
     addTapListener(g, () => openMapDetail('hotspot', hsIdx));
     g.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${poiPin(key, pinPx, false)}</g>`;
     const t = document.createElementNS('http://www.w3.org/2000/svg','title');
@@ -8168,6 +8183,7 @@ function updateVehicles(vehiclesData, terrainSize) {
       el.dataset.rootId = String(v.rootId ?? v.id);
       if (!isPlayer) {
         el.style.cursor = 'pointer';
+        el.dataset.sel = `vehicle:${v.id}`;
         addTapListener(el, () => openMapDetail('vehicle', v.id));
       }
 
@@ -8226,6 +8242,7 @@ function updateVehicles(vehiclesData, terrainSize) {
         bp.classList.add('vehicle-pos');
         bp.dataset.rootId = el.dataset.rootId;
         bp.style.cursor = 'pointer';
+        bp.dataset.sel = el.dataset.sel;
         addTapListener(bp, () => { ackWorkerDone(v.id); openMapDetail('vehicle', v.id); });
         bp.appendChild(bg);
         bp.style.transition = 'none';
@@ -8471,6 +8488,7 @@ function openVehicleDetail(id) {
     _vdTransitionEndHandler = null;
   }
   _vdCurrentId = id;
+  setMapSelection(`vehicle:${id}`);
   // Resolve root so AD panel and re-render always target the root vehicle
   const stateList = appData?.vehicles?.vehicles || [];
   const st = stateList.find(s => String(s.id) === String(id));
@@ -8516,6 +8534,7 @@ function closeVehicleDetail() {
   overlay.addEventListener('transitionend', _vdTransitionEndHandler, { once: true });
   _vdCurrentId = null;
   _vdRootId    = null;
+  setMapSelection(null);
   // Close AD panel too
   document.getElementById('vd-ad-panel')?.classList.remove('open');
   document.getElementById('vd-ad-tab')?.classList.remove('active');
@@ -10993,6 +11012,7 @@ function renderMap(data) {
 
   updateVehicles(data.vehicles, terrainSize);
   renderRegisteredLayers(data);
+  _applyMapSelection();
 }
 
 function startVehicleTracking() {
@@ -11010,7 +11030,7 @@ function startVehicleTracking() {
         } catch (e) {}
         updateFleetLastMoved(data.vehicles || []);
         if (currentView === 'map' && appData?.mapMeta)
-          updateVehicles(data, appData.mapMeta.terrainSize || 2048);
+          { updateVehicles(data, appData.mapMeta.terrainSize || 2048); _applyMapSelection(); }
         if (currentView === 'vehicles')
           renderVehicleFleet(appData);
         if (_vdCurrentId != null) _renderVehicleDetailThrottled();
@@ -11101,6 +11121,7 @@ function openMapDetail(type, id) {
   // Close vehicle detail if open
   closeVehicleDetail();
   _mdpCurrent = { type, id };
+  setMapSelection(`${type}:${id}`);
   sendSoilPresence(); // a field's detail shows PF data: claim the live export
   const panel = document.getElementById('map-detail-panel');
   const body  = document.getElementById('mdp-body');
@@ -11164,7 +11185,38 @@ function closeMapDetail() {
   document.getElementById('map-detail-panel').classList.remove('open');
   document.getElementById('mdp-backdrop').classList.remove('open');
   _mdpCurrent = null;
+  setMapSelection(null);
   sendSoilPresence();
+}
+
+// ── Map selection: the object whose sheet is open, outlined on the map ──
+let _mapSel = null;   // "field:12", "building:<uniqueId>", "hotspot:3", "vehicle:<id>"
+
+function setMapSelection(key) {
+  _mapSel = key;
+  _applyMapSelection();
+}
+
+// Shapes (fields, buildings) get an amber outline over a dark halo, drawn in
+// their own layer above the buildings; pins (places, vehicles) an amber contour.
+// The worked-ground outline of a field wins over its polygon and its farmland.
+function _applyMapSelection() {
+  const layer = document.getElementById('layer-selection');
+  if (!layer) return;
+  layer.innerHTML = '';
+  document.querySelectorAll('#map-svg .map-selected').forEach(el => el.classList.remove('map-selected'));
+  if (!_mapSel) return;
+  const all = [...document.querySelectorAll(`#map-svg [data-sel="${CSS.escape(_mapSel)}"]`)];
+  const shapes = all.filter(el => el.tagName === 'path' || el.tagName === 'polygon');
+  const pick = ['layer-groundfields', 'layer-fields'].map(id => shapes.filter(el => el.closest('#' + id)))
+    .find(list => list.length) || shapes;
+  for (const el of pick) for (const cls of ['sel-halo', 'sel-line']) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', el.tagName);
+    for (const a of ['d', 'points', 'fill-rule']) if (el.hasAttribute(a)) c.setAttribute(a, el.getAttribute(a));
+    c.classList.add(cls);
+    layer.appendChild(c);
+  }
+  for (const el of all) if (!shapes.includes(el)) el.classList.add('map-selected');
 }
 
 // ═══════════════════════════════════════════════════════════
