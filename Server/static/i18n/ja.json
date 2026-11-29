@@ -530,6 +530,7 @@
       "background": "マップ背景",
       "hotspots": "注目地点",
       "playerLabels": "プレイヤー名",
+      "followPlayer": "プレイヤーを追従",
       "farmlands": "農地区画",
       "pens": "囲い",
       "fences": "柵",

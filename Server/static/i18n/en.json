@@ -530,6 +530,7 @@
       "background": "Map background",
       "hotspots": "Points of interest",
       "playerLabels": "Player names",
+      "followPlayer": "Follow the player",
       "farmlands": "Farmlands",
       "pens": "Pens",
       "fences": "Fences",
