@@ -29,14 +29,17 @@ local function scan(present)
     FarmMonitor.soilState = {
         layers = { { name = "weed", mod = mod, flt = flt, maxVal = 9, order = FarmMonitor.WEED_SCAN_ORDER, minVal = 1, noDataVal = 0 } },
         res = 1, cellSize = 8, half = 4, rowsPerTick = 1, layerIdx = 1, currentRow = 0, values = {},
-        layerStartTime = 0, lastLayerData = {}, outputDir = (os.getenv("TMPDIR") or ".") .. "/soilscan_",
+        layerStartTime = 0, lastLayerData = {}, outputDir = "MEM/",
     }
-    local out = FarmMonitor.soilState.outputDir .. "layer_weed.json"
+    -- The layer file is caught in memory: no file is written.
+    local text, realOpen = "", io.open
+    io.open = function(path, mode)
+        if path ~= "MEM/layer_weed.json" then return realOpen(path, mode) end
+        return { write = function(_, ...) text = text .. table.concat({ ... }) end, close = function() end }
+    end
     local ok, err = pcall(FarmMonitor.stepSoilExport, FarmMonitor)
+    io.open = realOpen
     if not ok then print("stepSoilExport: " .. tostring(err)) end
-    local f = io.open(out, "r")
-    local text = f and f:read("*a") or ""
-    if f then f:close() end
     return tonumber(text:match('"data":%[(%d+)%]'))
 end
 
