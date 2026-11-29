@@ -171,7 +171,9 @@
       "integer": "仅限整数",
       "order": "警告阈值和严重阈值顺序错误"
     },
-    "accessibility": "无障碍"
+    "accessibility": "无障碍",
+    "alertHealth": "动物健康度",
+    "alertHealthHint": "仅在健康度下降或不上升时提醒。购买或新生的动物健康度较低：上升期间不提醒。"
   },
   "home": {
     "badgeDone": "完成",
@@ -421,7 +423,17 @@
       "HORSE": "马",
       "GOAT": "山羊",
       "BUFFALO": "水牛"
-    }
+    },
+    "healthFalling": "健康度下降",
+    "healthFlat": "健康度低，没有改善",
+    "healthWithCause": "{{alert}}：{{cause}}",
+    "healthCauseFood": "没有饲料",
+    "healthCauseWater": "没有水",
+    "healthCauseBedding": "垫料已空",
+    "healthRecovering": "恢复中：健康度上升",
+    "healthRecoveringBought": "恢复中：第 {{day}} 天购买的 {{count}} 只动物，健康度上升",
+    "healthRecoveringBorn": "恢复中：第 {{day}} 天出生的 {{count}} 只动物，健康度上升",
+    "healthTrendUnknown": "健康度低，趋势未知"
   },
   "map": {
     "pfLegend": {

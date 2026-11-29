@@ -171,7 +171,9 @@
       "integer": "Whole number only",
       "order": "Warning and critical thresholds are in the wrong order"
     },
-    "accessibility": "Accessibility"
+    "accessibility": "Accessibility",
+    "alertHealth": "Animal health",
+    "alertHealthHint": "Alerts only when health falls or does not rise. Bought or newborn animals arrive with low health: no alert while it rises."
   },
   "home": {
     "badgeDone": "Done",
@@ -421,7 +423,17 @@
       "HORSE": "Horses",
       "GOAT": "Goats",
       "BUFFALO": "Buffalo"
-    }
+    },
+    "healthFalling": "Health falling",
+    "healthFlat": "Low health, not improving",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "no food left",
+    "healthCauseWater": "no water left",
+    "healthCauseBedding": "bedding empty",
+    "healthRecovering": "Recovering: health rising",
+    "healthRecoveringBought": "Recovering: {{count}} animals bought on day {{day}}, health rising",
+    "healthRecoveringBorn": "Recovering: {{count}} animals born on day {{day}}, health rising",
+    "healthTrendUnknown": "Low health, trend unknown"
   },
   "map": {
     "pfLegend": {

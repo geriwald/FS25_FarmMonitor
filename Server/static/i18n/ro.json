@@ -171,7 +171,9 @@
       "integer": "Doar numere întregi",
       "order": "Pragurile de avertizare și critic sunt în ordinea greșită"
     },
-    "accessibility": "Accesibilitate"
+    "accessibility": "Accesibilitate",
+    "alertHealth": "Sănătatea animalelor",
+    "alertHealthHint": "Alertă doar dacă sănătatea scade sau nu crește. Animalele cumpărate sau nou-născute vin cu sănătate scăzută: fără alertă cât timp crește."
   },
   "home": {
     "badgeDone": "Gata",
@@ -421,7 +423,17 @@
       "HORSE": "Cai",
       "GOAT": "Capre",
       "BUFFALO": "Bivoli"
-    }
+    },
+    "healthFalling": "Sănătate în scădere",
+    "healthFlat": "Sănătate scăzută, fără îmbunătățire",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "nu mai e hrană",
+    "healthCauseWater": "nu mai e apă",
+    "healthCauseBedding": "așternut gol",
+    "healthRecovering": "În recuperare: sănătate în creștere",
+    "healthRecoveringBought": "În recuperare: {{count}} animale cumpărate în ziua {{day}}, sănătate în creștere",
+    "healthRecoveringBorn": "În recuperare: {{count}} animale născute în ziua {{day}}, sănătate în creștere",
+    "healthTrendUnknown": "Sănătate scăzută, tendință necunoscută"
   },
   "map": {
     "pfLegend": {

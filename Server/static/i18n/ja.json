@@ -171,7 +171,9 @@
       "integer": "整数のみ",
       "order": "警告と重大のしきい値の順序が逆です"
     },
-    "accessibility": "アクセシビリティ"
+    "accessibility": "アクセシビリティ",
+    "alertHealth": "動物の健康度",
+    "alertHealthHint": "健康度が下がるか上がらない場合のみ警告します。購入した動物や生まれた動物は健康度が低い状態で来ます：上昇中は警告しません。"
   },
   "home": {
     "badgeDone": "完了",
@@ -421,7 +423,17 @@
       "HORSE": "馬",
       "GOAT": "ヤギ",
       "BUFFALO": "水牛"
-    }
+    },
+    "healthFalling": "健康度が低下中",
+    "healthFlat": "健康度が低く、改善なし",
+    "healthWithCause": "{{alert}}：{{cause}}",
+    "healthCauseFood": "飼料切れ",
+    "healthCauseWater": "水切れ",
+    "healthCauseBedding": "敷きわらが空",
+    "healthRecovering": "回復中：健康度が上昇",
+    "healthRecoveringBought": "回復中：{{day}}日目に購入した{{count}}頭、健康度が上昇",
+    "healthRecoveringBorn": "回復中：{{day}}日目に生まれた{{count}}頭、健康度が上昇",
+    "healthTrendUnknown": "健康度が低い、傾向は不明"
   },
   "map": {
     "pfLegend": {

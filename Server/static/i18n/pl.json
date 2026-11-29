@@ -171,7 +171,9 @@
       "integer": "Tylko liczby całkowite",
       "order": "Progi ostrzeżenia i krytyczny są w złej kolejności"
     },
-    "accessibility": "Dostępność"
+    "accessibility": "Dostępność",
+    "alertHealth": "Zdrowie zwierząt",
+    "alertHealthHint": "Alarm tylko, gdy zdrowie spada lub nie rośnie. Kupione lub nowo narodzone zwierzęta mają niskie zdrowie: brak alarmu, dopóki rośnie."
   },
   "home": {
     "badgeDone": "Gotowe",
@@ -421,7 +423,17 @@
       "HORSE": "Konie",
       "GOAT": "Kozy",
       "BUFFALO": "Bawoły"
-    }
+    },
+    "healthFalling": "Zdrowie spada",
+    "healthFlat": "Niskie zdrowie, bez poprawy",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "brak paszy",
+    "healthCauseWater": "brak wody",
+    "healthCauseBedding": "brak ściółki",
+    "healthRecovering": "Wraca do zdrowia: zdrowie rośnie",
+    "healthRecoveringBought": "Wraca do zdrowia: {{count}} zwierząt kupionych w dniu {{day}}, zdrowie rośnie",
+    "healthRecoveringBorn": "Wraca do zdrowia: {{count}} zwierząt urodzonych w dniu {{day}}, zdrowie rośnie",
+    "healthTrendUnknown": "Niskie zdrowie, trend nieznany"
   },
   "map": {
     "pfLegend": {

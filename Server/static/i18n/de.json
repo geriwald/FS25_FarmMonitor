@@ -171,7 +171,9 @@
       "integer": "Nur ganze Zahlen",
       "order": "Warn- und Kritisch-Schwelle sind in der falschen Reihenfolge"
     },
-    "accessibility": "Barrierefreiheit"
+    "accessibility": "Barrierefreiheit",
+    "alertHealth": "Tiergesundheit",
+    "alertHealthHint": "Warnung nur, wenn die Gesundheit sinkt oder nicht steigt. Gekaufte oder neugeborene Tiere kommen mit niedriger Gesundheit: keine Warnung, solange sie steigt."
   },
   "home": {
     "badgeDone": "Fertig",
@@ -421,7 +423,17 @@
       "HORSE": "Pferde",
       "GOAT": "Ziegen",
       "BUFFALO": "Büffel"
-    }
+    },
+    "healthFalling": "Gesundheit sinkt",
+    "healthFlat": "Gesundheit niedrig, keine Besserung",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "kein Futter mehr",
+    "healthCauseWater": "kein Wasser mehr",
+    "healthCauseBedding": "Einstreu leer",
+    "healthRecovering": "Erholt sich: Gesundheit steigt",
+    "healthRecoveringBought": "Erholt sich: {{count}} Tiere an Tag {{day}} gekauft, Gesundheit steigt",
+    "healthRecoveringBorn": "Erholt sich: {{count}} Tiere an Tag {{day}} geboren, Gesundheit steigt",
+    "healthTrendUnknown": "Gesundheit niedrig, Trend unbekannt"
   },
   "map": {
     "pfLegend": {

@@ -171,7 +171,9 @@
       "integer": "Yalnızca tam sayı",
       "order": "Uyarı ve kritik eşikler yanlış sırada"
     },
-    "accessibility": "Erişilebilirlik"
+    "accessibility": "Erişilebilirlik",
+    "alertHealth": "Hayvan sağlığı",
+    "alertHealthHint": "Yalnızca sağlık düşerse veya artmazsa uyarır. Satın alınan veya yeni doğan hayvanlar düşük sağlıkla gelir: arttığı sürece uyarı yok."
   },
   "home": {
     "badgeDone": "Bitti",
@@ -421,7 +423,17 @@
       "HORSE": "Atlar",
       "GOAT": "Keçiler",
       "BUFFALO": "Mandalar"
-    }
+    },
+    "healthFalling": "Sağlık düşüyor",
+    "healthFlat": "Sağlık düşük, iyileşme yok",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "yem kalmadı",
+    "healthCauseWater": "su kalmadı",
+    "healthCauseBedding": "altlık boş",
+    "healthRecovering": "İyileşiyor: sağlık artıyor",
+    "healthRecoveringBought": "İyileşiyor: {{day}}. gün satın alınan {{count}} hayvan, sağlık artıyor",
+    "healthRecoveringBorn": "İyileşiyor: {{day}}. gün doğan {{count}} hayvan, sağlık artıyor",
+    "healthTrendUnknown": "Sağlık düşük, eğilim bilinmiyor"
   },
   "map": {
     "pfLegend": {

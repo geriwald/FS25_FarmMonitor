@@ -1461,6 +1461,7 @@ func handleData(dataDir string) http.HandlerFunc {
 		AutoDriveMarkers  json.RawMessage `json:"autoDriveMarkers"`
 		ModInfo           json.RawMessage `json:"modInfo"`
 		Weather           json.RawMessage `json:"weather"`
+		Farm              json.RawMessage `json:"farm"`
 		RoofsStamp        string          `json:"roofsStamp,omitempty"`
 		ServerVersion     string          `json:"serverVersion"`
 	}
@@ -1495,6 +1496,7 @@ func handleData(dataDir string) http.HandlerFunc {
 			AutoDriveMarkers:  readFile("autoDriveMarkers.json"),
 			ModInfo:           readFile("modInfo.json"),
 			Weather:           readFile("weather.json"),
+			Farm:              readFile("farm.json"),
 			RoofsStamp:        roofsStamp(dataDir),
 			ServerVersion:     serverVersion,
 		})

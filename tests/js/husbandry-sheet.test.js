@@ -118,3 +118,43 @@ test('the sheet\'s row labels wrap, never cut, and the bars keep their column', 
   const rate = html.match(/\.hus-rate \{[^}]*\}/)[0];
   assert.match(rate, /grid-template-columns: clamp\(96px, 36%, 140px\) 1fr/, 'the rate sits where the bars sit');
 });
+
+// Géraud's GEA barn at 40 %, 2026-11-29: the cows were just bought; their
+// health rises, so the banner stays green with a recovery line.
+test('health: an alert only when it falls or stays flat, a recovery line otherwise', () => {
+  const status = fn('husStatus');
+  assert.match(status, /const health = husHealth\(h\);/);
+  assert.match(status, /if \(health\?\.kind === 'alert'\) \{ escalate\(health\.level\); hints\.push\(husHealthText\(health\)\); \}/);
+  const health = fn('husHealth');
+  for (const call of ['FarmAnimals.healthStatus(', 'FarmAnimals.healthTrend(hist.husbandries', 'FarmAnimals.recentArrivals(hist.husbandries, hist.farm', 'FarmAnimals.emptySupplies(h'])
+    assert.ok(health.includes(call), call);
+  const view = fn('renderHusbandries');
+  assert.match(view, /const infos = husHealthInfos\(all\);/);
+  assert.equal((view.match(/\$\{infoHtml\}/g) || []).length, 2, 'under the green banner and the warning band');
+  assert.match(fn('renderHusbandryCard'), /healthState\?\.kind === 'info' \? `<p class="health-info"/);
+  assert.match(fn('loadData'), /d\.husHistory = await _loadHusHistory\(d\.farm\?\.gameTime\?\.monotonicDay\);/);
+  assert.match(fn('_loadHusHistory'), /fromDay=\$\{day - 1\}/);
+});
+
+test('health thresholds: 70 / 50 by default, in Settings › Alerts › Livestock, autosaved', () => {
+  const th = fn('alertThresholds');
+  assert.match(th, /healthWarn:\s+a\.healthWarn\s+\?\? 70/);
+  assert.match(th, /healthCrit:\s+a\.healthCrit\s+\?\? 50/);
+  assert.match(html, /\['cfg-health-warn', \{ \.\.\._pct, key: 'alerts\.healthWarn', group: _G\.health/);
+  assert.match(html, /\['cfg-health-crit', \{ \.\.\._pct, key: 'alerts\.healthCrit', group: _G\.health/);
+  assert.match(html, /health: _grp\('health', _below\('cfg-health-crit', 'cfg-health-warn'\)\)/);
+  assert.match(html, /thresholdRow\(t\('settings\.alertHealth'\), t\('settings\.alertHealthHint'\), \[[\s\S]{0,200}id: 'cfg-health-warn'[\s\S]{0,200}id: 'cfg-health-crit'/);
+});
+
+test('the health lines exist in the 14 languages', () => {
+  const keys = ['healthFalling', 'healthFlat', 'healthWithCause', 'healthCauseFood', 'healthCauseWater', 'healthCauseBedding',
+    'healthRecovering', 'healthRecoveringBought', 'healthRecoveringBorn', 'healthTrendUnknown'];
+  for (const file of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const d = JSON.parse(readFileSync('Server/static/i18n/' + file, 'utf8'));
+    for (const k of keys) assert.ok(d.husbandries[k], `${file} husbandries.${k}`);
+    assert.match(d.husbandries.healthRecoveringBought, /\{\{count\}\}[\s\S]*|\{\{day\}\}/, file);
+    assert.ok(d.settings.alertHealth && d.settings.alertHealthHint, file);
+  }
+  assert.equal(JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).husbandries.healthRecoveringBought,
+    'En récupération : {{count}} animaux achetés le jour {{day}}, santé en hausse');
+});

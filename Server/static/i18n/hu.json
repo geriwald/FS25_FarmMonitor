@@ -171,7 +171,9 @@
       "integer": "Csak egész szám",
       "order": "A figyelmeztetési és kritikus küszöb rossz sorrendben van"
     },
-    "accessibility": "Akadálymentesség"
+    "accessibility": "Akadálymentesség",
+    "alertHealth": "Állatok egészsége",
+    "alertHealthHint": "Csak akkor riaszt, ha az egészség csökken vagy nem nő. A vásárolt vagy újszülött állatok alacsony egészséggel érkeznek: amíg nő, nincs riasztás."
   },
   "home": {
     "badgeDone": "Kész",
@@ -421,7 +423,17 @@
       "HORSE": "Lovak",
       "GOAT": "Kecskék",
       "BUFFALO": "Bivalyok"
-    }
+    },
+    "healthFalling": "Csökkenő egészség",
+    "healthFlat": "Alacsony egészség, nincs javulás",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "elfogyott a takarmány",
+    "healthCauseWater": "elfogyott a víz",
+    "healthCauseBedding": "üres alom",
+    "healthRecovering": "Gyógyul: az egészség nő",
+    "healthRecoveringBought": "Gyógyul: {{count}} állat vásárolva a(z) {{day}}. napon, az egészség nő",
+    "healthRecoveringBorn": "Gyógyul: {{count}} állat született a(z) {{day}}. napon, az egészség nő",
+    "healthTrendUnknown": "Alacsony egészség, ismeretlen tendencia"
   },
   "map": {
     "pfLegend": {

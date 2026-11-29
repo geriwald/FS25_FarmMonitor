@@ -171,7 +171,9 @@
       "integer": "Nombre entier uniquement",
       "order": "Les seuils d’avertissement et critique sont dans le mauvais ordre"
     },
-    "accessibility": "Accessibilité"
+    "accessibility": "Accessibilité",
+    "alertHealth": "Santé des animaux",
+    "alertHealthHint": "Alerte seulement si la santé baisse ou ne remonte pas. Des animaux achetés ou nés arrivent avec une santé basse : pas d’alerte tant qu’elle remonte."
   },
   "home": {
     "badgeDone": "Terminé",
@@ -421,7 +423,17 @@
       "HORSE": "Chevaux",
       "GOAT": "Chèvres",
       "BUFFALO": "Buffles"
-    }
+    },
+    "healthFalling": "Santé en baisse",
+    "healthFlat": "Santé basse, sans amélioration",
+    "healthWithCause": "{{alert}} : {{cause}}",
+    "healthCauseFood": "plus de nourriture",
+    "healthCauseWater": "plus d’eau",
+    "healthCauseBedding": "litière vide",
+    "healthRecovering": "En récupération : santé en hausse",
+    "healthRecoveringBought": "En récupération : {{count}} animaux achetés le jour {{day}}, santé en hausse",
+    "healthRecoveringBorn": "En récupération : {{count}} animaux nés le jour {{day}}, santé en hausse",
+    "healthTrendUnknown": "Santé basse, tendance inconnue"
   },
   "map": {
     "pfLegend": {

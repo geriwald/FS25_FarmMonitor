@@ -600,8 +600,13 @@
     color: var(--green);
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
   }
+  .ok-band > div:first-child { display: flex; align-items: center; gap: 10px; }
+  /* A barn whose health recovers: a line under the banner, not an alert. */
+  .health-info { flex-basis: 100%; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .warn-band .health-info { margin-top: 6px; }
 
   /* ── Animal grid ── */
   .animal-grid {
@@ -3593,6 +3598,8 @@ function alertThresholds() {
     occWarn:       a.occWarn       ?? 100,
     daysWarn:      a.daysWarn      ?? 3,
     daysCrit:      a.daysCrit      ?? 1,
+    healthWarn:    a.healthWarn    ?? 70,
+    healthCrit:    a.healthCrit    ?? 50,
     fieldPlowWarn:  a.fieldPlowWarn  ?? 90,  fieldPlowCrit:  a.fieldPlowCrit  ?? 50,
     fieldFertWarn:  a.fieldFertWarn  ?? 100, fieldFertCrit:  a.fieldFertCrit  ?? 50,
     fieldLimeWarn:  a.fieldLimeWarn  ?? 100, fieldLimeCrit:  a.fieldLimeCrit  ?? 50,
@@ -4193,6 +4200,9 @@ function husStatus(h) {
       else if (p < warn) { escalate('warn'); hints.push(t('husbandries.strawLow')); }
     }
 
+    const health = husHealth(h);
+    if (health?.kind === 'alert') { escalate(health.level); hints.push(husHealthText(health)); }
+
     const autonomy = FarmAnimals.worstAutonomy(appData.animals?.[h.uniqueId], alertThresholds());
     if (autonomy === 'crit') { escalate('crit'); hints.push(t('husbandries.autonomyCrit')); }
     else if (autonomy === 'warn') { escalate('warn'); hints.push(t('husbandries.autonomyLow')); }
@@ -4218,6 +4228,37 @@ function husStatus(h) {
 
   const unique = [...new Set(hints)];
   return { level, hints: unique };
+}
+
+// Health below the warning threshold, read with its trend: new animals come
+// in weak and recover when fed, so only a health that falls or stays flat is
+// an alert (spec: FarmAnimals.healthStatus).
+function husHealth(h) {
+  const hist = appData?.husHistory || {};
+  const def = appData?.animalFood?.animalFood?.[h.animalType];
+  return FarmAnimals.healthStatus({
+    health: h.health, th: alertThresholds(),
+    trend: FarmAnimals.healthTrend(hist.husbandries, h.uniqueId),
+    arrival: FarmAnimals.recentArrivals(hist.husbandries, hist.farm, h.uniqueId),
+    empty: FarmAnimals.emptySupplies(h, appData?.animals?.[h.uniqueId], def?.consumptionType === 'PARALLEL'),
+  });
+}
+
+const HEALTH_TEXT = {
+  unknown: 'husbandries.healthTrendUnknown', recovering: 'husbandries.healthRecovering',
+  recoveringBought: 'husbandries.healthRecoveringBought', recoveringBorn: 'husbandries.healthRecoveringBorn',
+  falling: 'husbandries.healthFalling', flat: 'husbandries.healthFlat',
+};
+const HEALTH_CAUSE = { food: 'husbandries.healthCauseFood', water: 'husbandries.healthCauseWater', bedding: 'husbandries.healthCauseBedding' };
+function husHealthText(s) {
+  const text = t(HEALTH_TEXT[s.key], { count: s.count, day: s.day });
+  return s.cause ? t('husbandries.healthWithCause', { alert: text, cause: t(HEALTH_CAUSE[s.cause]) }) : text;
+}
+
+// The recovery / unknown-trend lines of all barns, for the Livestock banner.
+function husHealthInfos(list) {
+  return list.map(h => ({ h, s: husHealth(h) })).filter(x => x.s?.kind === 'info')
+    .map(x => `${x.h.name}: ${husHealthText(x.s)}`);
 }
 
 function statusBadge(level) {
@@ -4327,12 +4368,15 @@ function renderHusbandryCard(h, idx) {
        </div>`
     : `<p style="font-size:13px;color:var(--muted);margin-bottom:12px">${t('husbandries.animalCount', { count: h.numAnimals })}</p>`;
 
+  const healthState = husHealth(h);
+  const { healthWarn, healthCrit } = alertThresholds();
   const healthHtml = h.health != null
-    ? `<div class="metric" style="margin-bottom:14px">
+    ? `<div class="metric" style="margin-bottom:${healthState?.kind === 'info' ? 4 : 14}px">
          <span>${t('husbandries.health')}</span>
-         <div class="bar ${h.health >= 80 ? 'green' : h.health >= 50 ? 'orange' : 'red'}"><i style="width:${h.health}%"></i></div>
+         <div class="bar ${h.health >= healthWarn ? 'green' : h.health >= healthCrit ? 'orange' : 'red'}"><i style="width:${h.health}%"></i></div>
          <span class="metric-val">${FarmFormat.formatPercent(h.health, getCurrentLang())}</span>
        </div>`
+      + (healthState?.kind === 'info' ? `<p class="health-info" style="margin:0 0 14px">${husHealthText(healthState)}</p>` : '')
     : '';
 
   const husHidden = !isVisible(h.uniqueId);
@@ -4441,6 +4485,8 @@ function renderHusbandries(data) {
     }
   });
 
+  const infos = husHealthInfos(all);
+  const infoHtml = infos.map(i => `<div class="health-info">${i}</div>`).join('');
   if (warnings.length > 0) {
     alertBox.innerHTML = `
       <div class="warn-band" style="margin-bottom:16px" role="alert">
@@ -4453,12 +4499,14 @@ function renderHusbandries(data) {
             <span class="warn-dot ${w.dot}" aria-hidden="true"></span>
             <span>${w.text}</span>
           </div>`).join('')}
+        ${infoHtml}
       </div>`;
   } else {
     alertBox.innerHTML = `
       <div class="ok-band" style="margin-bottom:16px" role="status">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-        ${t('husbandries.allOk')}
+        <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        ${t('husbandries.allOk')}</div>
+        ${infoHtml}
       </div>`;
   }
 }
@@ -6211,6 +6259,10 @@ function renderSettings() {
         { dot: 'var(--muted)',  lbl: t('settings.watchFrom'), id: 'cfg-occ-watch', val: al2.occWatch ?? 95 },
         { dot: 'var(--yellow)', lbl: t('settings.warnFrom'),  id: 'cfg-occ-warn',  val: al2.occWarn ?? 100 },
       ])
+    + thresholdRow(t('settings.alertHealth'), t('settings.alertHealthHint'), [
+        { dot: 'var(--yellow)', lbl: t('settings.yellowBelow'), id: 'cfg-health-warn', val: al2.healthWarn ?? 70 },
+        { dot: 'var(--red)',    lbl: t('settings.redBelow'),    id: 'cfg-health-crit', val: al2.healthCrit ?? 50 },
+      ])
     + thresholdRow(t('settings.autonomy'), t('settings.autonomyHint'), [
         { dot: 'var(--yellow)', lbl: t('settings.daysWarnBelow'), id: 'cfg-days-warn', val: al2.daysWarn ?? 3 },
         { dot: 'var(--red)',    lbl: t('settings.daysCritBelow'), id: 'cfg-days-crit', val: al2.daysCrit ?? 1 },
@@ -6412,6 +6464,7 @@ const _G = {
   outputs: _grp('outputs', _below('cfg-out-warn', 'cfg-out-crit')),
   occ: _grp('occ', _below('cfg-occ-watch', 'cfg-occ-warn')),
   days: _grp('days', _below('cfg-days-crit', 'cfg-days-warn')),
+  health: _grp('health', _below('cfg-health-crit', 'cfg-health-warn')),
   plow: _grp('plow', _below('cfg-field-plow-c', 'cfg-field-plow-w')),
   fert: _grp('fert', _below('cfg-field-fert-c', 'cfg-field-fert-w')),
   lime: _grp('lime', _below('cfg-field-lime-c', 'cfg-field-lime-w')),
@@ -6439,6 +6492,8 @@ const SETTINGS_FIELDS = [
   ['cfg-occ-warn', { ..._pct, max: 200, key: 'alerts.occWarn', group: _G.occ, after: _alertsChanged }],
   ['cfg-days-warn', { type: 'float', min: 0, max: 365, key: 'alerts.daysWarn', group: _G.days, after: _alertsChanged }],
   ['cfg-days-crit', { type: 'float', min: 0, max: 365, key: 'alerts.daysCrit', group: _G.days, after: _alertsChanged }],
+  ['cfg-health-warn', { ..._pct, key: 'alerts.healthWarn', group: _G.health, after: _alertsChanged }],
+  ['cfg-health-crit', { ..._pct, key: 'alerts.healthCrit', group: _G.health, after: _alertsChanged }],
   ['cfg-sell-now', { mode: 'immediate', type: 'bool', key: 'alerts.sellNow', after: _alertsChanged }],
   ['cfg-worker-done', { mode: 'immediate', type: 'bool', key: 'alerts.workerDone', after: _alertsChanged }],
   ...['plow', 'fert', 'lime', 'mulch', 'weed', 'stone'].flatMap(k => {
@@ -11141,6 +11196,19 @@ function rerenderCurrentView() {
 // Data loading
 // ═══════════════════════════════════════════════════════════
 
+// The last game days of husbandry and farm history, for the health trend and
+// the recent arrivals of animals; refetched at most once a minute.
+const _husHistCache = { at: 0, value: { husbandries: [], farm: [] } };
+async function _loadHusHistory(day) {
+  if (Date.now() - _husHistCache.at < 60000) return _husHistCache.value;
+  _husHistCache.at = Date.now();
+  const q = typeof day === 'number' ? `?fromDay=${day - 1}` : '';
+  const get = src => fetch(`/api/history/${src}${q}`).then(r => (r.ok ? r.json() : null)).then(j => j?.records ?? []).catch(() => []);
+  const [husbandries, farm] = await Promise.all([get('husbandries'), get('farm')]);
+  _husHistCache.value = { husbandries, farm };
+  return _husHistCache.value;
+}
+
 async function loadData() {
   try {
     const res = await fetch('/api/data');
@@ -11154,6 +11222,7 @@ async function loadData() {
       const ar = await fetch('/api/animals');
       d.animals = ar.ok ? FarmAnimals.reportsById(await ar.json()) : {};
     } catch (e) { d.animals = {}; }
+    d.husHistory = await _loadHusHistory(d.farm?.gameTime?.monotonicDay);
     try {
       const ir = await fetch('/api/industry');
       d.industry = ir.ok ? FarmIndustry.pointsById(await ir.json()) : {};

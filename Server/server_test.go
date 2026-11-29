@@ -68,3 +68,16 @@ func TestDataCarriesPlacesAndWatchesThem(t *testing.T) {
 		t.Fatal("places.json is not watched")
 	}
 }
+
+// The dashboard reads the game day from farm.json to fetch the last game days
+// of history for the husbandry health trend.
+func TestDataCarriesFarm(t *testing.T) {
+	dir := t.TempDir()
+	content := `{"farm":{"money":1},"gameTime":{"monotonicDay":8,"hour":12}}`
+	if err := os.WriteFile(filepath.Join(dir, "farm.json"), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := fetchData(t, dir); string(got["farm"]) != content {
+		t.Fatalf("farm = %s, want %s", got["farm"], content)
+	}
+}

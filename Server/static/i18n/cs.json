@@ -171,7 +171,9 @@
       "integer": "Pouze celá čísla",
       "order": "Prahy varování a kritický jsou ve špatném pořadí"
     },
-    "accessibility": "Přístupnost"
+    "accessibility": "Přístupnost",
+    "alertHealth": "Zdraví zvířat",
+    "alertHealthHint": "Upozornění jen když zdraví klesá nebo neroste. Koupená nebo narozená zvířata mají nízké zdraví: bez upozornění, dokud roste."
   },
   "home": {
     "badgeDone": "Hotovo",
@@ -421,7 +423,17 @@
       "HORSE": "Koně",
       "GOAT": "Kozy",
       "BUFFALO": "Buvoli"
-    }
+    },
+    "healthFalling": "Zdraví klesá",
+    "healthFlat": "Nízké zdraví, bez zlepšení",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "došlo krmivo",
+    "healthCauseWater": "došla voda",
+    "healthCauseBedding": "prázdná podestýlka",
+    "healthRecovering": "Zotavuje se: zdraví roste",
+    "healthRecoveringBought": "Zotavuje se: {{count}} zvířat koupených v den {{day}}, zdraví roste",
+    "healthRecoveringBorn": "Zotavuje se: {{count}} zvířat narozených v den {{day}}, zdraví roste",
+    "healthTrendUnknown": "Nízké zdraví, trend neznámý"
   },
   "map": {
     "pfLegend": {

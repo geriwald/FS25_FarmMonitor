@@ -171,7 +171,9 @@
       "integer": "Alleen hele getallen",
       "order": "Waarschuwings- en kritieke drempel staan in de verkeerde volgorde"
     },
-    "accessibility": "Toegankelijkheid"
+    "accessibility": "Toegankelijkheid",
+    "alertHealth": "Gezondheid van de dieren",
+    "alertHealthHint": "Alleen een melding als de gezondheid daalt of niet stijgt. Gekochte of pasgeboren dieren komen binnen met lage gezondheid: geen melding zolang die stijgt."
   },
   "home": {
     "badgeDone": "Klaar",
@@ -421,7 +423,17 @@
       "HORSE": "Paarden",
       "GOAT": "Geiten",
       "BUFFALO": "Buffels"
-    }
+    },
+    "healthFalling": "Gezondheid daalt",
+    "healthFlat": "Lage gezondheid, geen verbetering",
+    "healthWithCause": "{{alert}}: {{cause}}",
+    "healthCauseFood": "geen voer meer",
+    "healthCauseWater": "geen water meer",
+    "healthCauseBedding": "strooisel leeg",
+    "healthRecovering": "Herstelt: gezondheid stijgt",
+    "healthRecoveringBought": "Herstelt: {{count}} dieren gekocht op dag {{day}}, gezondheid stijgt",
+    "healthRecoveringBorn": "Herstelt: {{count}} dieren geboren op dag {{day}}, gezondheid stijgt",
+    "healthTrendUnknown": "Lage gezondheid, trend onbekend"
   },
   "map": {
     "pfLegend": {
