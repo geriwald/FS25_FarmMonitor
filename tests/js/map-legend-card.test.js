@@ -221,3 +221,11 @@ test('every legend value starts with a capital, unless its first word is a unit 
   assert.equal(cap('pH sous 6,5'), 'pH sous 6,5');
   assert.equal(cap('young'), 'Young');
 });
+
+// Géraud, 2026-11-29: field names read through the panels; both are opaque.
+test('the Legend and the Layers panel are opaque', () => {
+  const css = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.match(css, /\.map-legend \{[^}]*background: #141c14;/);
+  assert.match(css, /\.map-legend-card \{[^}]*background: #141c14;/);
+  assert.doesNotMatch(css, /rgba\(20,28,20,\.85\)/);
+});
