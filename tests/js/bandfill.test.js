@@ -64,9 +64,4 @@ test('every soil layer: its steps are distinct, and its legend shows those exact
   assert.ok(!/rgba\(\$\{rgb\}/.test(html), 'no stacked rgba swatches left');
 });
 
-test('crop state colours are distinct from one state to the next', () => {
-  assert.match(html, /const CROP_STATE_COLORS = /);
-  const m = html.match(/BandFill\.distinct\((\[[^\]]+\])\)/);
-  assert.ok(m, 'crop state palette spread by distinct');
-  assertDistinct(B.distinct(JSON.parse(m[1].replace(/'/g, '"'))), 'crop state');
-});
+// Crop state colours are the game's (cropstatecolors.test.js).

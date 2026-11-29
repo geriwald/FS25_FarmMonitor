@@ -10999,9 +10999,9 @@ mapLayers.register({
   id: 'crop-state', group: 'soil', order: 15, panelOrder: 9, defaultOn: true, opacity: true, intensity: true, labelKey: 'map.layer.cropState',
   render: (g, data, ctx) => renderCropState(g, ctx),
   onToggle: on => { if (on && appData) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true); },
-  legend: () => { const c = _cropStateColors(); return { sub: _layerName('crop-state'), lines: [
-    [_symBar(`linear-gradient(to right,${c.growing.join(',')})`), t('map.legendGrowing')], [_symBar(c.harvestReady), t('map.legendHarvestReady')],
-    [_symBar(c.preparation), t('map.legendPreparation')], [_symBar(c.withered), t('map.legendWithered')], [_symBar(c.empty), t('map.legendEmpty')]] }; },
+  legend: () => ({ sub: _layerName('crop-state'), lines: [
+    [_symBar(`linear-gradient(to right,${_cropStateColors().growing.join(',')})`), t('map.legendGrowing')], [_symBar(_cropStateColors().harvestReady), t('map.legendHarvestReady')],
+    [_symBar(_cropStateColors().preparation), t('map.legendPreparation')], [_symBar(_cropStateColors().withered), t('map.legendWithered')], [_symBar(_cropStateColors().empty), t('map.legendEmpty')]] }),
 });
 mapLayers.register({
   id: 'fields', group: 'land', order: 40, defaultOn: true, labelKey: 'map.legendFields',
