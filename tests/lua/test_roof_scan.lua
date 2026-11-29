@@ -29,16 +29,45 @@ local R = RoofProbe
 
 -- 1. The hit rule (pure). Groups as seen in game on 2026-11-28.
 local BUILDING, MAPBLD, TRIGGER, FILLROOT, TIP, TIP2, FLOOR = 0x1034, 0x3e, 0x20000000, 0x40000000, 0x8, 0x80000, 0x17
-local function hit(group, y, own) return { group = group, y = y, own = own } end
+local function hit(group, y, own, foreign) return { group = group, y = y, own = own, foreign = foreign } end
 eq(R.roofHeight({ hit(BUILDING, 108, true) }, 100, false), 8, "own building hit above 2 m is a roof")
 eq(R.roofHeight({ hit(BUILDING, 101, true) }, 100, false), nil, "own hit under 2 m is not a roof")
 eq(R.roofHeight({ hit(TRIGGER, 104.5, true), hit(BUILDING, 107, true) }, 100, false), 7, "triggers are skipped")
 eq(R.roofHeight({ hit(FILLROOT, 103, true) }, 100, false), nil, "fill roots are skipped")
 eq(R.roofHeight({ hit(TIP, 100, true), hit(TIP2, 100.5, true) }, 100, false), nil, "tip collisions are not roofs")
 eq(R.roofHeight({ hit(FLOOR, 100, true) }, 100, false), nil, "groups without bit 0x20 are skipped")
-eq(R.roofHeight({ hit(MAPBLD, 109, false) }, 100, true), 9, "a map building inside the areas counts")
-eq(R.roofHeight({ hit(MAPBLD, 109, false) }, 100, false), nil, "a map building outside the areas does not")
+eq(R.roofHeight({ hit(MAPBLD, 109, false) }, 100, true, true), 9, "preplaced: map geometry inside the areas counts")
+eq(R.roofHeight({ hit(MAPBLD, 109, false) }, 100, false, true), nil, "preplaced: map geometry outside the areas does not")
+eq(R.roofHeight({ hit(MAPBLD, 109, false) }, 100, true, false), nil, "placed by the player: only its own subtree counts")
 eq(R.roofHeight({ hit(MAPBLD, 112, false), hit(BUILDING, 106, true) }, 100, false), 6, "past a foreign object to the own roof")
+-- A neighbour placeable's roof over the areas: rejected, counted, and the
+-- ray goes on to the building's own hits below it.
+local h, rejected = R.roofHeight({ hit(BUILDING, 110, false, true), hit(BUILDING, 101, true) }, 100, true, false)
+eq(h, nil, "a neighbour's roof inside the areas is not the building's")
+eq(rejected, 1, "the neighbour's hit is counted as rejected")
+h, rejected = R.roofHeight({ hit(BUILDING, 110, false, true), hit(MAPBLD, 108, false) }, 100, true, true)
+eq(h, 8, "preplaced: past another placeable to the map's own roof")
+eq(rejected, 1, "preplaced: the other placeable's hit is counted")
+h, rejected = R.roofHeight({ hit(TRIGGER, 110, false, true), hit(BUILDING, 107, true) }, 100, true, false)
+eq(rejected, 0, "a foreign trigger is skipped, not counted")
+
+-- Ownership: the nearest ancestor that is a placeable's root, bounded.
+do
+    local par = { [12] = 11, [11] = 10, [10] = 5, [21] = 20, [20] = 5 }
+    local saved = getParent
+    getParent = function(n) return par[n] or 0 end
+    local A, B = {}, {}
+    local roots = { [10] = A, [20] = B }
+    eq(R.ownerOf(12, roots), A, "a deep mesh belongs to its placeable")
+    eq(R.ownerOf(21, roots), B, "the neighbour's mesh belongs to the neighbour")
+    eq(R.ownerOf(10, roots), A, "the root node itself")
+    eq(R.ownerOf(5, roots), nil, "map geometry belongs to no placeable")
+    par = {}
+    for i = 1000, 1100 do par[i] = i + 1 end
+    roots[1101] = A
+    eq(R.ownerOf(1000, roots), nil, "the parent walk is bounded (no endless loop)")
+    getParent = saved
+end
 eq(R.roofHeight({}, 100, true), nil, "no hit, no roof")
 
 -- 2. Confinement to the areas: convex quads, point inside test.
@@ -166,6 +195,91 @@ R:consoleCommand()
 for _ = 1, 50 do R:update(16) end
 eq(R.lastStatus.state, "error", "a failed write is never 'done'")
 eq(R.lastStatus.buildings[1].error, "No space left on device", "the building carries its error")
+
+-- 7. Neighbours that touch or overlap each other's areas (screenshots of
+-- 2026-11-29): three round silos side by side, each its own placeable; a
+-- barn with a hut against its wall; a preplaced bakery (map geometry, not
+-- in its subtree) with another placeable's hut inside its areas.
+do
+    local par = { [101] = 100, [201] = 200, [301] = 300, [601] = 600, [701] = 700, [501] = 500 }
+    getParent = function(n) return par[n] or 0 end
+    groups = { [101] = BUILDING, [201] = BUILDING, [301] = BUILDING, [601] = BUILDING, [701] = BUILDING,
+               [501] = BUILDING, [999] = MAPBLD, [0] = 0x100 }
+    local silos = { { node = 101, cx = -6 }, { node = 201, cx = 0 }, { node = 301, cx = 6 } }
+    raycastAll = function(x, y, z, dx, dy, dz, dist, cb, t)
+        for _, s in ipairs(silos) do
+            if (x - s.cx) ^ 2 + (z - 40) ^ 2 <= 9 and t[cb](t, s.node, x, 106, z, 1) == false then return end
+        end
+        if x >= 50 and x <= 70 and z >= -6 and z <= 6 and t[cb](t, 601, x, 109, z, 1) == false then return end  -- barn
+        if x > 70 and x <= 74 and z >= -2 and z <= 2 and t[cb](t, 701, x, 104, z, 1) == false then return end  -- hut
+        if x > 120 and x <= 124 and z >= -2 and z <= 2 and t[cb](t, 501, x, 104, z, 1) == false then return end -- hut in the bakery
+        if x >= 100 and x <= 120 and z >= -5 and z <= 5 and t[cb](t, 999, x, 108, z, 1) == false then return end -- bakery (map)
+        t[cb](t, 0, x, 100, z, 50)
+    end
+    local function place(root, id, x0, z0, x1, z1, preplaced)
+        return { rootNode = root, uniqueId = id, configFileName = id .. ".xml", isPreplaced = preplaced,
+                 getName = function() return id end,
+                 spec_clearAreas = { areas = { { start = n2(x0, z0), width = n2(x1, z0), height = n2(x0, z1) } } } }
+    end
+    g_currentMission.placeableSystem.placeables = {
+        place(100, "siloA", -11, 35, -1, 45), place(200, "siloB", -5, 35, 5, 45), place(300, "siloC", 1, 35, 11, 45),
+        place(600, "barn", 48, -8, 76, 8), place(700, "hut", 69, -3, 75, 3),
+        place(400, "bakery", 98, -7, 126, 7, true), place(500, "bakeryHut", 119, -3, 125, 3),
+    }
+    files = {}
+    R.done, R.job = false, nil
+    R:consoleCommand()
+    for _ = 1, 400 do R:update(16) end
+    eq(R.lastStatus.state, "done", "neighbours: scan done")
+    local function grid(id)
+        local out = files["/out/roofs/" .. id .. ".json"]
+        local g = { rows = {}, out = out }
+        for r in out:match('"rows":%[(.-)%]'):gmatch('"([01]+)"') do g.rows[#g.rows + 1] = r end
+        g.x0 = tonumber(out:match('"x0":(%-?[%d.]+)'))
+        g.z0 = tonumber(out:match('"z0":(%-?[%d.]+)'))
+        g.foreign = tonumber(out:match('"foreignHits":(%d+)'))
+        g.cells = function(f)
+            for iz, r in ipairs(g.rows) do
+                for ix = 1, #r do f(g.x0 + (ix - 1) * 2, g.z0 + (iz - 1) * 2, r:sub(ix, ix) == "1") end
+            end
+        end
+        return g
+    end
+    for _, s in ipairs({ { "siloA", -6 }, { "siloB", 0 }, { "siloC", 6 } }) do
+        local g, wrong, n = grid(s[1]), 0, 0
+        g.cells(function(x, z, roof)
+            local want = (x - s[2]) ^ 2 + (z - 40) ^ 2 <= 9
+            if roof ~= want then wrong = wrong + 1 end
+            if roof then n = n + 1 end
+        end)
+        eq(wrong, 0, s[1] .. ": its grid holds its own tank and none of its neighbours'")
+        eq(n > 0, true, s[1] .. ": its own tank is found")
+    end
+    eq(grid("siloB").foreign > 0, true, "the middle silo counts its neighbours' rejected hits")
+    local barn, hutCells, barnCells = grid("barn"), 0, 0
+    barn.cells(function(x, z, roof)
+        if roof and x > 70 then hutCells = hutCells + 1 end
+        if roof and x >= 50 and x <= 70 then barnCells = barnCells + 1 end
+    end)
+    eq(hutCells, 0, "the barn's grid leaves out the hut against its wall")
+    eq(barnCells > 0, true, "the barn's grid keeps the barn")
+    eq(barn.foreign > 0, true, "the barn counts the hut's rejected hits")
+    local hut, hutOwn = grid("hut"), 0
+    hut.cells(function(x, z, roof) if roof and x > 70 then hutOwn = hutOwn + 1 end
+        if roof and x <= 70 then hutOwn = -99 end end)
+    eq(hutOwn > 0, true, "the hut's grid holds the hut only")
+    local bakery, mapRoof, other = grid("bakery"), 0, 0
+    bakery.cells(function(x, z, roof)
+        if roof and x <= 120 then mapRoof = mapRoof + 1 end
+        if roof and x > 120 then other = other + 1 end
+    end)
+    eq(mapRoof > 0, true, "preplaced: the map's own geometry inside the areas is the roof")
+    eq(other, 0, "preplaced: another placeable inside the areas is left out")
+    eq(bakery.foreign > 0, true, "preplaced: the other placeable's hits are counted")
+    local inStatus = false
+    for _, b in ipairs(R.lastStatus.buildings) do if b.uniqueId == "siloB" and (b.foreignHits or 0) > 0 then inStatus = true end end
+    eq(inStatus, true, "the status carries each building's rejected foreign hits")
+end
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

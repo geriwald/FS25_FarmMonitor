@@ -2,7 +2,8 @@
 -- Once per session, DELAY_MS after the map loads (or on demand with the
 -- console command fmRoofProbe), casts one vertical ray per grid cell over
 -- the bounding box of every placeable's areas, marks the cells whose first
--- qualifying hit is a roof (RoofProbe.roofHeight), then refines each
+-- hit that is the building's own (RoofProbe.roofHeight: its subtree, never a
+-- neighbour placeable's) is a roof, then refines each
 -- roof / no-roof boundary by bisection to EDGE_PRECISION metres. The scan is
 -- spread over frames (MAX_RAYS_PER_FRAME rays and BUDGET_MS per frame).
 -- Output, in the mod's modSettings folder: roofs/<uniqueId>.json, one small
@@ -37,21 +38,30 @@ local function band(a, b)
     return r
 end
 
--- Height of the roof above the terrain at a cell, or nil. hits: top-down
--- list of {group, y, own}. The first hit that is solid (bit 0x20) and not a
--- trigger decides; a foreign one (map geometry) only counts inside the
--- building's areas. It is a roof when it stands MIN_ROOF_M or more above ty.
-function RoofProbe.roofHeight(hits, ty, insideAreas)
+-- Height of the roof above the terrain at a cell, or nil, and the number of
+-- solid hits rejected because they are not the building's. hits: top-down
+-- list of {group, y, own, foreign}: own when the hit node descends from the
+-- building's root node, foreign when it descends from another placeable's.
+-- The first solid hit (bit 0x20, not a trigger) that is the building's
+-- decides: an own hit always; for a building preplaced by the map, whose
+-- walls and roofs are map geometry outside its subtree, also a hit inside
+-- its areas that belongs to no other placeable. Any other solid hit is
+-- skipped (a neighbour's roof over the areas) and counted. It is a roof
+-- when it stands MIN_ROOF_M or more above ty.
+function RoofProbe.roofHeight(hits, ty, insideAreas, preplaced)
+    local rejected = 0
     for _, h in ipairs(hits) do
         local g = h.group or 0
-        if band(g, RoofProbe.TRIGGER_MASK) == 0 and band(g, RoofProbe.SOLID_BIT) ~= 0
-            and (h.own or insideAreas) then
-            local above = h.y - ty
-            if above >= RoofProbe.MIN_ROOF_M then return MathUtil.round(above, 1) end
-            return nil
+        if band(g, RoofProbe.TRIGGER_MASK) == 0 and band(g, RoofProbe.SOLID_BIT) ~= 0 then
+            if h.own or (preplaced and insideAreas and not h.foreign) then
+                local above = h.y - ty
+                if above >= RoofProbe.MIN_ROOF_M then return MathUtil.round(above, 1), rejected end
+                return nil, rejected
+            end
+            rejected = rejected + 1
         end
     end
-    return nil
+    return nil, rejected
 end
 
 -- Point in any convex quad {x1,z1,…,x4,z4}, either winding.
@@ -129,34 +139,44 @@ local function quadsOf(p)
     return quads
 end
 
-function RoofProbe.belongsTo(node, root)
+-- The placeable a node belongs to: the nearest ancestor (or the node itself)
+-- that is a placeable's root node, through at most 64 parents; nil for map
+-- geometry. roots: rootNode -> placeable, built once per scan.
+function RoofProbe.ownerOf(node, roots)
     local n, guard = node, 0
     while n ~= nil and n ~= 0 and guard < 64 do
-        if n == root then return true end
+        local p = roots[n]
+        if p ~= nil then return p end
         n = getParent(n)
         guard = guard + 1
     end
-    return false
+    return nil
 end
 
 local Ray = {}
 Ray.__index = Ray
 function Ray:raycastCallback(hitId, x, y)
     local ok, group = pcall(getCollisionFilterGroup, hitId)
-    self.hits[#self.hits + 1] = { y = y, group = ok and group or 0, own = RoofProbe.belongsTo(hitId, self.root) }
+    local owner = RoofProbe.ownerOf(hitId, self.roots)
+    self.hits[#self.hits + 1] = { y = y, group = ok and group or 0, own = owner == self.p, foreign = owner ~= nil and owner ~= self.p }
     return #self.hits < 8
 end
 
 -- Roof height at (x, z) for building e, or nil. One ray.
-local function sample(e, x, z)
+local function sample(job, e, x, z)
     local ty = getTerrainHeightAtWorldPos(g_terrainNode, x, 0, z)
-    local ray = setmetatable({ hits = {}, root = e.p.rootNode }, Ray)
+    local ray = setmetatable({ hits = {}, p = e.p, roots = job.roots }, Ray)
     raycastAll(x, ty + RoofProbe.TOP, z, 0, -1, 0, RoofProbe.TOP + 5, "raycastCallback", ray, 0xFFFFFFFF)
-    return RoofProbe.roofHeight(ray.hits, ty, RoofProbe.insideQuads(e.quads, x, z))
+    local h, rejected = RoofProbe.roofHeight(ray.hits, ty, RoofProbe.insideQuads(e.quads, x, z), e.p.isPreplaced == true)
+    e.foreignHits = e.foreignHits + rejected
+    return h
 end
 
 local function newJob()
-    local list, cells = {}, 0
+    local list, cells, roots = {}, 0, {}
+    for _, p in pairs(g_currentMission.placeableSystem.placeables) do
+        if p.rootNode ~= nil then roots[p.rootNode] = p end
+    end
     for _, p in pairs(g_currentMission.placeableSystem.placeables) do
         local quads = p.rootNode ~= nil and quadsOf(p) or {}
         if #quads > 0 then
@@ -176,9 +196,9 @@ local function newJob()
     for _, e in ipairs(list) do
         e.nx = math.floor((e.bx1 - e.bx0) / step) + 1
         e.nz = math.floor((e.bz1 - e.bz0) / step) + 1
-        e.grid, e.h, e.ci, e.edges, e.tasks, e.ti = {}, {}, 0, {}, nil, 1
+        e.grid, e.h, e.ci, e.edges, e.tasks, e.ti, e.foreignHits = {}, {}, 0, {}, nil, 1, 0
     end
-    return { list = list, i = 1, step = step, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0, results = {} }
+    return { list = list, roots = roots, i = 1, step = step, rays = 0, frames = 0, totalMs = 0, maxFrameMs = 0, results = {} }
 end
 
 -- Boundaries between roof and no-roof neighbours: one bisection task each.
@@ -222,10 +242,10 @@ local function encode(e, step)
     local rx, _, rz = getWorldTranslation(p.rootNode)
     local _, ry = getWorldRotation(p.rootNode)
     local esc = function(s) return (tostring(s or ""):gsub('[%c"\\]', "")) end
-    return string.format('{"uniqueId":"%s","name":"%s","xml":"%s","x":%s,"z":%s,"rot":%s,"step":%s,"x0":%s,"z0":%s,"nx":%d,"nz":%d,"roofH":%s,"rows":[%s],"edges":[%s]}\n',
+    return string.format('{"uniqueId":"%s","name":"%s","xml":"%s","x":%s,"z":%s,"rot":%s,"step":%s,"x0":%s,"z0":%s,"nx":%d,"nz":%d,"roofH":%s,"foreignHits":%d,"rows":[%s],"edges":[%s]}\n',
         esc(p.uniqueId), esc(p.getName ~= nil and p:getName() or "?"), esc(p.configFileName),
         num(rx), num(rz), num(ry or 0, 3), num(step), num(e.bx0, 2), num(e.bz0, 2), e.nx, e.nz,
-        n > 0 and num(hs / n) or "null", table.concat(rows, ","), table.concat(e.edges, ","))
+        n > 0 and num(hs / n) or "null", e.foreignHits, table.concat(rows, ","), table.concat(e.edges, ","))
 end
 
 local function safeName(id)
@@ -241,7 +261,7 @@ function RoofProbe.step(job, dir)
         local cast = true
         if e.ci < e.nx * e.nz then
             local ix, iz = e.ci % e.nx, math.floor(e.ci / e.nx)
-            local h = sample(e, e.bx0 + ix * step, e.bz0 + iz * step)
+            local h = sample(job, e, e.bx0 + ix * step, e.bz0 + iz * step)
             e.ci = e.ci + 1
             e.grid[e.ci] = h ~= nil
             if h ~= nil then e.h[e.ci] = h end
@@ -250,7 +270,7 @@ function RoofProbe.step(job, dir)
             local t = e.tasks[e.ti]
             if t ~= nil then
                 local mx, mz = (t.ax + t.bx) / 2, (t.az + t.bz) / 2
-                if (sample(e, mx, mz) ~= nil) == t.sa then t.ax, t.az = mx, mz else t.bx, t.bz = mx, mz end
+                if (sample(job, e, mx, mz) ~= nil) == t.sa then t.ax, t.az = mx, mz else t.bx, t.bz = mx, mz end
                 t.it = t.it + 1
                 if t.it >= RoofProbe.EDGE_ITERATIONS then
                     e.edges[#e.edges + 1] = num((t.ax + t.bx) / 2, 2) .. "," .. num((t.az + t.bz) / 2, 2)
@@ -260,7 +280,7 @@ function RoofProbe.step(job, dir)
                 cast = false
                 local file = safeName(e.p.uniqueId) .. ".json"
                 local bytes, err = RoofProbe.writeChecked(dir .. file, encode(e, step))
-                job.results[#job.results + 1] = { uniqueId = e.p.uniqueId or "", file = file, bytes = bytes, error = err }
+                job.results[#job.results + 1] = { uniqueId = e.p.uniqueId or "", file = file, bytes = bytes, error = err, foreignHits = e.foreignHits }
                 job.i = job.i + 1
             end
         end

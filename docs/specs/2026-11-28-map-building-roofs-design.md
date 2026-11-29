@@ -66,9 +66,18 @@ readable, the dump being truncated, see decision 9):
    - solid: its collision group has bit `0x20` (`SOLID_BIT`), shared by
      `0x1034` and `0x3e`, and none of the trigger bits `0x60000000`
      (`TRIGGER_MASK`: `0x20000000` triggers, `0x40000000` fill roots);
-   - its own: the hit node descends from the placeable's root node, or else
-     the ray is inside one of the placeable's areas (map geometry of a
-     preplaced building, never the neighbour's).
+   - its own: the hit node descends from the placeable's root node (the
+     nearest ancestor, within 64 parents, that is a placeable's root node is
+     this placeable). Only for a building preplaced by the map
+     (`isPreplaced`), whose walls and roofs are map geometry outside its
+     subtree, a hit inside one of its areas also counts, unless the node
+     belongs to another placeable.
+   Any other solid hit is skipped, the ray going on down, and counted per
+   building (`foreignHits` in the building's file and in `status.json`).
+   Changed on 2026-11-29: until then any hit inside the areas counted, so
+   a building's grid also held its neighbours' roofs where their areas
+   overlap (three silos side by side, a hut against a barn). The files
+   written before carry no node, so this applies from the next scan only.
    The cell is a roof when that hit stands at least 2 m (`MIN_ROOF_M`) above
    the terrain; a lower one (a floor, a slab) means no roof.
    Values come from the v1 table above.
@@ -101,7 +110,7 @@ readable, the dump being truncated, see decision 9):
 7. **Fallback**: a building with no roof keeps today's footprint.
 8. **Output**: `roofs/<uniqueId>.json` per building (id with every character
    outside `[A-Za-z0-9_-]` replaced by `_`), compact:
-   `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, rows: ["0110…"], edges: [x, z, …]}`.
+   `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, foreignHits, rows: ["0110…"], edges: [x, z, …]}`.
    The dashboard turns it into `roofs` shapes: `{rect: [x1, z1, …, x4, z4]}`,
    `{circle: [cx, cz, r]}` or `{ring: [x1, z1, …]}`, each with its `score`.
 9. **Checked writing**: the v1 dump was cut at 5.4 MB while its status said
