@@ -12,14 +12,21 @@ const fn = name => {
   return html.slice(i, html.indexOf('\n}\n', i));
 };
 
-test('in the map panel the sheet has one header: 64 px pin, name, species, no locate button', () => {
+// Géraud, 2026-11-29: the barn's map sheet looks like every place sheet
+// (the Menuiserie): pin and name in the panel's title bar, species under it.
+test('in the map panel the barn sheet has the title bar of every place sheet, no head of its own', () => {
   const card = fn('renderHusbandryCard');
   assert.match(card, /const inPanel = idx === null;/);
-  assert.match(card, /husbandryIconHtml\(h\.animalType, inPanel \? ICON_PX\.detail : ICON_PX\.title\)/);
-  assert.match(card, /\$\{!inPanel && h\.uniqueId \? visBtn\(h\.uniqueId\) \+ teleportBtn\(h\.uniqueId\) : ''\}/);
+  assert.match(card, /const head = inPanel \? '' : `\s*<div class="animal-head">/, 'no head inside the panel');
+  assert.match(card, /husbandryIconHtml\(h\.animalType, ICON_PX\.title\)/);
+  assert.match(card, /\$\{h\.uniqueId \? visBtn\(h\.uniqueId\) \+ teleportBtn\(h\.uniqueId\) : ''\}/);
   const open = fn('openMapDetail');
-  assert.match(open, /if \(h\) \{ html = renderHusbandryCard\(h, null\); titleStr = ''; titleHtml = ''; \}/);
-  assert.match(open, /else if \(d\.kind === 'husbandry'\) \{ html = renderHusbandryCard\(d\.husbandry, null\); titleStr = ''; titleHtml = ''; \}/);
+  assert.equal((open.match(/husbandryTitle\(/g) || []).length, 2, 'both the hotspot and the building path');
+  assert.doesNotMatch(open, /renderHusbandryCard\([^)]*\); titleStr = ''; titleHtml = '';/, 'the title bar is never emptied');
+  const title = fn('husbandryTitle');
+  assert.match(title, /titleHtml: placeIconHtml\(h\.animalType, ICON_PX\.title\)/);
+  assert.match(title, /titleSub: animalName\(h\.animalType\)/);
+  assert.match(open, /<span class="mdp-subtitle">\$\{_esc\(titleSub\)\}<\/span>/);
 });
 
 test('Productions lists what the barn makes, eggs on pallets included, with their daily rate', () => {

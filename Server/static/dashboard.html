@@ -2711,6 +2711,9 @@
     font-size: 11px; font-weight: 700; letter-spacing: .07em;
     text-transform: uppercase; color: var(--muted);
   }
+  .mdp-title:has(.mdp-subtitle) { display: flex; align-items: center; }
+  .mdp-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mdp-subtitle { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
   .mdp-close {
     background: none; border: none; color: var(--muted);
     font-size: 20px; cursor: pointer; padding: 0 2px; line-height: 1;
@@ -4280,7 +4283,8 @@ function statusBadge(level) {
 const _percentsIn = s => String(s).replace(/(\d+(?:[.,]\d+)?)\s?%/g, (m, n) => FarmFormat.formatPercent(parseFloat(n.replace(',', '.')), getCurrentLang()));
 
 function renderHusbandryCard(h, idx) {
-  // idx === null: the map's detail panel, where this card's head is the panel's only header.
+  // idx === null: the map's detail panel, whose title bar names the barn
+  // (husbandryTitle), so the card has no head of its own there.
   const inPanel = idx === null;
   const { level, hints } = husStatus(h);
   const occPct = h.maxAnimals > 0 ? pct(h.numAnimals, h.maxAnimals) : null;
@@ -4380,18 +4384,20 @@ function renderHusbandryCard(h, idx) {
     : '';
 
   const husHidden = !isVisible(h.uniqueId);
-  return `
-    <article id="hus-card-${idx}" class="card animal-card ${level}${editMode && husHidden ? ' card-edit-hidden' : ''}" data-status="${level}" data-type="${h.animalType}" aria-label="${h.name}">
+  const head = inPanel ? '' : `
       <div class="animal-head">
         <div class="animal-icon" aria-hidden="true">
-          ${husbandryIconHtml(h.animalType, inPanel ? ICON_PX.detail : ICON_PX.title)}
+          ${husbandryIconHtml(h.animalType, ICON_PX.title)}
         </div>
         <div style="flex:1;min-width:0">
           <h3>${h.name}</h3>
           <span class="animal-type-tag">${animalName(h.animalType)}</span>
         </div>
-        ${!inPanel && h.uniqueId ? visBtn(h.uniqueId) + teleportBtn(h.uniqueId) : ''}
-      </div>
+        ${h.uniqueId ? visBtn(h.uniqueId) + teleportBtn(h.uniqueId) : ''}
+      </div>`;
+  return `
+    <article id="hus-card-${idx}" class="card animal-card ${level}${editMode && husHidden ? ' card-edit-hidden' : ''}" data-status="${level}" data-type="${h.animalType}" aria-label="${h.name}">
+      ${head}
       ${healthHtml}
       ${occHtml}
       <div class="animal-sections">
@@ -11023,6 +11029,12 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   return html;
 }
 
+// The map panel's title bar for a barn, as for every place: its pin and
+// name, the species under them.
+function husbandryTitle(h) {
+  return { titleStr: h.name, titleHtml: placeIconHtml(h.animalType, ICON_PX.title), titleSub: animalName(h.animalType) };
+}
+
 function openMapDetail(type, id) {
   if (type === 'vehicle') {
     openVehicleDetail(id);
@@ -11035,7 +11047,7 @@ function openMapDetail(type, id) {
   const panel = document.getElementById('map-detail-panel');
   const body  = document.getElementById('mdp-body');
   const title = document.getElementById('mdp-title');
-  let html = '', titleStr = '', titleHtml = '', hasProdCard = false;
+  let html = '', titleStr = '', titleHtml = '', titleSub = '', hasProdCard = false;
 
   if (type === 'field') {
     const f = (appData?.fields?.fields || []).find(f => String(f.id) === String(id));
@@ -11060,7 +11072,7 @@ function openMapDetail(type, id) {
       if (pp) { html = _productionCardHtml(pp, null); hasProdCard = true; }
     } else if (animalTypes.has(hs.type)) {
       const h = (appData?.husbandries?.husbandries || []).find(h => h.name === hs.name);
-      if (h) { html = renderHusbandryCard(h, null); titleStr = ''; titleHtml = ''; }
+      if (h) { html = renderHusbandryCard(h, null); ({ titleStr, titleHtml, titleSub } = husbandryTitle(h)); }
       else html = `<div class="state-box"><span>${hs.name}</span></div>`;
     } else if (hs.type === 'SELLING_STATION') {
       html = '';
@@ -11079,7 +11091,7 @@ function openMapDetail(type, id) {
     hasProdCard = d.kind === 'production';
     if (d.kind === 'production') html = _productionCardHtml(d.production, null)
       + `<button class="edit-mode-btn" style="margin-top:10px" onclick="closeMapDetail();goToProduction('${_esc(d.production.name).replace(/'/g, "\\'")}')">${t('productions.showInProductions')}</button>`;
-    else if (d.kind === 'husbandry') { html = renderHusbandryCard(d.husbandry, null); titleStr = ''; titleHtml = ''; }
+    else if (d.kind === 'husbandry') { html = renderHusbandryCard(d.husbandry, null); ({ titleStr, titleHtml, titleSub } = husbandryTitle(d.husbandry)); }
     else if (d.kind === 'silo') html = _siloCardHtml(d.silo, 'map');
     else if (d.kind === 'station') html = '';
     else {
@@ -11089,7 +11101,8 @@ function openMapDetail(type, id) {
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }
 
-  if (titleHtml) title.innerHTML = titleHtml + _esc(titleStr); else title.textContent = titleStr;
+  if (titleSub) title.innerHTML = `${titleHtml}<span class="mdp-title-text">${_esc(titleStr)}<span class="mdp-subtitle">${_esc(titleSub)}</span></span>`;
+  else if (titleHtml) title.innerHTML = titleHtml + _esc(titleStr); else title.textContent = titleStr;
   body.innerHTML = html;
   panel.classList.add('open');
   document.getElementById('mdp-backdrop').classList.add('open');
