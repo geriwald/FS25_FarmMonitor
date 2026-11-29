@@ -2714,6 +2714,7 @@
   }
   .mdp-title > .inline-icon { flex-shrink: 0; margin: 0; }
   .mdp-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mdp-status { margin-left: auto; flex-shrink: 0; letter-spacing: 0; }
   .mdp-subtitle { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
   .mdp-close {
     background: none; border: none; color: var(--muted);
@@ -4412,6 +4413,7 @@ function renderHusbandryCard(h, idx) {
           <h3>${h.name}</h3>
           <span class="animal-type-tag">${animalName(h.animalType)}</span>
         </div>
+        ${statusBadge(level)}
         ${h.uniqueId ? visBtn(h.uniqueId) + teleportBtn(h.uniqueId) : ''}
       </div>`;
   return `
@@ -4424,10 +4426,7 @@ function renderHusbandryCard(h, idx) {
         ${waterBedding}
         ${outputs}
       </div>
-      <div class="card-footer">
-        ${statusBadge(level)}
-        ${hintsHtml}
-      </div>
+      ${hintsHtml ? `<div class="card-footer">${hintsHtml}</div>` : ''}
     </article>`;
 }
 
@@ -11067,13 +11066,15 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
 
 // The map sheet's title bar, one for every place (barn, storage, production,
 // selling point, shop…): its pin, its name, what kind of place it is under it.
-function placeSheetTitle(pinType, name, sub) {
-  return { titleStr: name, titleHtml: placeIconHtml(pinType, ICON_PX.title), titleSub: sub };
+// Its status (a barn's OK, À surveiller…), if any, at the right, before the ×.
+function placeSheetTitle(pinType, name, sub, status = '') {
+  return { titleStr: name, titleHtml: placeIconHtml(pinType, ICON_PX.title), titleSub: sub, titleStatus: status };
 }
 
-function _mdpTitleHtml({ titleStr, titleHtml, titleSub }) {
+function _mdpTitleHtml({ titleStr, titleHtml, titleSub, titleStatus }) {
   const sub = titleSub ? `<span class="mdp-subtitle">${_esc(titleSub)}</span>` : '';
-  return `${titleHtml || ''}<span class="mdp-title-text">${_esc(titleStr)}${sub}</span>`;
+  return `${titleHtml || ''}<span class="mdp-title-text">${_esc(titleStr)}${sub}</span>`
+    + (titleStatus ? `<span class="mdp-status">${titleStatus}</span>` : '');
 }
 
 // The kind of a place, as the map's legend names it ("Point de vente", "Boutique").
@@ -11089,7 +11090,7 @@ function siloKindName(s) {
 
 // A barn's title bar: the species under its name.
 function husbandryTitle(h) {
-  return placeSheetTitle(h.animalType, h.name, animalName(h.animalType));
+  return placeSheetTitle(h.animalType, h.name, animalName(h.animalType), statusBadge(husStatus(h).level));
 }
 
 function openMapDetail(type, id) {

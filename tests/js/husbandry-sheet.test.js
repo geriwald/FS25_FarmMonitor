@@ -177,3 +177,14 @@ test('water and bedding share one section, after the feeding one, absent when bo
     if (want[lang]) assert.equal(h.waterAndBedding, want[lang], file);
   }
 });
+
+// Géraud, 2026-11-29: the barn's status (OK, À surveiller…) sits in its title
+// bar, right of the name, in the map sheet as in the Livestock card.
+test('the barn status is in the title bar, never at the bottom of the sheet', () => {
+  assert.match(fn('husbandryTitle'), /statusBadge\(husStatus\(h\)\.level\)/);
+  assert.match(fn('_mdpTitleHtml'), /titleStatus \? `<span class="mdp-status">\$\{titleStatus\}<\/span>` : ''/);
+  const card = fn('renderHusbandryCard');
+  assert.match(card, /<span class="animal-type-tag">\$\{animalName\(h\.animalType\)\}<\/span>\s*<\/div>\s*\$\{statusBadge\(level\)\}/, 'right of the name, before the buttons');
+  assert.equal((card.match(/statusBadge\(/g) || []).length, 1, 'once, in the head');
+  assert.match(card, /\$\{hintsHtml \? `<div class="card-footer">\$\{hintsHtml\}<\/div>` : ''\}/);
+});
