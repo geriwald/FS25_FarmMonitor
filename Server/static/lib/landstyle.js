@@ -8,6 +8,8 @@
     farmland: { fill: 'none', widthPx: 1, dash: [3, 2] },
     // Animal pens: shorter dashes than farmlands, so the two never look alike.
     pen: { widthPx: 1, dash: [1.5, 1.5] },
+    // The map's original field polygons: long light-grey dashes, unlike any farmland.
+    original: { stroke: 'rgba(203,213,225,0.75)', widthPx: 1, dash: [6, 3] },
   };
 
   // stroke-width and stroke-dasharray for the Map view. They must be set as

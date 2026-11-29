@@ -155,9 +155,9 @@ test('every multi-band soil layer has one label per band in every language', () 
 });
 
 test('Land symbols are rectangles in the map style; Buildings a filled block with a dashed pen beside it', () => {
-  assert.match(reg('farmlands'), /_symRect\(`1px dashed /);
+  assert.match(reg('farmlands'), /_symDashRect\(/);
   assert.match(reg('fields'), /_symRect\(`1\.5px solid \$\{LandStyle\.LAND_STYLE\.field\.stroke\}`, LandStyle\.LAND_STYLE\.field\.fill\)/);
-  assert.match(reg('field-polygons'), /_symRect\('1px dashed rgba\(180,180,180,\.8\)', 'transparent'\)/);
+  assert.match(reg('field-polygons'), /_symDashRect\(/);
   const b = fn('_symBuilding');
   assert.match(b, /<rect x="0\.5" y="1\.5" width="11" height="9"[^>]*fill="\$\{Buildings\.BUILDING_FILL\}"/);
   assert.match(b, /<rect x="11\.5" y="2\.5" width="10" height="7"[^>]*fill="none"[^>]*stroke-dasharray/);

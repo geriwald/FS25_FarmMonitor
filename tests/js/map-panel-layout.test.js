@@ -86,8 +86,8 @@ test('the soil scan scope button is gone, the scan stays on the owned fields', (
 });
 
 test('the farmland legend is a small dashed square', () => {
-  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symRect\(`1px dashed /);
-  assert.match(html, /const _symRect = /);
+  assert.match(reg('farmlands'), /legend: \(\) => \[\[_symDashRect\(/);
+  assert.match(html, /const _symDashRect = /);
 });
 
 test('legend entries carry no owner colour in brackets, in any language', () => {
@@ -106,4 +106,18 @@ test('soil, PF and crop state: the slider sets the group opacity, the steps are 
   assert.ok(!/fillOpacity|fill-opacity', String/.test(fn('renderSoilLayerData') + fn('_pfPath') + fn('renderCropStateFill')), 'steps are drawn solid');
   assert.match(fn('renderSoilLayerData'), /BandFill\.exclusiveSteps\(/);
   assert.match(fn('renderPFLayer'), /BandFill\.exclusiveSteps\(/);
+});
+
+// Lead's reader review: original boundaries must not look like farmlands; Traffic sits flat.
+test('original boundaries have their own style, on the map and in the legend', () => {
+  const L = require('../../Server/static/lib/landstyle.js');
+  assert.deepEqual(L.LAND_STYLE.original, { stroke: 'rgba(203,213,225,0.75)', widthPx: 1, dash: [6, 3] });
+  assert.notDeepEqual(L.LAND_STYLE.original.dash, L.LAND_STYLE.farmland.dash);
+  assert.match(html, /#layer-fields\.ground-mode polygon \{ fill: none !important; stroke: rgba\(203,213,225,0\.75\) !important; stroke-opacity: 1; stroke-width: calc\(1px \/ var\(--map-zoom, 1\)\) !important; stroke-dasharray: calc\(6px \/ var\(--map-zoom, 1\)\) calc\(3px \/ var\(--map-zoom, 1\)\); \}/);
+  assert.match(reg('field-polygons'), /_symDashRect\(LandStyle\.LAND_STYLE\.original\.stroke, LandStyle\.LAND_STYLE\.original\.dash\)/);
+  assert.match(reg('farmlands'), /_symDashRect\(Ownership\.OWNERSHIP_COLORS\.own, LandStyle\.LAND_STYLE\.farmland\.dash\)/);
+});
+
+test('Traffic sits at the level of AI worker roads', () => {
+  assert.equal(field('ai-traffic', 'flat'), 'true');
 });

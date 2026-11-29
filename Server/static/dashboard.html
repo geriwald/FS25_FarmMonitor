@@ -2732,7 +2732,8 @@
   .legend-section-title input[type=checkbox] { margin: 0; accent-color: #4ade80; cursor: pointer; }
   #layer-fields.pf-active polygon { fill: none !important; }
   /* With worked-ground outlines, the map's field polygons stay as a faint hint. */
-  #layer-fields.ground-mode polygon { fill: none !important; stroke-opacity: .35; stroke-dasharray: 2,3; }
+  /* Original field boundaries: LandStyle.LAND_STYLE.original (long light-grey dashes, 1 px on screen). */
+  #layer-fields.ground-mode polygon { fill: none !important; stroke: rgba(203,213,225,0.75) !important; stroke-opacity: 1; stroke-width: calc(1px / var(--map-zoom, 1)) !important; stroke-dasharray: calc(6px / var(--map-zoom, 1)) calc(3px / var(--map-zoom, 1)); }
   #layer-fields.hide-map-polys { display: none; }
   .legend-divider { border-top: 1px solid rgba(255,255,255,.1); margin: 3px 0; }
   .legend-item { display: flex; align-items: center; gap: 7px; }
@@ -10331,6 +10332,8 @@ function initMapLayers() {
 const _layerName = id => t(mapLayers.get(id).labelKey);
 // Every symbol fits the card's symbol column (.ls-sym, 26 px): rectangles and lines 22 px wide.
 const _symRect = (border, fill) => `<span style="display:inline-block;width:22px;height:12px;box-sizing:border-box;border:${border};background:${fill};flex:none"></span>`;
+// A dashed outline with the map's own dash pattern (LandStyle), so the legend shows the real line.
+const _symDashRect = (stroke, dash) => `<svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="0.5" y="0.5" width="21" height="11" fill="none" stroke="${stroke}" stroke-width="1" stroke-dasharray="${LandStyle.svgDash(dash)}"/></svg>`;
 const _symLine = stroke => `<span style="display:inline-block;width:22px;height:0;border-top:${stroke};flex:none"></span>`;
 const _symBar = bg => `<span style="display:inline-block;width:22px;height:8px;border-radius:2px;background:${bg};flex:none"></span>`;
 // A building inside its fence: the neutral building fill, a dashed fence around it.
@@ -10360,7 +10363,7 @@ Object.keys(PF_LAYER_META).forEach((name, i) => mapLayers.register({
 }));
 mapLayers.register({
   id: 'farmlands', group: 'land', order: 30, defaultOn: false, labelKey: 'map.layer.farmlands',
-  legend: () => [[_symRect(`1px dashed ${Ownership.OWNERSHIP_COLORS.own}`, 'transparent'), t('map.legendItem.farmland')]],
+  legend: () => [[_symDashRect(Ownership.OWNERSHIP_COLORS.own, LandStyle.LAND_STYLE.farmland.dash), t('map.legendItem.farmland')]],
   available: () => !!pfState.farmlands,
   onToggle: on => { if (on) { _farmlandSig = null; renderFarmlandOutlines(); } },
 });
@@ -10449,7 +10452,7 @@ mapLayers.register({
   // Only meaningful when the worked ground is drawn; without it the polygons are the fields.
   available: () => !!pfState.fieldLayer,
   apply: vis => document.getElementById('layer-fields').classList.toggle('hide-map-polys', !!pfState.fieldLayer && !vis),
-  legend: () => [[_symRect('1px dashed rgba(180,180,180,.8)', 'transparent'), t('map.legendItem.originalBoundaries')]],
+  legend: () => [[_symDashRect(LandStyle.LAND_STYLE.original.stroke, LandStyle.LAND_STYLE.original.dash), t('map.legendItem.originalBoundaries')]],
 });
 mapLayers.register({
   id: 'buildings', group: 'buildings', order: 50, defaultOn: true, labelKey: 'map.legendBuildings',
@@ -10598,7 +10601,7 @@ mapLayers.register({
   legend: () => [[_symSteps(AIRoads.legendParts(aiRoadsState.data?.parts, 6).shown.map(p => p.color)), _layerName('ai-roads')]],
 });
 mapLayers.register({
-  id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads',
+  id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads', flat: true,
   available: () => !!aiRoadsState.data,
   apply: vis => mapLayerG('ai-roads').classList.toggle('hide-traffic', !vis),
   legend: () => [[_symLine(`2px solid ${AIRoads.TRAFFIC_COLOR}`), _layerName('ai-traffic')]],
