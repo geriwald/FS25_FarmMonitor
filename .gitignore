@@ -29,3 +29,6 @@ Server/testdata/local/
 # GIANTS icon reference: local only, never committed (see reference/giants-icons/README.md)
 reference/giants-icons/*
 !reference/giants-icons/README.md
+
+# Logs of local dev servers (Server/server-8091.log)
+Server/server-*.log
