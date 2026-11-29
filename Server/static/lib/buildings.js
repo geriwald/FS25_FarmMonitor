@@ -149,7 +149,7 @@
         rings.push(ring);
       }
     }
-    return [...(rects.length ? unionOutline(rects, { cell: 0.25, tolerance: 0.2 }) : []), ...rings];
+    return [...(rects.length ? unionOutline(rects) : []), ...rings];
   }
 
   // The merged footprint of a building as one even-odd SVG path: its fitted
