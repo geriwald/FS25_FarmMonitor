@@ -149,6 +149,6 @@ test('a click on a building opens its sheet in the map detail panel, through the
   const open = html.slice(html.indexOf('function openMapDetail'), html.indexOf('function closeMapDetail'));
   assert.match(open, /Buildings\.detailKind\(/);
   for (const reuse of ['_productionCardHtml(', 'renderHusbandryCard(', '_siloCardHtml(']) assert.ok(open.includes(reuse), reuse);
-  assert.match(open, /placeIconHtml\(b\.type, ICON_PX\.detail\)/, 'our pin, 64 px, in the header');
+  assert.match(open, /placeSheetTitle\(b\.type, b\.name, /, 'our pin in the title bar of every place sheet');
   assert.match(open, /goToProduction\(/, 'a production sheet links to its view');
 });

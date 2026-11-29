@@ -2710,8 +2710,9 @@
   .mdp-title {
     font-size: 11px; font-weight: 700; letter-spacing: .07em;
     text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;
   }
-  .mdp-title:has(.mdp-subtitle) { display: flex; align-items: center; }
+  .mdp-title > .inline-icon { flex-shrink: 0; margin: 0; }
   .mdp-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .mdp-subtitle { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
   .mdp-close {
@@ -4564,6 +4565,8 @@ function renderSilos(data) {
 
 // One silo or storage card: the Silos view and a building's map sheet.
 function _siloCardHtml(s, idx) {
+  // idx === 'map': a building's map sheet, whose title bar names the storage.
+  const inPanel = idx === 'map';
   const stateLabels = i18next.t('silos.stateLabels', { returnObjects: true }) || {};
   const typeBadgeLabels = i18next.t('silos.typeBadges', { returnObjects: true }) || {};
   const hidden = !isVisible(s.uniqueId);
@@ -4619,7 +4622,7 @@ function _siloCardHtml(s, idx) {
 
   return `
   <article id="silo-card-${idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}">
-    <h3>${s.type === 'loosePallets' ? t('silos.palletsPrefix', {name: s.name}) : s.name} ${typeBadge}${visBtn(s.uniqueId)}${s.type === 'loosePallets' ? teleportBtn(null, s.posX, s.posY, s.posZ) : teleportBtn(s.uniqueId)}</h3>
+    ${inPanel ? '' : `<h3>${s.type === 'loosePallets' ? t('silos.palletsPrefix', {name: s.name}) : s.name} ${typeBadge}${visBtn(s.uniqueId)}${s.type === 'loosePallets' ? teleportBtn(null, s.posX, s.posY, s.posZ) : teleportBtn(s.uniqueId)}</h3>`}
     ${contents}
   </article>`;
 }
@@ -4662,7 +4665,7 @@ function _productionCardHtml(pp, idx) {
   const hidden = !isVisible(pp.uniqueId);
     const activeChains = (pp.productions || []).filter(c => c.status !== 'inactive');
     const indPoint = appData.industry?.[pp.uniqueId];
-    let html = `<article id="prod-card-${_idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}"><h3>${placeIconHtml('PRODUCTION_POINT', ICON_PX.title)}${pp.name}${visBtn(pp.uniqueId)}${teleportBtn(pp.uniqueId)}</h3>`;
+    let html = `<article id="prod-card-${_idx}" class="card content-card${editMode && hidden ? ' card-edit-hidden' : ''}">${idx === null ? '' : `<h3>${placeIconHtml('PRODUCTION_POINT', ICON_PX.title)}${pp.name}${visBtn(pp.uniqueId)}${teleportBtn(pp.uniqueId)}</h3>`}`;
     const relevantInputs = (pp.inputs || []).filter(i => i.level > 0 || i.needed);
     if (relevantInputs.length) {
       html += `<div class="sub-label">${t('productions.inputs')}</div>`;
@@ -11052,10 +11055,31 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   return html;
 }
 
-// The map panel's title bar for a barn, as for every place: its pin and
-// name, the species under them.
+// The map sheet's title bar, one for every place (barn, storage, production,
+// selling point, shop…): its pin, its name, what kind of place it is under it.
+function placeSheetTitle(pinType, name, sub) {
+  return { titleStr: name, titleHtml: placeIconHtml(pinType, ICON_PX.title), titleSub: sub };
+}
+
+function _mdpTitleHtml({ titleStr, titleHtml, titleSub }) {
+  const sub = titleSub ? `<span class="mdp-subtitle">${_esc(titleSub)}</span>` : '';
+  return `${titleHtml || ''}<span class="mdp-title-text">${_esc(titleStr)}${sub}</span>`;
+}
+
+// The kind of a place, as the map's legend names it ("Point de vente", "Boutique").
+function placeKindName(type) {
+  return t('map.poi.' + _camel(type));
+}
+
+// The kind of a storage ("Silo", "Stockage", "Extension"), as the Silos view names it.
+function siloKindName(s) {
+  const labels = i18next.t('silos.typeBadges', { returnObjects: true }) || {};
+  return labels[s.type] || labels.objectStorage || t('silos.filterLager');
+}
+
+// A barn's title bar: the species under its name.
 function husbandryTitle(h) {
-  return { titleStr: h.name, titleHtml: placeIconHtml(h.animalType, ICON_PX.title), titleSub: animalName(h.animalType) };
+  return placeSheetTitle(h.animalType, h.name, animalName(h.animalType));
 }
 
 function openMapDetail(type, id) {
@@ -11070,51 +11094,47 @@ function openMapDetail(type, id) {
   const panel = document.getElementById('map-detail-panel');
   const body  = document.getElementById('mdp-body');
   const title = document.getElementById('mdp-title');
-  let html = '', titleStr = '', titleHtml = '', titleSub = '', hasProdCard = false;
+  let html = '', head = { titleStr: '' }, hasProdCard = false;
 
   if (type === 'field') {
     const f = (appData?.fields?.fields || []).find(f => String(f.id) === String(id));
     if (!f) return;
-    titleStr = t('fields.fieldNum', { id: f.id });
+    head.titleStr = t('fields.fieldNum', { id: f.id });
     html = _fieldCardHtml(f, null, null);
 
   } else if (type === 'playerField') {
     const f = CropLayer.ownFields(appData?.fields, pfState.playerFields).find(f => f.playerMade && f.farmlandId === Number(id));
     if (!f) return;
-    titleStr = t('fields.fieldNum', { id: f.farmlandId });
+    head.titleStr = t('fields.fieldNum', { id: f.farmlandId });
     html = _playerFieldCardHtml(f);
 
   } else if (type === 'hotspot') {
     const hs = (appData?.hotspots?.hotspots || [])[id];
     if (!hs) return;
-    titleStr = hs.name;
-    titleHtml = placeIconHtml(PoiIcons.hotspotKey(hs), ICON_PX.title);
+    head = placeSheetTitle(PoiIcons.hotspotKey(hs), hs.name, placeKindName(PoiIcons.hotspotKey(hs)));
     const animalTypes = new Set(['COW','PIG','SHEEP','CHICKEN','HORSE','GOOSE','RABBIT','BEE']);
     if (hs.type === 'PRODUCTION_POINT') {
       const pp = (appData?.productions?.productions || []).find(p => p.name === hs.name);
       if (pp) { html = _productionCardHtml(pp, null); hasProdCard = true; }
     } else if (animalTypes.has(hs.type)) {
       const h = (appData?.husbandries?.husbandries || []).find(h => h.name === hs.name);
-      if (h) { html = renderHusbandryCard(h, null); ({ titleStr, titleHtml, titleSub } = husbandryTitle(h)); }
+      if (h) { html = renderHusbandryCard(h, null); head = husbandryTitle(h); }
       else html = `<div class="state-box"><span>${hs.name}</span></div>`;
-    } else if (hs.type === 'SELLING_STATION') {
-      html = '';
-    } else {
-      html = `<article class="card content-card"><p style="font-size:12px;color:var(--muted);margin:0">${_esc(placeTitle(PoiIcons.hotspotKey(hs)))}</p></article>`;
     }
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: hs.uniqueId, name: hs.name }), { withRecipes: !hasProdCard });
-    if (!html) html = `<article class="card content-card"><p style="font-size:12px;color:var(--muted);margin:0">${_esc(hs.name)}</p></article>`;
   } else if (type === 'building') {
     const b = (appData?.buildings?.buildings || []).find(x => x.uniqueId === id);
     if (!b) return;
-    titleStr = b.name;
-    titleHtml = placeIconHtml(b.type, ICON_PX.detail);
     const d = Buildings.detailKind(b, appData);
+    head = placeSheetTitle(b.type, b.name, placeKindName(b.type));
     hasProdCard = d.kind === 'production';
-    if (d.kind === 'production') html = _productionCardHtml(d.production, null)
+    if (d.kind === 'production') {
+      head = placeSheetTitle('PRODUCTION_POINT', b.name, placeKindName('PRODUCTION_POINT'));
+      html = _productionCardHtml(d.production, null)
       + `<button class="edit-mode-btn" style="margin-top:10px" onclick="closeMapDetail();goToProduction('${_esc(d.production.name).replace(/'/g, "\\'")}')">${t('productions.showInProductions')}</button>`;
-    else if (d.kind === 'husbandry') { html = renderHusbandryCard(d.husbandry, null); ({ titleStr, titleHtml, titleSub } = husbandryTitle(d.husbandry)); }
-    else if (d.kind === 'silo') html = _siloCardHtml(d.silo, 'map');
+    }
+    else if (d.kind === 'husbandry') { html = renderHusbandryCard(d.husbandry, null); head = husbandryTitle(d.husbandry); }
+    else if (d.kind === 'silo') { html = _siloCardHtml(d.silo, 'map'); head = placeSheetTitle('STORAGE', b.name, siloKindName(d.silo)); }
     else if (d.kind === 'station') html = '';
     else {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
@@ -11123,8 +11143,7 @@ function openMapDetail(type, id) {
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }
 
-  if (titleSub) title.innerHTML = `${titleHtml}<span class="mdp-title-text">${_esc(titleStr)}<span class="mdp-subtitle">${_esc(titleSub)}</span></span>`;
-  else if (titleHtml) title.innerHTML = titleHtml + _esc(titleStr); else title.textContent = titleStr;
+  title.innerHTML = _mdpTitleHtml(head);
   body.innerHTML = html;
   panel.classList.add('open');
   document.getElementById('mdp-backdrop').classList.add('open');

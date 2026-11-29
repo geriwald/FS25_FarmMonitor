@@ -34,5 +34,5 @@ test('places show their pin: productions, selling stations, alerts, map details'
   assert.ok(lines('class="gsd-name"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: station list');
   assert.ok(lines('class="good-station-row"').some(l => l.includes("placeIconHtml('SELLING_STATION'")), 'Goods: best station');
   assert.equal(lines('<strong>${a.src}:</strong>').filter(l => !l.includes('${a.icon || \'\'}')).length, 0, 'Alerts: source icon');
-  assert.match(html, /titleStr = hs\.name;\s*\n\s*titleHtml = placeIconHtml\(PoiIcons\.hotspotKey\(hs\), ICON_PX\.title\)/, 'Map: place detail pin');
+  assert.match(html, /head = placeSheetTitle\(PoiIcons\.hotspotKey\(hs\), hs\.name, /, 'Map: place detail pin');
 });

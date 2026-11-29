@@ -23,10 +23,8 @@ test('in the map panel the barn sheet has the title bar of every place sheet, no
   const open = fn('openMapDetail');
   assert.equal((open.match(/husbandryTitle\(/g) || []).length, 2, 'both the hotspot and the building path');
   assert.doesNotMatch(open, /renderHusbandryCard\([^)]*\); titleStr = ''; titleHtml = '';/, 'the title bar is never emptied');
-  const title = fn('husbandryTitle');
-  assert.match(title, /titleHtml: placeIconHtml\(h\.animalType, ICON_PX\.title\)/);
-  assert.match(title, /titleSub: animalName\(h\.animalType\)/);
-  assert.match(open, /<span class="mdp-subtitle">\$\{_esc\(titleSub\)\}<\/span>/);
+  assert.match(fn('husbandryTitle'), /placeSheetTitle\(h\.animalType, h\.name, animalName\(h\.animalType\)/);
+  assert.match(fn('_mdpTitleHtml'), /<span class="mdp-subtitle">\$\{_esc\(titleSub\)\}<\/span>/);
 });
 
 test('Productions lists what the barn makes, eggs on pallets included, with their daily rate', () => {
