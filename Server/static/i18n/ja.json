@@ -390,7 +390,7 @@
     "allOk": "すべての厩舎は良好な状態です。",
     "food": "飼料",
     "water": "水",
-    "straw": "わら",
+    "bedding": "敷きわら",
     "outputs": "生産物",
     "noFoodData": "飼料データなし",
     "noWaterData": "水データなし",

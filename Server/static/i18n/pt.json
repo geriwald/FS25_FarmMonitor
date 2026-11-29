@@ -390,7 +390,7 @@
     "allOk": "Todos os estábulos estão em boas condições.",
     "food": "Ração",
     "water": "Água",
-    "straw": "Palha",
+    "bedding": "Cama (palha)",
     "outputs": "Produtos",
     "noFoodData": "Sem dados de ração",
     "noWaterData": "Sem dados de água",

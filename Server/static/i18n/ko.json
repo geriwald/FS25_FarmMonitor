@@ -390,7 +390,7 @@
     "allOk": "모든 축사가 양호한 상태입니다.",
     "food": "사료",
     "water": "물",
-    "straw": "짚",
+    "bedding": "깔짚 (짚)",
     "outputs": "생산물",
     "noFoodData": "사료 데이터 없음",
     "noWaterData": "물 데이터 없음",

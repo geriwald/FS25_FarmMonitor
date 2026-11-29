@@ -4285,8 +4285,8 @@ function renderHusbandryCard(h, idx) {
   let straw = '';
   if (h.straw) {
     const sp = pct(h.straw.value, h.straw.capacity);
-    straw = `<div class="sub-label">${t('husbandries.straw')}</div>` +
-      metricRow(t('husbandries.straw'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
+    straw = `<div class="sub-label">${t('husbandries.bedding')}</div>` +
+      metricRow(t('husbandries.bedding'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
   }
   const rev = FarmAnimals.mainRevenue(rep);
   const revenue = rev

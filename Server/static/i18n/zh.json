@@ -390,7 +390,7 @@
     "allOk": "所有畜舍状态良好。",
     "food": "饲料",
     "water": "水",
-    "straw": "秸秆",
+    "bedding": "垫料（秸秆）",
     "outputs": "产品",
     "noFoodData": "无饲料数据",
     "noWaterData": "无水数据",

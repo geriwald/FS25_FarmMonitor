@@ -74,3 +74,18 @@ test('the pin column is as wide as its pin, so a 64 px pin is never cut', () => 
   assert.doesNotMatch(css, /width: 32px/);
   assert.match(css, /flex-shrink: 0;/);
 });
+
+// Géraud's GEA cow barn sheet, 2026-11-29: straw twice, an empty milk bar, cut labels.
+test('the bedding straw is named apart from the robot\'s straw, in the 14 languages', () => {
+  const card = fn('renderHusbandryCard');
+  assert.match(card, /<div class="sub-label">\$\{t\('husbandries\.bedding'\)\}<\/div>/);
+  assert.match(card, /metricRow\(t\('husbandries\.bedding'\), h\.straw\.value/);
+  const want = { fr: 'Litière (paille)', en: 'Bedding (straw)', de: 'Einstreu (Stroh)' };
+  for (const file of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const h = JSON.parse(readFileSync('Server/static/i18n/' + file, 'utf8')).husbandries;
+    assert.ok(h.bedding, file);
+    const lang = file.replace('.json', '');
+    if (want[lang]) assert.equal(h.bedding, want[lang], file);
+  }
+});
+
