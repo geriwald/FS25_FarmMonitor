@@ -10895,7 +10895,6 @@ function _symBuilding() {
     + `<rect x="0.5" y="1.5" width="11" height="9" fill="${Buildings.BUILDING_FILL}" stroke="#57534e" stroke-width="0.8"/>`
     + `<rect x="11.5" y="2.5" width="10" height="7" fill="none" stroke="rgba(203,213,225,0.75)" stroke-width="1" stroke-dasharray="2 1.5"/></svg>`;
 }
-const _symSteps = colors => `<span class="legend-steps">${colors.map(c => `<span class="legend-step" style="background:${c}"></span>`).join('')}</span>`;
 
 mapLayers.register({ id: 'background', group: 'land', order: 0, defaultOn: true, labelKey: 'map.layer.background', opacity: true });
 Object.keys(SOIL_LAYER_META).forEach((name, i) => mapLayers.register({
@@ -11174,14 +11173,14 @@ function renderAIRoads(g, ctx) {
   };
   // Traffic first, so the workers' roads draw over it.
   for (const s of d.splines) if (s.kind === 'traffic') add('ai-traffic', AIRoads.TRAFFIC_COLOR, s, null);
-  for (const s of d.splines) if (s.kind !== 'traffic') add('ai-road', AIRoads.partColor(s.part), s, t('map.aiRoads.tooltip', { name: s.name, n: s.part }));
+  for (const s of d.splines) if (s.kind !== 'traffic') add('ai-road', AIRoads.ROAD_COLOR, s, t('map.aiRoads.tooltip', { name: s.name, n: s.part }));
 }
 
 mapLayers.register({
   id: 'ai-roads', group: 'transport', order: 60, defaultOn: false, labelKey: 'map.layer.aiRoads',
   available: () => !!aiRoadsState.data,
   render: (g, data, ctx) => renderAIRoads(g, ctx),
-  legend: () => [[_symSteps(AIRoads.legendParts(aiRoadsState.data?.parts, 6).shown.map(p => p.color)), _layerName('ai-roads')]],
+  legend: () => [[_symLine(`2px solid ${AIRoads.ROAD_COLOR}`), _layerName('ai-roads')]],
 });
 mapLayers.register({
   id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads', flat: true,

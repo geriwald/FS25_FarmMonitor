@@ -81,13 +81,21 @@ readable, the dump being truncated, see decision 9):
    The cell is a roof when that hit stands at least 2 m (`MIN_ROOF_M`) above
    the terrain; a lower one (a floor, a slab) means no roof.
    Values come from the v1 table above.
-3. **Grid and edges**: a 2 m grid, then every boundary between a roof cell
-   and a non-roof neighbour is bisected twice (2 m → 0.5 m). A building whose
+3. **Grid and edges**: a 2 m grid, finer for a small building (2026-11-29,
+   tanks of 3 m lost at 2 m): the finest of 0.5 m and 1 m that keeps its scan
+   box within 1 600 cells (`RoofProbe.cellStep`; the file's `step`). Each
+   roof cell's height is exported (`heights`). Then every boundary between a
+   roof cell and a non-roof neighbour, and between roof neighbours whose
+   heights differ by more than max(1.5 m, one step) (a tank beside a lower
+   box), is bisected twice (to a quarter step). A building whose
    boundary needs more than 4 000 bisections keeps its grid only.
 4. **Simple shapes, in the dashboard** (`lib/roofshapes.js`, pure, tested
    under node; changed from the Lua side on the Lead's decision, since this is
    display geometry and node tests are easier). Each 4-connected roof of at
-   least 4 cells is fitted with:
+   least 4 cells and 3 m² is fitted; with `heights`, two neighbour cells are
+   one roof only when their heights differ by at most max(1.5 m, one step),
+   so a pitched roof stays whole and a taller tank is a part of its own.
+   Each roof is fitted with:
    - up to 3 rectangles, unioned: greedy largest rectangle of the part not yet
      covered, its sides moved onto the refined boundary points; orientation =
      the building's yaw (either sign convention), else the tightest bounding
@@ -98,9 +106,10 @@ readable, the dump being truncated, see decision 9):
      boundary point given to the circle it lies closest to; centres at least
      0.8 × the sum of their radii apart);
    - when rectangles and circles both reach the score, the circles win only
-     from 12 boundary points or more and when their mean distance to the
-     boundary points is under 0.35 × the rectangles' (a small square looks
-     round at 2 m);
+     when their mean distance to the boundary points is under 0.35 × the
+     rectangles', and from 12 boundary points or more, or else (a small tank
+     on a fine grid) with every residual under 5 % of the radius without the
+     0.2 m floor (a small square's is about 9 %);
    - each refined boundary point belongs to the roof of its nearest roof
      cell, so two roofs a cell apart do not share their edges;
    - no ellipse until one is met in game.
@@ -110,16 +119,24 @@ readable, the dump being truncated, see decision 9):
    inside, ground outside), and boundary points within 0.75 m of its outline.
    An IoU against the 2 m cells would punish even a perfect shape for the
    cells' staircase.
-5. **Budget**: at most 300 rays and 4 ms per frame, from `update()`, one
+5. **Budget**: at most 300 rays and 4 ms per frame (a frame stops before
+   the ray or write that would overrun it, at the last one's duration), from `update()`, one
    building after the other, once per session 20 s after load (or on demand
    with the console command `fmRoofProbe`).
 6. **Size guard**: the grid step grows (2, 3, 4 m…) until the whole scan fits
    150 000 cells. A grid row is one character per cell and the edges a few
    bytes each, so a building file stays in the tens of kilobytes.
-7. **Fallback**: a building with no roof keeps today's footprint.
+7. **Fallback**: a building with no roof keeps today's footprint. So does
+   one whose roof is poor (a part scoring under 0.85 or thinner than 1 m),
+   and a map building (preplaced) whose scan rejected more rays on other
+   placeables than it found roof cells (`foreign`, carried by each shape)
+   while its roof covers under half of its areas' union (the Chocolatier, a
+   square ring drawn as a bar, 2026-11-29). Outline corners are written to
+   0.001 map px (0.1 px drew round tanks as staircases).
 8. **Output**: `roofs/<uniqueId>.json` per building (id with every character
    outside `[A-Za-z0-9_-]` replaced by `_`), compact:
-   `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, foreignHits, rows: ["0110…"], edges: [x, z, …]}`.
+   `{uniqueId, name, xml, x, z, rot, step, x0, z0, nx, nz, roofH, foreignHits, rows: ["0110…"], heights: [h, …], edges: [x, z, …]}`
+   (`heights`: one per roof cell, row by row, metres above the terrain).
    The dashboard turns it into `roofs` shapes: `{rect: [x1, z1, …, x4, z4]}`,
    `{circle: [cx, cz, r]}` or `{ring: [x1, z1, …]}`, each with its `score`.
 9. **Checked writing**: the v1 dump was cut at 5.4 MB while its status said

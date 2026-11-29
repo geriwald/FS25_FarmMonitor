@@ -4,12 +4,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const A = require('../../Server/static/lib/airoads.js');
 
-test('part colours follow the Python tool: golden-ratio hue steps in HSV(h, 0.9, 1)', () => {
-  // colorsys.hsv_to_rgb(0, 0.9, 1) -> (1, 0.1, 0.1) -> int(*255) -> #ff1919
-  assert.equal(A.partColor(1), '#ff1919');
-  // Values printed by the Python tool's own formula for parts 2 and 3.
-  assert.equal(A.partColor(2), '#195cff');
-  assert.equal(A.partColor(3), '#9fff19');
+// One discreet colour for every worker road (Lead, 2026-11-29: a colour per
+// road part meant nothing to the player): AutoDrive's own course colour on
+// the game map, linear (0.3, 0.5, 0.56) in FS25_AutoDrive scripts/AutoDrive.lua
+// (AutoDrive.drawRouteOnMap), shown in sRGB.
+test('every worker road takes AutoDrive\'s course colour', () => {
+  assert.equal(A.ROAD_COLOR, '#95bcc5');
 });
 
 test('pathD draws a spline as one SVG path in map coordinates', () => {
@@ -18,10 +18,11 @@ test('pathD draws a spline as one SVG path in map coordinates', () => {
   assert.equal(A.pathD([], toMap), '');
 });
 
-test('the legend lists the largest parts and counts the rest', () => {
-  const parts = [{ id: 1, splines: 56 }, { id: 2, splines: 40 }, { id: 3, splines: 22 }, { id: 4, splines: 1 }];
-  const l = A.legendParts(parts, 2);
-  assert.deepEqual(l.shown.map(p => [p.id, p.color]), [[1, A.partColor(1)], [2, A.partColor(2)]]);
-  assert.equal(l.more, 2);
-  assert.equal(l.splines, 119);
+const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+test('the map and its legend draw the roads in that one colour, the tooltip names the road', () => {
+  const render = html.match(/function renderAIRoads\([\s\S]*?\n\}\n/)[0];
+  assert.match(render, /add\('ai-road', AIRoads\.ROAD_COLOR, s, t\('map\.aiRoads\.tooltip', \{ name: s\.name, n: s\.part \}\)\)/);
+  const reg = html.match(/mapLayers\.register\(\{\s*id: 'ai-roads',[\s\S]*?\n\}\);/)[0];
+  assert.match(reg, /legend: \(\) => \[\[_symLine\(`2px solid \$\{AIRoads\.ROAD_COLOR\}`\), _layerName\('ai-roads'\)\]\]/);
+  assert.doesNotMatch(html, /AIRoads\.(partColor|legendParts)/);
 });

@@ -3,19 +3,9 @@
 // unit-tested with node (tests/js/) and loaded as-is by the dashboard.
 (function (root) {
   const TRAFFIC_COLOR = '#9aa4b1';
-
-  // colorsys.hsv_to_rgb, as the fs25-ai-network Python tool uses it.
-  function hsvToRgb(h, s, v) {
-    const i = Math.floor(h * 6), f = h * 6 - i;
-    const p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
-    return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
-  }
-
-  // Colour of part n (1 = largest): golden-ratio hue steps, as in the Python tool.
-  function partColor(n) {
-    const rgb = hsvToRgb(((n - 1) * 0.618) % 1, 0.9, 1.0);
-    return '#' + rgb.map(c => Math.floor(c * 255).toString(16).padStart(2, '0')).join('');
-  }
+  // Every worker road in one discreet colour: AutoDrive's course on the game
+  // map, linear (0.3, 0.5, 0.56) in FS25_AutoDrive's AutoDrive.drawRouteOnMap, in sRGB.
+  const ROAD_COLOR = '#95bcc5';
 
   function pathD(points, toMap) {
     return (points || []).map(([x, z], i) => {
@@ -24,17 +14,7 @@
     }).join('');
   }
 
-  // The legend shows the `max` largest parts; the others are counted.
-  function legendParts(parts, max) {
-    const list = parts || [];
-    return {
-      shown: list.slice(0, max).map(p => ({ ...p, color: partColor(p.id) })),
-      more: Math.max(0, list.length - max),
-      splines: list.reduce((n, p) => n + p.splines, 0),
-    };
-  }
-
-  const api = { TRAFFIC_COLOR, partColor, pathD, legendParts };
+  const api = { TRAFFIC_COLOR, ROAD_COLOR, pathD };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AIRoads = api;
 })(this);

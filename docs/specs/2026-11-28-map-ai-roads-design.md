@@ -45,3 +45,7 @@ Route distances and shortest paths (Contracts v3), routing on traffic splines, p
 
 1. Answered on 2026-11-28 by the diagnostic: yes, through `aiSystem.roadSplines` (decision 2).
 2. Should the 4 m link tolerance follow the engine's own rule for AI spline connections, if the runtime exposes one?
+
+## Amendment, 2026-11-29: one colour for every road
+
+Decided by the Lead: a colour per part meant nothing to the player. Decision 6 changes. Every worker road is drawn in one discreet colour, AutoDrive's own course colour on the game map (linear 0.3, 0.5, 0.56 in `AutoDrive.drawRouteOnMap`, FS25_AutoDrive `scripts/AutoDrive.lua`, shown as sRGB `#95bcc5`). The legend shows one line swatch. Hovering a road still shows its spline name and part. The server keeps computing the parts, which the graph needs. The acceptance line "33 colours" no longer applies.
