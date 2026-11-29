@@ -3924,6 +3924,9 @@ local function buildFieldSoilSamplers()
         end
     end
 
+    local gok, ground = pcall(FarmMonitor.buildGroundSampler, fgs)
+    if gok then samplers.ground = ground end
+
     return samplers
 end
 
@@ -3943,6 +3946,72 @@ end
 local function pct(area, total)
     if total == nil or total <= 0 then return 0 end
     return (area / total) * 100
+end
+
+-- Stone picking follows the ground type (FS22 FSDensityMapUtil.updateStonePickerArea,
+-- called the same way by FS25's StonePicker.lua): stone levels 2-4 are picked
+-- only on these four ground types. Sown ground, rolled seedbed, crops and
+-- grass keep their stones (field 53, 2026-11-29: grass full of stones, 184 kg).
+FarmMonitor.STONE_PICK_GROUNDS  = { "STUBBLE_TILLAGE", "CULTIVATED", "SEEDBED", "PLOWED" }
+FarmMonitor.STONE_GRASS_GROUNDS = { "GRASS", "GRASS_CUT" }
+
+-- The density-map values of ground type names, or nil when one is unknown.
+local function groundValues(fgs, names)
+    local values = {}
+    for _, name in ipairs(names) do
+        local t = FieldGroundType[name]
+        if t == nil then return nil end
+        local v = t
+        if fgs.getFieldGroundValue ~= nil then
+            local ok, r = pcall(fgs.getFieldGroundValue, fgs, t)
+            if not ok or r == nil then return nil end
+            v = r
+        end
+        values[#values + 1] = v
+    end
+    return values
+end
+
+-- The ground type map, as a filter, with the values the stone picker accepts
+-- and the grass values. nil when the game lacks the ground type API.
+function FarmMonitor.buildGroundSampler(fgs)
+    if fgs == nil or FieldGroundType == nil or FieldDensityMap == nil or FieldDensityMap.GROUND_TYPE == nil then
+        return nil
+    end
+    local mapId, firstCh, numCh = fgs:getDensityMapData(FieldDensityMap.GROUND_TYPE)
+    if mapId == nil then return nil end
+    local pick, grass = groundValues(fgs, FarmMonitor.STONE_PICK_GROUNDS), groundValues(fgs, FarmMonitor.STONE_GRASS_GROUNDS)
+    if pick == nil or grass == nil then return nil end
+    local modifier = DensityMapModifier.new(mapId, firstCh, numCh, g_terrainNode)
+    return { filter = DensityMapFilter.new(modifier), pick = pick, grass = grass }
+end
+
+-- Share of the field (%) with stone levels 2-4 on one of the ground values.
+local function stoneShareOn(field, stone, ground, values)
+    local m = stone.modifier
+    if not applyPolygon(field, m) then return nil end
+    local area, total = 0, 0
+    for _, g in ipairs(values) do
+        ground.filter:setValueCompareParams(DensityValueCompareType.EQUAL, g)
+        for level = 2, 4 do
+            stone.filter:setValueCompareParams(DensityValueCompareType.EQUAL, level)
+            local _, a, tot = m:executeGet(stone.filter, ground.filter)
+            area, total = area + (a or 0), tot or total
+        end
+    end
+    return pct(area, total)
+end
+
+-- Stones a picker can pick now, and stones under grass, as % of the field
+-- (as stonePct). nil, nil when the ground type is unknown.
+function FarmMonitor.stonePickShares(field, samplers)
+    local stone, ground = samplers.stone, samplers.ground
+    if stone == nil or ground == nil then return nil, nil end
+    local ok, pick, grass = pcall(function()
+        return stoneShareOn(field, stone, ground, ground.pick), stoneShareOn(field, stone, ground, ground.grass)
+    end)
+    if not ok then return nil, nil end
+    return pick, grass
 end
 
 local function computeSoilStatus(field, samplers)
@@ -4039,6 +4108,9 @@ local function computeSoilStatus(field, samplers)
             local a3, _   = areaForValue(m, f, 3)
             local a4, _   = areaForValue(m, f, 4)
             s.stonePct = pct(a2 + a3 + a4, tot)
+        end
+        if (s.stonePct or 0) > 0 then
+            s.stonePickablePct, s.stoneGrassPct = FarmMonitor.stonePickShares(field, samplers)
         end
     end
 
@@ -4933,6 +5005,8 @@ function FarmMonitor:collectFields()
                 "limePct",         soil.limePct         or 0,
                 "weedPct",         soil.weedPct         or 0,
                 "stonePct",        soil.stonePct        or 0,
+                "stonePickablePct", soil.stonePickablePct,
+                "stoneGrassPct",   soil.stoneGrassPct,
                 "seedLph",         seedLph,
                 "seedTotal",       seedTotal,
                 "matLimeLph",      limeLph > 0 and MathUtil.round(limeLph)             or nil,
