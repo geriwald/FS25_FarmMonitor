@@ -20,6 +20,9 @@ type strategyCrop struct {
 	SeedUsagePerSqm float64   `json:"seedUsagePerSqm"`
 	PricePerLiter   float64   `json:"pricePerLiter"`
 	Factors         []float64 `json:"factors"` // one per period, March first
+	// RequiredFieldType is the field type the game sows the crop on only
+	// ("RICE": a rice paddy), "" for any field.
+	RequiredFieldType string `json:"requiredFieldType,omitempty"`
 }
 
 type strategyInputs struct {
@@ -31,6 +34,7 @@ type strategyInputs struct {
 	CostMultiplier      float64
 	CareMultiplier      *float64 // base game's multiplier at full care; nil until measured
 	Requirements        map[string][4]pfRequirement
+	RicePaddyHa         map[int]float64 // rice paddy area per farmland; missing is none
 }
 
 type strategyCropResult struct {
@@ -112,6 +116,22 @@ type strategyReport struct {
 	Fields                 []strategyField `json:"fields"`
 }
 
+// cropFitsField: the game sows a crop that needs a field type only on that
+// type (SowingMachine: getFieldTypeAtWorldPos ~= seedRequiredFieldType), so
+// rice and long grain rice need a rice paddy. A field is a paddy when paddy
+// covers at least half of it. FarmMonitor measures no other field type, so a
+// crop needing one is left out.
+func cropFitsField(c strategyCrop, f pfFieldSummary, in strategyInputs) bool {
+	switch c.RequiredFieldType {
+	case "":
+		return true
+	case "RICE":
+		return f.AreaHa > 0 && in.RicePaddyHa[f.FarmlandID] >= f.AreaHa/2
+	default:
+		return false
+	}
+}
+
 // buildStrategyReport ranks, per field, every crop that has a PF
 // requirement, by margin per hectare.
 func buildStrategyReport(fields []pfFieldSummary, crops []strategyCrop, in strategyInputs) strategyReport {
@@ -119,7 +139,7 @@ func buildStrategyReport(fields []pfFieldSummary, crops []strategyCrop, in strat
 	for _, f := range fields {
 		sf := strategyField{FarmlandID: f.FarmlandID, AreaHa: f.AreaHa, Crops: []strategyCropResult{}}
 		for _, c := range crops {
-			if _, ok := in.Requirements[c.Name]; !ok || c.LiterPerSqm <= 0 {
+			if _, ok := in.Requirements[c.Name]; !ok || c.LiterPerSqm <= 0 || !cropFitsField(c, f, in) {
 				continue
 			}
 			sf.Crops = append(sf.Crops, strategyForCrop(f, c, in))

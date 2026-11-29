@@ -119,3 +119,35 @@ func getJSON(t *testing.T, h http.HandlerFunc, v any) int {
 	}
 	return w.Code
 }
+
+// Rice and long grain rice grow only in a rice paddy (the game's sowing
+// machine refuses another field type; FS Academy news 556 and 557). A field
+// counts as a paddy when paddy covers at least half of it; an unknown paddy
+// area counts as none.
+func TestStrategyPaddyCropsOnlyOnPaddies(t *testing.T) {
+	rice := strategyCrop{Name: "RICELONGGRAIN", LiterPerSqm: 0.9, SeedUsagePerSqm: 0.05, PricePerLiter: 5,
+		Factors: []float64{1}, RequiredFieldType: "RICE"}
+	in := testInputs
+	in.Requirements = map[string][4]pfRequirement{"WHEAT": testInputs.Requirements["WHEAT"],
+		"RICELONGGRAIN": {{Potential: 1}, {Potential: 1}, {Potential: 1}, {Potential: 1}}}
+	paddy := pfFieldSummary{FarmlandID: 7, AreaHa: 1}
+	small := pfFieldSummary{FarmlandID: 8, AreaHa: 1}
+	in.RicePaddyHa = map[int]float64{7: 0.6, 8: 0.2}
+	rep := buildStrategyReport([]pfFieldSummary{testField55, paddy, small}, []strategyCrop{testWheat, rice}, in)
+	names := func(i int) []string {
+		var out []string
+		for _, c := range rep.Fields[i].Crops {
+			out = append(out, c.Crop)
+		}
+		return out
+	}
+	if got := names(0); len(got) != 1 || got[0] != "WHEAT" {
+		t.Errorf("field 55 (paddy unknown) = %v, want wheat only", got)
+	}
+	if got := names(1); len(got) != 2 || got[0] != "RICELONGGRAIN" {
+		t.Errorf("paddy field = %v, want rice first", got)
+	}
+	if got := names(2); len(got) != 1 || got[0] != "WHEAT" {
+		t.Errorf("field with a small paddy = %v, want wheat only", got)
+	}
+}

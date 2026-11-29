@@ -156,7 +156,14 @@ type fruitTypeEntry struct {
 	LiterPerSqm     float64 `json:"literPerSqm"`
 	SeedUsagePerSqm float64 `json:"seedUsagePerSqm"`
 	AllowsSeeding   bool    `json:"allowsSeeding"`
+	// RequiredFieldType: nil in exports older than the field.
+	RequiredFieldType *string `json:"requiredFieldType"`
 }
+
+// paddyCropsByName stand in for requiredFieldType until the mod exports it:
+// both rices grow only in a rice paddy (seeding requiredFieldType="RICE" in
+// the game's foliage XML).
+var paddyCropsByName = map[string]bool{"RICE": true, "RICELONGGRAIN": true}
 
 // strategyCrops keeps the seedable crops whose fill type has a price.
 func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strategyCrop {
@@ -166,8 +173,14 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 		if !f.AllowsSeeding || f.LiterPerSqm <= 0 || !ok {
 			continue
 		}
+		req := ""
+		if f.RequiredFieldType != nil {
+			req = *f.RequiredFieldType
+		} else if paddyCropsByName[f.Name] {
+			req = "RICE"
+		}
 		out = append(out, strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
-			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors})
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req})
 	}
 	return out
 }
@@ -200,6 +213,36 @@ func priceMultiplierFromSavegame(saveDir string) (float64, bool) {
 	}
 	m, ok := priceMultiplierByDifficulty[strings.ToUpper(strings.TrimSpace(doc.Difficulty))]
 	return m, ok
+}
+
+// ricePaddyAreas reads the rice paddy area of each of the farm's farmlands
+// from fields.json (map fields and fields the player made).
+func ricePaddyAreas(dataDir string) map[int]float64 {
+	var fj struct {
+		Fields []struct {
+			FarmlandID  int      `json:"farmlandId"`
+			RicePaddyHa *float64 `json:"ricePaddyHa"`
+		} `json:"fields"`
+		PlayerMade []struct {
+			FarmlandID  int      `json:"farmlandId"`
+			RicePaddyHa *float64 `json:"ricePaddyHa"`
+		} `json:"playerMadeFields"`
+	}
+	out := map[int]float64{}
+	if pfReadJSON(filepath.Join(dataDir, "fields.json"), &fj) != nil {
+		return out
+	}
+	for _, f := range fj.Fields {
+		if f.RicePaddyHa != nil {
+			out[f.FarmlandID] = *f.RicePaddyHa
+		}
+	}
+	for _, f := range fj.PlayerMade {
+		if f.RicePaddyHa != nil {
+			out[f.FarmlandID] = *f.RicePaddyHa
+		}
+	}
+	return out
 }
 
 var errNoGameFolder = errors.New("strategy needs the game folder (start with -game <install folder>)")
@@ -285,6 +328,7 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 		SeedPrice: fts["SEEDS"].PricePerLiter, FertilizerPrice: fts["FERTILIZER"].PricePerLiter,
 		FertilizerNPerLiter: pf.NShare["FERTILIZER"] * fts["FERTILIZER"].MassPerLiter,
 		LimePrice:           fts["LIME"].PricePerLiter, PriceMultiplier: mult, CostMultiplier: cost, CareMultiplier: &care, Requirements: reqs,
+		RicePaddyHa: ricePaddyAreas(store.dataDir),
 	}
 
 	fields := snap.fields

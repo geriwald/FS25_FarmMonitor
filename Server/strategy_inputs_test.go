@@ -91,6 +91,49 @@ func TestStrategyCropsFromFruitTypes(t *testing.T) {
 	}
 }
 
+// The field type a crop needs comes from fruitTypes.json; exports older than
+// requiredFieldType leave it out, and rice then needs a paddy by name.
+func TestStrategyCropsRequiredFieldType(t *testing.T) {
+	ft, _ := parseGameFillTypes([]byte(`<map><fillTypes>
+		<fillType name="RICE"><economy pricePerLiter="1"/></fillType>
+		<fillType name="RICELONGGRAIN"><economy pricePerLiter="1"/></fillType>
+		<fillType name="WHEAT"><economy pricePerLiter="1"/></fillType>
+		<fillType name="MODRICE"><economy pricePerLiter="1"/></fillType>
+	</fillTypes></map>`))
+	rice, none := "RICE", ""
+	fruits := []fruitTypeEntry{
+		{Name: "RICE", LiterPerSqm: 1, AllowsSeeding: true},
+		{Name: "RICELONGGRAIN", LiterPerSqm: 1, AllowsSeeding: true},
+		{Name: "WHEAT", LiterPerSqm: 1, AllowsSeeding: true},
+		{Name: "MODRICE", LiterPerSqm: 1, AllowsSeeding: true, RequiredFieldType: &rice},
+	}
+	got := map[string]string{}
+	for _, c := range strategyCrops(fruits, ft) {
+		got[c.Name] = c.RequiredFieldType
+	}
+	if got["RICE"] != "RICE" || got["RICELONGGRAIN"] != "RICE" || got["WHEAT"] != "" || got["MODRICE"] != "RICE" {
+		t.Errorf("old export: %v", got)
+	}
+	fruits[0].RequiredFieldType = &none
+	if c := strategyCrops(fruits[:1], ft); c[0].RequiredFieldType != "" {
+		t.Errorf("a new export's empty field type wins: %q", c[0].RequiredFieldType)
+	}
+}
+
+// Rice paddy area per farmland, from fields.json (map and player-made fields).
+func TestStrategyRicePaddyAreas(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "fields.json"), []byte(`{"fields":[{"farmlandId":51,"ricePaddyHa":0.4},{"farmlandId":52}],
+		"playerMadeFields":[{"farmlandId":55,"ricePaddyHa":1.2}]}`), 0644)
+	got := ricePaddyAreas(dir)
+	if len(got) != 2 || got[51] != 0.4 || got[55] != 1.2 {
+		t.Errorf("paddy areas = %v", got)
+	}
+	if got := ricePaddyAreas(t.TempDir()); len(got) != 0 {
+		t.Errorf("no fields.json: %v", got)
+	}
+}
+
 // Real game files, when installed: the price multiplier of savegame2 (easy)
 // is 3, and wheat's best factor is 1.21 in period 11.
 func TestStrategyGameFilesWhenInstalled(t *testing.T) {
