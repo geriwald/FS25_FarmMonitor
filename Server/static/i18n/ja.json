@@ -433,7 +433,8 @@
     "healthRecovering": "回復中：健康度が上昇",
     "healthRecoveringBought": "回復中：{{day}}日目に購入した{{count}}頭、健康度が上昇",
     "healthRecoveringBorn": "回復中：{{day}}日目に生まれた{{count}}頭、健康度が上昇",
-    "healthTrendUnknown": "健康度が低い、傾向は不明"
+    "healthTrendUnknown": "健康度が低い、傾向は不明",
+    "waterAndBedding": "水と敷きわら"
   },
   "map": {
     "pfLegend": {

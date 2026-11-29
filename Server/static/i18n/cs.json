@@ -433,7 +433,8 @@
     "healthRecovering": "Zotavuje se: zdraví roste",
     "healthRecoveringBought": "Zotavuje se: {{count}} zvířat koupených v den {{day}}, zdraví roste",
     "healthRecoveringBorn": "Zotavuje se: {{count}} zvířat narozených v den {{day}}, zdraví roste",
-    "healthTrendUnknown": "Nízké zdraví, trend neznámý"
+    "healthTrendUnknown": "Nízké zdraví, trend neznámý",
+    "waterAndBedding": "Voda a podestýlka"
   },
   "map": {
     "pfLegend": {

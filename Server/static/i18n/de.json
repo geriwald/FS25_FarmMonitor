@@ -433,7 +433,8 @@
     "healthRecovering": "Erholt sich: Gesundheit steigt",
     "healthRecoveringBought": "Erholt sich: {{count}} Tiere an Tag {{day}} gekauft, Gesundheit steigt",
     "healthRecoveringBorn": "Erholt sich: {{count}} Tiere an Tag {{day}} geboren, Gesundheit steigt",
-    "healthTrendUnknown": "Gesundheit niedrig, Trend unbekannt"
+    "healthTrendUnknown": "Gesundheit niedrig, Trend unbekannt",
+    "waterAndBedding": "Wasser und Einstreu"
   },
   "map": {
     "pfLegend": {

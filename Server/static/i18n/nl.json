@@ -433,7 +433,8 @@
     "healthRecovering": "Herstelt: gezondheid stijgt",
     "healthRecoveringBought": "Herstelt: {{count}} dieren gekocht op dag {{day}}, gezondheid stijgt",
     "healthRecoveringBorn": "Herstelt: {{count}} dieren geboren op dag {{day}}, gezondheid stijgt",
-    "healthTrendUnknown": "Lage gezondheid, trend onbekend"
+    "healthTrendUnknown": "Lage gezondheid, trend onbekend",
+    "waterAndBedding": "Water en strooisel"
   },
   "map": {
     "pfLegend": {

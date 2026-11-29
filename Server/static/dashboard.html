@@ -4319,24 +4319,27 @@ function renderHusbandryCard(h, idx) {
     food = `<div class="sub-label">${t('husbandries.food')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noFoodData')}</p>`;
   }
 
+  // Water and bedding: one section, after the feeding one; none when the
+  // animals neither drink from a trough nor need bedding.
   let water = '';
   const wk = FarmAnimals.waterKind(h.water, rep);
   if (wk === 'row') {
     const wp = pct(h.water.value, h.water.capacity);
-    water = `<div class="sub-label">${t('husbandries.water')}</div>` +
-      metricRow(t('husbandries.water'), h.water.value, h.water.capacity, wp < crit ? 'red' : wp < warn ? 'orange' : 'blue', undefined, dayBadge(rep?.waterDays));
+    water = metricRow(t('husbandries.water'), h.water.value, h.water.capacity, wp < crit ? 'red' : wp < warn ? 'orange' : 'blue', undefined, dayBadge(rep?.waterDays));
   } else if (wk === 'automatic') {
-    water = `<div class="sub-label">${t('husbandries.water')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.waterAutomatic')}</p>`;
+    water = `<p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.waterAutomatic')}</p>`;
   } else if (wk === 'unknown') {
-    water = `<div class="sub-label">${t('husbandries.water')}</div><p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noWaterData')}</p>`;
+    water = `<p style="font-size:12px;color:var(--muted);margin:6px 0">${t('husbandries.noWaterData')}</p>`;
   }
 
   let straw = '';
   if (h.straw) {
     const sp = pct(h.straw.value, h.straw.capacity);
-    straw = `<div class="sub-label">${t('husbandries.bedding')}</div>` +
-      metricRow(t('husbandries.bedding'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
+    straw = metricRow(t('husbandries.bedding'), h.straw.value, h.straw.capacity, sp < crit ? 'red' : sp < warn ? 'orange' : 'green', undefined, dayBadge(rep?.strawDays));
   }
+  const waterBedding = water || straw
+    ? `<div class="sub-label">${t('husbandries.waterAndBedding')}</div>${water}${straw}`
+    : '';
   // Productions: a bar where the storage fill means something, else the daily
   // rate (milk collected, eggs on pallets), each with what it earns per month.
   const ftTitle = ft => appData.fillTypesByName?.[ft]?.title || ft;
@@ -4402,8 +4405,7 @@ function renderHusbandryCard(h, idx) {
       ${occHtml}
       <div class="animal-sections">
         ${food}
-        ${water}
-        ${straw}
+        ${waterBedding}
         ${outputs}
       </div>
       <div class="card-footer">

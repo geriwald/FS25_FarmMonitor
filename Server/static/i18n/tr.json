@@ -433,7 +433,8 @@
     "healthRecovering": "İyileşiyor: sağlık artıyor",
     "healthRecoveringBought": "İyileşiyor: {{day}}. gün satın alınan {{count}} hayvan, sağlık artıyor",
     "healthRecoveringBorn": "İyileşiyor: {{day}}. gün doğan {{count}} hayvan, sağlık artıyor",
-    "healthTrendUnknown": "Sağlık düşük, eğilim bilinmiyor"
+    "healthTrendUnknown": "Sağlık düşük, eğilim bilinmiyor",
+    "waterAndBedding": "Su ve altlık"
   },
   "map": {
     "pfLegend": {

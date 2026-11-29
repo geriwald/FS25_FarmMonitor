@@ -433,7 +433,8 @@
     "healthRecovering": "En recuperación: salud en aumento",
     "healthRecoveringBought": "En recuperación: {{count}} animales comprados el día {{day}}, salud en aumento",
     "healthRecoveringBorn": "En recuperación: {{count}} animales nacidos el día {{day}}, salud en aumento",
-    "healthTrendUnknown": "Salud baja, tendencia desconocida"
+    "healthTrendUnknown": "Salud baja, tendencia desconocida",
+    "waterAndBedding": "Agua y cama"
   },
   "map": {
     "pfLegend": {

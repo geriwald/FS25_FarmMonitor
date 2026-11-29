@@ -433,7 +433,8 @@
     "healthRecovering": "회복 중: 건강 상승",
     "healthRecoveringBought": "회복 중: {{day}}일차에 구매한 동물 {{count}}마리, 건강 상승",
     "healthRecoveringBorn": "회복 중: {{day}}일차에 태어난 동물 {{count}}마리, 건강 상승",
-    "healthTrendUnknown": "건강 낮음, 추세 알 수 없음"
+    "healthTrendUnknown": "건강 낮음, 추세 알 수 없음",
+    "waterAndBedding": "물과 깔짚"
   },
   "map": {
     "pfLegend": {

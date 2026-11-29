@@ -433,7 +433,8 @@
     "healthRecovering": "Recovering: health rising",
     "healthRecoveringBought": "Recovering: {{count}} animals bought on day {{day}}, health rising",
     "healthRecoveringBorn": "Recovering: {{count}} animals born on day {{day}}, health rising",
-    "healthTrendUnknown": "Low health, trend unknown"
+    "healthTrendUnknown": "Low health, trend unknown",
+    "waterAndBedding": "Water and bedding"
   },
   "map": {
     "pfLegend": {

@@ -433,7 +433,8 @@
     "healthRecovering": "Gyógyul: az egészség nő",
     "healthRecoveringBought": "Gyógyul: {{count}} állat vásárolva a(z) {{day}}. napon, az egészség nő",
     "healthRecoveringBorn": "Gyógyul: {{count}} állat született a(z) {{day}}. napon, az egészség nő",
-    "healthTrendUnknown": "Alacsony egészség, ismeretlen tendencia"
+    "healthTrendUnknown": "Alacsony egészség, ismeretlen tendencia",
+    "waterAndBedding": "Víz és alom"
   },
   "map": {
     "pfLegend": {

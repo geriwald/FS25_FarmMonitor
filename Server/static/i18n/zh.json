@@ -433,7 +433,8 @@
     "healthRecovering": "恢复中：健康度上升",
     "healthRecoveringBought": "恢复中：第 {{day}} 天购买的 {{count}} 只动物，健康度上升",
     "healthRecoveringBorn": "恢复中：第 {{day}} 天出生的 {{count}} 只动物，健康度上升",
-    "healthTrendUnknown": "健康度低，趋势未知"
+    "healthTrendUnknown": "健康度低，趋势未知",
+    "waterAndBedding": "水和垫料"
   },
   "map": {
     "pfLegend": {

@@ -433,7 +433,8 @@
     "healthRecovering": "În recuperare: sănătate în creștere",
     "healthRecoveringBought": "În recuperare: {{count}} animale cumpărate în ziua {{day}}, sănătate în creștere",
     "healthRecoveringBorn": "În recuperare: {{count}} animale născute în ziua {{day}}, sănătate în creștere",
-    "healthTrendUnknown": "Sănătate scăzută, tendință necunoscută"
+    "healthTrendUnknown": "Sănătate scăzută, tendință necunoscută",
+    "waterAndBedding": "Apă și așternut"
   },
   "map": {
     "pfLegend": {
