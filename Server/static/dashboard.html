@@ -1809,6 +1809,7 @@
     transform-origin: 0 0;
     user-select: none;
     -webkit-user-select: none;
+    z-index: 0;   /* every map layer in its own context, under the controls and panels (z-index 10) */
   }
   #map-overview { pointer-events: none; }
   #map-svg image.raster { image-rendering: pixelated; pointer-events: none; }
@@ -2674,7 +2675,7 @@
   }
   .map-btn {
     width: 36px; height: 36px;
-    background: rgba(30,40,30,.85);
+    background: #1e281e;
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 6px;
     color: var(--fg);
@@ -2682,7 +2683,7 @@
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
-  .map-btn:hover { background: rgba(50,70,50,.9); }
+  .map-btn:hover { background: #324632; }
   #view-map { position: relative; }
 
   /* ── Map Detail Panel (slides from right) ───────────────── */
