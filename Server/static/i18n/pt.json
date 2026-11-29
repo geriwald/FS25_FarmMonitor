@@ -963,8 +963,8 @@
     "skipped": "{{n}} registos sem dia de jogo foram omitidos."
   },
   "places": {
-    "buys": "Compra",
-    "sells": "Vende",
+    "buys": "Comprar",
+    "sells": "Vender",
     "ofYearMax": "{{pct}} do preço máximo do ano",
     "priceLevel": {
       "best": "Melhor preço do ano",

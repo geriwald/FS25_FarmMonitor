@@ -34,13 +34,14 @@ bought and for how much.
    `Places.sheet(place)`: `sells` sorted by price share of the yearly
    maximum, as in Goods; `buys` sorted by name; `sale`.
 4. **Sheets**: the hotspot and building sheets add three sections under
-   their card, each shown only when it has content, named from the place's
-   side: « Achète » (what the player can sell there: icon, name wrapping onto
+   their card, each shown only when it has content, named from the player's
+   side, in the first person: « Vend » (en « Sell », de « Verkaufen »: what
+   the player can sell there: icon, name wrapping onto
    two lines with the full name as tooltip, price €/l, trend, and the price
    level in words from the share of the yearly maximum, ≥ 100 % « Meilleur
    prix de l’année », ≥ 95 % « Très bon prix », ≥ 90 % « Bon prix », else
-   « Prix bas », the exact share in its tooltip), « Vend » (what it sells
-   the player: icon, price), « Production » (each recipe, inputs to outputs
+   « Prix bas », the exact share in its tooltip), « Achète » (en « Buy »,
+   de « Kaufen »: what the player can buy there: icon, price), « Production » (each recipe, inputs to outputs
    with icon, name and amount per cycle, and its cycles per month; not under the
    player's own production card, which shows its chains), « Propriété » (status: à vous, autre ferme, à vendre; and price). Icons through
    `fillTypeIcon`, sizes from `ICON_PX`.

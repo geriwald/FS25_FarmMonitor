@@ -963,8 +963,8 @@
     "skipped": "{{n}} records without a game day were left out."
   },
   "places": {
-    "buys": "Buys",
-    "sells": "Sells",
+    "buys": "Buy",
+    "sells": "Sell",
     "ofYearMax": "{{pct}} of the year’s highest price",
     "priceLevel": {
       "best": "Best price of the year",

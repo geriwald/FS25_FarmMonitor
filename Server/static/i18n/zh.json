@@ -963,7 +963,7 @@
     "skipped": "已略去 {{n}} 条没有游戏日的记录。"
   },
   "places": {
-    "buys": "收购",
+    "buys": "购买",
     "sells": "出售",
     "ofYearMax": "全年最高价的{{pct}}",
     "priceLevel": {

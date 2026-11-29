@@ -963,8 +963,8 @@
     "skipped": "Oyun günü olmayan {{n}} kayıt atlandı."
   },
   "places": {
-    "buys": "Alır",
-    "sells": "Satar",
+    "buys": "Al",
+    "sells": "Sat",
     "ofYearMax": "Yılın en yüksek fiyatına göre {{pct}}",
     "priceLevel": {
       "best": "Yılın en iyi fiyatı",

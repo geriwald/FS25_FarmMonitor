@@ -10919,11 +10919,11 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   };
   const section = (title, rows) => `<article class="card content-card place-section"><h3>${title}</h3>${rows}</article>`;
   let html = '';
-  // sh.sells: what the player can sell, so what the place buys; sh.buys the reverse.
-  if (sh.sells) html += section(t('places.buys'), sh.sells.map(s => `<div class="metric place-row">
+  // Headings in the player's words: sh.sells is what he sells there, sh.buys what he buys there.
+  if (sh.sells) html += section(t('places.sells'), sh.sells.map(s => `<div class="metric place-row">
       ${name(s.fillType)}
       <span class="metric-val place-price"><span>${fmtPrice(s.price)} ${trendIcon(s.trend)}</span>${levelOf(s.pct)}</span></div>`).join(''));
-  if (sh.buys) html += section(t('places.sells'), sh.buys.map(s => `<div class="metric place-row">
+  if (sh.buys) html += section(t('places.buys'), sh.buys.map(s => `<div class="metric place-row">
       ${name(s.fillType)}
       <span class="metric-val place-price">${fmtPrice(s.price)}</span></div>`).join(''));
   if (sh.recipes && withRecipes) {

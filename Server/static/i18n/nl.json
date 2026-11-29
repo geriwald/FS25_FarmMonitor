@@ -963,8 +963,8 @@
     "skipped": "{{n}} metingen zonder speldag zijn weggelaten."
   },
   "places": {
-    "buys": "Koopt",
-    "sells": "Verkoopt",
+    "buys": "Kopen",
+    "sells": "Verkopen",
     "ofYearMax": "{{pct}} van de hoogste prijs van het jaar",
     "priceLevel": {
       "best": "Beste prijs van het jaar",
