@@ -2864,8 +2864,8 @@
   #layer-buildings path.building-body { fill-opacity: 0.85; stroke-opacity: 0.95; stroke-width: calc(0.8px / var(--map-zoom, 1)); }
   /* The selected object (_applyMapSelection): amber over a dark halo, 3 px on screen at any zoom. */
   #layer-selection { pointer-events: none; }
-  #layer-selection .sel-halo { fill: none; stroke: rgba(0,0,0,.75); stroke-width: calc(7px / var(--map-zoom, 1)); stroke-linejoin: round; }
-  #layer-selection .sel-line { fill: none; stroke: #ffb300; stroke-width: calc(3px / var(--map-zoom, 1)); stroke-linejoin: round; }
+  #layer-selection .sel-halo, .vehicle-footprint .sel-halo { fill: none; stroke: rgba(0,0,0,.75); stroke-width: calc(7px / var(--map-zoom, 1)); stroke-linejoin: round; }
+  #layer-selection .sel-line, .vehicle-footprint .sel-line { fill: none; stroke: #ffb300; stroke-width: calc(3px / var(--map-zoom, 1)); stroke-linejoin: round; }
   /* Pins are drawn at screen size: four 1.5 px amber shadows make a 3 px contour, then a dark halo. */
   .hotspot-pin.map-selected > g, .map-selected .vehicle-badge {
     filter: drop-shadow(1.5px 0 0 #ffb300) drop-shadow(-1.5px 0 0 #ffb300) drop-shadow(0 1.5px 0 #ffb300) drop-shadow(0 -1.5px 0 #ffb300) drop-shadow(0 0 1.5px rgba(0,0,0,.9));
@@ -11424,12 +11424,16 @@ function _applyMapSelection() {
   if (!layer) return;
   layer.innerHTML = '';
   document.querySelectorAll('#map-svg .map-selected').forEach(el => el.classList.remove('map-selected'));
+  document.querySelectorAll('#map-svg .vehicle-footprint .sel-halo, #map-svg .vehicle-footprint .sel-line').forEach(el => el.remove());
   if (!_mapSel) return;
   const direct = [...document.querySelectorAll(`#map-svg [data-sel="${CSS.escape(_mapSel)}"]`)];
   // A place is one object: its pin and its building are outlined together,
   // whichever was clicked (data-place: the placeable's uniqueId).
   const places = new Set(direct.map(el => el.dataset.place).filter(Boolean));
-  const all = [...new Set([...direct, ...[...document.querySelectorAll('#map-svg [data-place]')].filter(el => places.has(el.dataset.place))])];
+  // A vehicle's sheet shows its whole combination: every pin sharing its root.
+  const roots = new Set(direct.filter(el => el.classList.contains('vehicle-pos')).map(el => el.dataset.rootId));
+  const all = [...new Set([...direct, ...[...document.querySelectorAll('#map-svg [data-place]')].filter(el => places.has(el.dataset.place)),
+    ...[...document.querySelectorAll('#map-svg .vehicle-pos[data-root-id]')].filter(el => roots.has(el.dataset.rootId))])];
   const shapes = all.filter(el => el.tagName === 'path' || el.tagName === 'polygon');
   const pick = ['layer-groundfields', 'layer-fields'].map(id => shapes.filter(el => el.closest('#' + id)))
     .find(list => list.length) || shapes;
@@ -11440,6 +11444,16 @@ function _applyMapSelection() {
     layer.appendChild(c);
   }
   for (const el of all) if (!shapes.includes(el)) el.classList.add('map-selected');
+  // A footprint moves and turns with its pin: its outline is drawn inside it.
+  for (const el of all) {
+    const r = el.classList.contains('vehicle-pos') && el.querySelector('.vehicle-footprint > rect');
+    if (r) for (const cls of ['sel-halo', 'sel-line']) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      for (const a of ['x', 'y', 'width', 'height']) c.setAttribute(a, r.getAttribute(a));
+      c.classList.add(cls);
+      r.parentNode.appendChild(c);
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════

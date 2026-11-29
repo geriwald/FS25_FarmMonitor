@@ -40,8 +40,8 @@ test('shapes get an amber outline over a dark halo, pins an amber contour', () =
   const apply = fn('_applyMapSelection');
   assert.match(apply, /'sel-halo', 'sel-line'/);
   assert.match(apply, /classList\.add\('map-selected'\)/);
-  assert.match(html, /#layer-selection \.sel-line \{[^}]*stroke: #ffb300;[^}]*stroke-width: calc\(3px \/ var\(--map-zoom, 1\)\)/);
-  assert.match(html, /#layer-selection \.sel-halo \{[^}]*stroke: rgba\(0,0,0,\.75\);[^}]*stroke-width: calc\(7px \/ var\(--map-zoom, 1\)\)/);
+  assert.match(html, /#layer-selection \.sel-line, \.vehicle-footprint \.sel-line \{[^}]*stroke: #ffb300;[^}]*stroke-width: calc\(3px \/ var\(--map-zoom, 1\)\)/);
+  assert.match(html, /#layer-selection \.sel-halo, \.vehicle-footprint \.sel-halo \{[^}]*stroke: rgba\(0,0,0,\.75\);[^}]*stroke-width: calc\(7px \/ var\(--map-zoom, 1\)\)/);
   assert.match(html, /#layer-selection \{ pointer-events: none; \}/);
   assert.match(html, /\.hotspot-pin\.map-selected > g, \.map-selected \.vehicle-badge \{\s*filter:[^}]*#ffb300/);
 });
@@ -59,4 +59,22 @@ test('a place pin and its building polygon are outlined together', () => {
 test('a field selection outlines its crop marker too', () => {
   assert.match(fn('_wireFieldClick'), /if \(path\.tagName === 'path' \|\| path\.classList\.contains\('crop-marker'\)\) path\.dataset\.sel = /);
   assert.match(html, /\.crop-marker\.map-selected > svg \{\s*filter:[^}]*#ffb300/);
+});
+
+// Géraud, 2026-11-29: a selected vehicle is outlined like a place, its icon
+// with the amber contour and its footprint with the 3 px amber outline over
+// the dark halo; the sheet shows the whole combination, so every vehicle
+// hitched to the same root is outlined with it, whichever was clicked.
+test('a selected vehicle: its combination, icons and footprints alike', () => {
+  const apply = fn('_applyMapSelection');
+  assert.match(apply, /const roots = new Set\(direct\.filter\(el => el\.classList\.contains\('vehicle-pos'\)\)\.map\(el => el\.dataset\.rootId\)\);/);
+  assert.match(apply, /#map-svg \.vehicle-pos\[data-root-id\]/);
+  assert.match(apply, /el\.querySelector\('\.vehicle-footprint > rect'\)/);
+  assert.match(apply, /#map-svg \.vehicle-footprint \.sel-halo, #map-svg \.vehicle-footprint \.sel-line/);
+  assert.match(html, /#layer-selection \.sel-halo, \.vehicle-footprint \.sel-halo \{[^}]*stroke: rgba\(0,0,0,\.75\);[^}]*calc\(7px/);
+  assert.match(html, /#layer-selection \.sel-line, \.vehicle-footprint \.sel-line \{[^}]*stroke: #ffb300;[^}]*calc\(3px/);
+  // Both pins of a vehicle open its sheet: the footprint (vm-) and the badge (vb-).
+  const veh = fn('updateVehicles');
+  assert.match(veh, /addTapListener\(el, \(\) => openMapDetail\('vehicle', v\.id\)\);/);
+  assert.match(veh, /addTapListener\(bp, /);
 });
