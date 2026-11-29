@@ -1432,6 +1432,7 @@ func slowDataFiles(dataDir string) []string {
 		"autoDriveMarkers.json",
 		"modInfo.json",
 		"weather.json",
+		filepath.Join("roofs", "status.json"),
 	}
 	files := make([]string, len(names))
 	for i, n := range names {
@@ -1460,6 +1461,7 @@ func handleData(dataDir string) http.HandlerFunc {
 		AutoDriveMarkers  json.RawMessage `json:"autoDriveMarkers"`
 		ModInfo           json.RawMessage `json:"modInfo"`
 		Weather           json.RawMessage `json:"weather"`
+		RoofsStamp        string          `json:"roofsStamp,omitempty"`
 		ServerVersion     string          `json:"serverVersion"`
 	}
 
@@ -1493,6 +1495,7 @@ func handleData(dataDir string) http.HandlerFunc {
 			AutoDriveMarkers:  readFile("autoDriveMarkers.json"),
 			ModInfo:           readFile("modInfo.json"),
 			Weather:           readFile("weather.json"),
+			RoofsStamp:        roofsStamp(dataDir),
 			ServerVersion:     serverVersion,
 		})
 	}
@@ -1672,6 +1675,7 @@ func main() {
 	mux.HandleFunc("/api/events", handleEvents(b))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/map/ai-roads", handleAIRoads(dataDir))
+	mux.HandleFunc("/api/map/roofs", handleRoofs(dataDir))
 	mux.HandleFunc("/api/map/raster/{name}", handleRaster(dataDir, rasterSources, newRasterCache()))
 	mux.HandleFunc("/api/vehicle-events", handleVehicleEvents(vb))
 	mux.HandleFunc("/api/settings", handleSettings())
