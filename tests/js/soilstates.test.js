@@ -48,3 +48,11 @@ test('the dashboard draws weeds by step rank, killed weeds apart, with their leg
   for (const lang of ['en', 'fr', 'de', 'es', 'pt', 'nl', 'pl', 'cs', 'hu', 'ro', 'tr', 'ja', 'ko', 'zh'])
     assert.ok(JSON.parse(require('node:fs').readFileSync(`Server/static/i18n/${lang}.json`, 'utf8')).map.soilWeedKilled, lang);
 });
+
+test('a soil layer draws the savegame raster when the server has it, the contours otherwise', () => {
+  const fn = name => (html.match(new RegExp(`(?:async )?function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
+  const f = fn('fetchAndRenderSoilLayer');
+  assert.match(f, /await drawRasterLayer\(mapLayerG\('soil-' \+ name\), 'soil-' \+ name, _soilRasterColors\(name\)\)/);
+  assert.ok(f.indexOf('drawRasterLayer') < f.indexOf('renderSoilLayerData'), 'raster first, contours as the fallback');
+  assert.match(fn('_soilRasterColors'), /SoilStates\.SOIL_STATES\[name\]/, 'the weeds\' killed colour comes after the steps');
+});

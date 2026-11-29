@@ -7000,8 +7000,22 @@ function pollSoilLayerUntilFresh(name) {
   }, 2000);
 }
 
+// The palette of a soil layer's raster: its steps, then the colour of the
+// states set apart (the weeds killed by the herbicide).
+function _soilRasterColors(name) {
+  const states = SoilStates.SOIL_STATES[name];
+  return states ? [..._soilStepColors(name), states.apartColor] : _soilStepColors(name);
+}
+
 async function fetchAndRenderSoilLayer(name) {
   try {
+    // The savegame per pixel when the server has it (raster pipeline); the
+    // mod's grid as contours otherwise.
+    if (await drawRasterLayer(mapLayerG('soil-' + name), 'soil-' + name, _soilRasterColors(name))) {
+      (soilLayerElements[name] || []).forEach(p => p.setAttribute('d', ''));
+      return;
+    }
+    mapLayerG('soil-' + name).querySelector('image.raster')?.remove();
     const res = await fetch(`/api/map/layer/${name}?t=${Date.now()}`);
     if (!res.ok) return;
     const data = await res.json();
