@@ -1789,6 +1789,7 @@
     -webkit-user-select: none;
   }
   #map-overview { pointer-events: none; }
+  #map-svg image.raster { image-rendering: pixelated; pointer-events: none; }
   #map-svg {
     position: relative;
     display: block;
@@ -3347,6 +3348,7 @@
 
 <script src="/lib/i18next.min.js"></script>
 <script src="/lib/maplayers.js"></script>
+<script src="/lib/rasterlayer.js"></script>
 <script src="/lib/viewstate.js"></script>
 <script src="/lib/airoads.js"></script>
 <script src="/lib/footprint.js"></script>
@@ -6800,6 +6802,31 @@ function _applyFarmlandLabels() {
   root.querySelectorAll('.farmland-label').forEach(el => {
     el.style.display = MapLayers.farmlandLabelShown(fieldsOn, withField.has(el.dataset.farmland)) ? '' : 'none';
   });
+}
+
+// One <image> per per-pixel layer (server pipeline: /api/map/raster/{name},
+// placement: lib/rasterlayer.js). The layer's legend colours are the palette,
+// opaque; the layer's opacity is its group's. Pixel-sharp when zoomed.
+const _rasterUrls = {};
+async function drawRasterLayer(g, name, colors) {
+  const res = await fetch(`/api/map/raster/${name}?palette=${RasterLayer.paletteParam(colors)}`).catch(() => null);
+  if (!res || !res.ok) return false;
+  const rect = RasterLayer.parseRect(res.headers.get('X-Raster-Rect'));
+  if (!rect) return false;
+  const url = URL.createObjectURL(await res.blob());
+  if (_rasterUrls[name]) URL.revokeObjectURL(_rasterUrls[name]);
+  _rasterUrls[name] = url;
+  let img = g.querySelector('image.raster');
+  if (!img) {
+    img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    img.classList.add('raster');
+    img.setAttribute('preserveAspectRatio', 'none');
+    g.appendChild(img);
+  }
+  const box = RasterLayer.imageBox(rect);
+  for (const k of ['x', 'y', 'width', 'height']) img.setAttribute(k, String(box[k]));
+  img.setAttribute('href', url);
+  return true;
 }
 
 // Labels of the land layers draw in one group above the buildings (rank
