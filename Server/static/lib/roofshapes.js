@@ -4,6 +4,7 @@
 // from `x0`, `z0`) and boundary points refined by bisection (`edges`, flat
 // [x, z, …]). Output: a list of shapes in world metres, each one of
 //   {rect: [x1, z1, …, x4, z4], score}, {circle: [cx, cz, r], score}, {ring: [x1, z1, …], score}
+// plus `foreign`, the scan's rays rejected on other placeables per roof cell.
 // Each 4-connected roof is fitted with up to MAX_RECTS rectangles sharing its
 // best orientation, or up to MAX_CIRCLES circles (silos side by side), kept
 // when its agreement score with the scan reaches MIN_SCORE; when both pass,
@@ -316,7 +317,13 @@
       }
       if (comp) { const e = [x, z]; e.comp = comp; edges.push(e); }
     }
-    return comps.filter(c => c.length >= MIN_CELLS).flatMap(c => fitComponent(scan, c, edges));
+    // Rays rejected on other placeables per roof cell found: a map building
+    // whose roof is mostly another placeable's geometry was largely missed
+    // (lib/buildings.js roofFor).
+    const roofCells = comps.reduce((n, c) => n + c.length, 0);
+    const foreign = Math.round((scan.foreignHits || 0) / Math.max(roofCells, 1) * 100) / 100;
+    return comps.filter(c => c.length >= MIN_CELLS).flatMap(c => fitComponent(scan, c, edges))
+      .map(s => ({ ...s, foreign }));
   }
 
   const api = { fit, MIN_SCORE, MAX_RECTS };

@@ -170,12 +170,29 @@
     }
     return per > 0 ? Math.abs(a) / per : 0;
   }
+  // A map building (preplaced) is found through its areas, where another
+  // placeable's geometry can hide it: when its scan rejected more rays than
+  // it found roof cells (`foreign` > 1) and the roof covers less than
+  // ROOF_MIN_COVER of the areas' union, the scan missed most of it (the
+  // Chocolatier's square ring drawn as a bar) and the areas are drawn.
+  const ROOF_MIN_COVER = 0.5;
+  const ringArea = r => {
+    let a = 0;
+    for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; }
+    return Math.abs(a) / 2;
+  };
+  function mostlyMissed(building, roof) {
+    if (!building.preplaced || !roof.some(s => (s.foreign || 0) > 1)) return false;
+    const areasArea = unionOutline(building.areas).reduce((sum, r) => sum + ringArea(r), 0);
+    const roofArea = roofRings(roof).reduce((sum, r) => sum + ringArea(r), 0);
+    return roofArea < ROOF_MIN_COVER * areasArea;
+  }
   function roofFor(building, roof) {
     if (!roof || !roof.length) return null;
     if (!(building.areas || []).length) return roof;
     const poor = roof.some(s => (s.score != null && s.score < ROOF_MIN_SCORE)
       || ((s.rect || s.ring) && ringWidth(s.rect || s.ring) < ROOF_MIN_WIDTH));
-    return poor ? null : roof;
+    return poor || mostlyMissed(building, roof) ? null : roof;
   }
 
   // The merged footprint of a building as one even-odd SVG path: its fitted
@@ -238,7 +255,7 @@
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { ROOF_MIN_SCORE, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, facts, tooltip, signature };
+  const api = { ROOF_MIN_SCORE, ROOF_MIN_COVER, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, facts, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

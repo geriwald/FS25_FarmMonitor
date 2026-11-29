@@ -128,3 +128,32 @@ test('a round roof is drawn without stair-steps: outline corners keep sub-pixel 
     assert.ok(Math.abs(r - 0.75) < 0.002, `corner ${x},${y} off the circle by ${(r - 0.75).toFixed(4)} px`);
   }
 });
+
+// Verification 2026-11-29: the Chocolatier (a square ring of map buildings,
+// 300 rays rejected on another placeable's geometry for 42 roof cells) was
+// drawn as a thin bar; the dealer and the supermarket likewise. The oil mill
+// (roof far smaller than its yard-wide areas, but nothing rejected) and the
+// farm silos on their large levelled pad keep their roofs.
+test('a map building whose roof the scan mostly missed falls back to its areas', () => {
+  const ring = { uniqueId: 'choc', preplaced: true, x: 0, z: 0, areas: [quad(-25, -20, 25, 20)] };
+  const sliver = [{ rect: quad(-20, 10, 20, 14), score: 0.95, foreign: 7.1 }];
+  assert.equal(B.ROOF_MIN_COVER, 0.5);
+  assert.equal(B.roofFor(ring, sliver), null, 'a roof covering 8 % of the areas, mostly hidden: areas');
+  const oilMill = [{ rect: quad(-10, -10, 4, 4), score: 0.95, foreign: 0.01 }];
+  assert.equal(B.roofFor(ring, oilMill), oilMill, 'small but nothing hidden: the roof stays');
+  const wide = [{ rect: quad(-24, -19, 24, 19), score: 0.95, foreign: 3 }];
+  assert.equal(B.roofFor(ring, wide), wide, 'hits rejected, but the roof covers the areas: it stays');
+  const placed = { ...ring, preplaced: false };
+  assert.equal(B.roofFor(placed, sliver), sliver, "a player's building: its own subtree is the roof, kept");
+  const silos = [{ circle: [-5, 0, 4], score: 0.97, foreign: 5.5 }, { circle: [5, 0, 4], score: 0.97, foreign: 5.5 }];
+  assert.equal(B.roofFor({ ...ring, preplaced: false }, silos), silos, 'the two farm silos on their pad');
+});
+
+test('fitted shapes carry the share of rays rejected on other placeables', () => {
+  const s = { x0: 0, z0: 0, nx: 6, nz: 6, step: 2, rot: 0, foreignHits: 32,
+    rows: ['000000', '011110', '011110', '011110', '011110', '000000'], edges: [] };
+  const shapes = RS.fit(s);
+  assert.ok(shapes.length >= 1);
+  for (const sh of shapes) assert.equal(sh.foreign, 2, JSON.stringify(sh));
+  assert.equal(RS.fit({ ...s, foreignHits: undefined })[0].foreign, 0);
+});
