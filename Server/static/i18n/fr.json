@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Contrats",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "{{days}} j restants",
-    "valuePerLiter": "{{value}} de valeur ajoutée par litre d’intrant",
+    "valuePerLiter": "{{value}} de valeur ajoutée sur les intrants",
     "fullRate": "{{amount}} / mois à plein régime",
     "ifSupplied": "si alimentée",
     "unpricedInputs": "hors coût de : {{names}} (non valorisé)",

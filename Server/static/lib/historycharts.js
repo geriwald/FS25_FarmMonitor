@@ -65,7 +65,7 @@
     });
   }
 
-  // Prices in € per litre, as in the Goods view.
+  // Prices per litre, as the game exports them; the chart labels them per 1000 l.
   function priceSeries(records) {
     return keyedSeries(records, data => (Array.isArray(data) ? data : [])
       .filter(g => typeof g.bestPrice === 'number')

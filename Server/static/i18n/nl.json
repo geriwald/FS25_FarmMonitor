@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Opdrachten",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "nog {{days}} d",
-    "valuePerLiter": "{{value}} toegevoegde waarde per liter input",
+    "valuePerLiter": "{{value}} toegevoegde waarde op de input",
     "fullRate": "{{amount}} / maand op vol vermogen",
     "ifSupplied": "indien bevoorraad",
     "unpricedInputs": "exclusief kosten van {{names}} (niet gewaardeerd)",

@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Megbízások",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "{{days}} nap van hátra",
-    "valuePerLiter": "{{value}} hozzáadott érték bemeneti literenként",
+    "valuePerLiter": "{{value}} hozzáadott érték a bemeneten",
     "fullRate": "{{amount}} / hó teljes kapacitáson",
     "ifSupplied": "ha van ellátás",
     "unpricedInputs": "{{names}} költsége nélkül (nincs árazva)",

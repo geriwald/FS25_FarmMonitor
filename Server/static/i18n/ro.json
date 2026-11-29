@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Contracte",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "rămân {{days}} z",
-    "valuePerLiter": "{{value}} valoare adăugată pe litru de intrare",
+    "valuePerLiter": "{{value}} valoare adăugată pe intrare",
     "fullRate": "{{amount}} / lună la capacitate maximă",
     "ifSupplied": "dacă este aprovizionat",
     "unpricedInputs": "exclude costul pentru {{names}} (neevaluat)",

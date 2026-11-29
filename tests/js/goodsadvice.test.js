@@ -124,7 +124,7 @@ test('the alert is short: sell now, the product, the best station; the reasons l
   }
   const alerts = html.slice(html.indexOf('// Goods to sell now'), html.indexOf('return alerts;', html.indexOf('// Goods to sell now')));
   assert.match(alerts, /src: t\('alerts\.sellNowTitle'\)/);
-  assert.ok(!/sellReasons|fmtCurrency|fmtPricePerLiter/.test(alerts), 'no reasons nor amounts in the alert');
+  assert.ok(!/sellReasons|fmtCurrency|fmtPrice/.test(alerts), 'no reasons nor amounts in the alert');
   assert.match(fn('renderGoodCard'), /_sellWhyHtml\(g, recKey, bestVal\)/);
   const card = fn('_sellWhyHtml');
   assert.match(card, /GoodsAdvice\.sellReasons\(g, \{ period: /, 'the card shows the reasons');

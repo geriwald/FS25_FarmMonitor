@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "契約",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "残り {{days}} 日",
-    "valuePerLiter": "投入 1 L あたり付加価値 {{value}}",
+    "valuePerLiter": "投入の付加価値 {{value}}",
     "fullRate": "フル稼働で {{amount}} / 月",
     "ifSupplied": "供給がある場合",
     "unpricedInputs": "{{names}} のコストを除く (未評価)",

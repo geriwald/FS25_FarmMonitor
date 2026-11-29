@@ -28,9 +28,44 @@ test('formatCurrency rounds to whole units with the same separator', () => {
   assert.equal(F.formatCurrency(0, 'de', '€'), '—');
 });
 
-test('formatPricePerLiter keeps two to four decimals in the language format', () => {
-  assert.equal(F.formatPricePerLiter(2.7719, 'fr', '€'), '2,7719\u00a0€/l');
-  assert.equal(F.formatPricePerLiter(2.5, 'en', '€'), '2.50\u00a0€/l');
+// Prices the way Farming Simulator shows them: per 1000 litres, rounded to the
+// currency unit, the symbol placed as the language places it.
+test('formatPricePer1000L shows a per-litre price per 1000 l, no decimals', () => {
+  const per = '/ 1000 l';
+  assert.equal(F.formatPricePer1000L(1.7916, 'fr', '€', 'EUR', per), `1${NNBSP}792\u00a0€\u00a0/\u00a01000\u00a0l`);
+  assert.equal(F.formatPricePer1000L(1.7916, 'en', '€', 'EUR', per), '€1,792\u00a0/\u00a01000\u00a0l');
+  assert.equal(F.formatPricePer1000L(1.7916, 'de', '€', 'EUR', per), '1.792\u00a0€\u00a0/\u00a01000\u00a0l');
+  assert.equal(F.formatPricePer1000L(0.1696, 'fr', '€', 'EUR', per), `170\u00a0€\u00a0/\u00a01000\u00a0l`);
+  assert.equal(F.formatPricePer1000L(-0.0001, 'fr', '€', 'EUR', per), `0\u00a0€\u00a0/\u00a01000\u00a0l`);
+  assert.equal(F.formatPricePer1000L(0, 'fr', '€', 'EUR', per), '—');
+  assert.equal(F.formatPricePer1000L(null, 'fr', '€', 'EUR', per), '—');
+});
+
+test('formatPricePer1000L keeps the game symbol, and works without a currency code', () => {
+  assert.equal(F.formatPricePer1000L(2.5, 'en', '$', 'USD', '/ 1000 l'), '$2,500\u00a0/\u00a01000\u00a0l');
+  assert.equal(F.formatPricePer1000L(2.5, 'de', '€', undefined, '/ 1000 l'), '2.500\u00a0€\u00a0/\u00a01000\u00a0l');
+});
+
+test('no price is ever rendered with decimals per 1000 l', () => {
+  for (const lang of ['cs', 'de', 'en', 'es', 'fr', 'hu', 'ja', 'ko', 'nl', 'pl', 'pt', 'ro', 'tr', 'zh']) {
+    for (const n of [0.0004, 0.1696, 1.7916, 2.77194, 12.34567, -0.4321]) {
+      const s = F.formatPricePer1000L(n, lang, '€', 'EUR', '/ 1000 l');
+      const amount = s.slice(0, s.indexOf('/'));
+      assert.doesNotMatch(amount.replace(/[\s\u00a0\u202f]/g, ''), /\d[.,]\d{1,2}(?!\d)/, `${lang} ${n}: ${s}`);
+    }
+  }
+});
+
+test('the old per-litre price formatter is gone from the formatter and the views', () => {
+  const fs = require('node:fs');
+  assert.equal(F.formatPricePerLiter, undefined);
+  const html = fs.readFileSync('Server/static/dashboard.html', 'utf8');
+  assert.doesNotMatch(html, /fmtPricePerLiter|formatPricePerLiter/);
+  assert.doesNotMatch(fs.readFileSync('Server/static/lib/format.js', 'utf8'), /'\/l'/);
+  for (const lang of ['cs', 'de', 'en', 'es', 'fr', 'hu', 'ja', 'ko', 'nl', 'pl', 'pt', 'ro', 'tr', 'zh']) {
+    const d = JSON.parse(fs.readFileSync(`Server/static/i18n/${lang}.json`, 'utf8'));
+    assert.match(d.units.per1000L, /1000/, lang);
+  }
 });
 
 // Names from the game end with a full stop ("Silo de ferme alpine."): shown without it.

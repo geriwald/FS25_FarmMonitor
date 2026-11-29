@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Zakázky",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "zbývá {{days}} d",
-    "valuePerLiter": "{{value}} přidané hodnoty na litr vstupu",
+    "valuePerLiter": "{{value}} přidané hodnoty na vstupu",
     "fullRate": "{{amount}} / měsíc při plném výkonu",
     "ifSupplied": "při zásobování",
     "unpricedInputs": "bez nákladů na {{names}} (neoceněno)",

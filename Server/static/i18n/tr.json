@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Sözleşmeler",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "{{days}} gün kaldı",
-    "valuePerLiter": "girdi litresi başına {{value}} katma değer",
+    "valuePerLiter": "girdide {{value}} katma değer",
     "fullRate": "tam kapasitede {{amount}} / ay",
     "ifSupplied": "tedarik edilirse",
     "unpricedInputs": "{{names}} maliyeti hariç (değerlendirilmedi)",

@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "계약",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "{{days}}일 남음",
-    "valuePerLiter": "투입 1리터당 부가가치 {{value}}",
+    "valuePerLiter": "투입 부가가치 {{value}}",
     "fullRate": "최대 가동 시 {{amount}} / 월",
     "ifSupplied": "공급 시",
     "unpricedInputs": "{{names}} 비용 제외 (미평가)",

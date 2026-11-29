@@ -217,7 +217,8 @@
   "units": {
     "millionL": "Mio l",
     "thousandL": "Tsd l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Aufträge",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "noch {{days}} T",
-    "valuePerLiter": "{{value}} Wertschöpfung je Liter Einsatz",
+    "valuePerLiter": "{{value}} Wertschöpfung auf den Einsatz",
     "fullRate": "{{amount}} / Monat bei voller Auslastung",
     "ifSupplied": "bei Versorgung",
     "unpricedInputs": "ohne Kosten für {{names}} (nicht bewertet)",

@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "K l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Contracts",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "{{days}} d left",
-    "valuePerLiter": "{{value}} added per input litre",
+    "valuePerLiter": "{{value}} added on inputs",
     "fullRate": "{{amount}} / month at full rate",
     "ifSupplied": "if supplied",
     "unpricedInputs": "excludes the cost of {{names}} (not valued)",

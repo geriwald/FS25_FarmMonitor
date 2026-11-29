@@ -5411,8 +5411,9 @@ function fmtCurrency(n) {
   return FarmFormat.formatCurrency(n, getCurrentLang(), _units.currencySymbol);
 }
 
-function fmtPricePerLiter(n) {
-  return FarmFormat.formatPricePerLiter(n, getCurrentLang(), _units.currencySymbol);
+// Every price of a good, per 1000 l as in the game (a price per litre in, no decimals out).
+function fmtPrice(n) {
+  return FarmFormat.formatPricePer1000L(n, getCurrentLang(), _units.currencySymbol, _units.currency, t('units.per1000L'));
 }
 
 // The selling advice lives in lib/goodsadvice.js (one rule for cards, quick
@@ -5467,7 +5468,7 @@ function chainEconomicsHtml(chain) {
   const title = ft => appData.fillTypesByName?.[ft]?.title || ft;
   const parts = [];
   if (e.valuePerLiter != null) {
-    parts.push(`<span class="${e.cls}">${t('productions.valuePerLiter', { value: fmtPricePerLiter(e.valuePerLiter) })}</span>`);
+    parts.push(`<span class="${e.cls}">${t('productions.valuePerLiter', { value: fmtPrice(e.valuePerLiter) })}</span>`);
   }
   parts.push(`<span class="${e.fullRate >= 0 ? 'gain' : 'loss'}">${t('productions.fullRate', { amount: fmtCurrency(e.fullRate) })}</span>`);
   if (e.ifSupplied) parts.push(t('productions.ifSupplied'));
@@ -5564,14 +5565,14 @@ function renderGoodCard(g) {
   const top5Html = stations.slice(0, 5).map((s, i) => `
     <div class="good-station-row-detail">
       <span class="gsd-name">${placeIconHtml('SELLING_STATION', ICON_PX.row)}${i === 0 ? '<strong>' + s.name + '</strong>' : s.name}</span>
-      <span class="gsd-price">${fmtPricePerLiter(s.price)}</span>
+      <span class="gsd-price">${fmtPrice(s.price)}</span>
       <span class="gsd-value">${fmtCurrency(s.value)}</span>
       <span>${trendIcon(s.trend)}</span>
     </div>`).join('') || `<span style="font-size:12px;color:var(--muted)">${t('goods.noStations')}</span>`;
 
   // Diff between best and 2nd
   const diffHtml = stations.length >= 2
-    ? `<div class="good-info-note">${t('goods.stationDiff', { price: fmtPricePerLiter(stations[0].price - stations[1].price), value: fmtCurrency(stations[0].value - stations[1].value) })}</div>`
+    ? `<div class="good-info-note">${t('goods.stationDiff', { price: fmtPrice(stations[0].price - stations[1].price), value: fmtCurrency(stations[0].value - stations[1].value) })}</div>`
     : '';
 
   // Storage locations
@@ -5608,7 +5609,7 @@ function renderGoodCard(g) {
       <div class="bar ${pBarCls}"><i style="width:${Math.min(pricePct,100)}%"></i></div>
       <span class="good-pct-label">${pricePct}%</span>
     </div>
-    <div class="good-max-line">Max: ${fmtPricePerLiter(g.maxPrice)} · ${getPeriodName(g.bestPeriod) || '—'}</div>
+    <div class="good-max-line">Max: ${fmtPrice(g.maxPrice)} · ${getPeriodName(g.bestPeriod) || '—'}</div>
   ` : '';
 
   return `
@@ -5622,7 +5623,7 @@ function renderGoodCard(g) {
       ${best ? `
         <div class="good-station-row">${placeIconHtml('SELLING_STATION', ICON_PX.row)}${best.name}</div>
         <div class="good-price-row">
-          <span>${fmtPricePerLiter(best.price)}</span>
+          <span>${fmtPrice(best.price)}</span>
           ${trendIcon(best.trend)}
           <span class="good-price-sub">${fmtCurrency(bestVal)}</span>
         </div>
@@ -5872,7 +5873,7 @@ function _drawHistory() {
   const moneyAxis = v => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toLocaleString(undefined, { maximumFractionDigits: 1 })} M` : Math.abs(v) >= 1e3 ? `${(v / 1e3).toLocaleString(undefined, { maximumFractionDigits: 0 })} k` : `${v}`) + ' ' + _units.currencySymbol;
   _histChart(el.querySelector('#hist-money'), money.series, { axis: moneyAxis, value: money$ });
   _histChart(el.querySelector('#hist-stocks'), stocks.series, { axis: v => fmtLiters(v), value: v => fmtLiters(v), selectKey: 'fm_hist_stocks' });
-  _histChart(el.querySelector('#hist-prices'), prices.series, { axis: v => v.toLocaleString(undefined, { maximumFractionDigits: 2 }), value: v => fmtPricePerLiter(v), selectKey: 'fm_hist_prices' });
+  _histChart(el.querySelector('#hist-prices'), prices.series, { axis: v => FarmFormat.formatNumber(Math.round(v * 1000), getCurrentLang()), value: v => fmtPrice(v), selectKey: 'fm_hist_prices' });
   barns.forEach((b, i) => {
     b.series.forEach(s => { s.label = t(`history.${s.key}`); });
     _histChart(el.querySelector(`#hist-barn-${i}`), b.series, { axis: v => FarmFormat.formatPercent(v, getCurrentLang()), value: v => FarmFormat.formatPercent(Math.round(v), getCurrentLang()), yMin: 0, yMax: 100, height: 160 });
@@ -10909,10 +10910,10 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   // sh.sells: what the player can sell, so what the place buys; sh.buys the reverse.
   if (sh.sells) html += section(t('places.buys'), sh.sells.map(s => `<div class="metric place-row">
       ${name(s.fillType)}
-      <span class="metric-val place-price"><span>${fmtPricePerLiter(s.price)} ${trendIcon(s.trend)}</span>${levelOf(s.pct)}</span></div>`).join(''));
+      <span class="metric-val place-price"><span>${fmtPrice(s.price)} ${trendIcon(s.trend)}</span>${levelOf(s.pct)}</span></div>`).join(''));
   if (sh.buys) html += section(t('places.sells'), sh.buys.map(s => `<div class="metric place-row">
       ${name(s.fillType)}
-      <span class="metric-val place-price">${fmtPricePerLiter(s.price)}</span></div>`).join(''));
+      <span class="metric-val place-price">${fmtPrice(s.price)}</span></div>`).join(''));
   if (sh.recipes && withRecipes) {
     const items = list => list.map(x => `<span class="recipe-item">${fillTypeIcon(x.fillType, ICON_PX.row)}${title(x.fillType)} ${FarmFormat.withUnit(fmt(x.amount), 'l')}</span>`).join('');
     html += section(t('places.makes'), sh.recipes.map(x => `<div class="recipe-row">

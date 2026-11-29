@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "合同",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "剩余 {{days}} 天",
-    "valuePerLiter": "每升投入增值 {{value}}",
+    "valuePerLiter": "投入增值 {{value}}",
     "fullRate": "满负荷时 {{amount}} / 月",
     "ifSupplied": "若有供应",
     "unpricedInputs": "不含 {{names}} 的成本（未估值）",

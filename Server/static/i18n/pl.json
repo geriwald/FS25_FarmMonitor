@@ -217,7 +217,8 @@
   "units": {
     "millionL": "M l",
     "thousandL": "k l",
-    "liter": "l"
+    "liter": "l",
+    "per1000L": "/ 1000 l"
   },
   "contracts": {
     "title": "Zlecenia",
@@ -636,7 +637,7 @@
   },
   "productions": {
     "daysLeft": "zostało {{days}} d",
-    "valuePerLiter": "{{value}} wartości dodanej na litr wsadu",
+    "valuePerLiter": "{{value}} wartości dodanej na wsadzie",
     "fullRate": "{{amount}} / mies. przy pełnej wydajności",
     "ifSupplied": "przy zaopatrzeniu",
     "unpricedInputs": "bez kosztu {{names}} (nie wyceniono)",

@@ -32,9 +32,21 @@
     return withUnit(n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 0, maximumFractionDigits: 0 }), symbol);
   }
 
-  function formatPricePerLiter(n, lang, symbol) {
+  // A price per litre, shown the way Farming Simulator shows it: per 1000
+  // litres, rounded to the currency unit (fr "1 792 € / 1000 l", en
+  // "€1,792 / 1000 l"). The game's symbol, placed where the language puts a
+  // currency; without a known currency code, after the amount.
+  function formatPricePer1000L(n, lang, symbol, code, per) {
     if (n == null || n === 0) return '—';
-    return withUnit(n.toLocaleString(numberLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 4 }), symbol + '/l');
+    const v = Math.round(n * 1000) || 0;
+    let money;
+    try {
+      money = new Intl.NumberFormat(numberLocale(lang), { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        .formatToParts(v).map(p => p.type === 'currency' ? symbol : p.value).join('');
+    } catch (e) {
+      money = withUnit(v.toLocaleString(numberLocale(lang)), symbol);
+    }
+    return withUnit(money, String(per).replace(/ /g, '\u00a0'));
   }
 
   // A name from the game, shown without the full stop the game puts after
@@ -55,7 +67,7 @@
     return o;
   }
 
-  const api = { numberLocale, formatNumber, withUnit, formatPercent, formatCurrency, formatPricePerLiter, gameName, cleanGameNames };
+  const api = { numberLocale, formatNumber, withUnit, formatPercent, formatCurrency, formatPricePer1000L, gameName, cleanGameNames };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmFormat = api;
 })(this);
