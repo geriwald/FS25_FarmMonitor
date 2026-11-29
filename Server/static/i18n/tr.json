@@ -293,6 +293,8 @@
     "sowFrom": "{{month}} ayında ekilebilir",
     "harvestsPerYear": "yılda {{n}} hasat",
     "cycle": "{{years}} yılda {{n}} hasat, yıllık marj",
+    "haulTonnes": "hektar başına yılda ≈ {{n}} t taşıma",
+    "haulLitres": "hektar başına yılda ≈ {{n}} l taşıma",
     "sow": "Ekim",
     "specificHarvester": "özel hasat makinesi",
     "harvest": "Hasat",

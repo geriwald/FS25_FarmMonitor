@@ -33,7 +33,19 @@ type strategyCrop struct {
 	// SeedPricePerLiter (nil: no price known).
 	SeedFillType      string   `json:"-"`
 	SeedPricePerLiter *float64 `json:"-"`
+	MassPerLiter      float64  `json:"-"` // of the crop's fill type, t per 1000 l; 0 unknown
 }
+
+// haulLoad is what a bulky crop gives to haul per hectare and per year:
+// tonnes when the fill type's mass is known, else litres.
+type haulLoad struct {
+	Tonnes float64 `json:"tonnes,omitempty"`
+	Litres float64 `json:"litres,omitempty"`
+}
+
+// A crop is bulky from 30 t (60,000 l) per hectare and year, about twice a
+// full-care wheat harvest (17,900 l at 0.78 t per 1000 l).
+const bulkyTonnes, bulkyLitres = 30.0, 60000.0
 
 type strategyInputs struct {
 	SeedPrice           float64
@@ -74,9 +86,11 @@ type strategyCropResult struct {
 	SoldAtHarvest bool `json:"soldAtHarvest,omitempty"`
 	// SeedFillType: the planting material when it is not SEEDS;
 	// SeedCostUnknown when that material has no price.
-	SeedFillType    string             `json:"seedFillType,omitempty"`
-	SeedCostUnknown bool               `json:"seedCostUnknown,omitempty"`
-	Equipment       cropEquipmentNeeds `json:"equipment"`
+	SeedFillType    string `json:"seedFillType,omitempty"`
+	SeedCostUnknown bool   `json:"seedCostUnknown,omitempty"`
+	// Haul is set for a bulky crop.
+	Haul      *haulLoad          `json:"haul,omitempty"`
+	Equipment cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
@@ -204,6 +218,12 @@ func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strate
 	r.RevenuePerHa, r.SeedCostPerHa, r.LimeCostPerHa, r.NitrogenCostPerHa = r.RevenuePerHa/y, r.SeedCostPerHa/y, r.LimeCostPerHa/y, r.NitrogenCostPerHa/y
 	r.MarginPerHa = r.RevenuePerHa - r.SeedCostPerHa - r.LimeCostPerHa - r.NitrogenCostPerHa
 	r.MarginField = r.MarginPerHa * f.AreaHa
+	litres := r.YieldLPerHa * float64(harvests) / y
+	if tonnes := litres * c.MassPerLiter / 1000; c.MassPerLiter > 0 && tonnes >= bulkyTonnes {
+		r.Haul = &haulLoad{Tonnes: tonnes}
+	} else if c.MassPerLiter <= 0 && litres >= bulkyLitres {
+		r.Haul = &haulLoad{Litres: litres}
+	}
 	return r
 }
 

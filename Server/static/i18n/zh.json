@@ -293,6 +293,8 @@
     "sowFrom": "{{month}}可播种",
     "harvestsPerYear": "每年收获{{n}}次",
     "cycle": "{{years}}年收获{{n}}次，按年计利润",
+    "haulTonnes": "每公顷每年约需运输{{n}}吨",
+    "haulLitres": "每公顷每年约需运输{{n}}升",
     "sow": "播种",
     "specificHarvester": "专用收获机",
     "harvest": "收获",

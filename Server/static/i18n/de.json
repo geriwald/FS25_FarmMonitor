@@ -293,6 +293,8 @@
     "sowFrom": "Aussaat möglich im {{month}}",
     "harvestsPerYear": "{{n}} Ernten pro Jahr",
     "cycle": "{{n}} Ernten in {{years}} Jahren, Marge pro Jahr",
+    "haulTonnes": "≈ {{n}} t Transport pro ha und Jahr",
+    "haulLitres": "≈ {{n}} l Transport pro ha und Jahr",
     "sow": "Saat",
     "specificHarvester": "Spezialerntemaschine",
     "harvest": "Ernte",

@@ -293,6 +293,8 @@
     "sowFrom": "vetés lehetséges: {{month}}",
     "harvestsPerYear": "évi {{n}} betakarítás",
     "cycle": "{{n}} betakarítás {{years}} év alatt, évi árrés",
+    "haulTonnes": "≈ {{n}} t szállítandó hektáronként évente",
+    "haulLitres": "≈ {{n}} l szállítandó hektáronként évente",
     "sow": "Vetés",
     "specificHarvester": "speciális betakarítógép",
     "harvest": "Betakarítás",

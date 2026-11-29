@@ -306,3 +306,27 @@ func TestStrategyPlantingMaterialCost(t *testing.T) {
 		t.Errorf("seeds: %+v", r)
 	}
 }
+
+// Bulky crops (Lead, 2026-11-29): the load to haul per hectare and per year,
+// in tonnes when the fill type's mass is known, else in litres; shown from
+// 30 t (60,000 l), about twice a full-care wheat harvest (17,900 l × 0.78).
+func TestStrategyHaulForBulkyCrops(t *testing.T) {
+	in := testInputs
+	in.Seasonal, in.Period = true, 8
+	in.Requirements = map[string][4]pfRequirement{"GRASS": {{Potential: 1}, {Potential: 1}, {Potential: 1}, {Potential: 1}}}
+	grass := strategyCrop{Name: "GRASS", LiterPerSqm: 4.37, PricePerLiter: 0.045, Factors: []float64{1}, MassPerLiter: 0.3,
+		Growth: regrowGrowth(1), MaxHarvests: 4}
+	r := strategyForCrop(testField55, grass, in)
+	if r.Haul == nil || math.Abs(r.Haul.Tonnes-43700*4*0.3/1000) > 1e-6 {
+		t.Errorf("grass haul = %+v", r.Haul)
+	}
+	grass.MassPerLiter = 0
+	if r := strategyForCrop(testField55, grass, in); r.Haul == nil || r.Haul.Tonnes != 0 || math.Abs(r.Haul.Litres-43700*4) > 1e-6 {
+		t.Errorf("no mass: %+v", r.Haul)
+	}
+	w := testWheat
+	w.MassPerLiter = 0.78
+	if r := strategyForCrop(testField55, w, testInputs); r.Haul != nil {
+		t.Errorf("wheat is not bulky: %+v", r.Haul)
+	}
+}

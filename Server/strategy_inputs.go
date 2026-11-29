@@ -195,7 +195,7 @@ func strategyCrops(fruits []fruitTypeEntry, fts map[string]gameFillType) []strat
 			req = "RICE"
 		}
 		c := strategyCrop{Name: f.Name, LiterPerSqm: f.LiterPerSqm, SeedUsagePerSqm: f.SeedUsagePerSqm,
-			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name]}
+			PricePerLiter: ft.PricePerLiter, Factors: ft.Factors, RequiredFieldType: req, SoldAtHarvest: soldAtHarvestCrops[f.Name], MassPerLiter: ft.MassPerLiter}
 		if m, ok := plantingMaterial[f.Name]; ok {
 			c.SeedFillType = m
 			if mft, ok := fts[m]; ok && mft.PricePerLiter > 0 {

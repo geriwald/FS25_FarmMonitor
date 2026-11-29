@@ -293,6 +293,8 @@
     "sowFrom": "can be sown in {{month}}",
     "harvestsPerYear": "{{n}} harvests a year",
     "cycle": "{{n}} harvests over {{years}} years, margin per year",
+    "haulTonnes": "≈ {{n}} t to haul per ha per year",
+    "haulLitres": "≈ {{n}} l to haul per ha per year",
     "sow": "Sowing",
     "specificHarvester": "specific harvester",
     "harvest": "Harvest",

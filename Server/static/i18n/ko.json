@@ -293,6 +293,8 @@
     "sowFrom": "{{month}} 파종 가능",
     "harvestsPerYear": "연 {{n}}회 수확",
     "cycle": "{{years}}년간 {{n}}회 수확, 연간 마진",
+    "haulTonnes": "ha당 연간 약 {{n}} t 운반",
+    "haulLitres": "ha당 연간 약 {{n}} L 운반",
     "sow": "파종",
     "specificHarvester": "전용 수확기",
     "harvest": "수확",

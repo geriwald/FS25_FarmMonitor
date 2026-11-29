@@ -293,6 +293,8 @@
     "sowFrom": "siembra posible en {{month}}",
     "harvestsPerYear": "{{n}} cosechas al año",
     "cycle": "{{n}} cosechas en {{years}} años, margen por año",
+    "haulTonnes": "≈ {{n}} t que transportar por ha y año",
+    "haulLitres": "≈ {{n}} l que transportar por ha y año",
     "sow": "Siembra",
     "specificHarvester": "cosechadora específica",
     "harvest": "Cosecha",

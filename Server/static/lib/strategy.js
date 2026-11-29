@@ -75,7 +75,16 @@
     return { key: c.seedCostUnknown ? 'strategy.plantUnpriced' : 'strategy.plantingMaterial', fillType: c.seedFillType };
   }
 
-  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine, cycleLine, plantLine };
+  // A bulky crop's load to haul per hectare and year: whole tonnes, or
+  // litres to the thousand.
+  function haulLine(c) {
+    const h = c.haul;
+    if (!h) return null;
+    if (h.tonnes) return { key: 'strategy.haulTonnes', n: Math.round(h.tonnes) };
+    return { key: 'strategy.haulLitres', n: Math.round(h.litres / 1000) * 1000 };
+  }
+
+  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine, cycleLine, plantLine, haulLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmStrategy = api;
 })(this);

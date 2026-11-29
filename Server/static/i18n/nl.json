@@ -293,6 +293,8 @@
     "sowFrom": "zaaien mogelijk in {{month}}",
     "harvestsPerYear": "{{n}} oogsten per jaar",
     "cycle": "{{n}} oogsten in {{years}} jaar, marge per jaar",
+    "haulTonnes": "≈ {{n}} t te vervoeren per ha per jaar",
+    "haulLitres": "≈ {{n}} l te vervoeren per ha per jaar",
     "sow": "Zaaien",
     "specificHarvester": "specifieke oogstmachine",
     "harvest": "Oogsten",

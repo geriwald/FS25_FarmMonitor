@@ -383,3 +383,10 @@ func TestStrategyCropsPlantingMaterial(t *testing.T) {
 		}
 	}
 }
+
+func TestStrategyCropsMassPerLiter(t *testing.T) {
+	ft, _ := parseGameFillTypes([]byte(`<map><fillTypes><fillType name="GRASS"><physics massPerLiter="0.30"/><economy pricePerLiter="0.045"/></fillType></fillTypes></map>`))
+	if c := strategyCrops([]fruitTypeEntry{{Name: "GRASS", LiterPerSqm: 4.37, AllowsSeeding: true}}, ft); c[0].MassPerLiter != 0.3 {
+		t.Errorf("mass = %v", c[0].MassPerLiter)
+	}
+}

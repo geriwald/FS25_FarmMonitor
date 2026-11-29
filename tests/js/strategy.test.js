@@ -98,3 +98,9 @@ test('equipmentLine: a windrow crop names its pickup tool, or none when it is mi
     (({ pickup, pickupOwned }) => ({ pickup, pickupOwned }))(S.equipmentLine({ ...e, pickup: { owned: false, categories: ['LOADERWAGONS'] } })),
     { pickup: null, pickupOwned: false });
 });
+
+test('haulLine: the load of a bulky crop, in tonnes when known, else litres, rounded', () => {
+  assert.equal(S.haulLine({}), null);
+  assert.deepEqual(S.haulLine({ haul: { tonnes: 105.37 } }), { key: 'strategy.haulTonnes', n: 105 });
+  assert.deepEqual(S.haulLine({ haul: { litres: 351276 } }), { key: 'strategy.haulLitres', n: 351000 });
+});

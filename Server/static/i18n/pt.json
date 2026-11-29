@@ -293,6 +293,8 @@
     "sowFrom": "sementeira possível em {{month}}",
     "harvestsPerYear": "{{n}} colheitas por ano",
     "cycle": "{{n}} colheitas em {{years}} anos, margem por ano",
+    "haulTonnes": "≈ {{n}} t a transportar por ha e por ano",
+    "haulLitres": "≈ {{n}} l a transportar por ha e por ano",
     "sow": "Sementeira",
     "specificHarvester": "colheitadeira específica",
     "harvest": "Colheita",

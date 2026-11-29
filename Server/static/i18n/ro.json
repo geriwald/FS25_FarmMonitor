@@ -293,6 +293,8 @@
     "sowFrom": "semănat posibil în {{month}}",
     "harvestsPerYear": "recolte pe an: {{n}}",
     "cycle": "recolte: {{n}}, ani de ciclu: {{years}}, marjă pe an",
+    "haulTonnes": "≈ {{n}} t de transportat la ha pe an",
+    "haulLitres": "≈ {{n}} l de transportat la ha pe an",
     "sow": "Semănat",
     "specificHarvester": "combină specifică",
     "harvest": "Recoltare",

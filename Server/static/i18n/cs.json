@@ -293,6 +293,8 @@
     "sowFrom": "setí možné: {{month}}",
     "harvestsPerYear": "sklizně za rok: {{n}}",
     "cycle": "sklizně: {{n}}, cyklus v letech: {{years}}, marže za rok",
+    "haulTonnes": "≈ {{n}} t k odvozu z ha za rok",
+    "haulLitres": "≈ {{n}} l k odvozu z ha za rok",
     "sow": "Setí",
     "specificHarvester": "speciální sklízeč",
     "harvest": "Sklizeň",

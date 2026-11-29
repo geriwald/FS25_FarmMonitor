@@ -293,6 +293,8 @@
     "sowFrom": "{{month}}に播種可能",
     "harvestsPerYear": "年{{n}}回収穫",
     "cycle": "{{years}}年で{{n}}回収穫、年あたりの利益",
+    "haulTonnes": "1 haあたり年間約{{n}} tの運搬",
+    "haulLitres": "1 haあたり年間約{{n}} Lの運搬",
     "sow": "播種",
     "specificHarvester": "専用収穫機",
     "harvest": "収穫",
