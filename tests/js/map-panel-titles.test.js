@@ -1,0 +1,34 @@
+// Run from the repository root: node --test tests/js/map-panel-titles.test.js
+// The map's Layers panel and Legend card fold from anywhere on their title
+// bar, and their text is never selected (Géraud, 2026-11-29).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+const fn = name => {
+  const i = html.indexOf(`function ${name}(`);
+  assert.ok(i >= 0, `${name} exists`);
+  return html.slice(i, html.indexOf('\n}\n', i));
+};
+
+test('the whole legend title bar is the fold button', () => {
+  const legend = fn('refreshMapLegend');
+  assert.match(legend, /<button type="button" class="mlc-head" onclick="toggleMapLegend\(\)" aria-expanded="\$\{!collapsed\}" title="\$\{t\('map\.legendCollapse'\)\}">/);
+  assert.match(legend, /<span class="mlc-fold" aria-hidden="true">/);
+  assert.doesNotMatch(legend, /<button class="mlc-fold"/, 'no second, smaller button');
+});
+
+test('the Layers panel folds from its whole title bar, and remembers it', () => {
+  const panel = fn('buildMapLayersPanel');
+  assert.match(panel, /<button type="button" class="layers-title" onclick="toggleMapLayers\(\)" aria-expanded="\$\{!collapsed\}" title="\$\{t\('map\.layersCollapse'\)\}">/);
+  assert.match(panel, /panel\.classList\.toggle\('collapsed', collapsed\)/);
+  assert.match(fn('toggleMapLayers'), /_mapUi\.layersCollapsed = !_mapUi\.layersCollapsed;\s*_saveMapUi\(\);\s*buildMapLayersPanel\(\);/);
+  assert.match(html, /\.map-legend\.collapsed > :not\(\.layers-title\) \{ display: none; \}/);
+  for (const f of require('node:fs').readdirSync('Server/static/i18n').filter(f => f.endsWith('.json')))
+    assert.ok(JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).map.layersCollapse, f);
+});
+
+test('both title bars are buttons with a pointer from end to end', () => {
+  assert.match(html, /\.mlc-head, \.layers-title \{[^}]*width: 100%;[^}]*cursor: pointer;[^}]*background: none;[^}]*border: none;/);
+});

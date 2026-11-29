@@ -546,6 +546,7 @@
     },
     "legendSheet": "图例",
     "legendNothing": "没有可见图层带有图例。",
+    "layersCollapse": "折叠或展开图层",
     "legendCollapse": "折叠或展开图例",
     "poi": {
       "sellingStation": "销售点",

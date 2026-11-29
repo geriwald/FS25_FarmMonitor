@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legend",
     "legendNothing": "No visible layer has a legend.",
+    "layersCollapse": "Collapse or expand the layers",
     "legendCollapse": "Collapse or expand the legend",
     "poi": {
       "sellingStation": "Selling point",

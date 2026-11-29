@@ -2859,7 +2859,7 @@
     user-select: none;
   }
   .layer-toggle input { margin: 0; accent-color: #4ade80; cursor: pointer; }
-  .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layers-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; }
   #layer-ai-roads path { fill: none; stroke-linecap: round; }
   #layer-ai-roads path.ai-road { stroke-width: calc(2.5px / var(--map-zoom, 1)); pointer-events: stroke; }
   #layer-ai-roads path.ai-traffic { stroke-width: calc(1px / var(--map-zoom, 1)); opacity: .8; }
@@ -2874,8 +2874,11 @@
     display: flex; flex-direction: column; background: rgba(20,28,20,.85); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; font-size: 11px; }
   .map-legend-card:empty { display: none; }
   .mlc-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; }
-  .mlc-head b { flex: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.75); }
-  .mlc-fold { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0 2px; }
+  .mlc-head b { flex: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.75); text-align: left; }
+  .mlc-fold { color: #9ca3af; font-size: 12px; padding: 0 2px; }
+  /* The legend's and the layers' title bars: one button from edge to edge. */
+  .mlc-head, .layers-title { width: 100%; cursor: pointer; background: none; border: none; font-family: inherit; text-align: left; }
+  .map-legend.collapsed > :not(.layers-title) { display: none; }
   .mlc-body { overflow-y: auto; padding: 0 14px 10px; display: flex; flex-direction: column; gap: 10px; }
   .map-legend-card.collapsed .mlc-body { display: none; }
   .ls-group { display: flex; flex-direction: column; gap: 4px; }
@@ -10644,10 +10647,20 @@ function buildMapLayersPanel() {
     const title = (layers.length > 1 || extras[g.id]) ? `<div class="legend-section-title">${t('map.group.' + g.id)}</div>` : '';
     return title + (extras[g.id] ? extras[g.id]() : '') + layers.map(_mapLayerRowHtml).join('');
   }).filter(Boolean);
-  panel.innerHTML = `<div class="layers-title">${t('map.layersTitle')}</div>`
+  // The whole title bar folds the panel (Géraud, 2026-11-29).
+  const collapsed = _mapUi.layersCollapsed;
+  panel.classList.toggle('collapsed', collapsed);
+  panel.innerHTML = `<button type="button" class="layers-title" onclick="toggleMapLayers()" aria-expanded="${!collapsed}" title="${t('map.layersCollapse')}">`
+    + `<span>${t('map.layersTitle')}</span><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
     + groups.join('<div class="legend-divider"></div>');
   refreshMapLegend();
   _updatePFAsOf();
+}
+
+function toggleMapLayers() {
+  _mapUi.layersCollapsed = !_mapUi.layersCollapsed;
+  _saveMapUi();
+  buildMapLayersPanel();
 }
 
 function initMapLayers() {
@@ -11007,8 +11020,8 @@ function refreshMapLegend() {
     + '</section>').join('');
   const collapsed = _mapUi.legendCollapsed;
   card.classList.toggle('collapsed', collapsed);
-  card.innerHTML = `<div class="mlc-head"><b>${t('map.legendSheet')}</b>`
-    + `<button class="mlc-fold" onclick="toggleMapLegend()" aria-expanded="${!collapsed}" title="${t('map.legendCollapse')}">${collapsed ? '▸' : '▾'}</button></div>`
+  card.innerHTML = `<button type="button" class="mlc-head" onclick="toggleMapLegend()" aria-expanded="${!collapsed}" title="${t('map.legendCollapse')}">`
+    + `<b>${t('map.legendSheet')}</b><span class="mlc-fold" aria-hidden="true">${collapsed ? '▸' : '▾'}</span></button>`
     + `<div class="mlc-body">${body || `<p class="ls-empty">${t('map.legendNothing')}</p>`}</div>`;
 }
 

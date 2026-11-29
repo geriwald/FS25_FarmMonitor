@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legenda",
     "legendNothing": "Žádná viditelná vrstva nemá legendu.",
+    "layersCollapse": "Sbalit nebo rozbalit vrstvy",
     "legendCollapse": "Sbalit nebo rozbalit legendu",
     "poi": {
       "sellingStation": "Prodejní místo",

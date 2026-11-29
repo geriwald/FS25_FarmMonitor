@@ -546,6 +546,7 @@
     },
     "legendSheet": "Leyenda",
     "legendNothing": "Ninguna capa visible tiene leyenda.",
+    "layersCollapse": "Plegar o desplegar las capas",
     "legendCollapse": "Plegar o desplegar la leyenda",
     "poi": {
       "sellingStation": "Punto de venta",

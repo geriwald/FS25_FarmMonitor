@@ -546,6 +546,7 @@
     },
     "legendSheet": "凡例",
     "legendNothing": "表示中のレイヤーに凡例はありません。",
+    "layersCollapse": "レイヤーを折りたたむ／展開する",
     "legendCollapse": "凡例を折りたたむ／展開する",
     "poi": {
       "sellingStation": "販売所",

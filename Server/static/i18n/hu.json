@@ -546,6 +546,7 @@
     },
     "legendSheet": "Jelmagyarázat",
     "legendNothing": "Egyik látható rétegnek sincs jelmagyarázata.",
+    "layersCollapse": "Rétegek összecsukása vagy kibontása",
     "legendCollapse": "Jelmagyarázat összecsukása vagy kibontása",
     "poi": {
       "sellingStation": "Eladási pont",

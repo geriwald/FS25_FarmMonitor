@@ -546,6 +546,7 @@
     },
     "legendSheet": "Légende",
     "legendNothing": "Aucune couche visible n’a de légende.",
+    "layersCollapse": "Replier ou déplier les calques",
     "legendCollapse": "Replier ou déplier la légende",
     "poi": {
       "sellingStation": "Point de vente",

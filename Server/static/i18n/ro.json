@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legendă",
     "legendNothing": "Niciun strat vizibil nu are legendă.",
+    "layersCollapse": "Restrânge sau extinde straturile",
     "legendCollapse": "Restrânge sau extinde legenda",
     "poi": {
       "sellingStation": "Punct de vânzare",

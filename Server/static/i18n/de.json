@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legende",
     "legendNothing": "Keine sichtbare Ebene hat eine Legende.",
+    "layersCollapse": "Ebenen ein- oder ausklappen",
     "legendCollapse": "Legende ein- oder ausklappen",
     "poi": {
       "sellingStation": "Verkaufsstelle",

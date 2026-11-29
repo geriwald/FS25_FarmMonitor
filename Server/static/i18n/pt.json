@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legenda",
     "legendNothing": "Nenhuma camada visível tem legenda.",
+    "layersCollapse": "Recolher ou expandir as camadas",
     "legendCollapse": "Recolher ou expandir a legenda",
     "poi": {
       "sellingStation": "Ponto de venda",

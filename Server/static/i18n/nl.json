@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legenda",
     "legendNothing": "Geen zichtbare laag heeft een legenda.",
+    "layersCollapse": "Lagen in- of uitklappen",
     "legendCollapse": "Legenda in- of uitklappen",
     "poi": {
       "sellingStation": "Verkooppunt",

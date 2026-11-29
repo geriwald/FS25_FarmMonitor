@@ -128,19 +128,19 @@
 
   // UI state of the map (localStorage fm_mapUi): whether the legend card is
   // collapsed. Bad values fall back.
-  const UI_DEFAULTS = { legendCollapsed: false };
+  const UI_DEFAULTS = { legendCollapsed: false, layersCollapsed: false };
 
   function loadUiState(raw) {
     const s = { ...UI_DEFAULTS };
     let saved;
     try { saved = JSON.parse(raw); } catch (_) { return s; }
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return s;
-    if (typeof saved.legendCollapsed === 'boolean') s.legendCollapsed = saved.legendCollapsed;
+    for (const k of Object.keys(UI_DEFAULTS)) if (typeof saved[k] === 'boolean') s[k] = saved[k];
     return s;
   }
 
   function saveUiState(s) {
-    return JSON.stringify({ legendCollapsed: s.legendCollapsed });
+    return JSON.stringify({ legendCollapsed: s.legendCollapsed, layersCollapsed: s.layersCollapsed });
   }
 
   // A field and its farmland share their number: with Fields on, a farmland

@@ -49,9 +49,9 @@ test('the icon size survives a reload and defaults to M', () => {
 
 test('the map UI state survives a reload (fm_mapUi)', () => {
   const M = require('../../Server/static/lib/maplayers.js');
-  const ui = { legendCollapsed: true };
+  const ui = { legendCollapsed: true, layersCollapsed: false };
   assert.deepEqual(M.loadUiState(M.saveUiState(ui)), ui);
   assert.match(html, /MapLayers\.loadUiState\(_lsGet\('fm_mapUi'\)\)/);
-  for (const field of ['legendCollapsed'])
+  for (const field of ['legendCollapsed', 'layersCollapsed'])
     assert.match(html, new RegExp(`_mapUi\\.${field} = `), `${field} is saved when it changes`);
 });

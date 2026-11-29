@@ -546,6 +546,7 @@
     },
     "legendSheet": "Legenda",
     "legendNothing": "Żadna widoczna warstwa nie ma legendy.",
+    "layersCollapse": "Zwiń lub rozwiń warstwy",
     "legendCollapse": "Zwiń lub rozwiń legendę",
     "poi": {
       "sellingStation": "Punkt sprzedaży",

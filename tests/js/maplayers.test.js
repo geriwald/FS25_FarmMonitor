@@ -166,8 +166,8 @@ test('a legend entry needs an id that no layer uses', () => {
 
 test('UI state: defaults, round trip, and broken or foreign values ignored', () => {
   const d = M.loadUiState(null);
-  assert.deepEqual(d, { legendCollapsed: false });
-  const s = { legendCollapsed: true };
+  assert.deepEqual(d, { legendCollapsed: false, layersCollapsed: false });
+  const s = { legendCollapsed: true, layersCollapsed: true };
   assert.deepEqual(M.loadUiState(M.saveUiState(s)), s);
   assert.deepEqual(M.loadUiState('{not json'), d);
   assert.deepEqual(M.loadUiState(JSON.stringify({ legendCollapsed: 'yes', soilScanMode: 'all' })), d, 'the soil scan scope is gone');

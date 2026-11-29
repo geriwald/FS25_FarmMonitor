@@ -546,6 +546,7 @@
     },
     "legendSheet": "범례",
     "legendNothing": "표시된 레이어에 범례가 없습니다.",
+    "layersCollapse": "레이어 접기/펼치기",
     "legendCollapse": "범례 접기/펼치기",
     "poi": {
       "sellingStation": "판매소",

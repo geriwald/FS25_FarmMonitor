@@ -546,6 +546,7 @@
     },
     "legendSheet": "Lejant",
     "legendNothing": "Görünür hiçbir katmanın lejantı yok.",
+    "layersCollapse": "Katmanları daralt veya genişlet",
     "legendCollapse": "Lejantı daralt veya genişlet",
     "poi": {
       "sellingStation": "Satış noktası",
