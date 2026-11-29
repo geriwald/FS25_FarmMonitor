@@ -10991,8 +10991,8 @@ async function refreshCropColors() {
   cropState.colors = res && res.ok ? (await res.json()).crops : {};
   cropState.sig = null;
   if (mapLayerVisible('crops') && appData) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
-  // Cards and lists show crop diamonds too: redraw them in their colours.
-  if (currentView !== 'map') rerenderCurrentView();
+  // Cards, lists and an open map sheet show crop diamonds too: redraw them in their colours.
+  if (currentView !== 'map' || _mdpCurrent) rerenderCurrentView();
 }
 
 function renderCrops(g, ctx) {

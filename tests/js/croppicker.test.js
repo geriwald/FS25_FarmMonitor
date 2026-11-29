@@ -96,3 +96,10 @@ test('« none » starts with a capital, as every name of the list', () => {
     assert.equal(v, v.charAt(0).toLocaleUpperCase() + v.slice(1), `${f}: ${v}`);
   }
 });
+
+// Lead's reader pass: a sheet opened before the crop colours arrive drew grey
+// diamonds; it redraws once they arrive, as the other views do.
+test('the crop colours redraw an open map sheet too', () => {
+  assert.match(fn('refreshCropColors'), /if \(currentView !== 'map' \|\| _mdpCurrent\) rerenderCurrentView\(\);/);
+  assert.match(fn('rerenderCurrentView'), /if \(_mdpCurrent\)\s+openMapDetail\(_mdpCurrent\.type, _mdpCurrent\.id\);/);
+});
