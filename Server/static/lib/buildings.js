@@ -187,6 +187,11 @@
     const roofArea = roofRings(roof).reduce((sum, r) => sum + ringArea(r), 0);
     return roofArea < ROOF_MIN_COVER * areasArea;
   }
+  // The roof scan mostly missed this map building: roofFor gives its areas,
+  // which the Map view draws in the fallback style (an approximation).
+  function missedRoof(building, roof) {
+    return !!(roof && roof.length && (building.areas || []).length && mostlyMissed(building, roof));
+  }
   function roofFor(building, roof) {
     if (!roof || !roof.length) return null;
     if (!(building.areas || []).length) return roof;
@@ -255,7 +260,7 @@
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { ROOF_MIN_SCORE, ROOF_MIN_COVER, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, facts, tooltip, signature };
+  const api = { ROOF_MIN_SCORE, ROOF_MIN_COVER, roofFor, missedRoof, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, facts, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

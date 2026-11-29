@@ -114,7 +114,7 @@ test('the map, the tooltip and the sheet all take the roof through roofFor', () 
   const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
   assert.match(html, /const roof = Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\);/);
   assert.match(html, /Buildings\.facts\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
-  assert.equal((html.match(/roofsState\.shapes\[b\.uniqueId\]/g) || []).length, 2, 'no other use of the raw roof');
+  assert.equal((html.match(/roofsState\.shapes\[b\.uniqueId\]/g) || []).length, 3, 'no other use of the raw roof than roofFor and missedRoof');
 });
 
 test('a round roof is drawn without stair-steps: outline corners keep sub-pixel precision', () => {
@@ -156,4 +156,19 @@ test('fitted shapes carry the share of rays rejected on other placeables', () =>
   assert.ok(shapes.length >= 1);
   for (const sh of shapes) assert.equal(sh.foreign, 2, JSON.stringify(sh));
   assert.equal(RS.fit({ ...s, foreignHits: undefined })[0].foreign, 0);
+});
+
+// Lead, 2026-11-29: the areas drawn for a map building whose roof the scan
+// mostly missed (the Chocolatier's courtyard) are an approximation, drawn
+// dashed and translucent like a building without areas.
+test('a mostly missed roof is flagged, and drawn in the fallback style', () => {
+  const ring = { uniqueId: 'choc', preplaced: true, x: 0, z: 0, areas: [quad(-25, -20, 25, 20)] };
+  const sliver = [{ rect: quad(-20, 10, 20, 14), score: 0.95, foreign: 7.1 }];
+  assert.equal(B.missedRoof(ring, sliver), true);
+  assert.equal(B.missedRoof(ring, [{ rect: quad(-10, -10, 4, 4), score: 0.95, foreign: 0.01 }]), false, 'oil mill');
+  assert.equal(B.missedRoof({ ...ring, preplaced: false }, sliver), false, "a player's building keeps its roof");
+  assert.equal(B.missedRoof(ring, undefined), false);
+  assert.equal(B.missedRoof({ ...ring, areas: [] }, sliver), false);
+  const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
+  assert.match(html, /else if \(!\(b\.areas \|\| \[\]\)\.length \|\| Buildings\.missedRoof\(b, roofsState\.shapes\[b\.uniqueId\]\)\) g\.classList\.add\('building-fallback'\);/);
 });

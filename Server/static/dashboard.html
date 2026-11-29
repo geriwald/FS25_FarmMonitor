@@ -5112,6 +5112,7 @@ function _strategyBlockHtml(farmlandId) {
   const rows = crops.map(c => {
     const e = c.equipment ? FarmStrategy.equipmentLine(c.equipment) : null;
     const b = FarmStrategy.buyLine(c);
+    const cyc = FarmStrategy.cycleLine(c);
     // With the shop catalogue the ranking uses the amortised margin; the
     // gross margin stays visible next to it.
     const margin = b ? `<b>${t('strategy.perHa', { v: money(b.amortised) })}</b> (${t('strategy.gross', { v: money(c.marginPerHa) })})`
@@ -5124,6 +5125,7 @@ function _strategyBlockHtml(farmlandId) {
       ? `<span class="strategy-planned">${t('strategy.planned')}</span>`
       : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
     return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${FarmStrategy.timeLine(c).map(p => t(p.key, { month: month(p.period) })).join(' · ')} ${plan}</span></div>`
+      + (cyc ? `<div class="strategy-equip">${t(cyc.key, cyc)}</div>` : '')
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}</div>` : '');
   }).join('') || `<div class="strategy-equip">${t('strategy.none')}</div>`;
   const caveats = FarmStrategy.caveats(_strategyReport).map(k => t(`strategy.caveat_${k}`)).join(' · ');
@@ -8031,7 +8033,7 @@ function renderBuildings(data, terrainSize) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('building', `building-${owner}`);
     if (roof) g.classList.add('building-roof');
-    else if (!(b.areas || []).length) g.classList.add('building-fallback');
+    else if (!(b.areas || []).length || Buildings.missedRoof(b, roofsState.shapes[b.uniqueId])) g.classList.add('building-fallback');
     // Yards first, so the building is drawn over them; the merged body is
     // filled in the neutral building colour and outlined in the owner's.
     const yards = Buildings.yardsPath(b, toMap);
