@@ -34,7 +34,7 @@ bought and for how much.
 4. **Sheets**: the hotspot and building sheets add three sections under
    their card, each shown only when it has content: « Ce qu’on peut vendre
    ici » (icon, price €/l, share of the maximum, trend), « Ce qu’on peut
-   acheter ici » (icon, price), « À vendre » (price and status). Icons through
+   acheter ici » (icon, price), « Propriété » (status: à vous, autre ferme, à vendre; and price). Icons through
    `fillTypeIcon`, sizes from `ICON_PX`.
 5. **Server**: `places.json` served in `/api/data` like the other files.
 
