@@ -1297,11 +1297,51 @@ function FarmMonitor.requiredFieldTypeName(ft)
     return tostring(req)
 end
 
+-- [from, to] pairs of a state map, sorted by state.
+local function statePairs(map)
+    local out = FarmMonitor.arr()
+    local keys = {}
+    for k, _ in pairs(map or {}) do if type(k) == "number" then table.insert(keys, k) end end
+    table.sort(keys)
+    for _, k in ipairs(keys) do table.insert(out, FarmMonitor.arr({ k, map[k] })) end
+    return out
+end
+
+-- Sowing periods, seasonal growth and harvest transitions of a fruit type
+-- (nil each when the game does not give them): the strategy module times
+-- its crops with them.
+function FarmMonitor.fruitGrowthExport(ft, growthMode)
+    local plantable, updates, harvest = nil, nil, nil
+    if ft.getIsPlantableInPeriod ~= nil and growthMode ~= nil then
+        local list = FarmMonitor.arr()
+        local ok = pcall(function()
+            for p = 1, 12 do
+                if ft:getIsPlantableInPeriod(growthMode, p) then table.insert(list, p) end
+            end
+        end)
+        if ok then plantable = list end
+    end
+    if ft.getSeasonalGrowthData ~= nil then
+        local ok, data = pcall(ft.getSeasonalGrowthData, ft)
+        if ok and type(data) == "table" and type(data.periods) == "table" then
+            updates = FarmMonitor.arr()
+            for p = 1, 12 do
+                local info = data.periods[p]
+                table.insert(updates, statePairs(info and info.growthMapping))
+            end
+        end
+    end
+    if type(ft.harvestTransitions) == "table" then harvest = statePairs(ft.harvestTransitions) end
+    return plantable, updates, harvest
+end
+
 function FarmMonitor:exportFruitTypes()
     local ok, err = pcall(function()
         local entries = {}
         local fruitTypes = g_fruitTypeManager and g_fruitTypeManager.fruitTypes
         if fruitTypes == nil then return end
+        local mi = g_currentMission and g_currentMission.missionInfo
+        local growthMode = mi and mi.growthMode
 
         for _, ft in ipairs(fruitTypes) do
             if ft ~= nil and ft.name ~= nil then
@@ -1325,6 +1365,7 @@ function FarmMonitor:exportFruitTypes()
                     end
                 end
 
+                local plantable, updates, harvest = FarmMonitor.fruitGrowthExport(ft, growthMode)
                 table.insert(entries, FarmMonitor.obj(
                     "name",              ft.name,
                     "title",             (ft.fillType and ft.fillType.title) or ft.name,
@@ -1340,6 +1381,9 @@ function FarmMonitor:exportFruitTypes()
                     "seedUsagePerSqm",   ft.seedUsagePerSqm or 0,
                     "allowsSeeding",     ft.allowsSeeding == true,
                     "requiredFieldType", FarmMonitor.requiredFieldTypeName(ft),
+                    "plantablePeriods",  plantable,
+                    "growthUpdates",     updates,
+                    "harvestTransitions", harvest,
                     "stages",            stages
                 ))
             end
@@ -1349,6 +1393,8 @@ function FarmMonitor:exportFruitTypes()
 
         FarmMonitor:writeJSON(FarmMonitor.paths.fruitTypes, FarmMonitor.obj(
             "savegameId", FarmMonitor.savegameId,
+            "growthMode", growthMode,
+            "seasonal",   GrowthMode ~= nil and growthMode ~= nil and growthMode == GrowthMode.SEASONAL,
             "fruitTypes", entries
         ))
         print("[FarmMonitor] fruitTypes.json written (" .. #entries .. " fruit types)")
