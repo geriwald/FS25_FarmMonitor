@@ -201,3 +201,9 @@ test('a small square box on a fine grid is not mistaken for a round tank', () =>
     assert.ok(shapes.length === 1 && shapes[0].rect, `${step} m, ${side} m, ${a}: ${JSON.stringify(shapes)}`);
   }
 });
+
+test('on a fine grid a speck under 3 m² of cells is still noise, a 3 m tank is not', () => {
+  const speck = (x, z) => Math.abs(x) <= 0.5 && Math.abs(z) <= 0.5;    // 9 cells (2.25 m²) at 0.5 m
+  assert.deepEqual(RS.fit(scan(speck, { x0: -4, z0: -4, x1: 4, z1: 4, step: 0.5 })), []);
+  assert.equal(RS.fit(scan((x, z) => Math.hypot(x, z) <= 1.5, { x0: -4, z0: -4, x1: 4, z1: 4, step: 0.5 })).length, 1);
+});

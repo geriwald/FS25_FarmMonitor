@@ -15,7 +15,7 @@
 // EDGE_TOLERANCE metres of the shape's outline.
 // Pure functions, unit-tested with node (tests/js/) and loaded as-is.
 (function (root) {
-  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 3, MIN_CELLS = 4, MIN_CIRCLE_POINTS = 6,
+  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 3, MIN_CELLS = 4, MIN_AREA = 3, MIN_CIRCLE_POINTS = 6,
     HEIGHT_JUMP = 1.5, MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35;
 
   // Roof height per cell (`heights`: one per roof cell, row by row), or null
@@ -345,7 +345,9 @@
     // (lib/buildings.js roofFor).
     const roofCells = comps.reduce((n, c) => n + c.length, 0);
     const foreign = Math.round((scan.foreignHits || 0) / Math.max(roofCells, 1) * 100) / 100;
-    return comps.filter(c => c.length >= MIN_CELLS).flatMap(c => fitComponent(scan, c, edges))
+    // A roof needs MIN_CELLS cells and, on a fine grid, MIN_AREA m².
+    const minCells = Math.max(MIN_CELLS, Math.ceil(MIN_AREA / (scan.step * scan.step)));
+    return comps.filter(c => c.length >= minCells).flatMap(c => fitComponent(scan, c, edges))
       .map(s => ({ ...s, foreign }));
   }
 
