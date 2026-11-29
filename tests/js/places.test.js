@@ -111,7 +111,7 @@ test('the price level shows in words, its exact share of the yearly maximum in a
   assert.doesNotMatch(r, /<small>\$\{FarmFormat\.formatPercent/, 'no bare percentage shown');
 });
 
-test('a good’s name wraps in the place sheet, never cut with an ellipsis, full name as tooltip', () => {
+test('a good’s full name wraps in the place sheet, never cut nor clamped, the price column keeps its width', () => {
   const html = fs.readFileSync('Server/static/dashboard.html', 'utf8');
   assert.match(renderer(), /class="place-name" title="\$\{title\(ft\)\}"/);
   const css = html.match(/<style[^>]*>([\s\S]*?)<\/style>/g).join('\n');
@@ -122,5 +122,7 @@ test('a good’s name wraps in the place sheet, never cut with an ellipsis, full
   assert.ok(row, 'the name overrides the metric label cut');
   assert.match(row[2], /white-space:\s*normal/);
   assert.match(row[2], /text-overflow:\s*clip/);
-  assert.match(css, /\.place-name-text \{[^}]*line-clamp: 2/);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /line-clamp/, sel.trim());
+  assert.match(css, /\.place-section \.metric\.place-row \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
+  assert.match(css, /\.place-price \{[^}]*white-space: nowrap/);
 });

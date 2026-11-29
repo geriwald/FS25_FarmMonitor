@@ -144,3 +144,16 @@ test('a good carried by a vehicle shows the vehicle badge and opens the vehicle'
   assert.match(card, /vehicleBadgeHtml\(/);
   assert.match(card, /openVehicleDetail\('\$\{l\.vehicleId\}'\)/);
 });
+
+test('Goods cards never cut a name: product, station and quick navigation names wrap', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const css = html.match(/<style[^>]*>([\s\S]*?)<\/style>/g).join('\n');
+  const rule = sel => { const m = css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}')); assert.ok(m, sel); return m[1]; };
+  for (const sel of ['.gsd-name', '.good-station-row', '#goods-quicknav .qnav-item span:not(.qnav-dot)']) {
+    const body = rule(sel);
+    assert.doesNotMatch(body, /ellipsis|nowrap|line-clamp/, sel);
+    assert.match(body, /white-space: normal/, sel);
+  }
+  assert.match(rule('.good-station-row-detail'), /grid-template-columns: minmax\(0, 1fr\) auto auto auto/);
+  assert.match(rule('.gsd-price'), /white-space: nowrap/);
+});

@@ -1113,11 +1113,11 @@
   .settings-tab-panel { display: none; }
   .settings-tab-panel.active { display: block; }
   .place-section { margin-top: 10px; }
-  /* A place's goods: the name takes the free width and wraps onto two lines, never cut with an ellipsis. */
+  /* A place's goods: the full name takes the free width and wraps, never cut; the price column keeps its width. */
   .place-section .metric.place-row { grid-template-columns: minmax(0, 1fr) auto; }
   .place-section .metric.place-row > .place-name { display: flex; align-items: center; gap: 6px; white-space: normal; overflow: visible; text-overflow: clip; }
-  .place-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
-  .place-price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .place-name-text { overflow-wrap: break-word; line-height: 1.25; }
+  .place-price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
   .price-level { font-size: 11px; color: var(--muted); }
   .price-level.lvl-best { color: var(--blue); }
   .price-level.lvl-veryGood { color: var(--green); }
@@ -1343,6 +1343,7 @@
     white-space: nowrap;
     min-width: 0;
   }
+  #goods-quicknav .qnav-item span:not(.qnav-dot) { white-space: normal; overflow-wrap: break-word; overflow: visible; }
   .qnav-item:hover { background: rgba(255,255,255,.07); color: var(--fg); }
   .qnav-item.active { background: rgba(255,255,255,.1); color: var(--fg); }
   .qnav-dot {
@@ -1425,9 +1426,8 @@
     font-size: 11px;
     color: var(--muted);
     margin-bottom: 3px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .good-price-row {
     display: flex;
@@ -1476,7 +1476,7 @@
   }
   .good-station-row-detail {
     display: grid;
-    grid-template-columns: 1fr auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     align-items: center;
     gap: 4px 8px;
     font-size: 12px;
@@ -1484,7 +1484,8 @@
     border-bottom: 1px solid var(--line-soft);
   }
   .good-station-row-detail:last-child { border-bottom: none; }
-  .gsd-name  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Full names wrap; the price, value and trend columns keep their width. */
+  .gsd-name { white-space: normal; overflow-wrap: break-word; min-width: 0; }
   .good-card .good-title { display: inline-flex; align-items: center; }
   .good-card .good-station-row, .good-card .gsd-name { display: flex; align-items: center; }
   .good-card .good-station-row .inline-icon, .good-card .gsd-name .inline-icon { vertical-align: 0; }
@@ -10896,7 +10897,7 @@ function _placeSectionsHtml(place, { withRecipes = true } = {}) {
   const sh = Places.sheet(place);
   if (!sh) return '';
   const title = ft => _esc(appData?.fillTypesByName?.[ft]?.title || ft);
-  // The name wraps onto two lines rather than being cut; the full name is its tooltip.
+  // The full name wraps rather than being cut; it is also its tooltip.
   const name = ft => `<span class="place-name" title="${title(ft)}">${fillTypeIcon(ft, ICON_PX.row)}<span class="place-name-text">${title(ft)}</span></span>`;
   // The price level in words; the exact share of the yearly maximum in its tooltip.
   const levelOf = p => {
