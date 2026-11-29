@@ -23,6 +23,10 @@ type strategyCrop struct {
 	// RequiredFieldType is the field type the game sows the crop on only
 	// ("RICE": a rice paddy), "" for any field.
 	RequiredFieldType string `json:"requiredFieldType,omitempty"`
+	// Growth is the crop's seasonal growth (strategy_growth.go), nil when
+	// unknown; MaxHarvests ends a regrowing crop's cycle (0: one year).
+	Growth      *cropGrowth `json:"-"`
+	MaxHarvests int         `json:"-"`
 }
 
 type strategyInputs struct {
@@ -35,31 +39,62 @@ type strategyInputs struct {
 	CareMultiplier      *float64 // base game's multiplier at full care; nil until measured
 	Requirements        map[string][4]pfRequirement
 	RicePaddyHa         map[int]float64 // rice paddy area per farmland; missing is none
+	Seasonal            bool            // the savegame's growth follows the seasons
+	Period              int             // current period, 1-12 (March first); 0 unknown
 }
 
 type strategyCropResult struct {
-	Crop              string             `json:"crop"`
-	YieldPotential    float64            `json:"yieldPotential"`
-	YieldLPerHa       float64            `json:"yieldLPerHa"`
-	BestPeriod        int                `json:"bestPeriod"`
-	PricePerLiter     float64            `json:"pricePerLiter"`
-	RevenuePerHa      float64            `json:"revenuePerHa"`
-	SeedCostPerHa     float64            `json:"seedCostPerHa"`
-	LimeCostPerHa     float64            `json:"limeCostPerHa"`
-	NitrogenCostPerHa float64            `json:"nitrogenCostPerHa"`
-	MarginPerHa       float64            `json:"marginPerHa"`
-	MarginField       float64            `json:"marginField"`
-	SoilStateUnknown  bool               `json:"soilStateUnknown,omitempty"`
-	Equipment         cropEquipmentNeeds `json:"equipment"`
+	Crop              string  `json:"crop"`
+	YieldPotential    float64 `json:"yieldPotential"`
+	YieldLPerHa       float64 `json:"yieldLPerHa"`
+	BestPeriod        int     `json:"bestPeriod"`
+	PricePerLiter     float64 `json:"pricePerLiter"`
+	RevenuePerHa      float64 `json:"revenuePerHa"`
+	SeedCostPerHa     float64 `json:"seedCostPerHa"`
+	LimeCostPerHa     float64 `json:"limeCostPerHa"`
+	NitrogenCostPerHa float64 `json:"nitrogenCostPerHa"`
+	MarginPerHa       float64 `json:"marginPerHa"`
+	MarginField       float64 `json:"marginField"`
+	SoilStateUnknown  bool    `json:"soilStateUnknown,omitempty"`
+	// SowPeriod is set when the crop cannot be sown now: the first period
+	// it can be (1-12, March first).
+	SowPeriod int                `json:"sowPeriod,omitempty"`
+	Equipment cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
 	AmortisedMarginPerHa float64  `json:"amortisedMarginPerHa,omitempty"`
 }
 
+// cropTiming: with seasonal growth, the crop's next sowing (wait periods
+// from now) and the cycle it then yields; keep is false when no sowing
+// period comes, when it is never harvested, or when waiting for the sowing
+// pushes its first harvest beyond the coming 12 months (a crop that never
+// ripens within 12 months of its sowing is kept). Without seasonal growth
+// or growth data, cycle is nil and the crop is kept.
+func cropTiming(c strategyCrop, in strategyInputs) (cycle *cropCycle, wait int, keep bool) {
+	if !in.Seasonal || in.Period < 1 || in.Period > 12 || c.Growth == nil {
+		return nil, 0, true
+	}
+	for wait = 0; wait < 12; wait++ {
+		if c.Growth.Plantable[(in.Period-1+wait)%12] {
+			cyc := c.Growth.simulate((in.Period-1+wait)%12+1, c.MaxHarvests)
+			if len(cyc.HarvestOffsets) == 0 {
+				return nil, 0, false
+			}
+			first := cyc.HarvestOffsets[0]
+			return &cyc, wait, wait == 0 || wait+first <= 12 || first > 12
+		}
+	}
+	return nil, 0, false
+}
+
 func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {
 	req := in.Requirements[c.Name]
 	r := strategyCropResult{Crop: c.Name, YieldPotential: 1}
+	if cyc, wait, _ := cropTiming(c, in); cyc != nil && wait > 0 {
+		r.SowPeriod = cyc.SowPeriod
+	}
 
 	shareSum, potential, target := 0.0, 0.0, 0.0
 	for s, share := range f.SoilShares {
@@ -140,6 +175,9 @@ func buildStrategyReport(fields []pfFieldSummary, crops []strategyCrop, in strat
 		sf := strategyField{FarmlandID: f.FarmlandID, AreaHa: f.AreaHa, Crops: []strategyCropResult{}}
 		for _, c := range crops {
 			if _, ok := in.Requirements[c.Name]; !ok || c.LiterPerSqm <= 0 || !cropFitsField(c, f, in) {
+				continue
+			}
+			if _, _, keep := cropTiming(c, in); !keep {
 				continue
 			}
 			sf.Crops = append(sf.Crops, strategyForCrop(f, c, in))

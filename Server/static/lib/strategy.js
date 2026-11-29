@@ -48,7 +48,16 @@
     };
   }
 
-  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine };
+  // When to sow and sell, as i18n keys with their period: the sowing period
+  // first when the crop cannot be sown now.
+  function timeLine(c) {
+    const out = [];
+    if (c.sowPeriod) out.push({ key: 'strategy.sowFrom', period: c.sowPeriod });
+    out.push({ key: 'strategy.sellIn', period: c.bestPeriod });
+    return out;
+  }
+
+  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmStrategy = api;
 })(this);

@@ -63,3 +63,9 @@ test('caveats: with the equipment cost known, only running costs are left out', 
   assert.deepEqual(S.caveats({ equipmentCostKnown: true }), ['running']);
   assert.deepEqual(S.caveats({}), ['machines']);
 });
+
+test('timeLine: the sowing period first when the crop cannot be sown now, then the sale', () => {
+  assert.deepEqual(S.timeLine({ bestPeriod: 9 }), [{ key: 'strategy.sellIn', period: 9 }]);
+  assert.deepEqual(S.timeLine({ bestPeriod: 9, sowPeriod: 1 }),
+    [{ key: 'strategy.sowFrom', period: 1 }, { key: 'strategy.sellIn', period: 9 }]);
+});

@@ -224,3 +224,81 @@ func (g cropGrowth) grows(state int) bool {
 
 // periodMonthNum: the calendar month of a period (1 is March).
 func periodMonthNum(p int) int { return (p+1)%12 + 1 }
+
+// Harvests before the field must be ploughed again, for the crops that
+// regrow (FS Academy 305 poplar, 307 sugarcane: "After the third harvest,
+// plow the field to avoid a yield penalty").
+var harvestsPerCycle = map[string]int{"SUGARCANE": 3, "POPLAR": 3}
+
+// growthFromExport builds a crop's growth from fruitTypes.json; ok is false
+// when the export lacks it.
+func growthFromExport(e fruitTypeEntry) (cropGrowth, bool) {
+	var g cropGrowth
+	if e.PlantablePeriods == nil || len(e.GrowthUpdates) != 12 || e.HarvestTransitions == nil {
+		return g, false
+	}
+	for _, p := range *e.PlantablePeriods {
+		if p >= 1 && p <= 12 {
+			g.Plantable[p-1] = true
+		}
+	}
+	for p, list := range e.GrowthUpdates {
+		g.Updates[p] = map[int]int{}
+		for _, u := range list {
+			g.Updates[p][u[0]] = u[1]
+		}
+	}
+	g.Harvest = map[int]int{}
+	for _, h := range e.HarvestTransitions {
+		g.Harvest[h[0]] = h[1]
+	}
+	return g, true
+}
+
+// attachCropGrowth gives each crop its growth, from the mod's export or
+// else the base game's foliage files, and its harvests per cycle.
+func attachCropGrowth(crops []strategyCrop, fruits []fruitTypeEntry, fromXML map[string]cropGrowth) {
+	byName := map[string]fruitTypeEntry{}
+	for _, f := range fruits {
+		byName[f.Name] = f
+	}
+	for i := range crops {
+		c := &crops[i]
+		if g, ok := growthFromExport(byName[c.Name]); ok {
+			c.Growth = &g
+		} else if g, ok := fromXML[c.Name]; ok {
+			c.Growth = &g
+		}
+		c.MaxHarvests = harvestsPerCycle[c.Name]
+	}
+}
+
+// currentPeriod reads the game's period from farm.json (0 when unknown).
+func currentPeriod(dataDir string) int {
+	var farm struct {
+		GameTime struct {
+			Period int `json:"period"`
+		} `json:"gameTime"`
+	}
+	if pfReadJSON(filepath.Join(dataDir, "farm.json"), &farm) != nil {
+		return 0
+	}
+	return farm.GameTime.Period
+}
+
+// seasonalGrowth: the mod's export says whether growth follows the seasons;
+// older exports leave it to the savegame's growthMode (1 is
+// GrowthMode.SEASONAL).
+func seasonalGrowth(exported *bool, saveDir string) bool {
+	if exported != nil {
+		return *exported
+	}
+	raw, err := os.ReadFile(filepath.Join(saveDir, "careerSavegame.xml"))
+	if err != nil {
+		return false
+	}
+	var doc struct {
+		GrowthMode string `xml:"settings>growthMode"`
+	}
+	return xml.Unmarshal(raw, &doc) == nil && strings.TrimSpace(doc.GrowthMode) == "1"
+}

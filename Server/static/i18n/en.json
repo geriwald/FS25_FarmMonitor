@@ -289,6 +289,7 @@
     "title": "Best crops",
     "perHa": "{{v}} €/ha",
     "sellIn": "sell in {{month}}",
+    "sowFrom": "can be sown in {{month}}",
     "sow": "Sowing",
     "specificHarvester": "specific harvester",
     "harvest": "Harvest",

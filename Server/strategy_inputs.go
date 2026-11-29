@@ -158,6 +158,10 @@ type fruitTypeEntry struct {
 	AllowsSeeding   bool    `json:"allowsSeeding"`
 	// RequiredFieldType: nil in exports older than the field.
 	RequiredFieldType *string `json:"requiredFieldType"`
+	// Seasonal growth (absent in exports older than the fields).
+	PlantablePeriods   *[]int     `json:"plantablePeriods"`
+	GrowthUpdates      [][][2]int `json:"growthUpdates"`
+	HarvestTransitions [][2]int   `json:"harvestTransitions"`
 }
 
 // paddyCropsByName stand in for requiredFieldType until the mod exports it:
@@ -289,10 +293,13 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 	}
 
 	var fruits struct {
+		Seasonal   *bool            `json:"seasonal"`
 		FruitTypes []fruitTypeEntry `json:"fruitTypes"`
 	}
 	pfReadJSON(filepath.Join(store.dataDir, "fruitTypes.json"), &fruits)
 	crops := strategyCrops(fruits.FruitTypes, fts)
+	mapsFruitTypes, _ := os.ReadFile(filepath.Join(store.gameDir, "data", "maps", "maps_fruitTypes.xml"))
+	attachCropGrowth(crops, fruits.FruitTypes, gameCropGrowth(store.gameDir, mapsFruitTypes))
 
 	var goods struct {
 		Goods []struct {
@@ -329,6 +336,7 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 		FertilizerNPerLiter: pf.NShare["FERTILIZER"] * fts["FERTILIZER"].MassPerLiter,
 		LimePrice:           fts["LIME"].PricePerLiter, PriceMultiplier: mult, CostMultiplier: cost, CareMultiplier: &care, Requirements: reqs,
 		RicePaddyHa: ricePaddyAreas(store.dataDir),
+		Seasonal:    seasonalGrowth(fruits.Seasonal, store.savegameDir()), Period: currentPeriod(store.dataDir),
 	}
 
 	fields := snap.fields
@@ -344,8 +352,8 @@ func buildStrategy(store *pfStore, horizon int) (strategyResponse, error) {
 
 	// Equipment each crop needs, and whether the farm owns it.
 	cats := map[string][]string{}
-	if raw, err := os.ReadFile(filepath.Join(store.gameDir, "data", "maps", "maps_fruitTypes.xml")); err == nil {
-		cats, _ = parseFruitCategories(raw)
+	if len(mapsFruitTypes) > 0 {
+		cats, _ = parseFruitCategories(mapsFruitTypes)
 	}
 	fleet, fleetKnown := strategyFleet(store.dataDir)
 	fleet = expandFleetCategories(fleet, cats)

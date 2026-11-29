@@ -289,6 +289,7 @@
     "title": "Beste gewassen",
     "perHa": "{{v}} €/ha",
     "sellIn": "verkopen in {{month}}",
+    "sowFrom": "zaaien mogelijk in {{month}}",
     "sow": "Zaaien",
     "specificHarvester": "specifieke oogstmachine",
     "harvest": "Oogsten",

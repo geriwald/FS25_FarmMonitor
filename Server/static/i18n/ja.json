@@ -289,6 +289,7 @@
     "title": "おすすめの作物",
     "perHa": "{{v}} €/ha",
     "sellIn": "{{month}}に販売",
+    "sowFrom": "{{month}}に播種可能",
     "sow": "播種",
     "specificHarvester": "専用収穫機",
     "harvest": "収穫",

@@ -289,6 +289,7 @@
     "title": "Najlepsze uprawy",
     "perHa": "{{v}} €/ha",
     "sellIn": "sprzedaż: {{month}}",
+    "sowFrom": "siew możliwy: {{month}}",
     "sow": "Siew",
     "specificHarvester": "specjalny kombajn",
     "harvest": "Zbiór",

@@ -75,3 +75,46 @@ func TestGameCropGrowthWhenInstalled(t *testing.T) {
 		t.Errorf("wheat: %+v", c)
 	}
 }
+
+// The mod's export wins over the foliage files; sugarcane and poplar end
+// their cycle after three harvests (FS Academy 305, 307).
+func TestAttachCropGrowth(t *testing.T) {
+	plant := []int{2}
+	updates := make([][][2]int, 12)
+	updates[1] = [][2]int{{1, 2}}
+	fruits := []fruitTypeEntry{
+		{Name: "RICE", PlantablePeriods: &plant, GrowthUpdates: updates, HarvestTransitions: [][2]int{{2, 3}}},
+		{Name: "SUGARCANE"},
+		{Name: "WHEAT"},
+	}
+	xmlGrowth := map[string]cropGrowth{"SUGARCANE": *testGrowth(7, 1), "RICE": *testGrowth(4, 3)}
+	crops := []strategyCrop{{Name: "RICE"}, {Name: "SUGARCANE"}, {Name: "WHEAT"}}
+	attachCropGrowth(crops, fruits, xmlGrowth)
+	r := crops[0].Growth
+	if r == nil || !r.Plantable[1] || r.Plantable[2] || r.Updates[1][1] != 2 || r.Harvest[2] != 3 {
+		t.Errorf("rice from the export: %+v", r)
+	}
+	if crops[1].Growth == nil || !crops[1].Growth.Plantable[0] || crops[1].MaxHarvests != 3 {
+		t.Errorf("sugarcane from the foliage file: %+v", crops[1])
+	}
+	if crops[2].Growth != nil {
+		t.Error("wheat has no growth data")
+	}
+}
+
+func TestGrowthClock(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "farm.json"), []byte(`{"gameTime":{"period":8}}`), 0644)
+	if p := currentPeriod(dir); p != 8 {
+		t.Errorf("period %d", p)
+	}
+	if p := currentPeriod(t.TempDir()); p != 0 {
+		t.Errorf("no farm.json: %d", p)
+	}
+	save := t.TempDir()
+	os.WriteFile(filepath.Join(save, "careerSavegame.xml"), []byte(`<careerSavegame><settings><growthMode>1</growthMode></settings></careerSavegame>`), 0644)
+	yes, no := true, false
+	if !seasonalGrowth(nil, save) || seasonalGrowth(&no, save) || !seasonalGrowth(&yes, "") || seasonalGrowth(nil, t.TempDir()) {
+		t.Error("seasonal: export first, else growthMode 1 in the savegame")
+	}
+}

@@ -289,6 +289,7 @@
     "title": "最佳作物",
     "perHa": "{{v}} €/公顷",
     "sellIn": "{{month}}出售",
+    "sowFrom": "{{month}}可播种",
     "sow": "播种",
     "specificHarvester": "专用收获机",
     "harvest": "收获",

@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 )
 
@@ -149,5 +150,64 @@ func TestStrategyPaddyCropsOnlyOnPaddies(t *testing.T) {
 	}
 	if got := names(2); len(got) != 1 || got[0] != "WHEAT" {
 		t.Errorf("field with a small paddy = %v, want wheat only", got)
+	}
+}
+
+// testGrowth: a crop sowable in the given periods, growing one state per
+// period from state 1 to its ready state, harvested offset periods after
+// sowing (0: never ready).
+func testGrowth(offset int, plant ...int) *cropGrowth {
+	g := &cropGrowth{Harvest: map[int]int{}}
+	ready := offset + 1
+	for p := range g.Updates {
+		g.Updates[p] = map[int]int{}
+		for s := 1; s < ready; s++ {
+			g.Updates[p][s] = s + 1
+		}
+	}
+	if offset > 0 {
+		g.Harvest[ready] = ready + 1
+	}
+	for _, p := range plant {
+		g.Plantable[p-1] = true
+	}
+	return g
+}
+
+// Sowing windows (Lead, 2026-11-29): in October (period 8) a crop sown now
+// keeps its place; one sown later shows its sowing period; one whose first
+// harvest the wait pushes beyond the coming 12 months is dropped, unless it
+// never ripens within 12 months anyway (a multi-year crop); a crop that is
+// never harvested is dropped.
+func TestStrategySowingWindows(t *testing.T) {
+	in := testInputs
+	in.Seasonal, in.Period = true, 8
+	reqs := map[string][4]pfRequirement{}
+	crop := func(name string, g *cropGrowth) strategyCrop {
+		reqs[name] = [4]pfRequirement{{Potential: 1}, {Potential: 1}, {Potential: 1}, {Potential: 1}}
+		c := testWheat
+		c.Name, c.Growth = name, g
+		return c
+	}
+	crops := []strategyCrop{
+		crop("NOW", testGrowth(9, 8)),
+		crop("MARCH", testGrowth(6, 1)),
+		crop("AUGUST", testGrowth(11, 6)),
+		crop("TREES", testGrowth(14, 1)),
+		crop("COVER", testGrowth(0, 8)),
+		crop("NODATA", nil),
+	}
+	in.Requirements = reqs
+	got := map[string]int{}
+	for _, c := range buildStrategyReport([]pfFieldSummary{testField55}, crops, in).Fields[0].Crops {
+		got[c.Crop] = c.SowPeriod
+	}
+	want := map[string]int{"NOW": 0, "MARCH": 1, "TREES": 1, "NODATA": 0}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("sowing periods = %v, want %v", got, want)
+	}
+	in.Seasonal = false
+	if n := len(buildStrategyReport([]pfFieldSummary{testField55}, crops, in).Fields[0].Crops); n != 6 {
+		t.Errorf("growth not seasonal: %d crops, want all 6", n)
 	}
 }
