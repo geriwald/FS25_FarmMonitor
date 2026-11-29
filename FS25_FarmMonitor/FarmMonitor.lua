@@ -31,6 +31,7 @@ FarmMonitor.contractDebugExported = false
 FarmMonitor.strategyDebugExported = false
 FarmMonitor.aiRoadsDebugExported = false
 FarmMonitor.cropLiveDebugExported = false
+FarmMonitor.cropStatesExported = false
 FarmMonitor.storeCatalogDebugExported = false
 FarmMonitor.fruitTypesExported  = false
 FarmMonitor.storeCatalogExported = false
@@ -293,6 +294,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.strategyDebug = outputDir .. "strategyDebug.json"
     FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
     FarmMonitor.paths.cropLiveDebug = outputDir .. "cropLiveDebug.json"
+    FarmMonitor.paths.cropStates = outputDir .. "cropStates.json"
     FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
@@ -453,6 +455,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.strategyDebugExported = false
         FarmMonitor.aiRoadsDebugExported = false
         FarmMonitor.cropLiveDebugExported = false
+        FarmMonitor.cropStatesExported = false
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.storeCatalogExported = false
@@ -552,6 +555,9 @@ function FarmMonitor:update(dt)
     end
     if not FarmMonitor.cropLiveDebugExported then
         FarmMonitor:exportCropLiveDebug()
+    end
+    if not FarmMonitor.cropStatesExported then
+        FarmMonitor:exportCropStates()
     end
     if not FarmMonitor.storeCatalogDebugExported then
         FarmMonitor:exportStoreCatalogDebug()
@@ -5418,6 +5424,34 @@ function FarmMonitor:collectCropLiveDebug()
         end)
     end
     return d
+end
+
+-- cropStates.json, once per session: per fruit, its plane index in the crop
+-- density map (densityMap_fruits.gdm, plane in bits 0-4), its growth state
+-- count and the class of each state through the game's own methods. The
+-- server classes the savegame's crop map per pixel with it.
+function FarmMonitor:collectCropStates()
+    local fruits = FarmMonitor.arr()
+    for _, ft in pairs(cropFruitTypes()) do
+        if type(ft) == "table" and type(ft.terrainDataPlaneIndex) == "number" then
+            local classes = {}
+            local n = ft.numStateChannels and (2 ^ ft.numStateChannels - 1) or (ft.numGrowthStates or 0) + 4
+            for s = 0, math.min(n, CROP_MAX_STATES - 1) do classes[tostring(s)] = cropClass(ft, s) end
+            table.insert(fruits, { name = ft.name, plane = ft.terrainDataPlaneIndex,
+                numGrowthStates = ft.numGrowthStates, classes = classes })
+        end
+    end
+    table.sort(fruits, function(a, b) return a.plane < b.plane end)
+    return { fruits = fruits }
+end
+
+function FarmMonitor:exportCropStates()
+    if next(cropFruitTypes()) == nil then return end
+    FarmMonitor.cropStatesExported = true
+    local ok, err = pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.cropStates, FarmMonitor:collectCropStates())
+    end)
+    if not ok then print("[FarmMonitor] crop states export failed: " .. tostring(err)) end
 end
 
 function FarmMonitor:exportCropLiveDebug()

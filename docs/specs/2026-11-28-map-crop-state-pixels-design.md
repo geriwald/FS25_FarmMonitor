@@ -25,3 +25,11 @@ The "Crop state" layer fills each field with one colour, the state of its centre
 ## Out of scope
 
 Crop identity per pixel (Docs' Crops layer marks the crop per field), history of crop states, and other farms' fields unless the layer is set to all fields.
+
+## Decisions taken during implementation
+
+- **2026-11-29, the source.** The live save of a fruit's data plane is refused (it is a terrain data plane, not a bit vector map), and the mod cannot read files back. The base is the savegame's `densityMap_fruits.gdm` (4096 px, 12 channels on the Alps map), updated at each game save. Layout, checked on fields 51-53 against `fields.json`: the fruit's `terrainDataPlaneIndex` in bits 0-4, the growth state in bits 7-10.
+- **2026-11-29, the tables.** The mod writes `cropStates.json` once per session: per fruit its plane index, growth state count and the class of each state through the game's methods. Until a game has run that version, the server reads the same tables from `cropLiveDebug.json`.
+- **2026-11-29, the clip.** Pixels are kept on the player's own farmlands AND on field ground (`densityMap_ground.gdm` type not 0): meadows and verges of a farmland also carry a crop (MEADOW, about 7 Mpx on the Alps map).
+- **2026-11-29, one raster pipeline.** `renderClassRaster` and `/api/map/raster/{name}?palette=…` serve every per-pixel layer (crop state, Docs' soil layers); the dashboard's legend colours are the only palette, opaque, and the layer's opacity is its group's (spec `2026-11-29-map-stepped-layers-design.md`). The crop palette: four growing shades by progress, then ready, preparation, withered, empty or cut. First PNG 0.58 s on the Alps savegame, then 8 ms from the cache.
+- **Live.** The per-cell cost (`cropLiveDebug.json`, `read.cellUs`) is measured on the next real run of the zip that carries it; the live option is decided from it.
