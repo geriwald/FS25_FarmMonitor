@@ -37,6 +37,7 @@ const GERMAN_WORDS = [
   'Einstellungen', 'Anzeigen', 'anzeigen', 'Ausblenden', 'Bitte', 'Wähle', 'Keine', 'Kein',
   'Entfernen', 'beliebig', 'Stopp', 'Schaden', 'Lackabnutzung', 'Einsteigen', 'Verkaufsstation',
   'Stk', 'Ergebnisse', 'Mitte', 'auf', 'Links', 'Rechts', 'Hinten', 'Vorne',
+  'Hinfahren',
   // German unit abbreviations (Betriebsstunden, Monate, Stunden)
   'Bh', 'Mon', 'Std',
 ];

@@ -10021,7 +10021,7 @@ function _renderVehicleDetail(id) {
   } else if (!isAttached) {
     actionsHtml = `<button class="vd-action-btn primary" onclick="sendVehicleTeleport('${rootId}');closeVehicleDetail()">
       ${_tpIcon}
-      Hinfahren
+      ${t('common.teleport')}
     </button>`;
   }
   document.getElementById('vd-actions').innerHTML = actionsHtml;
