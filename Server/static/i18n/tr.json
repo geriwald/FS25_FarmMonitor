@@ -290,6 +290,8 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "{{month}} ayında sat",
     "sowFrom": "{{month}} ayında ekilebilir",
+    "harvestsPerYear": "yılda {{n}} hasat",
+    "cycle": "{{years}} yılda {{n}} hasat, yıllık marj",
     "sow": "Ekim",
     "specificHarvester": "özel hasat makinesi",
     "harvest": "Hasat",

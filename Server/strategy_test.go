@@ -211,3 +211,56 @@ func TestStrategySowingWindows(t *testing.T) {
 		t.Errorf("growth not seasonal: %d crops, want all 6", n)
 	}
 }
+
+// regrowGrowth: sowable every period, ready ripen periods after sowing,
+// harvested into a state that starts again from state 1.
+func regrowGrowth(ripen int) *cropGrowth {
+	g := &cropGrowth{Harvest: map[int]int{ripen + 1: ripen + 2}}
+	for p := range g.Updates {
+		g.Updates[p] = map[int]int{ripen + 2: 1}
+		for s := 1; s <= ripen; s++ {
+			g.Updates[p][s] = s + 1
+		}
+		g.Plantable[p] = true
+	}
+	return g
+}
+
+// Several harvests per cycle (Lead, 2026-11-29): each harvest sells the
+// yield and takes its nitrogen again; seed, lime and the first nitrogen are
+// paid once per cycle; the margin is per year of the cycle.
+//
+//	field 55 wheat (hand oracle above): revenue 3,414.37, seed 277.20,
+//	lime 75.976, nitrogen 720.378 €/ha; a harvest takes 30 kg N/ha,
+//	30 / 0.216 × 1.60 = 222.222 €/ha.
+//	3 harvests in 1 year: 3 × 3,414.37 − 277.20 − 75.976 − 720.378
+//	                      − 2 × 222.222                   = 8,725.11 €/ha
+//	3 harvests in 2 years (offsets 5, 11, 17): the same / 2  = 4,362.55 €/ha
+func TestStrategyHarvestsPerCycle(t *testing.T) {
+	in := testInputs
+	in.Seasonal, in.Period = true, 8
+	w := in.Requirements["WHEAT"]
+	for i := range w {
+		w[i].Reduction = 30
+	}
+	in.Requirements = map[string][4]pfRequirement{"WHEAT": w}
+	c := testWheat
+	c.Growth, c.MaxHarvests = regrowGrowth(1), 3
+	r := strategyForCrop(testField55, c, in)
+	if math.Abs(r.MarginPerHa-8725.11) > 0.02 || r.Harvests != 3 || r.CycleYears != 0 {
+		t.Errorf("3 harvests a year: margin %.2f, harvests %d, years %d", r.MarginPerHa, r.Harvests, r.CycleYears)
+	}
+	c.Growth = regrowGrowth(5)
+	r = strategyForCrop(testField55, c, in)
+	if math.Abs(r.MarginPerHa-4362.55) > 0.02 || r.Harvests != 3 || r.CycleYears != 2 {
+		t.Errorf("3 harvests in 2 years: margin %.2f, harvests %d, years %d", r.MarginPerHa, r.Harvests, r.CycleYears)
+	}
+	if math.Abs(r.MarginField-r.MarginPerHa*testField55.AreaHa) > 1e-6 {
+		t.Errorf("field margin %v", r.MarginField)
+	}
+	// One harvest: unchanged, no cycle fields.
+	c.Growth, c.MaxHarvests = testGrowth(9, 8), 0
+	if r := strategyForCrop(testField55, c, in); math.Abs(r.MarginPerHa-2340.81) > 0.01 || r.Harvests != 0 {
+		t.Errorf("one harvest: %+v", r)
+	}
+}

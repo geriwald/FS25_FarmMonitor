@@ -58,8 +58,12 @@ type strategyCropResult struct {
 	SoilStateUnknown  bool    `json:"soilStateUnknown,omitempty"`
 	// SowPeriod is set when the crop cannot be sown now: the first period
 	// it can be (1-12, March first).
-	SowPeriod int                `json:"sowPeriod,omitempty"`
-	Equipment cropEquipmentNeeds `json:"equipment"`
+	SowPeriod int `json:"sowPeriod,omitempty"`
+	// Harvests per cycle when more than one, and the cycle's years when
+	// more than one; money is then per year.
+	Harvests   int                `json:"harvests,omitempty"`
+	CycleYears int                `json:"cycleYears,omitempty"`
+	Equipment  cropEquipmentNeeds `json:"equipment"`
 	// Equipment to buy (strategy_buy.go), set when the shop catalogue is known.
 	ToBuy                *buyList `json:"toBuy,omitempty"`
 	PaybackHarvests      int      `json:"paybackHarvests,omitempty"`
@@ -92,21 +96,34 @@ func cropTiming(c strategyCrop, in strategyInputs) (cycle *cropCycle, wait int, 
 func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strategyCropResult {
 	req := in.Requirements[c.Name]
 	r := strategyCropResult{Crop: c.Name, YieldPotential: 1}
-	if cyc, wait, _ := cropTiming(c, in); cyc != nil && wait > 0 {
-		r.SowPeriod = cyc.SowPeriod
+	harvests, years := 1, 1
+	cyc, wait, _ := cropTiming(c, in)
+	if cyc != nil {
+		if wait > 0 {
+			r.SowPeriod = cyc.SowPeriod
+		}
+		harvests, years = len(cyc.HarvestOffsets), cyc.Years()
+		if harvests > 1 {
+			r.Harvests = harvests
+		}
+		if years > 1 {
+			r.CycleYears = years
+		}
 	}
 
-	shareSum, potential, target := 0.0, 0.0, 0.0
+	shareSum, potential, target, reduction := 0.0, 0.0, 0.0, 0.0
 	for s, share := range f.SoilShares {
 		if s < 4 {
 			shareSum += share
 			potential += share * req[s].Potential
 			target += share * req[s].Target
+			reduction += share * req[s].Reduction
 		}
 	}
 	if shareSum > 0 {
 		r.YieldPotential = potential / shareSum
 		target /= shareSum
+		reduction /= shareSum
 	}
 
 	care := 1.0
@@ -122,7 +139,7 @@ func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strate
 		}
 	}
 	r.PricePerLiter = c.PricePerLiter * best * in.PriceMultiplier
-	r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter
+	r.RevenuePerHa = r.YieldLPerHa * r.PricePerLiter * float64(harvests)
 
 	r.SeedCostPerHa = c.SeedUsagePerSqm * 10000 * in.SeedPrice * in.CostMultiplier
 	if f.NMean == nil || f.LimeL == nil {
@@ -135,6 +152,13 @@ func strategyForCrop(f pfFieldSummary, c strategyCrop, in strategyInputs) strate
 			r.NitrogenCostPerHa = need / in.FertilizerNPerLiter * in.FertilizerPrice * in.CostMultiplier
 		}
 	}
+	// Each harvest after the first takes its nitrogen again.
+	if harvests > 1 && in.FertilizerNPerLiter > 0 {
+		r.NitrogenCostPerHa += float64(harvests-1) * reduction / in.FertilizerNPerLiter * in.FertilizerPrice * in.CostMultiplier
+	}
+	// Money per year of the cycle: seed and lime are paid once per cycle.
+	y := float64(years)
+	r.RevenuePerHa, r.SeedCostPerHa, r.LimeCostPerHa, r.NitrogenCostPerHa = r.RevenuePerHa/y, r.SeedCostPerHa/y, r.LimeCostPerHa/y, r.NitrogenCostPerHa/y
 	r.MarginPerHa = r.RevenuePerHa - r.SeedCostPerHa - r.LimeCostPerHa - r.NitrogenCostPerHa
 	r.MarginField = r.MarginPerHa * f.AreaHa
 	return r

@@ -69,3 +69,9 @@ test('timeLine: the sowing period first when the crop cannot be sown now, then t
   assert.deepEqual(S.timeLine({ bestPeriod: 9, sowPeriod: 1 }),
     [{ key: 'strategy.sowFrom', period: 1 }, { key: 'strategy.sellIn', period: 9 }]);
 });
+
+test('cycleLine: several harvests a year, or a cycle of several years', () => {
+  assert.equal(S.cycleLine({}), null);
+  assert.deepEqual(S.cycleLine({ harvests: 2 }), { key: 'strategy.harvestsPerYear', n: 2 });
+  assert.deepEqual(S.cycleLine({ harvests: 3, cycleYears: 3 }), { key: 'strategy.cycle', n: 3, years: 3 });
+});

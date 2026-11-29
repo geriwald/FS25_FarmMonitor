@@ -290,6 +290,8 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "eladás: {{month}}",
     "sowFrom": "vetés lehetséges: {{month}}",
+    "harvestsPerYear": "évi {{n}} betakarítás",
+    "cycle": "{{n}} betakarítás {{years}} év alatt, évi árrés",
     "sow": "Vetés",
     "specificHarvester": "speciális betakarítógép",
     "harvest": "Betakarítás",

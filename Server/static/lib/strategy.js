@@ -57,7 +57,14 @@
     return out;
   }
 
-  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine };
+  // Several harvests per cycle (the margin is then per year): null for one.
+  function cycleLine(c) {
+    if (c.cycleYears > 1) return { key: 'strategy.cycle', n: c.harvests || 1, years: c.cycleYears };
+    if (c.harvests > 1) return { key: 'strategy.harvestsPerYear', n: c.harvests };
+    return null;
+  }
+
+  const api = { topCrops, periodMonth, equipmentLine, caveats, buyLine, timeLine, cycleLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmStrategy = api;
 })(this);

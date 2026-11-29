@@ -290,6 +290,8 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "Verkauf im {{month}}",
     "sowFrom": "Aussaat möglich im {{month}}",
+    "harvestsPerYear": "{{n}} Ernten pro Jahr",
+    "cycle": "{{n}} Ernten in {{years}} Jahren, Marge pro Jahr",
     "sow": "Saat",
     "specificHarvester": "Spezialerntemaschine",
     "harvest": "Ernte",

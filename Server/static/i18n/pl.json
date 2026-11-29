@@ -290,6 +290,8 @@
     "perHa": "{{v}} €/ha",
     "sellIn": "sprzedaż: {{month}}",
     "sowFrom": "siew możliwy: {{month}}",
+    "harvestsPerYear": "zbiory w roku: {{n}}",
+    "cycle": "zbiory: {{n}}, cykl w latach: {{years}}, marża za rok",
     "sow": "Siew",
     "specificHarvester": "specjalny kombajn",
     "harvest": "Zbiór",
