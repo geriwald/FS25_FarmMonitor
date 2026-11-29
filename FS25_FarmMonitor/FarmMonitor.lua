@@ -3415,6 +3415,7 @@ function FarmMonitor:collectGoods()
     local totals    = {}   -- fillTypeIndex -> total liters
     local locations = {}   -- fillTypeIndex -> { locationName -> liters }
     local seenBaleIds = {}
+    local produced  = {}   -- fill types the farm produces: kept even at 0
 
     local function addAmount(fillTypeIndex, amount, locationId, locationName)
         if fillTypeIndex == nil or amount == nil or amount <= 0 then return end
@@ -3466,7 +3467,10 @@ function FarmMonitor:collectGoods()
                         local supported = spec.loadingStation == nil
                             or spec.loadingStation.supportedFillTypes == nil
                             or spec.loadingStation.supportedFillTypes[ftIdx]
-                        if supported then addAmount(ftIdx, level, locId, locName) end
+                        if supported then
+                            addAmount(ftIdx, level, locId, locName)
+                            if placeable.ownerFarmId == farmId then produced[ftIdx] = true end
+                        end
                     end
                 end
             end
@@ -3477,6 +3481,7 @@ function FarmMonitor:collectGoods()
                 if pp ~= nil then
                     local hasPSC = g_modIsLoaded["FS25_ProductionStorageControl"]
                     for _, ftIdx in ipairs(pp.outputFillTypeIdsArray or {}) do
+                        produced[ftIdx] = true
                         addAmount(ftIdx, pp:getFillLevel(ftIdx), locId, locName)
                         -- Annotate with production output metadata for Waren-View
                         if locations[ftIdx] ~= nil and locations[ftIdx][locId] ~= nil then
@@ -3576,6 +3581,31 @@ function FarmMonitor:collectGoods()
         end
     end
 
+    -- What the player's vehicles carry (a milk tanker, a trailer of grain, a
+    -- combine's tank): a good like any other, its source the vehicle. The
+    -- vehicle's own consumables (fuel, AdBlue, power, methane, air) and any
+    -- fill unit its motor consumes are not goods.
+    local OWN_SUPPLIES = { DIESEL = true, DEF = true, ELECTRICCHARGE = true, METHANE = true, AIR = true }
+    if g_currentMission.vehicleSystem ~= nil then
+        for _, vehicle in ipairs(g_currentMission.vehicleSystem.vehicles or {}) do
+            pcall(function()
+                if vehicle.isPallet or vehicle.ownerFarmId ~= farmId or vehicle.spec_fillUnit == nil then return end
+                local consumers = vehicle.spec_motorized ~= nil and vehicle.spec_motorized.consumersByFillType or {}
+                local vid = "vehicle_" .. tostring(vehicle.rootNode)
+                local okName, vname = pcall(function() return vehicle:getFullName() end)
+                for _, unit in ipairs(vehicle.spec_fillUnit.fillUnits or {}) do
+                    local ftIdx = unit.fillType
+                    local name = ftIdx ~= nil and g_fillTypeManager:getFillTypeNameByIndex(ftIdx) or nil
+                    if name ~= nil and not OWN_SUPPLIES[name] and consumers[ftIdx] == nil and (unit.fillLevel or 0) > 0 then
+                        addAmount(ftIdx, unit.fillLevel, vid, okName and tostring(vname) or "?")
+                        local loc = locations[ftIdx][vid]
+                        loc.sourceType, loc.vehicleId = "vehicle", tostring(vehicle.rootNode)
+                    end
+                end
+            end)
+        end
+    end
+
     -- Loose bales (deduplicated against Object Storage)
     if g_currentMission.itemSystem ~= nil then
         for _, item in ipairs(g_currentMission.itemSystem.itemsToSave or {}) do
@@ -3599,8 +3629,9 @@ function FarmMonitor:collectGoods()
     -- Build result: one entry per fill type with totals + price data
     local result = FarmMonitor.arr()
 
+    for ftIdx in pairs(produced) do totals[ftIdx] = totals[ftIdx] or 0 end
     for ftIdx, totalLevel in pairs(totals) do
-        if totalLevel > 0 then
+        if totalLevel > 0 or produced[ftIdx] then
             local ft = g_fillTypeManager:getFillTypeByIndex(ftIdx)
             if ft ~= nil then
                 -- All selling stations that accept this fill type
@@ -3638,6 +3669,14 @@ function FarmMonitor:collectGoods()
                                 "ppUniqueId", loc.ppUniqueId,
                                 "fillType",   loc.fillTypeName,
                                 "outputMode", loc.outputMode
+                            )
+                        elseif loc.sourceType == "vehicle" then
+                            entry = FarmMonitor.obj(
+                                "uniqueId",   locId,
+                                "name",       loc.name,
+                                "liters",     MathUtil.round(loc.liters),
+                                "sourceType", "vehicle",
+                                "vehicleId",  loc.vehicleId
                             )
                         else
                             entry = FarmMonitor.obj(
