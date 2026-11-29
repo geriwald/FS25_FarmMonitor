@@ -938,5 +938,15 @@
     "notEnough": "Zatím nedostatek historie",
     "none": "Zatím žádná historie. Záznam se nastavuje v Nastavení > Obecné > Zaznamenávat historii.",
     "skipped": "Vynecháno {{n}} záznamů bez herního dne."
+  },
+  "places": {
+    "sellHere": "Co tu můžeš prodat",
+    "buyHere": "Co tu můžeš koupit",
+    "property": "Vlastnictví",
+    "status": {
+      "own": "Tvoje",
+      "other": "Jiná farma",
+      "forSale": "Na prodej"
+    }
   }
 }

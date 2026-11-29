@@ -938,5 +938,15 @@
     "notEnough": "Pas encore assez d’historique",
     "none": "Pas encore d’historique. L’enregistrement se règle dans Paramètres > Général > Enregistrer l’historique.",
     "skipped": "{{n}} relevés sans jour de jeu ont été écartés."
+  },
+  "places": {
+    "sellHere": "Ce qu’on peut vendre ici",
+    "buyHere": "Ce qu’on peut acheter ici",
+    "property": "Propriété",
+    "status": {
+      "own": "À vous",
+      "other": "Autre ferme",
+      "forSale": "À vendre"
+    }
   }
 }

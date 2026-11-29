@@ -938,5 +938,15 @@
     "notEnough": "Még nincs elég előzmény",
     "none": "Még nincs előzmény. A rögzítés a Beállítások > Általános > Előzmények rögzítése menüpontban állítható.",
     "skipped": "{{n}} játéknap nélküli mérés kimaradt."
+  },
+  "places": {
+    "sellHere": "Amit itt eladhatsz",
+    "buyHere": "Amit itt megvehetsz",
+    "property": "Tulajdon",
+    "status": {
+      "own": "A tiéd",
+      "other": "Másik farm",
+      "forSale": "Eladó"
+    }
   }
 }

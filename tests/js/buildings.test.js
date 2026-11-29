@@ -140,8 +140,6 @@ test('detailKind picks the sheet of a clicked building, in that order of priorit
   assert.equal(k('z', { type: 'SELLING_STATION', name: 'Fromagerie' }), 'station');
   assert.equal(k('z'), 'building');
   assert.equal(B.detailKind({ uniqueId: 'p1' }, data).production.name, 'Hay Silage Production');
-  assert.deepEqual(B.detailKind({ uniqueId: 'z', type: 'SELLING_STATION', name: 'Fromagerie' }, data).prices,
-    [{ fillType: 'MILK', title: 'Lait', price: 0.9, pct: 90 }]);
 });
 
 test('a click on a building opens its sheet in the map detail panel, through the tap listener', () => {

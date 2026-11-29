@@ -1112,6 +1112,7 @@
   .settings-tab-btn.active { color: var(--green, #4ade80); border-bottom-color: var(--green, #4ade80); }
   .settings-tab-panel { display: none; }
   .settings-tab-panel.active { display: block; }
+  .place-section { margin-top: 10px; }
   .good-why { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -2px 0 8px; }
   .as-status { font-size: 11px; color: var(--green, #4ade80); margin-left: 8px; white-space: nowrap; }
   .as-status.as-bad { color: var(--red); white-space: normal; }
@@ -3358,6 +3359,7 @@
 <script src="/lib/contracts.js"></script>
 <script src="/lib/industry.js"></script>
 <script src="/lib/buildings.js"></script>
+<script src="/lib/places.js"></script>
 <script src="/lib/assistant.js"></script>
 <script src="/lib/historycharts.js"></script>
 <script src="/lib/vehicleicons.js"></script>
@@ -10707,6 +10709,27 @@ function stopVehicleTracking() {
 // ═══════════════════════════════════════════════════════════
 // Map Detail Panel
 // ═══════════════════════════════════════════════════════════
+// What a place buys from the player, what it sells, and its own price
+// (spec: docs/specs/2026-11-29-place-sheets-design.md); empty sections hidden.
+function _placeSectionsHtml(place) {
+  const sh = Places.sheet(place);
+  if (!sh) return '';
+  const title = ft => _esc(appData?.fillTypesByName?.[ft]?.title || ft);
+  const pctOf = p => (p == null ? '' : ` <small>${FarmFormat.formatPercent(p, getCurrentLang())}</small>`);
+  const section = (title, rows) => `<article class="card content-card place-section"><h3>${title}</h3>${rows}</article>`;
+  let html = '';
+  if (sh.sells) html += section(t('places.sellHere'), sh.sells.map(s => `<div class="metric">
+      <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${title(s.fillType)}</span>
+      <span class="metric-val">${fmtPricePerLiter(s.price)}${pctOf(s.pct)} ${trendIcon(s.trend)}</span></div>`).join(''));
+  if (sh.buys) html += section(t('places.buyHere'), sh.buys.map(s => `<div class="metric">
+      <span>${fillTypeIcon(s.fillType, ICON_PX.row)}${title(s.fillType)}</span>
+      <span class="metric-val">${fmtPricePerLiter(s.price)}</span></div>`).join(''));
+  if (sh.sale) html += section(t('places.property'), `<div class="metric">
+      <span>${t('places.status.' + sh.sale.status)}</span>
+      <span class="metric-val">${sh.sale.price ? fmtCurrency(sh.sale.price) : ''}</span></div>`);
+  return html;
+}
+
 function openMapDetail(type, id) {
   if (type === 'vehicle') {
     openVehicleDetail(id);
@@ -10748,13 +10771,13 @@ function openMapDetail(type, id) {
       if (h) html = renderHusbandryCard(h, null);
       else html = `<div class="state-box"><span>${hs.name}</span></div>`;
     } else if (hs.type === 'SELLING_STATION') {
-      // No detailed data in our system — show name + type
-      html = `<article class="card content-card"><h3>${hs.name}</h3>
-        <p style="font-size:12px;color:var(--muted);margin-top:8px">${t('map.sellingStation')}</p></article>`;
+      html = '';
     } else {
       html = `<article class="card content-card"><h3>${hs.name}</h3>
         <p style="font-size:12px;color:var(--muted);margin-top:8px">${hs.type}</p></article>`;
     }
+    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: hs.uniqueId, name: hs.name }));
+    if (!html) html = `<article class="card content-card"><p style="font-size:12px;color:var(--muted);margin:0">${t('map.sellingStation')}</p></article>`;
   } else if (type === 'building') {
     const b = (appData?.buildings?.buildings || []).find(x => x.uniqueId === id);
     if (!b) return;
@@ -10765,15 +10788,12 @@ function openMapDetail(type, id) {
       + `<button class="edit-mode-btn" style="margin-top:10px" onclick="closeMapDetail();goToProduction('${_esc(d.production.name).replace(/'/g, "\\'")}')">${t('productions.showInProductions')}</button>`;
     else if (d.kind === 'husbandry') html = renderHusbandryCard(d.husbandry, null);
     else if (d.kind === 'silo') html = _siloCardHtml(d.silo, 'map');
-    else if (d.kind === 'station') {
-      html = `<article class="card content-card"><h3>${t('map.sellingStation')}</h3>${d.prices.length
-        ? d.prices.slice(0, 12).map(p => `<div class="metric"><span>${fillTypeIcon(p.fillType, ICON_PX.row)}${_esc(p.title)}</span>
-            <span class="metric-val">${fmtPricePerLiter(p.price)}${p.pct != null ? ` <small>${FarmFormat.formatPercent(p.pct, getCurrentLang())}</small>` : ''}</span></div>`).join('')
-        : `<p style="font-size:12px;color:var(--muted)">${t('goods.noStations')}</p>`}</article>`;
-    } else {
+    else if (d.kind === 'station') html = '';
+    else {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
       html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t))}</p></article>`;
     }
+    html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }));
   }
 
   if (titleHtml) title.innerHTML = titleHtml + _esc(titleStr); else title.textContent = titleStr;

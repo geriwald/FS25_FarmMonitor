@@ -938,5 +938,15 @@
     "notEnough": "历史记录尚不足",
     "none": "尚无历史记录。可在 设置 > 常规 > 记录历史 中设置记录。",
     "skipped": "已略去 {{n}} 条没有游戏日的记录。"
+  },
+  "places": {
+    "sellHere": "此处可出售",
+    "buyHere": "此处可购买",
+    "property": "所有权",
+    "status": {
+      "own": "你的",
+      "other": "其他农场",
+      "forSale": "出售中"
+    }
   }
 }

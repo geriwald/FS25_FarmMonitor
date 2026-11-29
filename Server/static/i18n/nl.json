@@ -938,5 +938,15 @@
     "notEnough": "Nog niet genoeg geschiedenis",
     "none": "Nog geen geschiedenis. Opnemen stel je in via Instellingen > Algemeen > Geschiedenis opnemen.",
     "skipped": "{{n}} metingen zonder speldag zijn weggelaten."
+  },
+  "places": {
+    "sellHere": "Wat je hier kunt verkopen",
+    "buyHere": "Wat je hier kunt kopen",
+    "property": "Eigendom",
+    "status": {
+      "own": "Van jou",
+      "other": "Andere boerderij",
+      "forSale": "Te koop"
+    }
   }
 }

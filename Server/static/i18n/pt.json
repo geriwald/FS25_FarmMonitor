@@ -938,5 +938,15 @@
     "notEnough": "Ainda não há histórico suficiente",
     "none": "Ainda não há histórico. A gravação ajusta-se em Definições > Geral > Gravar histórico.",
     "skipped": "{{n}} registos sem dia de jogo foram omitidos."
+  },
+  "places": {
+    "sellHere": "O que podes vender aqui",
+    "buyHere": "O que podes comprar aqui",
+    "property": "Propriedade",
+    "status": {
+      "own": "Teu",
+      "other": "Outra quinta",
+      "forSale": "À venda"
+    }
   }
 }

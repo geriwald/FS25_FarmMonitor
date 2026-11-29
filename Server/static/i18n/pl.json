@@ -938,5 +938,15 @@
     "notEnough": "Za mało historii",
     "none": "Brak historii. Zapis ustawia się w Ustawienia > Ogólne > Zapisuj historię.",
     "skipped": "Pominięto {{n}} zapisów bez dnia gry."
+  },
+  "places": {
+    "sellHere": "Co możesz tu sprzedać",
+    "buyHere": "Co możesz tu kupić",
+    "property": "Własność",
+    "status": {
+      "own": "Twoje",
+      "other": "Inne gospodarstwo",
+      "forSale": "Na sprzedaż"
+    }
   }
 }

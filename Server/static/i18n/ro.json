@@ -938,5 +938,15 @@
     "notEnough": "Încă nu există suficient istoric",
     "none": "Încă nu există istoric. Înregistrarea se setează în Setări > General > Înregistrează istoricul.",
     "skipped": "Au fost omise {{n}} înregistrări fără zi de joc."
+  },
+  "places": {
+    "sellHere": "Ce poți vinde aici",
+    "buyHere": "Ce poți cumpăra aici",
+    "property": "Proprietate",
+    "status": {
+      "own": "Al tău",
+      "other": "Altă fermă",
+      "forSale": "De vânzare"
+    }
   }
 }

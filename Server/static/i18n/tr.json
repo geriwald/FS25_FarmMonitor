@@ -938,5 +938,15 @@
     "notEnough": "Henüz yeterli geçmiş yok",
     "none": "Henüz geçmiş yok. Kayıt Ayarlar > Genel > Geçmişi kaydet bölümünden ayarlanır.",
     "skipped": "Oyun günü olmayan {{n}} kayıt atlandı."
+  },
+  "places": {
+    "sellHere": "Burada satabileceklerin",
+    "buyHere": "Burada alabileceklerin",
+    "property": "Mülkiyet",
+    "status": {
+      "own": "Senin",
+      "other": "Başka çiftlik",
+      "forSale": "Satılık"
+    }
   }
 }

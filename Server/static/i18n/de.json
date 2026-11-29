@@ -938,5 +938,15 @@
     "notEnough": "Noch nicht genug Verlauf",
     "none": "Noch kein Verlauf. Die Aufzeichnung wird unter Einstellungen > Allgemein > Verlauf aufzeichnen eingestellt.",
     "skipped": "{{n}} Einträge ohne Spieltag wurden ausgelassen."
+  },
+  "places": {
+    "sellHere": "Was du hier verkaufen kannst",
+    "buyHere": "Was du hier kaufen kannst",
+    "property": "Eigentum",
+    "status": {
+      "own": "Deins",
+      "other": "Anderer Hof",
+      "forSale": "Zu verkaufen"
+    }
   }
 }

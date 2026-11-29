@@ -938,5 +938,15 @@
     "notEnough": "Aún no hay suficiente historial",
     "none": "Aún no hay historial. La grabación se ajusta en Ajustes > General > Registrar historial.",
     "skipped": "Se omitieron {{n}} registros sin día de juego."
+  },
+  "places": {
+    "sellHere": "Lo que puedes vender aquí",
+    "buyHere": "Lo que puedes comprar aquí",
+    "property": "Propiedad",
+    "status": {
+      "own": "Tuyo",
+      "other": "Otra granja",
+      "forSale": "En venta"
+    }
   }
 }

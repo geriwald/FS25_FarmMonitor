@@ -938,5 +938,15 @@
     "notEnough": "Not enough history yet",
     "none": "No history yet. Recording is set in Settings > General > Record history.",
     "skipped": "{{n}} records without a game day were left out."
+  },
+  "places": {
+    "sellHere": "What you can sell here",
+    "buyHere": "What you can buy here",
+    "property": "Ownership",
+    "status": {
+      "own": "Yours",
+      "other": "Another farm",
+      "forSale": "For sale"
+    }
   }
 }

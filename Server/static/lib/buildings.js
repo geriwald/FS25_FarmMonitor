@@ -153,9 +153,8 @@
   }
 
   // The sheet to open for a clicked building, by uniqueId, richest first:
-  // its production, its husbandry, its silo or storage, its prices if it is
-  // a selling station (matched by name: the stations carry no uniqueId),
-  // else the building itself.
+  // its production, its husbandry, its silo or storage, a selling station
+  // (its prices come from places.json, lib/places.js), else the building.
   function detailKind(building, data) {
     const id = building.uniqueId;
     const find = list => (Array.isArray(list) ? list : []).find(x => x.uniqueId === id);
@@ -165,16 +164,7 @@
     if (husbandry) return { kind: 'husbandry', husbandry };
     const silo = find(data?.silos?.silos);
     if (silo) return { kind: 'silo', silo };
-    if (building.type === 'SELLING_STATION') {
-      const prices = [];
-      for (const g of data?.goods?.goods || []) {
-        const st = (g.sellingStations || []).find(x => x.name === building.name);
-        if (st && st.price) prices.push({ fillType: g.fillType, title: g.title || g.fillType, price: st.price,
-          pct: g.maxPrice ? Math.round(st.price / g.maxPrice * 100) : null });
-      }
-      prices.sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
-      return { kind: 'station', prices };
-    }
+    if (building.type === 'SELLING_STATION') return { kind: 'station' };
     return { kind: 'building' };
   }
 
