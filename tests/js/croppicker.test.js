@@ -74,3 +74,9 @@ test('the planned crop row: the dashed marker of the map, the label centred on i
   // The legend draws the same marker.
   assert.match(html, /\[diamond\(\{ halo: false, planned: true \}\), t\('map\.legendItem\.cropPlanned'\)\]/);
 });
+
+// The modal's display: flex must not override its hidden attribute: closed, it is not drawn.
+test('the closed picker is not drawn', () => {
+  assert.match(html, /<div id="crop-picker" class="crop-picker"[^>]* hidden>/);
+  assert.match(html, /\.crop-picker\[hidden\], \.cp-backdrop\[hidden\] \{ display: none; \}/);
+});
