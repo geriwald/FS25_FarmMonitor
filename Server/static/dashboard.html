@@ -8459,6 +8459,13 @@ function updateVehicles(vehiclesData, terrainSize) {
       if (v.type !== 'PLAYER' && catById[String(v.id)] !== undefined) txt += '\n' + vehicleTitle(catById[String(v.id)], v.motorized);
       title.textContent = txt;
     }
+
+    // A tool hitched or unhitched since its pin was built: the pins follow,
+    // else refreshVehicleMarkers shows a hitched tool twice (hitch + own badge).
+    const rid = String(v.rootId ?? v.id);
+    el.dataset.rootId = rid;
+    const bpin = document.getElementById('vb-' + v.id);
+    if (bpin) bpin.dataset.rootId = rid;
   }
 
   document.querySelectorAll('#layer-vehicles [id^="vm-"], #layer-vehicles-top [id^="vm-"], #layer-vehicle-badges [id^="vb-"]').forEach(el => {
