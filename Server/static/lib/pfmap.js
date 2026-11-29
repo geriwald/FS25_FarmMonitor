@@ -111,6 +111,14 @@
     return bands.map((b, i) => ({ from: b.bound === 0 ? 1 : b.bound, to: i + 1 < bands.length ? bands[i + 1].bound - 1 : null }));
   }
 
+  // What a PF layer is clipped to (Lead and Géraud, 2026-11-29): the soil
+  // type, a fixed property of the land shown before buying, on the player's
+  // whole farmlands; the measured values (pH, lime, nitrogen and its need)
+  // on the player's fields only, whether the Fields layer shows or not.
+  function clipFor(name) {
+    return name === 'pf_soil' ? 'farmlands' : 'fields';
+  }
+
   function ownerColor(owner) {
     return OWNER_COLORS[owner] || OWNER_COLORS.forSale;
   }
@@ -188,7 +196,7 @@
     return live ? 'map.pfAsOfLive' : 'map.pfUpdatedAt';
   }
 
-  const api = { nNeedRanges, PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
+  const api = { clipFor, nNeedRanges, PF_BANDS, presenceLayers, asOfKey, legendSpec, resolveFieldClick, outlineLoops, plotLabel, maskSentinels, unsampledMask, categoryCrop, legendColor, ownerColor, pfFieldsById, fieldPF, playerOnlyFields, fieldAreaById };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PFMap = api;
 })(this);

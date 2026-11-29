@@ -35,5 +35,4 @@ test('with Fields on and the planned outlines off, only the worked ground shows'
   s['field-polygons'].on = true;
   s.fields.on = false;
   assert.equal(r.isVisible(s, 'field-polygons'), false, 'the watermark follows Fields');
-  assert.equal(r.pfClipTarget(s), 'farmlands');
 });

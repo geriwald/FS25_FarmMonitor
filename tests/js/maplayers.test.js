@@ -73,14 +73,6 @@ test('a sub-layer is effective only when its parent is on', () => {
   assert.equal(r.isVisible(state, 'nope'), false);
 });
 
-test('PF layers clip to the fields when Fields is on, else to the farmlands', () => {
-  const r = sample();
-  const state = r.defaults();
-  assert.equal(r.pfClipTarget(state), 'fields');
-  state.fields.on = false;
-  assert.equal(r.pfClipTarget(state), 'farmlands');
-});
-
 test('groups follow GROUP_ORDER, unknown groups after them in stacking order', () => {
   assert.deepEqual(M.GROUP_ORDER, ['land', 'soil', 'pf', 'icons', 'buildings', 'transport']);
   const groups = sample().groups();

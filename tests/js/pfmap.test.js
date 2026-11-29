@@ -243,3 +243,20 @@ test('every stepped PF layer has distinct consecutive steps, normal and colour-b
   // The game's order and general hue stay: under 120 kg N/ha is still orange.
   assert.equal(P.legendSpec('pf_nitrogen', REAL.pf_nitrogen).bands[0].color, '#ff8800');
 });
+
+// Clipping per layer (Lead and Géraud, 2026-11-29): the soil type on every
+// farmland of the player, whole (a fixed property of the land, shown before
+// buying, to decide where to grow a field); the measured values on the
+// player's fields only. Whether the Fields layer shows changes neither.
+test('clipFor: soil type to the whole farmlands, pH, lime, nitrogen and its need to the fields', () => {
+  assert.equal(P.clipFor('pf_soil'), 'farmlands');
+  for (const name of ['pf_ph', 'pf_lime', 'pf_nitrogen', 'pf_n_need']) assert.equal(P.clipFor(name), 'fields', name);
+});
+
+test('the dashboard clips each PF layer by clipFor, not by the Fields layer', () => {
+  const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
+  const fn = (html.match(/function _applyPFClip\(\) \{([\s\S]*?)\n\}/) || [])[1] || '';
+  assert.match(fn, /PFMap\.clipFor\(name\)/);
+  assert.ok(!/_mapLayerStateNow|mapLayerVisible\('fields'\)/.test(fn), 'the Fields layer\'s state plays no part');
+  assert.ok(!/pfClipTarget/.test(html));
+});

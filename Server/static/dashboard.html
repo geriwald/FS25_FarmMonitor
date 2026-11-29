@@ -7371,13 +7371,16 @@ function _soilLegend(name) {
   return { sub: _layerName('soil-' + name), lines };
 }
 
-// PF layers are clipped to the fields when the Fields layer is on, and to
-// the player's farmlands otherwise, so meadows and plots of others stay blank.
+// PF layers are clipped by PFMap.clipFor: the soil type to the player's whole
+// farmlands, the measured values to the player's fields, so meadows and plots
+// of others stay blank.
 function _applyPFClip() {
-  const target = mapLayers.pfClipTarget(_mapLayerStateNow());
   const farmClip = document.getElementById('pf-farmland-clip');
-  const url = target === 'fields' ? 'url(#pf-field-clip)' : (farmClip?.childElementCount ? 'url(#pf-farmland-clip)' : '');
-  for (const name of Object.keys(PF_LAYER_META)) mapLayerG(name).setAttribute('clip-path', url);
+  for (const name of Object.keys(PF_LAYER_META)) {
+    const url = PFMap.clipFor(name) === 'fields' ? 'url(#pf-field-clip)'
+      : (farmClip?.childElementCount ? 'url(#pf-farmland-clip)' : '');
+    mapLayerG(name).setAttribute('clip-path', url);
+  }
 }
 
 function _updatePFFarmlandClip() {

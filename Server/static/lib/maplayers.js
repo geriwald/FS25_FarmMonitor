@@ -67,10 +67,6 @@
       return l.parent ? isVisible(state, l.parent) : true;
     }
 
-    function pfClipTarget(state) {
-      return isVisible(state, 'fields') ? 'fields' : 'farmlands';
-    }
-
     // The panel: groups in GROUP_ORDER (unknown groups after them, by the rank
     // of their lowest layer), layers by panelOrder, which defaults to the
     // stacking order and never changes it.
@@ -122,7 +118,7 @@
       return out;
     }
 
-    return { register, registerLegend, legendSheet, legendCard, layers, get, defaults, loadState, saveState, isVisible, pfClipTarget, groups };
+    return { register, registerLegend, legendSheet, legendCard, layers, get, defaults, loadState, saveState, isVisible, groups };
   }
 
 
