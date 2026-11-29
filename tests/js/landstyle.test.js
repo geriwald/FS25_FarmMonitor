@@ -38,3 +38,9 @@ test('pens: 1 px dashed, with shorter dashes than farmlands so the two never loo
   assert.deepEqual(L.LAND_STYLE.pen.dash, [1.5, 1.5]);
   assert.ok(L.LAND_STYLE.pen.dash[0] < L.LAND_STYLE.farmland.dash[0]);
 });
+
+test('farmland, pen and original boundary dashes stay three distinct patterns', () => {
+  const L = require('../../Server/static/lib/landstyle.js');
+  const dashes = ['farmland', 'pen', 'original'].map(k => L.svgDash(L.LAND_STYLE[k].dash));
+  assert.equal(new Set(dashes).size, 3, dashes.join(' | '));
+});
