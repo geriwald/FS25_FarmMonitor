@@ -13,21 +13,26 @@ test('four modes, « by zoom » by default', () => {
   assert.equal(R.mode('sideways'), 'zoom');
 });
 
-test('by zoom: outlines once the root vehicle is 24 px long on screen, icons below', () => {
-  assert.equal(R.ZOOM_SWITCH_PX, 24);
-  // A 6 m tractor on a 2048 m map: 0.25 map px per metre, 1.5 px at zoom 1.
-  const len = 6 * 0.25, narrow = 3 * 0.25;
-  assert.equal(R.footprintShown('zoom', narrow, len, 15.9), false, '23.9 px: icon');
-  assert.equal(R.footprintShown('zoom', narrow, len, 16), true, '24 px: outline');
-  // A tool hitched to it follows its root, however small itself.
-  assert.equal(R.footprintShown('zoom', 0.1, len, 16), true);
+test('by zoom: one switch for the whole map, at 4 screen px per metre', () => {
+  // Géraud, 2026-11-29: every vehicle changes representation at the same
+  // moment, whatever its size. A 2048 m map: 0.25 map px per metre at zoom 1.
+  assert.equal(R.ZOOM_SWITCH_PX_PER_M, 4);
+  const pxPerM = 0.25;
+  for (const narrowM of [0.6, 1.35, 2.8, 9]) {
+    const minPx = narrowM * pxPerM;
+    assert.equal(R.footprintShown('zoom', minPx, pxPerM, 15.9), false, `${narrowM} m at 3.98 px/m: icon`);
+    assert.equal(R.footprintShown('zoom', minPx, pxPerM, 16), true, `${narrowM} m at 4 px/m: outline`);
+  }
+  // A 4096 m map switches at a zoom twice as close.
+  assert.equal(R.footprintShown('zoom', 0.3, 0.125, 31.9), false);
+  assert.equal(R.footprintShown('zoom', 0.3, 0.125, 32), true);
 });
 
 test('icons never draw a footprint; outlines and both do from the readable size on', () => {
-  assert.equal(R.footprintShown('icons', 10, 10, 100), false);
+  assert.equal(R.footprintShown('icons', 10, 1, 100), false);
   for (const m of ['outlines', 'both']) {
-    assert.equal(R.footprintShown(m, 1, 2, F.FOOTPRINT_MIN_PX - 0.01), false, `${m}: too thin, the icon stays`);
-    assert.equal(R.footprintShown(m, 1, 2, F.FOOTPRINT_MIN_PX), true);
+    assert.equal(R.footprintShown(m, 1, 0.25, F.FOOTPRINT_MIN_PX - 0.01), false, `${m}: too thin, the icon stays`);
+    assert.equal(R.footprintShown(m, 1, 0.25, F.FOOTPRINT_MIN_PX), true);
   }
 });
 
@@ -63,6 +68,8 @@ test('illustrations: icons far and close; outlines far and close; both; by zoom 
     assert.equal(outlines(ill('both', v)), 3);
     assert.equal(badges(ill('both', v)), 3);
   }
+  // The cards' scales sit on either side of the map's switch.
+  assert.ok(3 < R.ZOOM_SWITCH_PX_PER_M && R.ZOOM_SWITCH_PX_PER_M <= 7);
   assert.equal(ill('zoom', 'far'), ill('icons', 'far'));
   assert.equal(ill('zoom', 'near'), ill('outlines', 'near'));
   assert.match(ill('icons', 'far'), /<polyline /, 'the cultivator rides behind its tractor');
@@ -109,4 +116,11 @@ test('the labels in the 14 languages; « Contour des véhicules » in the legend
     assert.ok(d.map.legendItem.vehicleOutlines, `${f} map.legendItem.vehicleOutlines`);
     assert.equal(d.map.layer.vehiclesFootprint, undefined, `${f}: no Layers switch left for the outlines`);
   }
+});
+
+test('the map passes its scale, not each combination\'s length', () => {
+  const f = fn('applyFootprintVisibility');
+  assert.match(f, /VehicleRep\.footprintShown\(vehicleRep\(\), parseFloat\(fp\.dataset\.minPx\), mapPxPerMetre\(\), mapZoom\)/);
+  assert.match(fn('mapPxPerMetre'), /MAP_PX \/ \(\(appData\?\.mapMeta\?\.terrainSize \|\| 2048\) \* 2\)/);
+  assert.doesNotMatch(html, /lenPx/);
 });

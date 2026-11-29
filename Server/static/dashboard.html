@@ -6873,6 +6873,11 @@ let mapInitialized = false;
 let _fieldPolySig = null;
 let vehicleEventSource = null;
 
+// Map px per metre at zoom 1 (see worldToMap): 0.25 on a 2048 m map.
+function mapPxPerMetre() {
+  return MAP_PX / ((appData?.mapMeta?.terrainSize || 2048) * 2);
+}
+
 function worldToMap(wx, wz, terrainSize) {
   // overview.dds covers 2× terrainSize (terrain + decorative border around it)
   const s = terrainSize * 2;
@@ -6905,7 +6910,7 @@ function applyMapTransform() {
   const snapped = el => `translate(${IconScale.snap(+el.dataset.x, mapPanX, mapZoom).toFixed(4)}px,${IconScale.snap(+el.dataset.y, mapPanY, mapZoom).toFixed(4)}px) scale(${iconS})`;
   document.querySelectorAll('.hotspot-pin, .field-label').forEach(el => { el.style.transform = snapped(el); });
   // Crop markers keep their screen size and hide when their field is smaller.
-  const cropPxPerMetre = MAP_PX / ((appData?.mapMeta?.terrainSize || 2048) * 2);
+  const cropPxPerMetre = mapPxPerMetre();
   document.querySelectorAll('.crop-marker').forEach(el => {
     el.style.transform = snapped(el);
     el.style.display = CropLayer.markerVisible(+el.dataset.area, cropPxPerMetre, mapZoom, cropMarkerPx()) ? '' : 'none';
@@ -8163,12 +8168,10 @@ function shortestAngle(prev, next) {
 }
 
 // The footprint (real size) or the icon, from Settings › Vehicle representation
-// (VehicleRep): by zoom, a combination switches with its root vehicle's length.
+// (VehicleRep): by zoom, the whole map switches at one scale.
 function applyFootprintVisibility(fp) {
-  const pin = fp.closest('.vehicle-pos');
-  const rootFp = (pin && document.getElementById('vm-' + pin.dataset.rootId)?.querySelector('.vehicle-footprint')) || fp;
   const show = mapLayerVisible('vehicle-pins')
-    && VehicleRep.footprintShown(vehicleRep(), parseFloat(fp.dataset.minPx), parseFloat(rootFp.dataset.lenPx), mapZoom);
+    && VehicleRep.footprintShown(vehicleRep(), parseFloat(fp.dataset.minPx), mapPxPerMetre(), mapZoom);
   fp.style.display = show ? '' : 'none';
   const icon = fp.parentNode && fp.parentNode.querySelector('.vehicle-scale');
   if (icon) icon.style.display = show ? 'none' : '';
@@ -8179,7 +8182,6 @@ function buildFootprint(size, color, svgPxPerM, family) {
   const g = document.createElementNS('http://www.w3.org/2000/svg','g');
   g.classList.add('vehicle-footprint');
   g.dataset.minPx = (Math.min(size.width, size.length) * svgPxPerM).toFixed(5);
-  g.dataset.lenPx = (size.length * svgPxPerM).toFixed(5);
   const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
   rect.setAttribute('x', r.x.toFixed(4));
   rect.setAttribute('y', r.y.toFixed(4));

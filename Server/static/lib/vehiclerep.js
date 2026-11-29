@@ -10,9 +10,10 @@
 
   const MODES = ['icons', 'outlines', 'both', 'zoom'];
   const DEFAULT = 'zoom';
-  // By zoom: a combination is drawn at real size once its root vehicle is at
-  // least this long on screen (a 6 m tractor at 4 px/m); below, its icons.
-  const ZOOM_SWITCH_PX = 24;
+  // By zoom: every vehicle is drawn at real size once the map shows at least
+  // this many screen px per metre (a 6 m tractor is then 24 px long), all its
+  // icons below. One scale for the whole map, so all switch at the same zoom.
+  const ZOOM_SWITCH_PX_PER_M = 4;
 
   function mode(v) {
     return MODES.includes(v) ? v : DEFAULT;
@@ -38,13 +39,15 @@
     return 'icons';   // icons only, or both off (the icons stayed as the fallback)
   }
 
-  // Whether a vehicle's footprint is drawn. minPx: its narrow side, rootLenPx:
-  // its combination's root length, both in map px at zoom 1. A footprint too
-  // thin to read leaves its icon (Footprint.FOOTPRINT_MIN_PX).
-  function footprintShown(m, minPx, rootLenPx, zoom) {
+  // Whether a vehicle's footprint is drawn. minPx: its narrow side, pxPerM:
+  // the map's scale, both in map px at zoom 1. In the outline modes a footprint
+  // too thin to read leaves its icon (Footprint.FOOTPRINT_MIN_PX). By zoom it
+  // does not: that per-size exception would bring back the mixed map at the
+  // switch, and at 4 px/m even a 1 m wide tool is a visible 4 px sliver.
+  function footprintShown(m, minPx, pxPerM, zoom) {
     switch (mode(m)) {
       case 'icons': return false;
-      case 'zoom': return rootLenPx * zoom >= ZOOM_SWITCH_PX;
+      case 'zoom': return pxPerM * zoom >= ZOOM_SWITCH_PX_PER_M;
       default: return minPx * zoom >= Footprint.FOOTPRINT_MIN_PX;
     }
   }
@@ -80,7 +83,7 @@
       sx: W / 2 + (v.x - vw.cx) * k, sy: H / 2 + (v.y - vw.cy) * k }));
     const byId = Object.fromEntries(vs.map(v => [v.id, v]));
     const pins = vs.map(v => ({ id: v.id, rootId: v.rootId,
-      fpShown: footprintShown(m, Math.min(v.size.width, v.size.length) * k, byId[v.rootId].size.length * k, 1) }));
+      fpShown: footprintShown(m, Math.min(v.size.width, v.size.length) * k, k, 1) }));
     const vis = VehicleIcons.markerVisibility(pins, badgesAlways(m));
     const shown = Object.fromEntries(pins.map(p => [p.id, p.fpShown]));
     const badgePx = IconScale.size('vehicle', 'M'), toolPx = IconScale.size('tool', 'M');
@@ -106,7 +109,7 @@
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${out}</svg>`;
   }
 
-  const api = { MODES, DEFAULT, ZOOM_SWITCH_PX, mode, fromLayers, footprintShown, badgesAlways, illustration };
+  const api = { MODES, DEFAULT, ZOOM_SWITCH_PX_PER_M, mode, fromLayers, footprintShown, badgesAlways, illustration };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VehicleRep = api;
 })(this);
