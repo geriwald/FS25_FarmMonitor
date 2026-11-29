@@ -15,8 +15,9 @@
 // EDGE_TOLERANCE metres of the shape's outline.
 // Pure functions, unit-tested with node (tests/js/) and loaded as-is.
 (function (root) {
-  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 3, MIN_CELLS = 4, MIN_AREA = 3, MIN_CIRCLE_POINTS = 6,
-    HEIGHT_JUMP = 1.5, MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35;
+  const MIN_SCORE = 0.92, EDGE_TOLERANCE = 0.75, MAX_RECTS = 3, MAX_CIRCLES = 5, MIN_CELLS = 4, MIN_AREA = 3, MIN_CIRCLE_POINTS = 6,
+    HEIGHT_JUMP = 1.5, MAX_CIRCLE_RESIDUAL = 0.05, MIN_CIRCLE_RESIDUAL_M = 0.2, MIN_CIRCLE_SEPARATION = 0.8, SURE_CIRCLE_POINTS = 12, CIRCLE_MARGIN = 0.35,
+    MULTI_CIRCLE_RESIDUAL_STEPS = 0.5, WIDE_CIRCLE_STEPS = 1.5;
 
   // Roof height per cell (`heights`: one per roof cell, row by row), or null
   // for a scan written before the probe exported them.
@@ -153,13 +154,18 @@
     return { cx, cz, r, resid };
   }
 
-  const circleOk = c => c && c.r > 0 && c.resid <= Math.max(MAX_CIRCLE_RESIDUAL * c.r, MIN_CIRCLE_RESIDUAL_M);
+  const circleOk = (c, floor = MIN_CIRCLE_RESIDUAL_M) => c && c.r > 0 && c.resid <= Math.max(MAX_CIRCLE_RESIDUAL * c.r, floor);
 
   // k circles on the boundary points: cells split by k-means (seeded with
   // the farthest cells), points given to the nearest centre, then to the
   // circle they lie closest to, a few rounds. Each circle needs
-  // MIN_CIRCLE_POINTS points and a residual within its tolerance.
-  function kCircles(cells, pts, k) {
+  // MIN_CIRCLE_POINTS points and a residual within its tolerance. A circle
+  // at least WIDE_CIRCLE_STEPS grid steps in radius (three cells across,
+  // round enough to tell from a box) may scatter by MULTI_CIRCLE_RESIDUAL_STEPS
+  // grid steps: small touching tanks on a 1 m grid scatter their points by
+  // about a third of a metre (Hay Silage Production, 2026-11-29). The
+  // agreement score still has the last word.
+  function kCircles(cells, pts, k, step) {
     const centres = [cells.reduce((f, p) => (Math.hypot(p[0], p[1]) > Math.hypot(f[0], f[1]) ? p : f), cells[0])];
     while (centres.length < k) {
       centres.push(cells.reduce((f, p) => {
@@ -190,7 +196,8 @@
     }
     if (groups.some(g => g.length < MIN_CIRCLE_POINTS)) return null;
     fits = groups.map(circleFit);
-    if (!fits.every(circleOk)) return null;
+    const floor = c => (c.r >= WIDE_CIRCLE_STEPS * step ? Math.max(MIN_CIRCLE_RESIDUAL_M, MULTI_CIRCLE_RESIDUAL_STEPS * step) : MIN_CIRCLE_RESIDUAL_M);
+    if (!fits.every(c => circleOk(c, floor(c)))) return null;
     // Tanks side by side, not one shape cut in overlapping discs.
     for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
       const a = fits[i], b = fits[j];
@@ -199,15 +206,20 @@
     return fits;
   }
 
-  function circlesFit(cells, pts) {
-    if (pts.length < MIN_CIRCLE_POINTS) return [];
-    const one = circleFit(pts);
-    if (circleOk(one)) return [one];
-    for (let k = 2; k <= MAX_CIRCLES; k++) {
-      const fits = kCircles(cells, pts, k);
-      if (fits) return fits;
+  // One circle, else two to MAX_CIRCLES side by side: the first set whose
+  // agreement score (scoreOf) reaches MIN_SCORE, else the best one found.
+  function circlesFit(cells, pts, step, scoreOf) {
+    if (pts.length < MIN_CIRCLE_POINTS) return { circles: [], score: 0 };
+    let best = { circles: [], score: 0 };
+    for (let k = 1; k <= MAX_CIRCLES; k++) {
+      const one = k === 1 && circleFit(pts);
+      const fits = k === 1 ? (circleOk(one) ? [one] : null) : kCircles(cells, pts, k, step);
+      if (!fits) continue;
+      const sc = scoreOf(fits);
+      if (sc >= MIN_SCORE) return { circles: fits, score: sc };
+      if (sc > best.score) best = { circles: fits, score: sc };
     }
-    return [];
+    return best;
   }
 
   function hull(pts) {
@@ -294,12 +306,11 @@
       if (c.score > best.score + 1e-9 || (Math.abs(c.score - best.score) < 1e-9 && c.polys.length < best.polys.length)) best = c;
     }
     const rects = best.polys, rectScore = best.score;
-    // Circles, from the refined boundary: one, else two or three side by side.
-    const circles = circlesFit(cells, mine);
-    let circleScore = 0;
-    const inCircles = (x, z) => circles.some(c => Math.hypot(x - c.cx, z - c.cz) <= c.r);
-    const circleDist = (x, z) => Math.min(...circles.map(c => Math.abs(Math.hypot(x - c.cx, z - c.cz) - c.r)));
-    if (circles.length) circleScore = score(scan, set, comp, mine, inCircles, circleDist);
+    // Circles, from the refined boundary: one, else several side by side.
+    const inSome = cs => (x, z) => cs.some(c => Math.hypot(x - c.cx, z - c.cz) <= c.r);
+    const distTo = cs => (x, z) => Math.min(...cs.map(c => Math.abs(Math.hypot(x - c.cx, z - c.cz) - c.r)));
+    const { circles, score: circleScore } = circlesFit(cells, mine, scan.step, cs => score(scan, set, comp, mine, inSome(cs), distTo(cs)));
+    const circleDist = distTo(circles);
     const rectsOk = rects.length && rectScore >= MIN_SCORE;
     const circlesOk = circles.length && circleScore >= MIN_SCORE;
     // Both explain the roof: circles only when clearly closer to the refined

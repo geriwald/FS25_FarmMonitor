@@ -91,6 +91,18 @@ test('the chicken coop and the farm silo each give one roof shape', { skip }, ()
   }
 });
 
+// In-game check 2026-11-29: Hay Silage Production (1 m grid) is its box and
+// four round tanks, not the box and one ring around the tanks.
+const HAY = 'placeable5dfd363d9a39446a5c23012d5c9132cf.json';
+test('Hay Silage Production becomes one rect and four circles', { skip: !fs.existsSync(path.join(local, HAY)) && 'Hay Silage scan absent (map-derived, not committed)' }, () => {
+  const shapes = RS.fit(real(HAY));
+  assert.equal(shapes.filter(s => s.rect).length, 1, JSON.stringify(shapes));
+  const circles = shapes.filter(s => s.circle);
+  assert.equal(circles.length, 4, JSON.stringify(shapes));
+  for (const c of circles) assert.ok(c.circle[2] > 1.5 && c.circle[2] < 2.5 && c.score >= RS.MIN_SCORE, JSON.stringify(c));
+  assert.ok(!shapes.some(s => s.ring), JSON.stringify(shapes));
+});
+
 // Géraud, 2026-11-29: a poorly fitted roof (chicken coop 0.733, farm silo
 // 0.568) or one reduced to a line (manure-heap extension) is worse than the
 // areas' union it replaced.

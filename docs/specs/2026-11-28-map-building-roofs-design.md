@@ -102,9 +102,13 @@ readable, the dump being truncated, see decision 9):
      box's;
    - or a circle (algebraic fit on at least 6 boundary points, mean residual
      under 5 % of the radius or 0.2 m), for round tanks and silos; else two
-     or three circles for tanks side by side (cells split by k-means, each
+     to five circles for tanks side by side (cells split by k-means, each
      boundary point given to the circle it lies closest to; centres at least
-     0.8 × the sum of their radii apart);
+     0.8 × the sum of their radii apart; a circle at least 1.5 grid steps in
+     radius may have a mean residual up to half a step, as small touching
+     tanks on a 1 m grid scatter their points by about 0.3 m: Hay Silage
+     Production, 2026-11-29); the first count whose circles reach the score
+     is kept;
    - when rectangles and circles both reach the score, the circles win only
      when their mean distance to the boundary points is under 0.35 × the
      rectangles', and from 12 boundary points or more, or else (a small tank

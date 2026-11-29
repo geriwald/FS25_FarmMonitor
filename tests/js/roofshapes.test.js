@@ -207,3 +207,52 @@ test('on a fine grid a speck under 3 m² of cells is still noise, a 3 m tank is 
   assert.deepEqual(RS.fit(scan(speck, { x0: -4, z0: -4, x1: 4, z1: 4, step: 0.5 })), []);
   assert.equal(RS.fit(scan((x, z) => Math.hypot(x, z) <= 1.5, { x0: -4, z0: -4, x1: 4, z1: 4, step: 0.5 })).length, 1);
 });
+
+// In-game check 2026-11-29, « Hay Silage Production » on a 1 m grid: four
+// round tanks (r ≈ 2 m, the first one lower) in an L, each touching the
+// next, beside the box. They were one part drawn as a ring (score 0.53): no
+// fit with up to three circles holds four tanks, and their refined boundary
+// points scatter by about a third of a metre around each circle (mean
+// residual 0.17 to 0.37 m), over the 0.2 m a circle was allowed.
+const silage = (() => {
+  const tanks = [[0, 0, 6.8], [3.9, 0, 7.7], [7.7, 0.2, 7.7], [7.6, -3.9, 7.7]], r = 1.95;
+  const box = inRect(2.4, -4.35, 6, 4.5, 0);
+  const tankAt = (x, z) => tanks.find(([cx, cz]) => Math.hypot(x - cx, z - cz) <= r);
+  return {
+    tanks, r,
+    inside: (x, z) => box(x, z) || !!tankAt(x, z),
+    height: (x, z) => (tankAt(x, z) || [0, 0, 3.8])[2],
+  };
+})();
+// Deterministic scatter of the boundary points along the grid axes, as
+// measured on the real scan (up to ±0.45 m).
+function scatter(s, amp, seed = 7) {
+  let v = seed;
+  const rnd = () => { v = (v * 16807) % 2147483647; return v / 2147483647 * 2 - 1; };
+  return { ...s, edges: s.edges.map(e => Math.round((e + rnd() * amp) * 100) / 100) };
+}
+
+test('four touching tanks beside a box, on a 1 m grid with scattered edges: one rect and four circles', () => {
+  for (const amp of [0, 0.45]) {
+    const s = scatter(scan(silage.inside, { x0: -10.31, z0: -11.17, x1: 12, z1: 6, step: 1, height: silage.height }), amp);
+    const shapes = RS.fit(s);
+    assert.equal(shapes.filter(sh => sh.ring).length, 0, `${amp}: ${JSON.stringify(shapes)}`);
+    assert.equal(shapes.filter(sh => sh.rect).length, 1, `${amp}: ${JSON.stringify(shapes)}`);
+    const circles = shapes.filter(sh => sh.circle);
+    assert.equal(circles.length, 4, `${amp}: ${JSON.stringify(shapes)}`);
+    for (const [cx, cz] of silage.tanks) {
+      assert.ok(circles.some(c => Math.hypot(c.circle[0] - cx, c.circle[1] - cz) <= 0.6 && Math.abs(c.circle[2] - silage.r) <= 0.5),
+        `${amp}: no tank at ${cx},${cz}: ${JSON.stringify(circles)}`);
+    }
+  }
+});
+
+test('a narrow strip on a coarse grid with scattered edges is not cut into small circles', () => {
+  // Chocolatier Liechti: a 14 × 4 m roof on a 2 m grid; circles one cell in
+  // radius cannot be told from boxes, so their points get no extra slack.
+  for (const ox of [0, 0.4, 0.9]) {
+    const s = scatter(scan(inRect(ox, 0.3, 14, 4, 0), { x0: -12, z0: -8, x1: 12, z1: 8, step: 2 }), 0.5, 7);
+    const shapes = RS.fit(s);
+    assert.ok(shapes.length >= 1 && !shapes.some(sh => sh.circle), `${ox}: ${JSON.stringify(shapes)}`);
+  }
+});
