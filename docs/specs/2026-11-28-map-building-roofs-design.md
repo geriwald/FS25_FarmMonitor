@@ -113,7 +113,11 @@ readable, the dump being truncated, see decision 9):
      when their mean distance to the boundary points is under 0.35 × the
      rectangles', and from 12 boundary points or more, or else (a small tank
      on a fine grid) with every residual under 5 % of the radius without the
-     0.2 m floor (a small square's is about 9 %);
+     0.2 m floor (a small square's is about 9 %); circles closer to the
+     boundary points on average also win when they score higher with no
+     more parts, or as high with fewer (round silos whose stair-stepped
+     union of three rects scored 0.93 and 0.98 against circles at 1:
+     « Silo de ferme alpine. », 2026-11-29);
    - each refined boundary point belongs to the roof of its nearest roof
      cell, so two roofs a cell apart do not share their edges;
    - no ellipse until one is met in game.

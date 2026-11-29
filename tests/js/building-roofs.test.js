@@ -92,6 +92,24 @@ test('the chicken coop gives one rect roof, beside at most a small tank', { skip
   assert.ok(a > cells * step * step * 0.5 && a < cells * step * step * 1.8, `area ${a} for ${cells} cells of ${step} m`);
 });
 
+// In-game check 2026-11-29: « Silo de ferme alpine. » comes in two models.
+// farmSiloAlpin (x 112) holds two round silos side by side, whose snow caps
+// stand at local (0.92, 5.59) and (-2.65, 0.30), 7.14 m up (farmSiloAlpin.i3d);
+// farmSiloAlpin2 (x 15.7) is one round silo with a conical cap. Both were
+// drawn as a cross of three rects.
+const SILO2 = 'placeable27757706435b8df4996d9479faf7162d.json';
+test('the twin farm silo is two circles, the small farm silo one', { skip: !fs.existsSync(path.join(local, SILO2)) && 'farm silo scans absent (map-derived, not committed)' }, () => {
+  const twin = RS.fit(real(SILO));
+  assert.equal(twin.length, 2, JSON.stringify(twin));
+  for (const [cx, cz] of [[107.5, -664.5], [111.0, -669.8]]) {
+    assert.ok(twin.some(s => s.circle && Math.hypot(s.circle[0] - cx, s.circle[1] - cz) <= 0.6 && s.circle[2] > 2.8 && s.circle[2] < 3.5),
+      `no silo at ${cx},${cz}: ${JSON.stringify(twin)}`);
+  }
+  const one = RS.fit(real(SILO2));
+  assert.equal(one.length, 1, JSON.stringify(one));
+  assert.ok(one[0].circle && one[0].circle[2] > 2.2 && one[0].circle[2] < 2.9, JSON.stringify(one));
+});
+
 // In-game check 2026-11-29: Hay Silage Production (1 m grid) is its box and
 // four round tanks, not the box and one ring around the tanks.
 const HAY = 'placeable5dfd363d9a39446a5c23012d5c9132cf.json';

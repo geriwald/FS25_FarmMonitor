@@ -256,3 +256,45 @@ test('a narrow strip on a coarse grid with scattered edges is not cut into small
     assert.ok(shapes.length >= 1 && !shapes.some(sh => sh.circle), `${ox}: ${JSON.stringify(shapes)}`);
   }
 });
+
+// In-game check 2026-11-29, « Silo de ferme alpine. »: two round silos
+// (r ≈ 3.1 m, centres 6.2 m apart on a diagonal) on a 1 m grid, and a single
+// round silo (r ≈ 2.5 m, conical cap) on a 0.5 m grid. Both scans hold
+// circles that explain every sample (score 1), yet the stair-stepped union
+// of up to three rects also passed (0.93, 0.98) and won, the circles not
+// being 0.35 × closer to the scattered boundary points: the map drew a
+// cross of boxes instead of round silos.
+const twinSilos = (() => {
+  const silos = [[1.66, -2.63, 3.1], [-1.59, 2.65, 3.22]];
+  return { silos, inside: (x, z) => silos.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) <= r) };
+})();
+
+test('two touching round silos with scattered edges are two circles, not a cross of rects', () => {
+  for (const amp of [0, 0.2, 0.3, 0.45]) for (let seed = 1; seed <= 20; seed++) {
+    const s = scatter(scan(twinSilos.inside, { x0: -12.32, z0: -16.77, x1: 12, z1: 12, step: 1, rot: -1.169, height: () => 7.3 }), amp, seed);
+    const shapes = RS.fit(s);
+    assert.equal(shapes.length, 2, `${amp}/${seed}: ${JSON.stringify(shapes)}`);
+    for (const [cx, cz, r] of twinSilos.silos) {
+      assert.ok(shapes.some(sh => sh.circle && Math.hypot(sh.circle[0] - cx, sh.circle[1] - cz) <= 0.6 && Math.abs(sh.circle[2] - r) <= 0.4),
+        `${amp}/${seed}: no silo at ${cx},${cz}: ${JSON.stringify(shapes)}`);
+    }
+  }
+});
+
+test('a small round silo with a conical cap and scattered edges is one circle on a fine grid', () => {
+  for (const amp of [0, 0.1, 0.15, 0.22]) for (let seed = 1; seed <= 20; seed++) {
+    const s = scatter(scan((x, z) => Math.hypot(x - 0.13, z + 0.07) <= 2.53,
+      { x0: -7, z0: -7, x1: 7, z1: 7, step: 0.5, rot: 0.496, height: (x, z) => 9.2 - 0.5 * Math.hypot(x, z) }), amp, seed);
+    const shapes = RS.fit(s);
+    assert.equal(shapes.length, 1, `${amp}/${seed}: ${JSON.stringify(shapes)}`);
+    assert.ok(shapes[0].circle && Math.abs(shapes[0].circle[2] - 2.53) <= 0.3, `${amp}/${seed}: ${JSON.stringify(shapes)}`);
+  }
+});
+
+test('boxes with scattered edges stay rects when circles would also pass', () => {
+  for (const amp of [0, 0.2, 0.45]) for (let seed = 1; seed <= 10; seed++) for (const [step, side] of [[1, 6], [1, 9], [0.5, 4], [2, 12]]) for (const a of [0, 0.4]) {
+    const s = scatter(scan(inRect(0.3, -0.2, side, side, a), { x0: -side, z0: -side, x1: side, z1: side, step, rot: a }), amp * step, seed);
+    const shapes = RS.fit(s);
+    assert.ok(shapes.length >= 1 && !shapes.some(sh => sh.circle), `${amp}/${seed} ${step} m ${side} m ${a}: ${JSON.stringify(shapes)}`);
+  }
+});

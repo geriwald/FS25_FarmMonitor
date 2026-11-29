@@ -319,9 +319,16 @@
     // circle's residual is within MAX_CIRCLE_RESIDUAL of its radius without
     // the MIN_CIRCLE_RESIDUAL_M floor: a small square stays out (≈ 0.09 r).
     const meanDist = dist => mine.reduce((sum, [x, z]) => sum + dist(x, z), 0) / (mine.length || 1);
+    // Circles closer to the boundary on average also win when they explain
+    // more of the scan with no more parts, or as much with fewer: round
+    // silos whose stair-stepped union of rects reaches MIN_SCORE too
+    // (« Silo de ferme alpine. », 2026-11-29: two circles 1.0 against three
+    // rects 0.93; one circle 1.0 against three rects 0.98).
     const sure = mine.length >= SURE_CIRCLE_POINTS || circles.every(c => c.resid <= MAX_CIRCLE_RESIDUAL * c.r);
-    if (circlesOk && (!rectsOk || (sure
-        && meanDist(circleDist) < CIRCLE_MARGIN * meanDist((x, z) => Math.min(...rects.map(p => polyDist(p, x, z)))))))
+    const rectDist = meanDist((x, z) => Math.min(...rects.map(p => polyDist(p, x, z))));
+    const circlesBetter = meanDist(circleDist) < rectDist && (circles.length < rects.length
+      ? circleScore >= rectScore - 1e-9 : circles.length === rects.length && circleScore > rectScore + 1e-9);
+    if (circlesOk && (!rectsOk || (sure && (meanDist(circleDist) < CIRCLE_MARGIN * rectDist || circlesBetter))))
       return circles.map(c => ({ circle: [r1(c.cx), r1(c.cz), r1(c.r)], score: r3(circleScore) }));
     if (rectsOk) {
       return rects.map(poly => ({ rect: poly.flatMap(([x, z]) => [r1(x), r1(z)]), score: r3(rectScore) }));
