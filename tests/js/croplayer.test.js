@@ -215,3 +215,9 @@ test('the crop marker stacks under the field label with or without PF outlines',
   assert.match(align, /querySelectorAll\('#layer-land-labels \.ground-label text, #layer-land-labels \.poly-label text'\)/);
   assert.match(align, /querySelector\(`#layer-land-labels :is\(\.ground-label, \.poly-label\)\[data-farmland="\$\{el\.dataset\.farmland\}"\]`\)/);
 });
+
+test('the planned outline alone marks a field with nothing planned', () => {
+  const m = C.markerMarkup('#22c55e', '#000000', '', { halo: false, planned: true });
+  assert.ok(m.startsWith(C.plannedOutline()), 'the planned marker is the outline, then the icon');
+  assert.equal(C.plannedOutline().match(/<rect /g).length, 2);
+});

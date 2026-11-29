@@ -104,7 +104,35 @@
     return GLYPHS[id] || GLYPHS.generic;
   }
 
-  const api = { keyFor, glyph, KEYS: Object.keys(GLYPHS) };
+  // The crop categories of the crop picker, in display order: one table.
+  // A crop missing here (a mod's) falls in 'other', shown last.
+  const GROUPS = [
+    ['cereals', ['wheat', 'barley', 'oat', 'rice', 'ricelonggrain', 'sorghum', 'maize']],
+    ['oilseeds', ['canola', 'sunflower', 'soybean']],
+    ['roots', ['potato', 'sugarbeet', 'beetroot', 'carrot', 'parsnip']],
+    ['vegetables', ['greenbean', 'pea', 'spinach']],
+    ['forage', ['grass', 'meadow', 'meadowalpin', 'oilseedradish']],
+    ['special', ['sugarcane', 'cotton', 'grape', 'olive', 'poplar']],
+  ];
+
+  function groupOf(fruitName) {
+    const key = String(fruitName || '').toLowerCase();
+    const hit = GROUPS.find(([, crops]) => crops.includes(key));
+    return hit ? hit[0] : 'other';
+  }
+
+  // Crops ({ name, title }) by category, in the table's order, sorted by
+  // title within each; empty categories left out.
+  function groupCrops(crops, locale) {
+    const order = [...GROUPS.map(([g]) => g), 'other'];
+    return order.map(group => ({
+      group,
+      crops: crops.filter(c => groupOf(c.name) === group)
+        .sort((a, b) => String(a.title || a.name).localeCompare(String(b.title || b.name), locale)),
+    })).filter(g => g.crops.length);
+  }
+
+  const api = { keyFor, glyph, KEYS: Object.keys(GLYPHS), GROUPS, groupOf, groupCrops };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropIcons = api;
 })(this);

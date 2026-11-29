@@ -1017,5 +1017,16 @@
       "other": "Jiná farma",
       "forSale": "Na prodej"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Obiloviny",
+      "oilseeds": "Olejniny",
+      "roots": "Okopaniny",
+      "vegetables": "Zelenina",
+      "forage": "Travní porosty a píce",
+      "special": "Speciální plodiny",
+      "other": "Ostatní"
+    }
   }
 }

@@ -1017,5 +1017,16 @@
       "other": "Inne gospodarstwo",
       "forSale": "Na sprzedaż"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Zboża",
+      "oilseeds": "Rośliny oleiste",
+      "roots": "Okopowe",
+      "vegetables": "Warzywa",
+      "forage": "Użytki zielone i pasze",
+      "special": "Uprawy specjalne",
+      "other": "Inne"
+    }
   }
 }

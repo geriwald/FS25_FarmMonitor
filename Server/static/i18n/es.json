@@ -1017,5 +1017,16 @@
       "other": "Otra granja",
       "forSale": "En venta"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Cereales",
+      "oilseeds": "Oleaginosas",
+      "roots": "Raíces y tubérculos",
+      "vegetables": "Hortalizas",
+      "forage": "Praderas y forrajes",
+      "special": "Cultivos especiales",
+      "other": "Otros"
+    }
   }
 }

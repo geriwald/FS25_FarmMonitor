@@ -1017,5 +1017,16 @@
       "other": "Başka çiftlik",
       "forSale": "Satılık"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Tahıllar",
+      "oilseeds": "Yağlı tohumlar",
+      "roots": "Kök ve yumru bitkiler",
+      "vegetables": "Sebzeler",
+      "forage": "Çayır ve yem bitkileri",
+      "special": "Özel ürünler",
+      "other": "Diğer"
+    }
   }
 }

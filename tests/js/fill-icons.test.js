@@ -11,7 +11,8 @@ const fn = name => html.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))
 test('fillTypeIcon delegates to the three components', () => {
   const f = fn('fillTypeIcon');
   assert.match(f, /ProductIcons\.route\(fillType\)/);
-  assert.match(f, /cropIconHtml\(/);
+  assert.match(f, /_cropIconAny\(/);
+  assert.match(fn('_cropIconAny'), /cropIconHtml\(/);
   assert.match(f, /ProductIcons\.productBadge\(/);
   assert.match(f, /placeIconHtml\(/);
   assert.ok(html.indexOf('<script src="/lib/producticons.js"></script>') > 0);

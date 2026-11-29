@@ -1017,5 +1017,16 @@
       "other": "다른 농장",
       "forSale": "매물"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "곡물",
+      "oilseeds": "유지 작물",
+      "roots": "뿌리·덩이줄기 작물",
+      "vegetables": "채소",
+      "forage": "목초·사료",
+      "special": "특용 작물",
+      "other": "기타"
+    }
   }
 }

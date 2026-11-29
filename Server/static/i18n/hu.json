@@ -1017,5 +1017,16 @@
       "other": "Másik farm",
       "forSale": "Eladó"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Gabonafélék",
+      "oilseeds": "Olajnövények",
+      "roots": "Gyökér- és gumós növények",
+      "vegetables": "Zöldségek",
+      "forage": "Gyep és takarmány",
+      "special": "Különleges növények",
+      "other": "Egyéb"
+    }
   }
 }

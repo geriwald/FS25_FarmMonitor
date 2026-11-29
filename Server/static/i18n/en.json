@@ -1017,5 +1017,16 @@
       "other": "Another farm",
       "forSale": "For sale"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Cereals",
+      "oilseeds": "Oilseeds",
+      "roots": "Roots and tubers",
+      "vegetables": "Vegetables",
+      "forage": "Grassland and forage",
+      "special": "Special crops",
+      "other": "Other"
+    }
   }
 }

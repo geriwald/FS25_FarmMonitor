@@ -1017,5 +1017,16 @@
       "other": "其他农场",
       "forSale": "出售中"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "谷物",
+      "oilseeds": "油料作物",
+      "roots": "根茎类作物",
+      "vegetables": "蔬菜",
+      "forage": "草地与饲料",
+      "special": "特种作物",
+      "other": "其他"
+    }
   }
 }

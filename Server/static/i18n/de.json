@@ -1017,5 +1017,16 @@
       "other": "Anderer Hof",
       "forSale": "Zu verkaufen"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Getreide",
+      "oilseeds": "Ölsaaten",
+      "roots": "Hackfrüchte",
+      "vegetables": "Gemüse",
+      "forage": "Grünland und Futter",
+      "special": "Sonderkulturen",
+      "other": "Sonstige"
+    }
   }
 }

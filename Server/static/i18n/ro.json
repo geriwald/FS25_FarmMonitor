@@ -1017,5 +1017,16 @@
       "other": "Altă fermă",
       "forSale": "De vânzare"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "Cereale",
+      "oilseeds": "Oleaginoase",
+      "roots": "Rădăcinoase și tuberculi",
+      "vegetables": "Legume",
+      "forage": "Pajiști și furaje",
+      "special": "Culturi speciale",
+      "other": "Altele"
+    }
   }
 }

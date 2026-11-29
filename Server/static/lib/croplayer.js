@@ -97,15 +97,19 @@
   // dashed outline of the same rounded diamond, 4 units outside it, over a
   // dark halo (Géraud, 2026-11-29).
   function markerMarkup(bg, ink, glyph, { halo = true, planned = false } = {}) {
-    const shape = (fill, stroke, width, extra = '', grow = 0) =>
-      `<rect x="${+(4.6 - grow).toFixed(2)}" y="${+(4.6 - grow).toFixed(2)}" width="${+(22.8 + 2 * grow).toFixed(2)}" height="${+(22.8 + 2 * grow).toFixed(2)}" rx="${+(4.5 + grow).toFixed(2)}" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    const shape = (fill, stroke, width, extra = '') =>
+      `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
     const icon = (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
       + shape(bg, darker(bg), 1.6)
       + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
-    if (!planned) return icon;
-    return shape('none', '#000000', 3.5, ' stroke-opacity="0.7"', PLAN_GROW)
-      + shape('none', '#f8fafc', 2, ' stroke-dasharray="4 3"', PLAN_GROW)
-      + icon;
+    return planned ? plannedOutline() + icon : icon;
+  }
+
+  // The planned crop's dashed outline alone (a field with nothing planned).
+  function plannedOutline() {
+    const shape = (stroke, width, extra) =>
+      `<rect x="${+(4.6 - PLAN_GROW).toFixed(2)}" y="${+(4.6 - PLAN_GROW).toFixed(2)}" width="${22.8 + 2 * PLAN_GROW}" height="${22.8 + 2 * PLAN_GROW}" rx="${4.5 + PLAN_GROW}" transform="rotate(45 16 16)" fill="none" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    return shape('#000000', 3.5, ' stroke-opacity="0.7"') + shape('#f8fafc', 2, ' stroke-dasharray="4 3"');
   }
 
   // The field label above its marker, the pair stacked and centred on the
@@ -120,7 +124,7 @@
   // corner plus half its halo), so the field label keeps clear of it.
   const RING_OVERHANG = 5;
 
-  const api = { RING_OVERHANG, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, labelStack };
+  const api = { RING_OVERHANG, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, plannedOutline, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

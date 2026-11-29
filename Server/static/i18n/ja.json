@@ -1017,5 +1017,16 @@
       "other": "他の農場",
       "forSale": "売り出し中"
     }
+  },
+  "cropPicker": {
+    "groups": {
+      "cereals": "穀物",
+      "oilseeds": "油糧作物",
+      "roots": "根菜・いも類",
+      "vegetables": "野菜",
+      "forage": "牧草・飼料",
+      "special": "特用作物",
+      "other": "その他"
+    }
   }
 }
