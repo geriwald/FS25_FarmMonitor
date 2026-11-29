@@ -366,6 +366,7 @@
     "labelSep": "："
   },
   "husbandries": {
+    "perDay": "{{amount}} / 天",
     "feedingRobot": "喂料机器人",
     "robotStoreUnreadable": "喂料机器人：无法读取库存（与 FarmMonitor 不兼容）",
     "daysLeft": "剩余 {{days}} 天",

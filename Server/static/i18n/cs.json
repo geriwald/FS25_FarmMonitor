@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / den",
     "feedingRobot": "Krmný robot",
     "robotStoreUnreadable": "Krmný robot: zásobu nelze přečíst (nekompatibilní s FarmMonitor)",
     "daysLeft": "zbývá {{days}} d",

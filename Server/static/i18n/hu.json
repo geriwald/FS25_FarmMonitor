@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / nap",
     "feedingRobot": "Etetőrobot",
     "robotStoreUnreadable": "Etetőrobot: a készlet nem olvasható (nem kompatibilis a FarmMonitorral)",
     "daysLeft": "{{days}} nap van hátra",

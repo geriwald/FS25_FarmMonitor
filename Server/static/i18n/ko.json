@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / 일",
     "feedingRobot": "급이 로봇",
     "robotStoreUnreadable": "급이 로봇: 재고를 읽을 수 없음 (FarmMonitor와 호환되지 않음)",
     "daysLeft": "{{days}}일 남음",

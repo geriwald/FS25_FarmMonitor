@@ -47,7 +47,7 @@ test('the dashboard draws every place with the same pin component', () => {
   assert.match(fn, /poiPin\(hs\.type, pinPx, false\)/);
   assert.match(fn, /PoiIcons\.tipOffset\(pinPx\)/, 'tip anchored on the place');
   assert.ok(!/setAttribute\('rx'/.test(fn), 'no more square tiles');
-  assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, ICON_PX\.\w+\);/);
+  assert.match(html, /function husbandryIconHtml\(type, px\) \{\s*return poiPin\(type, px\);/);
 });
 
 test('a titled place pin carries <title> and aria-label', () => {

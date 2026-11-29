@@ -48,7 +48,7 @@ test('card rows take 24 px, card titles 32 px', () => {
   assert.match(at('<span>${fillTypeIcon(s.fillType'), /fillTypeIcon\(s\.fillType, ICON_PX\.row\)/);
   assert.match(at('return metricRow(fillTypeIcon(i.fillType'), /ICON_PX\.row/);
   assert.match(at('<h3>${placeIconHtml(\'PRODUCTION_POINT\''), /ICON_PX\.title/);
-  assert.match(at('function husbandryIconHtml('), /ICON_PX\.title/);
+  assert.match(html, /husbandryIconHtml\(h\.animalType, inPanel \? ICON_PX\.detail : ICON_PX\.title\)/);
   assert.match(at('<span class="good-title">${fillTypeIcon(g.fillType, ICON_PX.title)'), /ICON_PX\.title/);
 });
 

@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / dzień",
     "feedingRobot": "Robot paszowy",
     "robotStoreUnreadable": "Robot paszowy: nie można odczytać zapasu (niezgodny z FarmMonitor)",
     "daysLeft": "zostało {{days}} d",

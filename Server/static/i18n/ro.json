@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / zi",
     "feedingRobot": "Robot de furajare",
     "robotStoreUnreadable": "Robot de furajare: stocul nu poate fi citit (incompatibil cu FarmMonitor)",
     "daysLeft": "rămân {{days}} z",

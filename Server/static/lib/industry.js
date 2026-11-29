@@ -54,8 +54,10 @@
     return 'ok';
   }
 
+  // Days left as a number: one decimal under ten days, whole days above.
+  // The dashboard formats it in the page's language (6,7 in French).
   function roundDays(days) {
-    return days < 10 ? days.toFixed(1) : String(Math.round(days));
+    return days < 10 ? Math.round(days * 10) / 10 : Math.round(days);
   }
 
   const api = { pointsById, chainFor, inputDays, economics, bottleneckLabel, daysLevel, roundDays };

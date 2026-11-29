@@ -30,7 +30,7 @@ test('product tags: geometricPrecision, no crisp edges, strokes of at least 2 un
 });
 
 test('the husbandry card shows the pin alone, 32 px, without the old round frame', () => {
-  assert.match(html, /function husbandryIconHtml\(type\) \{\s*return poiPin\(type, ICON_PX\.title\);/);
+  assert.match(html, /husbandryIconHtml\(h\.animalType, inPanel \? ICON_PX\.detail : ICON_PX\.title\)/);
   const box = rule('.animal-icon');
   assert.ok(box, '.animal-icon rule');
   assert.ok(!/background|border-radius/.test(box), 'no round background left');

@@ -366,6 +366,7 @@
     "labelSep": "："
   },
   "husbandries": {
+    "perDay": "{{amount}} / 日",
     "feedingRobot": "給餌ロボット",
     "robotStoreUnreadable": "給餌ロボット: 在庫を読み取れません (FarmMonitor 非対応)",
     "daysLeft": "残り {{days}} 日",

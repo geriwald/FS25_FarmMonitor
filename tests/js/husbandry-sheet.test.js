@@ -1,0 +1,76 @@
+// Run from the repository root: node --test tests/js/husbandry-sheet.test.js
+// The husbandry sheet, in the Livestock view and in the map's detail panel
+// (Lead's reader review of Géraud's Poulailler sheet, 2026-11-29).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync, readdirSync } = require('node:fs');
+
+const html = readFileSync('Server/static/dashboard.html', 'utf8');
+const fn = name => {
+  const i = html.indexOf(`function ${name}(`);
+  assert.ok(i >= 0, `${name} exists`);
+  return html.slice(i, html.indexOf('\n}\n', i));
+};
+
+test('in the map panel the sheet has one header: 64 px pin, name, species, no locate button', () => {
+  const card = fn('renderHusbandryCard');
+  assert.match(card, /const inPanel = idx === null;/);
+  assert.match(card, /husbandryIconHtml\(h\.animalType, inPanel \? ICON_PX\.detail : ICON_PX\.title\)/);
+  assert.match(card, /\$\{!inPanel && h\.uniqueId \? visBtn\(h\.uniqueId\) \+ teleportBtn\(h\.uniqueId\) : ''\}/);
+  const open = fn('openMapDetail');
+  assert.match(open, /if \(h\) \{ html = renderHusbandryCard\(h, null\); titleStr = ''; titleHtml = ''; \}/);
+  assert.match(open, /else if \(d\.kind === 'husbandry'\) \{ html = renderHusbandryCard\(d\.husbandry, null\); titleStr = ''; titleHtml = ''; \}/);
+});
+
+test('Productions lists what the barn makes, eggs on pallets included, with their daily rate', () => {
+  const card = fn('renderHusbandryCard');
+  assert.match(card, /FarmAnimals\.palletOutputs\(rep, stored\)/);
+  assert.match(card, /t\('husbandries\.perDay', \{ amount: FarmFormat\.withUnit\(fmt\(Math\.round\(o\.perDay\)\), 'L'\) \}\)/);
+  const A = require('../../Server/static/lib/animals.js');
+  const rep = { outputs: [{ fillType: 'EGG', perDay: 1000 }, { fillType: 'MILK', perDay: 6000 }] };
+  assert.deepEqual(A.palletOutputs(rep, [{ fillType: 'MILK' }]).map(o => o.fillType), ['EGG']);
+  assert.deepEqual(A.palletOutputs(rep, []).map(o => o.fillType), ['EGG', 'MILK']);
+  assert.deepEqual(A.palletOutputs(null, []), []);
+});
+
+test('Water: a row, "automatic", nothing when the animals drink none, "no data" only when unknown', () => {
+  const A = require('../../Server/static/lib/animals.js');
+  assert.equal(A.waterKind({ value: 5 }, {}), 'row');
+  assert.equal(A.waterKind(null, { waterAutomatic: true }), 'automatic');
+  assert.equal(A.waterKind(null, { waterDays: null, sources: { EGG: 'nominal', food: 'nominal' } }), 'none');
+  assert.equal(A.waterKind(null, { waterDays: null, sources: { water: 'nominal' } }), 'unknown');
+  assert.equal(A.waterKind(null, undefined), 'unknown');
+  assert.match(fn('renderHusbandryCard'), /FarmAnimals\.waterKind\(h\.water, rep\)/);
+});
+
+test('every number of the sheet goes through FarmFormat, in the language of the page', () => {
+  for (const name of ['renderHusbandryCard', 'metricRow']) {
+    const f = fn(name);
+    assert.doesNotMatch(f, /toFixed\(/, name);
+    assert.doesNotMatch(f, /\}%(?!")/, `${name}: a percent written by hand (bar widths aside)`);
+  }
+  assert.match(fn('metricRow'), /FarmFormat\.formatPercent\(p, getCurrentLang\(\)\)/);
+  assert.match(fn('renderHusbandryCard'), /fmt\(FarmAnimals\.roundDays\(d\)\)/);
+  const A = require('../../Server/static/lib/animals.js');
+  assert.equal(A.roundDays(6.68), 6.7);
+  assert.equal(A.roundDays(13.2), 13);
+});
+
+test('a percent inside a game label gets the language\'s own spacing', () => {
+  assert.match(fn('renderHusbandryCard'), /_percentsIn\(f\.title \|\| t\('husbandries\.food'\)\)/);
+  const f = new Function('FarmFormat', 'getCurrentLang', html.match(/const _percentsIn = [^\n]*/)[0] + '; return _percentsIn;')(
+    require('../../Server/static/lib/format.js'), () => 'fr');
+  // The language's own percent form (narrow or plain no-break space, as the runtime's ICU gives it).
+  assert.equal(f('Céréales (100%)'), `Céréales (${require('../../Server/static/lib/format.js').formatPercent(100, 'fr')})`);
+});
+
+test('the per-day label exists in the 14 languages', () => {
+  for (const file of readdirSync('Server/static/i18n').filter(f => f.endsWith('.json')))
+    assert.match(JSON.parse(readFileSync('Server/static/i18n/' + file, 'utf8')).husbandries.perDay, /\{\{amount\}\}/, file);
+});
+
+test('the pin column is as wide as its pin, so a 64 px pin is never cut', () => {
+  const css = html.match(/\.animal-icon \{[^}]*\}/)[0];
+  assert.doesNotMatch(css, /width: 32px/);
+  assert.match(css, /flex-shrink: 0;/);
+});

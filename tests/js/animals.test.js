@@ -15,9 +15,9 @@ test('daysLevel classifies autonomy against thresholds', () => {
 });
 
 test('roundDays keeps one decimal under ten days', () => {
-  assert.equal(A.roundDays(7.9016), '7.9');
-  assert.equal(A.roundDays(0.04), '0.0');
-  assert.equal(A.roundDays(12.6), '13');
+  assert.equal(A.roundDays(7.9016), 7.9);
+  assert.equal(A.roundDays(0.04), 0);
+  assert.equal(A.roundDays(12.6), 13);
 });
 
 test('foodRowIndex finds the limiting group among titled rows', () => {

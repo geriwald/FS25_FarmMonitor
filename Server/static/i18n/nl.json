@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / dag",
     "feedingRobot": "Voerrobot",
     "robotStoreUnreadable": "Voerrobot: voorraad niet leesbaar (niet compatibel met FarmMonitor)",
     "daysLeft": "nog {{days}} d",

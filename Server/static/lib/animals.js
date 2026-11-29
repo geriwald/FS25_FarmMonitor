@@ -10,8 +10,27 @@
     return 'ok';
   }
 
+  // Days left as a number: one decimal under ten days, whole days above.
+  // The dashboard formats it in the page's language (6,7 in French).
   function roundDays(days) {
-    return days < 10 ? days.toFixed(1) : String(Math.round(days));
+    return days < 10 ? Math.round(days * 10) / 10 : Math.round(days);
+  }
+
+  // What the barn makes that its storage does not hold (eggs leave on pallets):
+  // the report's outputs whose fill type is not among the storage outputs.
+  function palletOutputs(rep, storageOutputs) {
+    const held = new Set((storageOutputs || []).map(o => o.fillType));
+    return ((rep && rep.outputs) || []).filter(o => !held.has(o.fillType));
+  }
+
+  // How to show water: its row, "automatic", nothing when the animals drink
+  // none (no water in the report's sources), or "no data" when unknown.
+  function waterKind(water, rep) {
+    if (water) return 'row';
+    if (!rep) return 'unknown';
+    if (rep.waterAutomatic) return 'automatic';
+    if (rep.waterDays == null && !(rep.sources && 'water' in rep.sources)) return 'none';
+    return 'unknown';
   }
 
   // Index of the food row the building's foodDays belongs to: the limiting
@@ -52,7 +71,7 @@
     return byId;
   }
 
-  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, robotSection, reportsById };
+  const api = { daysLevel, roundDays, foodRowIndex, worstAutonomy, mainRevenue, robotSection, reportsById, palletOutputs, waterKind };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FarmAnimals = api;
 })(this);

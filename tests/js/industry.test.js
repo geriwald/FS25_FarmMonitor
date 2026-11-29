@@ -65,6 +65,6 @@ test('daysLevel and roundDays match the animals badges', () => {
   assert.equal(I.daysLevel(2, th), 'warn');
   assert.equal(I.daysLevel(99999, th), 'ok');
   assert.equal(I.daysLevel(null, th), null);
-  assert.equal(I.roundDays(0.0000014), '0.0');
-  assert.equal(I.roundDays(12.6), '13');
+  assert.equal(I.roundDays(0.0000014), 0);
+  assert.equal(I.roundDays(12.6), 13);
 });

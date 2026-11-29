@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / day",
     "feedingRobot": "Feeding robot",
     "robotStoreUnreadable": "Feeding robot: stock not readable (incompatible with FarmMonitor)",
     "daysLeft": "{{days}} d left",

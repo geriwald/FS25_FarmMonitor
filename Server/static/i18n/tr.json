@@ -366,6 +366,7 @@
     "labelSep": ": "
   },
   "husbandries": {
+    "perDay": "{{amount}} / gün",
     "feedingRobot": "Yemleme robotu",
     "robotStoreUnreadable": "Yemleme robotu: stok okunamıyor (FarmMonitor ile uyumsuz)",
     "daysLeft": "{{days}} gün kaldı",
