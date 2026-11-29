@@ -18,6 +18,14 @@ The steps were drawn as nested see-through bands: each threshold filled everythi
 4. **The layer's slider sets the opacity of the layer's group**, one opacity for all its steps, so they stay distinct at every opacity including 100 %. The per-path intensity (`--k`) goes. These layers still start at 50 %.
 5. **A legend swatch is the step's exact colour**, without transparency.
 
+## Amendment, 2026-11-29: weeds classed by state
+
+Géraud sprayed field 53 and the weed layer turned from "penalizing" to "heavy" where he sprayed. The weed states are not ordered by severity (`data/maps/maps_weed.xml`): 1–2 young, 3–5 growing (yield factors 0.5, 0.75, 1.0), 6 hoed by the weeder (factor 0.5, still green in the game), 7–9 killed by the herbicide and not gone yet (brown in the game). The scan kept the highest number of a cell, and the steps were thresholds on that number.
+
+- The mod looks for a cell's states by severity (`WEED_SCAN_ORDER`: 5; 4, 3, 6; 2, 1; then 9, 8, 7), so live weeds win over killed ones in the same cell.
+- The dashboard classes weeds by state (`lib/soilstates.js`): young (1–2), penalizing (3, 4, 6), heavy (5), and "killed (herbicide)" (7–9) apart, in the game's brown, with its own legend line.
+- The other soil layers are monotonic and keep their thresholds: stones 2–4 (1 is the base, picked stones 5–6 are never exported), fertiliser 0–2, lime 0–3, ploughing, mulching and rolling 0/1.
+
 ## Acceptance criteria
 
 - No overlap: every sample point lies in at most one step, and in one exactly where the mildest step covers it.
