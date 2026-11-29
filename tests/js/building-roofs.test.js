@@ -90,3 +90,29 @@ test('the chicken coop and the farm silo each give one roof shape', { skip }, ()
     assert.ok(a > cells * 4 * 0.5 && a < cells * 4 * 1.8, `${f}: area ${a} for ${cells} cells`);
   }
 });
+
+// Géraud, 2026-11-29: a poorly fitted roof (chicken coop 0.733, farm silo
+// 0.568) or one reduced to a line (manure-heap extension) is worse than the
+// areas' union it replaced.
+test('a roof scoring under 0.85 or thinner than a metre falls back to the areas union', () => {
+  const b = { uniqueId: 'b', x: 0, z: 0, areas: [quad(-10, -10, 10, 10)] };
+  const good = [{ rect: quad(0, 0, 10, 6), score: 0.969 }];
+  assert.equal(B.ROOF_MIN_SCORE, 0.85);
+  assert.equal(B.roofFor(b, good), good, 'a good roof is kept');
+  assert.equal(B.roofFor(b, [{ ring: [0, 0, 12, 0, 12, 12], score: 0.733 }]), null, 'chicken coop');
+  assert.equal(B.roofFor(b, [{ rect: quad(0, 0, 10, 6), score: 1 }, { ring: [0, 0, 9, 0, 9, 9], score: 0.568 }]), null, 'one poor part is enough');
+  assert.equal(B.roofFor(b, [{ rect: quad(0, 0, 14, 0.5), score: 1 }]), null, 'manure-heap extension: a line');
+  assert.equal(B.roofFor(b, [{ circle: [0, 0, 6], score: 0.9 }])?.length, 1, 'a round roof is kept');
+  assert.equal(B.roofFor(b, undefined), null);
+  assert.equal(B.roofFor(b, []), null);
+  const bare = { uniqueId: 'c', x: 0, z: 0, areas: [] };
+  const poor = [{ ring: [0, 0, 12, 0, 12, 12], score: 0.6 }];
+  assert.equal(B.roofFor(bare, poor), poor, 'without areas a poor roof still beats a square marker');
+});
+
+test('the map, the tooltip and the sheet all take the roof through roofFor', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../Server/static/dashboard.html'), 'utf8');
+  assert.match(html, /const roof = Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\);/);
+  assert.match(html, /Buildings\.tooltip\(b, owner, t, Buildings\.roofFor\(b, roofsState\.shapes\[b\.uniqueId\]\)\)/);
+  assert.equal((html.match(/roofsState\.shapes\[b\.uniqueId\]/g) || []).length, 2, 'no other use of the raw roof');
+});

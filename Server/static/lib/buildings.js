@@ -152,6 +152,29 @@
     return [...(rects.length ? unionOutline(rects) : []), ...rings];
   }
 
+  // The roof to draw a building from: its fitted roof unless the fit is poor
+  // (a part scoring under ROOF_MIN_SCORE) or a part is thinner than
+  // ROOF_MIN_WIDTH metres (twice its area over its perimeter: a roof reduced
+  // to a line), when its areas' union is the better footprint. A building
+  // without areas keeps any roof, better than a square marker.
+  const ROOF_MIN_SCORE = 0.85, ROOF_MIN_WIDTH = 1;
+  function ringWidth(r) {
+    let a = 0, per = 0;
+    for (let i = 0; i < r.length; i += 2) {
+      const j = (i + 2) % r.length;
+      a += r[i] * r[j + 1] - r[j] * r[i + 1];
+      per += Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1]);
+    }
+    return per > 0 ? Math.abs(a) / per : 0;
+  }
+  function roofFor(building, roof) {
+    if (!roof || !roof.length) return null;
+    if (!(building.areas || []).length) return roof;
+    const poor = roof.some(s => (s.score != null && s.score < ROOF_MIN_SCORE)
+      || ((s.rect || s.ring) && ringWidth(s.rect || s.ring) < ROOF_MIN_WIDTH));
+    return poor ? null : roof;
+  }
+
   // The merged footprint of a building as one even-odd SVG path: its fitted
   // roof when the roof scan found one, else the union of its areas. A
   // building with neither gets a square of 2*half metres around its position.
@@ -206,7 +229,7 @@
       + '#' + JSON.stringify(data.fences || []);
   }
 
-  const api = { detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, tooltip, signature };
+  const api = { ROOF_MIN_SCORE, roofFor, detailKind, OWNER_COLORS, BUILDING_FILL, ownerOf, unionOutline, roofRings, outlinePath, yardsPath, fencePath, tooltip, signature };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Buildings = api;
 })(this);

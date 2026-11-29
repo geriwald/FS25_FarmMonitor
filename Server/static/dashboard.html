@@ -7817,7 +7817,7 @@ function renderBuildings(data, terrainSize) {
   for (const b of data?.buildings || []) {
     const owner = Buildings.ownerOf(b, data.playerFarmId);
     const color = Buildings.OWNER_COLORS[owner];
-    const roof = roofsState.shapes[b.uniqueId];
+    const roof = Buildings.roofFor(b, roofsState.shapes[b.uniqueId]);
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('building', `building-${owner}`);
     if (roof) g.classList.add('building-roof');
@@ -11118,7 +11118,7 @@ function openMapDetail(type, id) {
     else if (d.kind === 'station') html = '';
     else {
       const owner = Buildings.ownerOf(b, appData?.buildings?.playerFarmId);
-      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t, roofsState.shapes[b.uniqueId]))}</p></article>`;
+      html = `<article class="card content-card"><p style="font-size:13px;margin:0">${_esc(Buildings.tooltip(b, owner, t, Buildings.roofFor(b, roofsState.shapes[b.uniqueId])))}</p></article>`;
     }
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: b.uniqueId, name: b.name }), { withRecipes: !hasProdCard });
   }
