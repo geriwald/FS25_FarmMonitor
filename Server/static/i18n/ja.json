@@ -175,6 +175,11 @@
       "integer": "整数のみ",
       "order": "警告と重大のしきい値の順序が逆です"
     },
+    "displaySection": "表示",
+    "sidePanels": "サイドパネル",
+    "sidePanelsHint": "右側に開くシートとパネル（マップ、車両、アシスタント）。",
+    "sidePanelsOverlay": "コンテンツの上に重ねる",
+    "sidePanelsPush": "コンテンツをずらす",
     "accessibility": "アクセシビリティ",
     "alertHealth": "動物の健康度",
     "alertHealthHint": "健康度が下がるか上がらない場合のみ警告します。購入した動物や生まれた動物は健康度が低い状態で来ます：上昇中は警告しません。"

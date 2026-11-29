@@ -175,6 +175,11 @@
       "integer": "Solo números enteros",
       "order": "Los umbrales de aviso y crítico están en el orden equivocado"
     },
+    "displaySection": "Visualización",
+    "sidePanels": "Paneles laterales",
+    "sidePanelsHint": "Las fichas y paneles que se abren a la derecha (mapa, vehículo, asistente).",
+    "sidePanelsOverlay": "Sobre el contenido",
+    "sidePanelsPush": "Desplazan el contenido",
     "accessibility": "Accesibilidad",
     "alertHealth": "Salud de los animales",
     "alertHealthHint": "Alerta solo si la salud baja o no sube. Los animales comprados o recién nacidos llegan con salud baja: sin alerta mientras sube."

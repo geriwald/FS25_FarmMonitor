@@ -175,6 +175,11 @@
       "integer": "Alleen hele getallen",
       "order": "Waarschuwings- en kritieke drempel staan in de verkeerde volgorde"
     },
+    "displaySection": "Weergave",
+    "sidePanels": "Zijpanelen",
+    "sidePanelsHint": "De bladen en panelen die rechts openen (kaart, voertuig, assistent).",
+    "sidePanelsOverlay": "Over de inhoud",
+    "sidePanelsPush": "Schuiven de inhoud opzij",
     "accessibility": "Toegankelijkheid",
     "alertHealth": "Gezondheid van de dieren",
     "alertHealthHint": "Alleen een melding als de gezondheid daalt of niet stijgt. Gekochte of pasgeboren dieren komen binnen met lage gezondheid: geen melding zolang die stijgt."

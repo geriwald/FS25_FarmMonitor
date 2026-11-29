@@ -175,6 +175,11 @@
       "integer": "Nombre entier uniquement",
       "order": "Les seuils d’avertissement et critique sont dans le mauvais ordre"
     },
+    "displaySection": "Affichage",
+    "sidePanels": "Panneaux latéraux",
+    "sidePanelsHint": "Les fiches et panneaux qui s’ouvrent à droite (carte, véhicule, assistant).",
+    "sidePanelsOverlay": "Par-dessus le contenu",
+    "sidePanelsPush": "Décalent le contenu",
     "accessibility": "Accessibilité",
     "alertHealth": "Santé des animaux",
     "alertHealthHint": "Alerte seulement si la santé baisse ou ne remonte pas. Des animaux achetés ou nés arrivent avec une santé basse : pas d’alerte tant qu’elle remonte."

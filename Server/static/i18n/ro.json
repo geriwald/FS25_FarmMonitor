@@ -175,6 +175,11 @@
       "integer": "Doar numere întregi",
       "order": "Pragurile de avertizare și critic sunt în ordinea greșită"
     },
+    "displaySection": "Afișare",
+    "sidePanels": "Panouri laterale",
+    "sidePanelsHint": "Fișele și panourile care se deschid în dreapta (hartă, vehicul, asistent).",
+    "sidePanelsOverlay": "Peste conținut",
+    "sidePanelsPush": "Deplasează conținutul",
     "accessibility": "Accesibilitate",
     "alertHealth": "Sănătatea animalelor",
     "alertHealthHint": "Alertă doar dacă sănătatea scade sau nu crește. Animalele cumpărate sau nou-născute vin cu sănătate scăzută: fără alertă cât timp crește."

@@ -2703,6 +2703,12 @@
     pointer-events: none;
   }
   .mdp.open { transform: translateX(0); pointer-events: auto; }
+  /* Side panels in push mode (Settings › Display, updateSidePanels): the page
+     makes room for a fixed panel, the map for its sheet; phones keep the overlay. */
+  @media (min-width: 861px) {
+    html.panels-push .app { padding-right: calc(22px + var(--side-panel-w, 0px)); transition: padding-right .3s cubic-bezier(0.32,0,0.15,1); }
+    html.panels-push .map-container { width: calc(100% - var(--map-sheet-w, 0px)); transition: width .28s cubic-bezier(0.32,0,0.15,1); }
+  }
   .mdp-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px 10px 16px;
@@ -6197,6 +6203,23 @@ function renderSettings() {
       </div>
     </div>`;
 
+  const panelsOpt = (v, key) => `<option value="${v}"${SidePanels.mode(globalSettings?.sidePanels) === v ? ' selected' : ''}>${t(key)}</option>`;
+  const displayBlock = `
+    <div class="settings-section-title">${t('settings.displaySection')}</div>
+    <div class="placeable-list" style="gap:14px;padding:16px">
+      <div class="placeable-item" style="gap:16px;flex-wrap:wrap">
+        <div class="placeable-item-info" style="flex:1;min-width:150px">
+          <div class="placeable-item-name">${t('settings.sidePanels')}</div>
+          <div class="placeable-item-uid">${t('settings.sidePanelsHint')}</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <select id="cfg-side-panels" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:14px">
+            ${panelsOpt('overlay', 'settings.sidePanelsOverlay')}${panelsOpt('push', 'settings.sidePanelsPush')}
+          </select>
+        </div>
+      </div>
+    </div>`;
+
   const serverBlock = `
     <div class="settings-section-title">${t('settings.serverSection')}</div>
     <div class="placeable-list" style="gap:14px;padding:16px">
@@ -6469,7 +6492,7 @@ function renderSettings() {
     + section(t('nav.husbandries'), husbandries)
     + fieldsSection;
   el.innerHTML = tabBar
-    + panel('general', `${languageBlock}<div style="margin-top:16px"></div>${accessibilityBlock}<div style="margin-top:16px"></div>${serverBlock}`)
+    + panel('general', `${languageBlock}<div style="margin-top:16px"></div>${displayBlock}<div style="margin-top:16px"></div>${accessibilityBlock}<div style="margin-top:16px"></div>${serverBlock}`)
     + panel('alerts', alertBlock)
     + panel('visibility', visibilityContent || `<div class="state-box"><span>${t('settings.noData')}</span></div>`)
     + panel('assistant', assistantSettingsBlock())
@@ -6519,6 +6542,7 @@ const SETTINGS_FIELDS = [
   ['cfg-mods', { type: 'text', key: 'server.mods', restart: true }],
   ['cfg-history', { mode: 'immediate', type: 'bool', key: 'history.enabled', restart: true }],
   ['cfg-colorblind', { mode: 'immediate', type: 'bool', key: 'colorBlind', after: applyColorBlind }],
+  ['cfg-side-panels', { mode: 'immediate', type: 'text', key: 'sidePanels', after: updateSidePanels }],
   ['cfg-silo-warn', { ..._pct, key: 'alerts.siloWarn', group: _G.silo, after: _alertsChanged }],
   ['cfg-silo-crit', { ..._pct, key: 'alerts.siloCrit', group: _G.silo, after: _alertsChanged }],
   ['cfg-warn', { ..._pct, key: 'alerts.warn', group: _G.inputs, after: _alertsChanged }],
@@ -11211,8 +11235,15 @@ function updateSidePanels() {
     if (el && p.open(el)) open.push({ scope: p.scope, width: Math.round(p.box(el).getBoundingClientRect().width) });
   }
   const map = document.getElementById('map-container');
-  const l = SidePanels.layout(open, 'overlay', { viewportW: window.innerWidth, mapRight: map ? map.getBoundingClientRect().right : 0 });
-  document.documentElement.style.setProperty('--map-cover', `${l.cover}px`);
+  const root = document.documentElement;
+  // The map's right edge, for what an overlaying page panel hides of it.
+  const mapRight = map ? map.getBoundingClientRect().right : 0;
+  const l = SidePanels.layout(open, SidePanels.mode(globalSettings?.sidePanels),
+    { viewportW: window.innerWidth, mapRight, narrow: window.innerWidth <= 860 });
+  root.classList.toggle('panels-push', l.push);
+  root.style.setProperty('--side-panel-w', `${l.pageW}px`);
+  root.style.setProperty('--map-sheet-w', `${l.mapW}px`);
+  root.style.setProperty('--map-cover', `${l.cover}px`);
 }
 
 // A panel that opens, closes or changes width (the AutoDrive drawer) updates the layout.
@@ -11225,9 +11256,13 @@ function initSidePanels() {
     mo.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
     ro.observe(p.box(el));
   }
-  // The map's own size: shown, hidden, or pushed by a page panel.
+  // The map's own size: shown, hidden, or pushed by a panel; a pushed map
+  // keeps its top-left corner where it was (no jump) and redraws its pins.
   const map = document.getElementById('map-container');
-  if (map) ro.observe(map);
+  if (map) {
+    ro.observe(map);
+    new ResizeObserver(() => { if (mapInitialized) applyMapTransform(); }).observe(map);
+  }
   window.addEventListener('resize', updateSidePanels);
   updateSidePanels();
 }

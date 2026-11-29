@@ -175,6 +175,11 @@
       "integer": "Whole number only",
       "order": "Warning and critical thresholds are in the wrong order"
     },
+    "displaySection": "Display",
+    "sidePanels": "Side panels",
+    "sidePanelsHint": "The sheets and panels that open on the right (map, vehicle, assistant).",
+    "sidePanelsOverlay": "Over the content",
+    "sidePanelsPush": "Push the content aside",
     "accessibility": "Accessibility",
     "alertHealth": "Animal health",
     "alertHealthHint": "Alerts only when health falls or does not rise. Bought or newborn animals arrive with low health: no alert while it rises."

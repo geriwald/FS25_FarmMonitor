@@ -45,3 +45,39 @@ test('the zoom buttons sit side by side, the legend card ends above them', () =>
   assert.match(css, /flex-direction: row/);
   assert.match(html, /\.map-legend-card \{[^}]*max-height: calc\(100% - 84px\)/);
 });
+
+// Géraud, 2026-11-29: Settings › Affichage › Panneaux latéraux, over the
+// content (the default) or pushing it aside; one mechanism for every panel.
+test('the side panel mode: overlay by default, push only on a wide window', () => {
+  assert.equal(S.mode(undefined), 'overlay');
+  assert.equal(S.mode('push'), 'push');
+  assert.equal(S.mode('sideways'), 'overlay');
+  const open = [{ scope: 'page', width: 550 }];
+  assert.deepEqual(S.layout(open, 'push', { viewportW: 1400, mapRight: 1378 }), { push: true, pageW: 550, mapW: 0, cover: 0 }, 'the page makes room');
+  assert.deepEqual(S.layout([{ scope: 'map', width: 380 }], 'push', { viewportW: 1400, mapRight: 1378 }),
+    { push: true, pageW: 0, mapW: 380, cover: 380 }, 'the map shrinks; legend and buttons sit beside the sheet');
+  assert.equal(S.layout(open, 'push', { viewportW: 800, mapRight: 788, narrow: true }).push, false, 'a phone keeps the overlay');
+});
+
+test('push mode: a class on the root and the panel widths, read by the CSS of the page and the map', () => {
+  const upd = fn('updateSidePanels');
+  assert.match(upd, /SidePanels\.layout\(open, SidePanels\.mode\(globalSettings\?\.sidePanels\)/);
+  assert.match(upd, /classList\.toggle\('panels-push', l\.push\)/);
+  assert.match(upd, /setProperty\('--side-panel-w', `\$\{l\.pageW\}px`\)/);
+  assert.match(upd, /setProperty\('--map-sheet-w', `\$\{l\.mapW\}px`\)/);
+  assert.match(html, /html\.panels-push \.app \{ padding-right: calc\(22px \+ var\(--side-panel-w, 0px\)\);/);
+  assert.match(html, /html\.panels-push \.map-container \{ width: calc\(100% - var\(--map-sheet-w, 0px\)\);/);
+  assert.match(html, /\['cfg-side-panels', \{ mode: 'immediate', type: 'text', key: 'sidePanels', after: updateSidePanels \}\]/);
+  assert.match(html, /<select id="cfg-side-panels"/);
+});
+
+test('the side panel setting reads well in the 14 languages', () => {
+  const fr = JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).settings;
+  assert.equal(fr.sidePanels, 'Panneaux latéraux');
+  assert.equal(fr.sidePanelsOverlay, 'Par-dessus le contenu');
+  assert.equal(fr.sidePanelsPush, 'Décalent le contenu');
+  for (const f of require('node:fs').readdirSync('Server/static/i18n').filter(f => f.endsWith('.json'))) {
+    const s = JSON.parse(readFileSync('Server/static/i18n/' + f, 'utf8')).settings;
+    for (const k of ['displaySection', 'sidePanels', 'sidePanelsHint', 'sidePanelsOverlay', 'sidePanelsPush']) assert.ok(s[k], `${f} settings.${k}`);
+  }
+});

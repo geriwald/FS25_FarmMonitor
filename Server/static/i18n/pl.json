@@ -175,6 +175,11 @@
       "integer": "Tylko liczby całkowite",
       "order": "Progi ostrzeżenia i krytyczny są w złej kolejności"
     },
+    "displaySection": "Wyświetlanie",
+    "sidePanels": "Panele boczne",
+    "sidePanelsHint": "Karty i panele otwierane po prawej (mapa, pojazd, asystent).",
+    "sidePanelsOverlay": "Nad zawartością",
+    "sidePanelsPush": "Przesuwają zawartość",
     "accessibility": "Dostępność",
     "alertHealth": "Zdrowie zwierząt",
     "alertHealthHint": "Alarm tylko, gdy zdrowie spada lub nie rośnie. Kupione lub nowo narodzone zwierzęta mają niskie zdrowie: brak alarmu, dopóki rośnie."

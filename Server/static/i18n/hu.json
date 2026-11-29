@@ -175,6 +175,11 @@
       "integer": "Csak egész szám",
       "order": "A figyelmeztetési és kritikus küszöb rossz sorrendben van"
     },
+    "displaySection": "Megjelenítés",
+    "sidePanels": "Oldalsó panelek",
+    "sidePanelsHint": "A jobb oldalon megnyíló lapok és panelek (térkép, jármű, asszisztens).",
+    "sidePanelsOverlay": "A tartalom fölött",
+    "sidePanelsPush": "Eltolják a tartalmat",
     "accessibility": "Akadálymentesség",
     "alertHealth": "Állatok egészsége",
     "alertHealthHint": "Csak akkor riaszt, ha az egészség csökken vagy nem nő. A vásárolt vagy újszülött állatok alacsony egészséggel érkeznek: amíg nő, nincs riasztás."

@@ -175,6 +175,11 @@
       "integer": "Yalnızca tam sayı",
       "order": "Uyarı ve kritik eşikler yanlış sırada"
     },
+    "displaySection": "Görünüm",
+    "sidePanels": "Yan paneller",
+    "sidePanelsHint": "Sağda açılan sayfalar ve paneller (harita, araç, asistan).",
+    "sidePanelsOverlay": "İçeriğin üzerinde",
+    "sidePanelsPush": "İçeriği kaydırır",
     "accessibility": "Erişilebilirlik",
     "alertHealth": "Hayvan sağlığı",
     "alertHealthHint": "Yalnızca sağlık düşerse veya artmazsa uyarır. Satın alınan veya yeni doğan hayvanlar düşük sağlıkla gelir: arttığı sürece uyarı yok."

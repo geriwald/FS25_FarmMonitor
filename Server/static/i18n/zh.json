@@ -175,6 +175,11 @@
       "integer": "仅限整数",
       "order": "警告阈值和严重阈值顺序错误"
     },
+    "displaySection": "显示",
+    "sidePanels": "侧边面板",
+    "sidePanelsHint": "在右侧打开的详情页和面板（地图、车辆、助手）。",
+    "sidePanelsOverlay": "覆盖在内容上",
+    "sidePanelsPush": "推开内容",
     "accessibility": "无障碍",
     "alertHealth": "动物健康度",
     "alertHealthHint": "仅在健康度下降或不上升时提醒。购买或新生的动物健康度较低：上升期间不提醒。"

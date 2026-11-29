@@ -175,6 +175,11 @@
       "integer": "Nur ganze Zahlen",
       "order": "Warn- und Kritisch-Schwelle sind in der falschen Reihenfolge"
     },
+    "displaySection": "Anzeige",
+    "sidePanels": "Seitenleisten",
+    "sidePanelsHint": "Die rechts geöffneten Blätter und Leisten (Karte, Fahrzeug, Assistent).",
+    "sidePanelsOverlay": "Über dem Inhalt",
+    "sidePanelsPush": "Verschieben den Inhalt",
     "accessibility": "Barrierefreiheit",
     "alertHealth": "Tiergesundheit",
     "alertHealthHint": "Warnung nur, wenn die Gesundheit sinkt oder nicht steigt. Gekaufte oder neugeborene Tiere kommen mit niedriger Gesundheit: keine Warnung, solange sie steigt."

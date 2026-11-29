@@ -175,6 +175,11 @@
       "integer": "Pouze celá čísla",
       "order": "Prahy varování a kritický jsou ve špatném pořadí"
     },
+    "displaySection": "Zobrazení",
+    "sidePanels": "Boční panely",
+    "sidePanelsHint": "Karty a panely otevírané vpravo (mapa, vozidlo, asistent).",
+    "sidePanelsOverlay": "Přes obsah",
+    "sidePanelsPush": "Odsunou obsah",
     "accessibility": "Přístupnost",
     "alertHealth": "Zdraví zvířat",
     "alertHealthHint": "Upozornění jen když zdraví klesá nebo neroste. Koupená nebo narozená zvířata mají nízké zdraví: bez upozornění, dokud roste."
