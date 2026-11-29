@@ -129,3 +129,4 @@
 ## v0.9.0 — Polish & QoL
 - Mehrsprachigkeit (DE/EN)
 - **QoL Dashboard:** Alert-Schwellwerte (z.B. Futter unter X%) konfigurierbar in Settings statt hardcoded
+- **Karte:** Züge live anzeigen (Lok + Waggons, Position und Fahrtrichtung, wie Fahrzeug-Pins) — niedrige Priorität
