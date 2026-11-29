@@ -78,6 +78,25 @@ type cropSource struct {
 	readGDM  func(path string) (gdmImage, time.Time, error) // decoded, cached by modification time
 	farmland func() ([]byte, int)                           // own farmland ids per pixel and the map's width
 	ground   func() ([]byte, int)                           // ground type per pixel (0: not field ground) and its width
+	// The mod's live grid (croplive.go); nil fields: savegame map only.
+	livePath   func() string
+	readLive   func(path string) (gdmImage, string, time.Time, error) // grid, its savegame id, its time
+	savegameID func() string
+}
+
+// image is the newest crop map: the live grid when it decodes, belongs to
+// the current savegame and is newer than the savegame's map, else the
+// savegame's (spec: docs/specs/2026-11-30-map-crop-state-live-design.md).
+func (s *cropSource) image() (gdmImage, time.Time, error) {
+	img, mtime, err := s.readGDM(s.gdmPath())
+	if s.livePath == nil || s.readLive == nil || s.savegameID == nil {
+		return img, mtime, err
+	}
+	live, sg, at, lerr := s.readLive(s.livePath())
+	if lerr == nil && sg != "" && sg == s.savegameID() && (err != nil || at.After(mtime)) {
+		return live, at, nil
+	}
+	return img, mtime, err
 }
 
 func (s *cropSource) Load(dataDir string) (int, func(int) int, time.Time, error) {
@@ -85,28 +104,29 @@ func (s *cropSource) Load(dataDir string) (int, func(int) int, time.Time, error)
 	if !ok {
 		return 0, nil, time.Time{}, fmt.Errorf("no crop state tables yet")
 	}
-	img, mtime, err := s.readGDM(s.gdmPath())
+	img, mtime, err := s.image()
 	if err != nil {
 		return 0, nil, time.Time{}, err
 	}
 	farm, w := s.farmland()
-	if w == 0 || img.Size%w != 0 {
-		return 0, nil, time.Time{}, fmt.Errorf("no farmland map at a matching size")
+	if w == 0 || len(farm) < w*w || img.Size == 0 {
+		return 0, nil, time.Time{}, fmt.Errorf("no farmland map")
 	}
-	scale := img.Size / w
+	n := img.Size
 	inner := cropClassOf(img, cropFruitLayout, classes)
 	// Field ground only: meadows and verges of a farmland carry a crop too.
+	// The maps' sizes differ (savegame 4096, live grid 2048): a pixel reads
+	// the farmland and ground pixel under it.
 	types, gw := s.ground()
-	gs := 0
-	if gw > 0 && gw%img.Size == 0 {
-		gs = gw / img.Size
+	if len(types) < gw*gw {
+		gw = 0
 	}
-	return img.Size, func(i int) int {
-		x, y := i%img.Size, i/img.Size
-		if !pfHasFarmland(farm[(y/scale)*w+x/scale]) {
+	return n, func(i int) int {
+		x, y := i%n, i/n
+		if !pfHasFarmland(farm[(y*w/n)*w+x*w/n]) {
 			return -1
 		}
-		if gs > 0 && types[(y*gs)*gw+x*gs] == 0 {
+		if gw > 0 && types[(y*gw/n)*gw+x*gw/n] == 0 {
 			return -1
 		}
 		return inner(i)
@@ -119,12 +139,11 @@ func (s *cropSource) Rect(dataDir string, size int) image.Rectangle {
 	if w == 0 {
 		return image.Rectangle{}
 	}
-	scale := size / w
 	r := image.Rectangle{}
 	for i, id := range farm {
 		if pfHasFarmland(id) {
 			x, y := i%w, i/w
-			r = r.Union(image.Rect(x*scale, y*scale, (x+1)*scale, (y+1)*scale))
+			r = r.Union(image.Rect(x*size/w, y*size/w, ((x+1)*size+w-1)/w, ((y+1)*size+w-1)/w))
 		}
 	}
 	return r
@@ -165,8 +184,17 @@ func (c *gdmFileCache) read(path string) (gdmImage, time.Time, error) {
 func newCropSource(store *pfStore) *cropSource {
 	cache := &gdmFileCache{}
 	return &cropSource{
-		gdmPath: func() string { return filepath.Join(store.savegameDir(), "densityMap_fruits.gdm") },
-		readGDM: cache.read,
+		gdmPath:  func() string { return filepath.Join(store.savegameDir(), "densityMap_fruits.gdm") },
+		readGDM:  cache.read,
+		livePath: func() string { return filepath.Join(store.dataDir, cropLiveFile) },
+		readLive: (&cropLiveCache{}).read,
+		savegameID: func() string {
+			var meta pfMapMeta
+			if pfReadJSON(filepath.Join(store.dataDir, "mapMeta.json"), &meta) != nil {
+				return ""
+			}
+			return meta.SavegameID
+		},
 		farmland: func() ([]byte, int) {
 			snap, err := store.get()
 			if err != nil || snap == nil {

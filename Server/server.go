@@ -643,6 +643,9 @@ var validSoilLayers = map[string]bool{
 	// Not a soil layer: a browser shows PF data, so the mod exports the
 	// live PF maps (pf.go, pfLive/).
 	"pfLive": true,
+	// Not a soil layer either: a browser shows the crop state layer, so
+	// the mod scans the crop state live (croplive.go, cropLive/).
+	"cropLive": true,
 }
 
 const soilPresenceTTL = 45 * time.Second // a client expires after this without a heartbeat
