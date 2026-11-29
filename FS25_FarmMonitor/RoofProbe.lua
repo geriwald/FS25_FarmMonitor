@@ -290,15 +290,18 @@ local function safeName(id)
 end
 
 -- Casts rays until the frame's budget is spent; true when all is scanned.
--- A frame stops before an operation (a ray, a file write) when the last
--- one's duration would take it past BUDGET_MS.
+-- A frame stops before a ray when the last operation's duration would take
+-- it past BUDGET_MS. The building's edge-task build and its file write, far
+-- slower than the ray before them, open a frame of their own (in game,
+-- 2026-11-29: a 4.8 ms frame for a 4 ms budget).
 function RoofProbe.step(job, dir)
     local t0, n, ops = getTimeSec(), 0, 0
     while job.i <= #job.list do
         local tOp = getTimeSec()
-        if ops > 0 and (tOp - t0) * 1000 + job.opMs > RoofProbe.BUDGET_MS then break end
-        ops = ops + 1
         local e = job.list[job.i]
+        local heavy = e.ci >= e.nx * e.nz and (e.tasks == nil or e.tasks[e.ti] == nil)
+        if ops > 0 and (heavy or (tOp - t0) * 1000 + job.opMs > RoofProbe.BUDGET_MS) then break end
+        ops = ops + 1
         local step = e.step
         local cast = true
         if e.ci < e.nx * e.nz then

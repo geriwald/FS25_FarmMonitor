@@ -124,7 +124,8 @@ readable, the dump being truncated, see decision 9):
    An IoU against the 2 m cells would punish even a perfect shape for the
    cells' staircase.
 5. **Budget**: at most 300 rays and 4 ms per frame (a frame stops before
-   the ray or write that would overrun it, at the last one's duration), from `update()`, one
+   the ray that would overrun it, at the last one's duration; a building's
+   edge-task build and its file write open a frame of their own), from `update()`, one
    building after the other, once per session 20 s after load (or on demand
    with the console command `fmRoofProbe`).
 6. **Size guard**: the grid step grows (2, 3, 4 m…) until the whole scan fits

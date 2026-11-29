@@ -356,5 +356,35 @@ do
     eq(R.lastStatus.maxFrameMs <= R.BUDGET_MS, true, "budget: no frame over " .. R.BUDGET_MS .. " ms (max " .. R.lastStatus.maxFrameMs .. ")")
 end
 
+-- 10. A file write is not priced as a ray: in game (status of 2026-11-29,
+-- 49,439 rays, 49 files) a frame reached 4.8 ms for a 4 ms budget. The
+-- write and the edge-task build, far slower than the ray before them, open
+-- a frame of their own.
+do
+    getParent = function() return 0 end
+    raycastAll = function(x, y, z, dx, dy, dz, dist, cb, t)
+        now = now + 0.00005                      -- 0.05 ms per ray
+        t[cb](t, 0, x, 100, z, 50)
+    end
+    local open = io.open
+    io.open = function(path, mode)
+        files[path] = ""
+        return { write = function(self, s) now = now + 0.002; files[path] = files[path] .. s; return self end,
+                 close = function() return true end }                      -- 2 ms per file
+    end
+    local list = {}
+    for i = 1, 6 do
+        list[i] = { rootNode = 910 + i, uniqueId = "small" .. i, configFileName = "s.xml", getName = function() return "s" end,
+            spec_clearAreas = { areas = { { start = n2(i * 40, 0), width = n2(i * 40 + 7, 0), height = n2(i * 40, 5) } } } }
+    end
+    g_currentMission.placeableSystem.placeables = list
+    R.done, R.job = false, nil
+    R:consoleCommand()
+    for _ = 1, 2000 do if R.done then break end R:update(16) end
+    io.open = open
+    eq(R.lastStatus.state, "done", "slow writes: scan done")
+    eq(R.lastStatus.maxFrameMs <= R.BUDGET_MS, true, "slow writes: no frame over " .. R.BUDGET_MS .. " ms (max " .. R.lastStatus.maxFrameMs .. ")")
+end
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end
