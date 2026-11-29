@@ -90,3 +90,9 @@ test('the planned row shows its crop once: the button carries the name only', ()
   assert.match(fn('pickCrop'), /_cropPickerLabelHtml\(kind, name, !btn\.dataset\.noicon\)/);
 });
 
+test('« none » starts with a capital, as every name of the list', () => {
+  for (const f of readdirSync('Server/static/i18n')) {
+    const v = JSON.parse(readFileSync(`Server/static/i18n/${f}`, 'utf8')).fields.plannedNone;
+    assert.equal(v, v.charAt(0).toLocaleUpperCase() + v.slice(1), `${f}: ${v}`);
+  }
+});

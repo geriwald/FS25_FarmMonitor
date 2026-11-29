@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N ihtiyacı {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Planlanan ürün",
-    "plannedNone": "yok",
+    "plannedNone": "Yok",
     "plannedCropTip": "Buraya ekmeyi planladığın ürün; tarla boşken azot ihtiyacı için kullanılır",
     "subtitle": "Ekin durumu, toprak bakımı ve tarla koşulları",
     "filterAll": "Tümü",

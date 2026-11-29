@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "potřeba N {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Plánovaná plodina",
-    "plannedNone": "žádná",
+    "plannedNone": "Žádná",
     "plannedCropTip": "Plodina, kterou zde plánuješ zasít; počítá se pro potřebu dusíku, dokud je pole prázdné",
     "subtitle": "Stav plodin, péče o půdu a podmínky polí",
     "filterAll": "Vše",

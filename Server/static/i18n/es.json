@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "necesidad N {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Cultivo previsto",
-    "plannedNone": "ninguno",
+    "plannedNone": "Ninguno",
     "plannedCropTip": "El cultivo que piensas sembrar aquí; se usa para la necesidad de nitrógeno mientras el campo esté vacío",
     "subtitle": "Estado de cultivos, cuidado del suelo y condiciones de los campos",
     "filterAll": "Todos",

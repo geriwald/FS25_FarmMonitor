@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N-Bedarf {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Geplante Kultur",
-    "plannedNone": "keine",
+    "plannedNone": "Keine",
     "plannedCropTip": "Die Kultur, die du hier säen willst; sie zählt für den Stickstoffbedarf, solange das Feld leer ist",
     "subtitle": "Zustand, Bewuchs und Bodenpflege deiner Felder",
     "filterAll": "Alle",

@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N-igény {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Tervezett növény",
-    "plannedNone": "nincs",
+    "plannedNone": "Nincs",
     "plannedCropTip": "Az itt vetni tervezett növény; a nitrogénigényhez számít, amíg a tábla üres",
     "subtitle": "A mezők növényzeti állapota, talajgondozás és kondíciók",
     "filterAll": "Összes",

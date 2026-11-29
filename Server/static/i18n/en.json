@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "N need {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Planned crop",
-    "plannedNone": "none",
+    "plannedNone": "None",
     "plannedCropTip": "The crop you plan to sow here; used for the nitrogen need while the field is empty",
     "subtitle": "Crop status, soil care and field conditions",
     "filterAll": "All",

@@ -315,7 +315,7 @@
     "pfN": "N {{kg}} kg/ha",
     "pfNNeed": "necessidade N {{kgHa}} kg/ha ({{kg}} kg)",
     "plannedCrop": "Cultura prevista",
-    "plannedNone": "nenhuma",
+    "plannedNone": "Nenhuma",
     "plannedCropTip": "A cultura que pensas semear aqui; serve para a necessidade de azoto enquanto o campo está vazio",
     "subtitle": "Estado das culturas, cuidados com o solo e condições dos campos",
     "filterAll": "Todos",
