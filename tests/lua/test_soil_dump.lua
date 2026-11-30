@@ -219,5 +219,67 @@ print = realPrint
 eq(FarmMonitor.soilDumpInterval, 10000, "no config.xml: 10 s")
 eq(text:find("soilDump", 1, true), nil, "a fresh default config does not carry the entry")
 
+-- 11. The dumped file is never opened by the mod in the frame of its save:
+-- the old read-back (io.open "rb" + seek) left 0-byte files in game. Its size
+-- is read back 2 s later, in plain read mode, once the session's probe has
+-- shown that reading does not truncate (FarmMonitor.soilReadSafe).
+fileExists = function() return false end
+FarmMonitor.soilDumpInterval = 10000
+local opens = {}
+local fakeFiles = { ["MEM/soilDump/infoLayer_sprayLevel.grle"] = string.rep("x", 1234),
+    ["MEM/soilDump/densityMap_weed.gdm"] = string.rep("y", 77) }
+local realOpen2 = io.open
+io.open = function(path, mode)
+    if path:sub(1, 4) ~= "MEM/" then return realOpen2(path, mode) end
+    opens[#opens + 1] = { path = path, mode = mode }
+    local body = fakeFiles[path]
+    if body == nil then return nil end
+    return { read = function() return body end, close = function() end,
+        seek = function() return #body end }
+end
+local function opensOf(path)
+    local n = 0
+    for _, o in ipairs(opens) do if o.path == path then n = n + 1 end end
+    return n
+end
+reset()
+FarmMonitor.soilReadSafe = true
+FarmMonitor:cmdSoilScanSetLayers({ layers = "spray,weed" })
+FarmMonitor:tickSoilDump(16); fireCallbacks(true)
+FarmMonitor:tickSoilDump(16)
+eq(opensOf("MEM/soilDump/densityMap_weed.gdm"), 0, "weed file not opened in its save frame or callback")
+eq(opensOf("MEM/soilDump/infoLayer_sprayLevel.grle"), 0, "spray file not opened in its save frame")
+eq(lastStatus() and lastStatus().maps.spray.bytes, nil, "no bytes before the read-back")
+for _ = 1, 60 do FarmMonitor:tickSoilDump(16) end -- ~1 s
+eq(opensOf("MEM/soilDump/infoLayer_sprayLevel.grle"), 0, "still untouched 1 s after the save")
+for _ = 1, 80 do FarmMonitor:tickSoilDump(16) end -- past 2 s
+eq(opensOf("MEM/soilDump/infoLayer_sprayLevel.grle"), 1, "read back once, 2 s after the save")
+local modes = {}
+for _, o in ipairs(opens) do modes[o.mode] = true end
+eq(modes.rb, nil, "never opened in binary mode")
+eq(modes.r, true, "read in plain read mode")
+st = lastStatus()
+eq(st and st.maps.spray.bytes, 1234, "spray bytes in the rewritten status")
+eq(st and st.maps.weed.bytes, 77, "weed bytes in the rewritten status")
+
+-- Without a probe verdict the read-back is skipped and says why.
+reset()
+opens = {}
+FarmMonitor.soilReadSafe = nil
+FarmMonitor:tickSoilDump(16); fireCallbacks(true)
+for _ = 1, 200 do FarmMonitor:tickSoilDump(16) end
+eq(#opens, 0, "no verdict: the dumped files are never opened")
+st = lastStatus()
+eq(st and st.maps.spray.bytes, nil, "no bytes")
+eq(st and st.maps.spray.readBack, "skipped: probe has no verdict", "the reason")
+FarmMonitor.soilReadSafe = false
+reset()
+FarmMonitor:tickSoilDump(16); fireCallbacks(true)
+for _ = 1, 200 do FarmMonitor:tickSoilDump(16) end
+eq(#opens, 0, "unsafe verdict: the dumped files are never opened")
+eq(lastStatus() and lastStatus().maps.spray.readBack, "skipped: probe says reading truncates", "the reason")
+io.open = realOpen2
+FarmMonitor.soilReadSafe = nil
+
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

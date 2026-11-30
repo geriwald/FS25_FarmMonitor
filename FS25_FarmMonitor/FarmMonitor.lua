@@ -5881,7 +5881,11 @@ end
 FarmMonitor.SOIL_DUMP_SLOW_MS     = 8      -- a map slower than this is backed off
 FarmMonitor.SOIL_DUMP_BACKOFF_MS  = 60000
 FarmMonitor.SOIL_DUMP_CALLBACK_MS = 5000   -- longest wait for a prepared save's callback
+FarmMonitor.SOIL_DUMP_READBACK_MS = 2000   -- a dumped file's size is read this long after its save
 FarmMonitor.soilDump = nil
+-- Whether opening a dumped file in plain read mode leaves it whole: nil until
+-- the session's probe (soilDump/probe.json) gives its verdict.
+FarmMonitor.soilReadSafe = nil
 
 -- The savegame's file of each soil layer; the info layers are bit vectors,
 -- weeds and stones terrain data planes (density maps).
@@ -5951,13 +5955,15 @@ end
 
 local function msSince(t0) return MathUtil.round((getTimeSec() - t0) * 1000, 2) end
 
-local function fileBytes(path)
+-- Length of a file read whole in plain read mode (a lower bound on Windows,
+-- where text mode stops at a 0x1A byte); nil when it cannot be opened.
+local function readBytes(path)
     local ok, n = pcall(function()
-        local f = io.open(path, "rb")
+        local f = io.open(path, "r")
         if f == nil then return nil end
-        local size = f:seek("end")
+        local s = f:read("*a")
         f:close()
-        return size
+        return s ~= nil and #s or nil
     end)
     return ok and n or nil
 end
@@ -6007,7 +6013,6 @@ function FarmMonitor:dumpSoilMap(t)
             if not ok then row.error = tostring(err) end
         end
     end
-    if row.ok then row.bytes = fileBytes(path) end
     return row
 end
 
@@ -6019,11 +6024,11 @@ function FarmMonitor:onSoilDumpSaved(success)
     p.row.ok = success ~= false
     if not p.row.ok then p.row.error = "save callback reported failure" end
     p.row.doneMs = msSince(p.t0)
-    if p.row.ok then p.row.bytes = fileBytes(p.path) end
     D.pending = nil
 end
 
 local function writeSoilDumpStatus(D, known)
+    D.known = known
     local maps = {}
     for layer, row in pairs(D.rows) do maps[layer] = row end
     pcall(function()
@@ -6046,6 +6051,35 @@ local function settleSoilDumpRow(D, layer, row)
     D.dumped = true
 end
 
+-- Reads back the size of the files saved SOIL_DUMP_READBACK_MS ago, never in
+-- the frame of their save, and only once the probe has shown that a plain
+-- read leaves the file whole; the status is rewritten with the bytes.
+local function stepSoilReadBacks(D)
+    local done = false
+    for i = #D.readBacks, 1, -1 do
+        local r = D.readBacks[i]
+        if D.clock >= r.at then
+            if r.row.ok == nil then
+                r.at = D.clock + 1000 -- its prepared save has not called back yet
+            else
+                table.remove(D.readBacks, i)
+                if r.row.ok then
+                    if FarmMonitor.soilReadSafe == true then
+                        r.row.bytes = readBytes(r.path)
+                        r.row.readBack = "r"
+                    elseif FarmMonitor.soilReadSafe == false then
+                        r.row.readBack = "skipped: probe says reading truncates"
+                    else
+                        r.row.readBack = "skipped: probe has no verdict"
+                    end
+                    done = true
+                end
+            end
+        end
+    end
+    if done and D.queue == nil and D.pending == nil then writeSoilDumpStatus(D, D.known) end
+end
+
 function FarmMonitor:tickSoilDump(dt)
     if next(FarmMonitor.soilActiveLayers or {}) == nil then
         FarmMonitor.soilDump = nil
@@ -6053,11 +6087,12 @@ function FarmMonitor:tickSoilDump(dt)
     end
     local D = FarmMonitor.soilDump
     if D == nil then
-        D = { clock = 0, since = nil, queue = nil, pending = nil, maps = {}, rows = {} }
+        D = { clock = 0, since = nil, queue = nil, pending = nil, maps = {}, rows = {}, readBacks = {} }
         FarmMonitor.soilDump = D
     end
     D.clock = D.clock + dt
     if D.since ~= nil then D.since = D.since + dt end
+    if #D.readBacks > 0 then stepSoilReadBacks(D) end
     -- A prepared save in flight: wait for its callback, 5 s at most.
     if D.pending ~= nil then
         if D.clock - D.pending.at < FarmMonitor.SOIL_DUMP_CALLBACK_MS then return end
@@ -6085,6 +6120,10 @@ function FarmMonitor:tickSoilDump(dt)
         D.maps[t.layer] = D.maps[t.layer] or {}
         D.maps[t.layer].lastCycle = D.cycleAt
         settleSoilDumpRow(D, t.layer, row)
+        if row.ok ~= false then
+            D.readBacks[#D.readBacks + 1] = { row = row, path = FarmMonitor.paths.soilDumpDir .. t.file,
+                at = D.clock + FarmMonitor.SOIL_DUMP_READBACK_MS }
+        end
         if D.pending ~= nil then return end
     end
     if #D.queue == 0 then
