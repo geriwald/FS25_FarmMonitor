@@ -109,3 +109,7 @@ The mod's soil dump, its cadence and status; the PF cadence and its frame spread
 - Stopping the 128 grid scan, and removing the contour fallback or the `soilMap` Settings rows: a follow-up once the dump timings are known.
 - Other farms' fields (the server clips to the own farmlands).
 - A PF cadence below 10 s.
+
+## Decision (2026-11-30, 13:03)
+
+Géraud played with the weed and stone layers shown (weed dump 31 ms, stones 2.1 MB, both at the 60 s back-off cadence) and felt no hitch. Option 1 is kept: accept the one-frame cost, keep the 8 ms back-off to 60 s for heavy maps. Revisit only if a hitch is reported.
