@@ -47,17 +47,30 @@ test('markerVisible hides the marker when the field is smaller on screen than it
   assert.equal(C.markerVisible(0.01, 0.5, 30, 20), true);
 });
 
-test('markerMarkup draws the validated rounded diamond (Géraud chose B on 2026-11-28)', () => {
-  const svg = C.markerMarkup('#ceab4f', '#1c1917', '<path d="M0 0"/>');
-  // White halo first, then the shape with a darker outline of the same hue.
-  const rects = svg.match(/<rect [^>]*>/g);
-  assert.equal(rects.length, 2);
-  assert.match(rects[0], /x="4\.6" y="4\.6" width="22\.8" height="22\.8" rx="4\.5" transform="rotate\(45 16 16\)"/);
-  assert.match(rects[0], /fill="none" stroke="#ffffff" stroke-width="3\.4" stroke-opacity="0\.85"/);
-  assert.match(rects[1], /fill="#ceab4f" stroke="#715e2b" stroke-width="1\.6"/);
-  assert.match(svg, /<g transform="translate\(7 7\) scale\(0\.75\)" color="#1c1917" fill="currentColor"><path d="M0 0"\/><\/g>/);
-  // Off the map, no halo.
-  assert.equal(C.markerMarkup('#ceab4f', '#1c1917', '', { halo: false }).match(/<rect /g).length, 1);
+// Géraud, 2026-11-30: option D with no background at all. The coloured
+// glyph is the marker; on the map a light halo keeps it readable on any
+// terrain, and an invisible disc keeps the whole box clickable.
+test('markerMarkup draws the coloured glyph with no background, a light halo on the map', () => {
+  const I = require('../../Server/static/lib/cropicons.js');
+  const svg = C.markerMarkup('wheat');
+  assert.doesNotMatch(svg, /<rect /, 'no diamond');
+  assert.ok(svg.includes(I.glyph('wheat')), 'the coloured glyph, unchanged');
+  const halo = svg.match(/<g transform="translate\(1\.6 1\.6\) scale\(1\.2\)" opacity="0\.85">([\s\S]*?)<\/g>/);
+  assert.ok(halo, 'a white halo group');
+  assert.equal(halo[1], I.silhouette('wheat', '#ffffff', C.HALO_GROW));
+  assert.ok(svg.indexOf(halo[0]) < svg.indexOf(I.glyph('wheat')), 'the halo under the glyph');
+  assert.match(svg, /^<circle cx="16" cy="16" r="16" fill="#000000" fill-opacity="0"\/>/, 'hit area first');
+  // Off the map: the glyph alone.
+  const plain = C.markerMarkup('wheat', { halo: false });
+  assert.equal(plain, `<g transform="translate(1.6 1.6) scale(1.2)">${I.glyph('wheat')}</g>`);
+});
+
+test('off the map, a dark crop keeps a soft halo for the dark panels', () => {
+  const I = require('../../Server/static/lib/cropicons.js');
+  const m = C.markerMarkup('potato', { halo: false });
+  assert.match(m, /opacity="0\.5"/);
+  assert.ok(m.includes(I.silhouette('potato', '#ffffff', C.HALO_GROW)));
+  assert.doesNotMatch(C.markerMarkup('wheat', { halo: false }), /opacity=/);
 });
 
 test('labelStack puts the marker under the field label, the pair centred on the label point (Géraud, 2026-11-29)', () => {
@@ -74,13 +87,13 @@ test('labelStack puts the marker under the field label, the pair centred on the 
   }
 });
 
-test('the crop glyph fills the diamond at 0.75 px per unit at M, like the vehicle glyphs', () => {
-  const m = C.markerMarkup('#22c55e', '#000000', '<circle cx="12" cy="12" r="3"/>');
+test('the glyph fills the 32-unit box, centred', () => {
+  const m = C.markerMarkup('maize');
   const t = m.match(/<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"/);
   assert.ok(t, 'glyph group transform');
-  assert.ok(+t[3] >= 0.75, `scale ${t[3]}`);
-  assert.equal(+t[1] + 12 * +t[3], 16, 'glyph centred in the 32-unit box');
-  assert.equal((m.match(/stroke-opacity="0\.85"/g) || []).length, 1, 'one halo, never two');
+  assert.equal(+t[3], 1.2);
+  assert.ok(Math.abs(+t[1] + 12 * +t[3] - 16) < 1e-9, 'glyph centred in the 32-unit box');
+  assert.equal((m.match(/opacity="0\.85"/g) || []).length, 1, 'one halo, never two');
 });
 
 test('the map snaps crop markers, place pins and field labels to whole pixels', () => {
@@ -177,29 +190,35 @@ test('a planned crop shows on an empty, cut or withered field only, as a planned
   assert.equal(C.cropMarkers(data, null).find(x => x.farmlandId === 57), undefined, 'empty, nothing planned: no marker');
 });
 
-// Géraud, 2026-11-29: the dashed diamond was not recognisable, then the
-// circle did not follow the icon. A planned crop is the normal icon,
-// unchanged, inside a dashed outline of the same rounded diamond, a few
-// units outside it.
-test('the planned marker is the normal crop icon inside a dashed diamond', () => {
-  const glyph = '<circle cx="12" cy="12" r="3"/>';
+// Géraud, 2026-11-29: a planned crop is the normal icon, unchanged, inside a
+// dashed outline that follows it. Without the diamond (2026-11-30) the
+// outline follows the glyph itself: a band of its silhouette, cut into
+// dashes by radial gaps, over a dark halo.
+test('the planned marker is the normal crop icon inside a dashed outline that follows the glyph', () => {
+  const I = require('../../Server/static/lib/cropicons.js');
   for (const halo of [true, false]) {
-    const m = C.markerMarkup('#22c55e', '#000000', glyph, { halo, planned: true });
-    assert.ok(m.endsWith(C.markerMarkup('#22c55e', '#000000', glyph, { halo })), 'the normal icon, drawn last, unchanged');
-    assert.ok(!/<circle cx="16"/.test(m), 'no ring');
-    const outline = m.slice(0, m.length - C.markerMarkup('#22c55e', '#000000', glyph, { halo }).length).match(/<rect [^>]*>/g);
-    assert.equal(outline.length, 2, 'a dark halo, then the dashed line');
-    // The icon's diamond grown by 4 units on every side: half side 11.4 + 4, corner radius 4.5 + 4.
-    for (const r of outline) assert.match(r, /x="0\.6" y="0\.6" width="30\.8" height="30\.8" rx="8\.5" transform="rotate\(45 16 16\)" fill="none"/);
-    assert.match(outline[0], /stroke="#000000" stroke-width="3\.5" stroke-opacity="0\.7"/);
-    assert.match(outline[1], /stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"/);
+    const m = C.markerMarkup('wheat', { halo, planned: true });
+    const icon = C.markerMarkup('wheat', { halo });
+    assert.ok(m.endsWith(icon), 'the normal icon, drawn last, unchanged');
+    const outline = m.slice(0, m.length - icon.length);
+    assert.doesNotMatch(outline, /<rect [^>]*rotate\(45/, 'no diamond');
+    const id = outline.match(/<mask id="(crop-plan-\d+)" maskUnits="userSpaceOnUse"/)[1];
+    assert.ok(outline.includes(I.silhouette('wheat', '#ffffff', C.PLAN_OUT)), 'band: outer silhouette');
+    assert.ok(outline.includes(I.silhouette('wheat', '#000000', C.PLAN_IN)), 'band: inner silhouette cut out');
+    assert.match(outline, /stroke="#000000" stroke-width="1\.5"/, 'radial gaps make the dashes');
+    assert.ok(outline.includes(`opacity="0.7">${I.silhouette('wheat', '#000000', C.PLAN_OUT + 0.8)}</g>`), 'a dark halo');
+    assert.match(outline, new RegExp(`fill="#f8fafc" mask="url\\(#${id}\\)"`), 'the light dashes');
   }
+  // Each marker its own mask: a hidden copy elsewhere never blanks it.
+  const a = C.markerMarkup('oat', { planned: true }).match(/id="(crop-plan-\d+)"/)[1];
+  const b = C.markerMarkup('oat', { planned: true }).match(/id="(crop-plan-\d+)"/)[1];
+  assert.notEqual(a, b);
 });
 
-test('a planned marker keeps its ring clear of the field label above it', () => {
-  // The outline's rounded corner (half side 15.4, radius 8.5) plus half its
-  // 3.5 halo, past the 16-unit half box the label stack measures.
-  assert.equal(C.RING_OVERHANG, Math.ceil((15.4 - 8.5) * Math.SQRT2 + 8.5 + 3.5 / 2 - 16));
+test('a planned marker keeps its outline clear of the field label above it', () => {
+  // The highest glyph point (y 0.8 of 24) moved into the box, minus the dark
+  // halo's reach (PLAN_OUT + 0.8 past the 0.525 outline), past the box top.
+  assert.equal(C.RING_OVERHANG, Math.ceil((C.PLAN_OUT + 0.8 + 0.525) * 1.2 - (1.6 + 0.8 * 1.2)));
   const html = require('node:fs').readFileSync('Server/static/dashboard.html', 'utf8');
   const align = html.slice(html.indexOf('function _alignCropLabels'), html.indexOf('\n}\n', html.indexOf('function _alignCropLabels')));
   assert.match(align, /const gap = 3 \+ \(el\.dataset\.planned \? Math\.ceil\(CropLayer\.RING_OVERHANG \* cropMarkerPx\(\) \/ 32\) : 0\);/);
@@ -216,8 +235,9 @@ test('the crop marker stacks under the field label with or without PF outlines',
   assert.match(align, /querySelector\(`#layer-land-labels :is\(\.ground-label, \.poly-label\)\[data-farmland="\$\{el\.dataset\.farmland\}"\]`\)/);
 });
 
-test('the planned outline alone marks a field with nothing planned', () => {
-  const m = C.markerMarkup('#22c55e', '#000000', '', { halo: false, planned: true });
-  assert.ok(m.startsWith(C.plannedOutline()), 'the planned marker is the outline, then the icon');
-  assert.equal(C.plannedOutline().match(/<rect /g).length, 2);
+test('the planned outline alone marks a field with nothing planned: an empty dashed ring', () => {
+  const o = C.plannedOutline();
+  assert.equal(o.match(/<circle cx="16" cy="16" r="13"/g).length, 2, 'a dark halo, then the dashed line');
+  assert.match(o, /stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3"/);
+
 });

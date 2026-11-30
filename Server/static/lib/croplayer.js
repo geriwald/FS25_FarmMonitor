@@ -82,34 +82,56 @@
     return Math.sqrt((areaHa || 0) * 10000) * pxPerMetre * zoom >= markerPx;
   }
 
-  // Darker outline of the same hue, as the vehicle badges.
-  // The planned outline: the icon's diamond grown by this many units.
-  const PLAN_GROW = 4;
+  // The glyphs (lib/cropicons.js), looked up when drawn: in the browser the
+  // two scripts load in any order.
+  const icons = () => (typeof module !== 'undefined' && module.exports ? require('./cropicons.js') : root.CropIcons);
 
-  function darker(hex, f = 0.55) {
-    return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-  }
+  // The 24-unit glyph in the 32-unit marker box, centred.
+  const GLYPH_T = 'translate(1.6 1.6) scale(1.2)';
+  // The map's light halo, in glyph units past the dark outline.
+  const HALO_GROW = 1;
+  // The planned outline: a band of the glyph's silhouette between PLAN_IN and
+  // PLAN_OUT glyph units past its outline, cut into dashes by radial gaps.
+  const PLAN_IN = 2, PLAN_OUT = 3.1;
+  let planSeq = 0;
 
-  // The marker in a 32x32 box centred on (16,16): the rounded diamond Géraud
-  // chose (white halo on the map, then the crop colour with a darker outline)
-  // and the pictogram in a contrasting ink.
+  // The marker in a 32x32 box centred on (16,16): the coloured glyph alone,
+  // no background (Géraud chose option D with no background, 2026-11-30).
+  // On the map (halo) a light halo keeps it readable on any terrain and an
+  // invisible disc keeps the whole box clickable; off the map only a dark
+  // crop keeps a soft halo, for the dark panels.
   // A planned crop (not sown yet) is the same icon, unchanged, inside a
-  // dashed outline of the same rounded diamond, 4 units outside it, over a
-  // dark halo (Géraud, 2026-11-29).
-  function markerMarkup(bg, ink, glyph, { halo = true, planned = false } = {}) {
-    const shape = (fill, stroke, width, extra = '') =>
-      `<rect x="4.6" y="4.6" width="22.8" height="22.8" rx="4.5" transform="rotate(45 16 16)" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
-    const icon = (halo ? shape('none', '#ffffff', 3.4, ' stroke-opacity="0.85"') : '')
-      + shape(bg, darker(bg), 1.6)
-      + `<g transform="translate(7 7) scale(0.75)" color="${ink}" fill="currentColor">${glyph}</g>`;
-    return planned ? plannedOutline() + icon : icon;
+  // dashed outline that follows the glyph, over a dark halo.
+  function markerMarkup(key, { halo = true, planned = false } = {}) {
+    const I = icons();
+    const k = I.keyFor(key);
+    const lift = halo ? 0.85 : (I.needsLift(k) ? 0.5 : 0);
+    const icon = (halo ? '<circle cx="16" cy="16" r="16" fill="#000000" fill-opacity="0"/>' : '')
+      + (lift ? `<g transform="${GLYPH_T}" opacity="${lift}">${I.silhouette(k, '#ffffff', HALO_GROW)}</g>` : '')
+      + `<g transform="${GLYPH_T}">${I.glyph(k)}</g>`;
+    return planned ? plannedBand(k) + icon : icon;
   }
 
-  // The planned crop's dashed outline alone (a field with nothing planned).
+  // 16 radial gaps from the centre: they cut the band into dashes.
+  const SPOKES = Array.from({ length: 16 }, (_, i) => {
+    const a = (i * 22.5 + 11.25) * Math.PI / 180;
+    return `M16,16 L${+(16 + 30 * Math.cos(a)).toFixed(2)},${+(16 + 30 * Math.sin(a)).toFixed(2)}`;
+  }).join(' ');
+
+  function plannedBand(k) {
+    const I = icons(), id = `crop-plan-${++planSeq}`;
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-8" y="-8" width="48" height="48">`
+      + `<g transform="${GLYPH_T}">${I.silhouette(k, '#ffffff', PLAN_OUT)}${I.silhouette(k, '#000000', PLAN_IN)}</g>`
+      + `<path d="${SPOKES}" fill="none" stroke="#000000" stroke-width="1.5"/></mask>`
+      + `<g transform="${GLYPH_T}" opacity="0.7">${I.silhouette(k, '#000000', PLAN_OUT + 0.8)}</g>`
+      + `<rect x="-8" y="-8" width="48" height="48" fill="#f8fafc" mask="url(#${id})"/>`;
+  }
+
+  // The planned outline alone (a field with nothing planned): an empty
+  // dashed ring over a dark halo.
   function plannedOutline() {
-    const shape = (stroke, width, extra) =>
-      `<rect x="${+(4.6 - PLAN_GROW).toFixed(2)}" y="${+(4.6 - PLAN_GROW).toFixed(2)}" width="${22.8 + 2 * PLAN_GROW}" height="${22.8 + 2 * PLAN_GROW}" rx="${4.5 + PLAN_GROW}" transform="rotate(45 16 16)" fill="none" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
-    return shape('#000000', 3.5, ' stroke-opacity="0.7"') + shape('#f8fafc', 2, ' stroke-dasharray="4 3"');
+    const ring = (stroke, width, extra) => `<circle cx="16" cy="16" r="13" fill="none" stroke="${stroke}" stroke-width="${width}"${extra}/>`;
+    return ring('#000000', 3.5, ' stroke-opacity="0.7"') + ring('#f8fafc', 2, ' stroke-dasharray="4 3"');
   }
 
   // The field label above its marker, the pair stacked and centred on the
@@ -120,11 +142,12 @@
     return { textDy: top + labelPx / 2, markerDy: top + labelPx + gapPx + markerPx / 2 };
   }
 
-  // How far the planned outline reaches past the 32-unit box (its rounded
-  // corner plus half its halo), so the field label keeps clear of it.
-  const RING_OVERHANG = 5;
+  // How far the planned outline reaches above the 32-unit box (the highest
+  // glyph point, y 0.8 of 24, plus the dark halo past the 0.525 outline),
+  // so the field label keeps clear of it.
+  const RING_OVERHANG = Math.ceil((PLAN_OUT + 0.8 + 0.525) * 1.2 - (1.6 + 0.8 * 1.2));
 
-  const api = { RING_OVERHANG, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, plannedOutline, labelStack };
+  const api = { RING_OVERHANG, HALO_GROW, PLAN_IN, PLAN_OUT, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, plannedOutline, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

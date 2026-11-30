@@ -4121,14 +4121,14 @@ function cropIconHtml(name, px) {
   const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
   const bg = colors?.default || '#9ca3af';
   return `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" role="img" aria-label="${_esc(cropTitle(name))}"><title>${_esc(cropTitle(name))}</title>`
-    + CropLayer.markerMarkup(bg, VehicleIcons.inkOn(bg), CropIcons.glyph(key), { halo: false }) + '</svg>';
+    + CropLayer.markerMarkup(key, { halo: false }) + '</svg>';
 }
 
 // A crop's diamond; a crop without its own glyph (greenhouse, a mod's) the generic one.
 function _cropIconAny(name, px) {
   return cropIconHtml(name, px)
     || `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
-     + CropLayer.markerMarkup('#9ca3af', VehicleIcons.inkOn('#9ca3af'), CropIcons.glyph('generic'), { halo: false }) + '</svg>';
+     + CropLayer.markerMarkup('generic', { halo: false }) + '</svg>';
 }
 
 // A planned crop as the map draws it: its diamond inside the dashed outline;
@@ -4141,7 +4141,7 @@ function plannedCropIconHtml(name, px) {
   const key = CropIcons.keyFor(name);
   const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
   const bg = colors?.default || '#9ca3af';
-  return svg(CropLayer.markerMarkup(bg, VehicleIcons.inkOn(bg), CropIcons.glyph(key), { halo: false, planned: true }));
+  return svg(CropLayer.markerMarkup(key, { halo: false, planned: true }));
 }
 
 // The icon of any fill type, one switch for every view (lib/producticons.js):
@@ -11163,7 +11163,7 @@ mapLayers.register({
   // Markers persist while hidden, so a toggle realigns without a re-render.
   onToggle: () => _alignCropLabels(),
   legend: () => {
-    const diamond = opts => `<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('#ca8a04', VehicleIcons.inkOn('#ca8a04'), CropIcons.glyph('generic'), opts)}</svg>`;
+    const diamond = opts => `<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('generic', opts)}</svg>`;
     return ({ sub: _layerName('crops'), lines: [
       [diamond({ halo: false }), t('map.legendItem.cropSown')],
       [diamond({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });
@@ -11217,10 +11217,9 @@ mapLayers.register({
   },
 });
 // ── Crops (spec: docs/specs/2026-11-28-map-crop-layer-design.md) ──
-// One marker per field with a crop: the game's map colour of the crop, the
-// rounded diamond Géraud chose (round badges are the self-propelled
-// vehicles') and our pictogram in a contrasting ink. The fields' fill keeps the growth state.
-// Crop diamonds follow the shared map icon size (S / M / L).
+// One marker per field with a crop: our coloured pictogram with no
+// background, over a light halo (Géraud, 2026-11-30). The fields' fill keeps
+// the growth state. Crop markers follow the shared map icon size (S / M / L).
 function cropMarkerPx() { return IconScale.size('crop', mapIconLevel()); }
 const CROP_STATE_KEYS = { planned: 'fields.plannedCrop', growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
 const cropState = { colors: null, loading: false, sig: null };
@@ -11237,19 +11236,14 @@ async function refreshCropColors() {
 }
 
 function renderCrops(g, ctx) {
-  if (cropState.colors === null) { refreshCropColors(); return; }
   const markers = CropLayer.cropMarkers(appData?.fields, pfState.playerFields, _plannedCropsNow());
-  const blind = colorBlindOn();
-  const sig = `${JSON.stringify(markers)}|${blind}|${ctx.terrainSize}`;
+  const sig = `${JSON.stringify(markers)}|${ctx.terrainSize}`;
   if (sig === cropState.sig) return;
   cropState.sig = sig;
   g.innerHTML = '';
   const labels = mapLabelG('crops');
   labels.innerHTML = '';
   for (const m of markers) {
-    const colors = cropState.colors[m.crop];
-    const bg = (colors && (blind ? colors.colorBlind : colors.default)) || '#9ca3af';
-    const ink = VehicleIcons.inkOn(bg);
     const p = ctx.toMap(m.x, m.z);
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     el.classList.add('crop-marker');
@@ -11260,7 +11254,7 @@ function renderCrops(g, ctx) {
     if (m.planned) el.dataset.planned = '1';
     const h = cropMarkerPx() / 2;
     el.innerHTML = `<svg x="${-h}" y="${-h}" width="${cropMarkerPx()}" height="${cropMarkerPx()}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision">`
-      + CropLayer.markerMarkup(bg, ink, CropIcons.glyph(CropIcons.keyFor(m.crop)), { planned: !!m.planned }) + '</svg>';
+      + CropLayer.markerMarkup(m.crop, { planned: !!m.planned }) + '</svg>';
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = `${t('icons.crop')} · ${m.planned ? _cropTitle(m.title) : m.title} – ${t(CROP_STATE_KEYS[m.state])}`;
     el.appendChild(title);
@@ -11283,7 +11277,7 @@ function _alignCropLabels() {
       const text = lg && lg.querySelector('text');
       inner.setAttribute('x', String(-cropMarkerPx() / 2));
       if (!text) { inner.setAttribute('y', String(-cropMarkerPx() / 2)); return; }
-      // A planned crop's dashed outline reaches past the diamond: the label keeps clear of it.
+      // A planned crop's dashed outline reaches past the marker box: the label keeps clear of it.
       const gap = 3 + (el.dataset.planned ? Math.ceil(CropLayer.RING_OVERHANG * cropMarkerPx() / 32) : 0);
       const stack = CropLayer.labelStack(FIELD_LABEL_PX, cropMarkerPx(), gap);
       el.dataset.x = lg.dataset.x;

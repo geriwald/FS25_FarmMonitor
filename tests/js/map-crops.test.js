@@ -16,13 +16,14 @@ test('Crops is registered at rank 42, off by default', () => {
   assert.match(src, /id: 'crops', group: 'icons', order: 42, defaultOn: false, labelKey: 'map\.layer\.crops'/);
 });
 
-test('markers take the game colour and a contrasting pictogram, and keep their screen size', () => {
+// Géraud, 2026-11-30: the coloured glyph with no background; it carries its
+// own colours, so the layer waits for no colour table.
+test('markers are the coloured pictogram, need no colour table, and keep their screen size', () => {
   const m = src.match(/function renderCrops\(g, ctx\) \{([\s\S]*?)\n\}/);
   assert.ok(m, 'renderCrops not found');
   assert.match(m[1], /CropLayer\.cropMarkers\(/);
-  assert.match(m[1], /VehicleIcons\.inkOn\(/);
-  assert.match(m[1], /CropIcons\.glyph\(CropIcons\.keyFor\(/);
-  assert.match(m[1], /colorBlind/);
+  assert.match(m[1], /CropLayer\.markerMarkup\(m\.crop, \{ planned: !!m\.planned \}\)/);
+  assert.doesNotMatch(m[1], /cropState\.colors|inkOn|colorBlind/);
   const t = src.match(/function applyMapTransform\(\) \{([\s\S]*?)\n\}/);
   assert.match(t[1], /\.crop-marker/);
   assert.match(t[1], /CropLayer\.markerVisible\(/);
@@ -43,7 +44,6 @@ test('colour-blind colours are one global setting, not a Crops sub-layer (Gérau
   assert.doesNotMatch(src, /id: 'crops-colorblind'/);
   assert.match(src, /function colorBlindOn\(\) \{\s*return globalSettings\?\.colorBlind === true;\s*\}/);
   const fn = name => (src.match(new RegExp(`function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}`)) || [])[1] || '';
-  assert.match(fn('renderCrops'), /colorBlindOn\(\)/);
   assert.match(fn('renderPFLayer'), /colorBlindOn\(\)/);
   assert.match(src, /id="cfg-colorblind"/);
 });
