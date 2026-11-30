@@ -141,7 +141,7 @@
     "mainExport": "主导出",
     "mainExportDesc": "仓库、生产、畜舍和商品概览。Mod 的主要导出。",
     "vehiclesExportDesc": "地图上所有车辆的位置、油箱、载货量和 AutoDrive 状态。",
-    "fieldsExportDesc": "所有自有田地的生长阶段、地图上的土壤和作物状态以及收割状态。",
+    "fieldsExportDesc": "所有自有田地的生长阶段、土壤状态和收割状态。",
     "weatherLabel": "天气",
     "weatherExportDesc": "当前天气、每小时和每日预报。",
     "commandsExportDesc": "游戏检查仪表板命令的频率（例如设置生产模式、控制车辆）。推荐：1–2 秒。",

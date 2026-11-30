@@ -141,7 +141,7 @@
     "mainExport": "Main Export",
     "mainExportDesc": "Silos, productions, stalls and goods overview. Core export of the mod.",
     "vehiclesExportDesc": "Position, tanks, load and AutoDrive status of all vehicles on the map.",
-    "fieldsExportDesc": "Growth stage, soil and crop state on the map, harvest status of all owned fields.",
+    "fieldsExportDesc": "Growth stage, soil status and harvest status of all owned fields.",
     "weatherLabel": "Weather",
     "weatherExportDesc": "Current weather, hourly and daily forecast.",
     "commandsExportDesc": "How often the game checks for commands from the dashboard (e.g. set production mode, control vehicle). Recommended: 1–2 sec.",

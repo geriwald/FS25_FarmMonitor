@@ -141,7 +141,7 @@
     "mainExport": "Eksport główny",
     "mainExportDesc": "Silosy, produkcje, obory i przegląd towarów. Główny eksport moda.",
     "vehiclesExportDesc": "Pozycja, zbiorniki, ładunek i status AutoDrive wszystkich pojazdów na mapie.",
-    "fieldsExportDesc": "Faza wzrostu, stan gleby i upraw na mapie, status żniw wszystkich własnych pól.",
+    "fieldsExportDesc": "Faza wzrostu, stan gleby i status żniw wszystkich własnych pól.",
     "weatherLabel": "Pogoda",
     "weatherExportDesc": "Aktualna pogoda, prognoza godzinowa i dobowa.",
     "commandsExportDesc": "Jak często gra sprawdza komendy z panelu (np. ustaw tryb produkcji, steruj pojazdem). Zalecane: 1–2 sek.",

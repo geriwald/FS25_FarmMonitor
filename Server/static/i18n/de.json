@@ -141,7 +141,7 @@
     "mainExport": "Haupt-Export",
     "mainExportDesc": "Silos, Produktionen, Tierställe und Warenübersicht. Kernexport des Mods.",
     "vehiclesExportDesc": "Position, Tanks, Beladung und AutoDrive-Status aller Fahrzeuge auf der Karte.",
-    "fieldsExportDesc": "Wachstumsstufe, Boden- und Kulturzustand auf der Karte, Erntestatus aller eigenen Felder.",
+    "fieldsExportDesc": "Wachstumsstufe, Bodenzustand und Erntestatus aller eigenen Felder.",
     "weatherLabel": "Wetter",
     "weatherExportDesc": "Aktuelle Wetterlage, stündliche und tagesweise Vorhersage.",
     "commandsExportDesc": "Wie oft das Spiel auf Befehle aus dem Dashboard prüft (z.B. Produktionsmodus setzen, Fahrzeug steuern). Empfohlen: 1–2 Sek.",

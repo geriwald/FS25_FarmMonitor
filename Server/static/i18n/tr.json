@@ -141,7 +141,7 @@
     "mainExport": "Ana dışa aktarma",
     "mainExportDesc": "Silolar, üretimler, ahırlar ve mal genel bakışı. Modun ana dışa aktarması.",
     "vehiclesExportDesc": "Haritadaki tüm araçların konumu, tankları, yükü ve AutoDrive durumu.",
-    "fieldsExportDesc": "Tüm kendi tarlalarının büyüme aşaması, haritada toprak ve ürün durumu, hasat durumu.",
+    "fieldsExportDesc": "Tüm kendi tarlalarının büyüme aşaması, toprak durumu ve hasat durumu.",
     "weatherLabel": "Hava durumu",
     "weatherExportDesc": "Mevcut hava durumu, saatlik ve günlük tahmin.",
     "commandsExportDesc": "Oyunun panelden komutları ne sıklıkla kontrol ettiği (örn. üretim modu ayarı, araç kontrolü). Önerilen: 1–2 san.",

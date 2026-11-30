@@ -141,7 +141,7 @@
     "mainExport": "Fő exportálás",
     "mainExportDesc": "Silók, termelések, istállók és áruk áttekintése. A mod fő exportálása.",
     "vehiclesExportDesc": "A térképen lévő összes jármű pozíciója, tartályai, rakománya és AutoDrive-státusza.",
-    "fieldsExportDesc": "Az összes saját mező növekedési fázisa, talaj- és növényállapota a térképen, betakarítási státusza.",
+    "fieldsExportDesc": "Az összes saját mező növekedési fázisa, talajállapota és betakarítási státusza.",
     "weatherLabel": "Időjárás",
     "weatherExportDesc": "Aktuális időjárás, óránkénti és napi előrejelzés.",
     "commandsExportDesc": "Milyen gyakran ellenőrzi a játék a panel parancsait (pl. termelési mód beállítása, jármű vezérlése). Ajánlott: 1–2 mp.",
