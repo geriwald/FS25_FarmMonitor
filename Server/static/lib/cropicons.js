@@ -200,9 +200,15 @@
   };
 
   {
-    const blades = [L(10.4, 22.8, 1.8, 13.6, 1.5, -1.4), L(11.2, 22.8, 6.2, 4.2, 1.55, -1.2), L(12.2, 22.8, 13.4, 1.4, 1.6, 0.8),
-      L(13, 22.8, 19.4, 3.6, 1.45, 1.2), L(13.4, 22.8, 22.2, 12.4, 1.3, 1.2)];
-    G.grass = { stems: [], parts: blades, marks: [] };
+    // Broad straight blades with parallel sides and a slanted point, fanned a
+    // little from a common base. Drawn back to front: outer blades darker.
+    const blade = (b0, b1, tx, ty, w = 3.2) => {
+      const h = w / 2;
+      return `M${b0},22.6 L${f(tx - h)},${f(ty + 1.7)} L${f(tx + h * 0.6)},${f(ty - 0.2)} L${f(tx + h)},${f(ty + 1.1)} L${b1},22.6 Z`;
+    };
+    const blades = [blade(6.6, 9.8, 3.4, 8.6), blade(14.2, 17.4, 20.6, 9.4),
+      blade(8.2, 11.4, 7.4, 3.8), blade(12.6, 15.8, 16.4, 4.4), blade(10.4, 13.6, 12, 1.6)];
+    G.grass = { stems: [], parts: blades, marks: ['M12,20 L12,8', 'M7.8,20 L7.5,10', 'M16.2,20 L16.4,10'].map(d => [d, 0.7]) };
   }
   {
     // No reference in the game pack: a slim radish root with upright lobed leaves.
@@ -267,7 +273,7 @@
     greenbean: { parts: ['#6dbb4b', '#5aa83f'], mark: 'rgba(30,80,20,0.5)' },
     pea: { parts: ['#7fd66c'], mark: HI },
     spinach: { stem: '#3c9446', parts: ['#3c9446', '#46a24f'], mark: '#9fdc98' },
-    grass: { parts: ['#8fd3a2', '#7cc892'] },
+    grass: { parts: ['#5fae6c', '#5fae6c', '#7cc892', '#7cc892', '#a6e0b0'], mark: 'rgba(30,90,50,0.35)' },
     oilseedradish: { stem: '#4f9a3a', parts: ['#5aa83f', '#5aa83f', '#5aa83f', '#f2ede6'], mark: 'rgba(30,80,20,0.6)' },
     sugarcane: { parts: ['#4f9a3e', '#4f9a3e', '#4f9a3e', '#bfe28e', '#bfe28e', '#9ccc6a'], mark: 'rgba(60,110,30,0.6)' },
     cotton: { stem: '#7a5640', parts: ['#f5f5f3', '#8d6652'], mark: 'rgba(60,35,20,0.6)' },
