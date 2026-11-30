@@ -401,7 +401,11 @@
     "stop": "Stop",
     "maxPieces": "Max: {{count}} st.",
     "cardinals": ["N","NO","O","ZO","Z","ZW","W","NW"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Gids",
+    "guideTitle": "Gids van de Farming Simulator Academy, opent in een nieuw tabblad",
+    "guideInEnglish": "in het Engels",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / dag",

@@ -401,7 +401,11 @@
     "stop": "Zastavit",
     "maxPieces": "Max.: {{count}} ks",
     "cardinals": ["S","SV","V","JV","J","JZ","Z","SZ"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Návod",
+    "guideTitle": "Návod z Farming Simulator Academy, otevře se na nové kartě",
+    "guideInEnglish": "v angličtině",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / den",

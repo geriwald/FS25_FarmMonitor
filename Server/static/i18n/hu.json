@@ -401,7 +401,11 @@
     "stop": "Leállítás",
     "maxPieces": "Max.: {{count}} db",
     "cardinals": ["É","ÉK","K","DK","D","DNy","Ny","ÉNy"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Útmutató",
+    "guideTitle": "A Farming Simulator Academy útmutatója, új lapon nyílik meg",
+    "guideInEnglish": "angol nyelven",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / nap",

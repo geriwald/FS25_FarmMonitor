@@ -401,7 +401,11 @@
     "stop": "Arrêter",
     "maxPieces": "Max : {{count}} pièces",
     "cardinals": ["N","NE","E","SE","S","SO","O","NO"],
-    "labelSep": " : "
+    "labelSep": " : ",
+    "guide": "Guide",
+    "guideTitle": "Guide de la Farming Simulator Academy, s’ouvre dans un nouvel onglet",
+    "guideInEnglish": "en anglais",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / jour",

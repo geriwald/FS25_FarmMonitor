@@ -401,7 +401,11 @@
     "stop": "停止",
     "maxPieces": "最大: {{count}} 個",
     "cardinals": ["北","北東","東","南東","南","南西","西","北西"],
-    "labelSep": "："
+    "labelSep": "：",
+    "guide": "ガイド",
+    "guideTitle": "Farming Simulator Academy のガイド（新しいタブで開きます）",
+    "guideInEnglish": "英語",
+    "guideEnglishTag": "英"
   },
   "husbandries": {
     "perDay": "{{amount}} / 日",

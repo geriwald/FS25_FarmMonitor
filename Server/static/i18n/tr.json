@@ -401,7 +401,11 @@
     "stop": "Durdur",
     "maxPieces": "Maks.: {{count}} adet",
     "cardinals": ["K","KD","D","GD","G","GB","B","KB"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Rehber",
+    "guideTitle": "Farming Simulator Academy rehberi, yeni sekmede açılır",
+    "guideInEnglish": "İngilizce",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / gün",

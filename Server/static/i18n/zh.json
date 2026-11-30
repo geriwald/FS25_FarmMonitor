@@ -401,7 +401,11 @@
     "stop": "停止",
     "maxPieces": "最多：{{count}} 个",
     "cardinals": ["北","东北","东","东南","南","西南","西","西北"],
-    "labelSep": "："
+    "labelSep": "：",
+    "guide": "指南",
+    "guideTitle": "Farming Simulator Academy 指南（在新标签页中打开）",
+    "guideInEnglish": "英文",
+    "guideEnglishTag": "英"
   },
   "husbandries": {
     "perDay": "{{amount}} / 天",

@@ -401,7 +401,11 @@
     "stop": "정지",
     "maxPieces": "최대: {{count}}개",
     "cardinals": ["북","북동","동","남동","남","남서","서","북서"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "가이드",
+    "guideTitle": "Farming Simulator Academy 가이드 (새 탭에서 열림)",
+    "guideInEnglish": "영어",
+    "guideEnglishTag": "영"
   },
   "husbandries": {
     "perDay": "{{amount}} / 일",

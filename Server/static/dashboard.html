@@ -1740,6 +1740,14 @@
   .soil-bars-gap { grid-column: 1 / -1; height: 2px; }
   /* Why the stones of the field cannot be picked now, and what to do. */
   .field-stone-note { margin-top: 6px; font-size: 11px; line-height: 15px; color: var(--yellow); }
+  /* A link from an advice to its Farming Simulator Academy guide (lib/academy.js):
+     small, quiet until hovered. EN marks a guide only written in English. */
+  .guide-link { color: var(--blue); text-decoration: none; font-size: 10px; font-weight: 400; white-space: nowrap; }
+  .guide-link:hover, .guide-link:focus-visible { text-decoration: underline; }
+  .guide-lang { margin-left: 3px; font-size: 8px; letter-spacing: .04em; opacity: .75; }
+  .guide-line { margin: 6px 0 0; font-size: 10px; color: var(--muted); }
+  .guide-sep { margin: 0 4px; }
+  .field-crop-name .guide-link, .strategy-crop .guide-link, .field-stone-note .guide-link { margin-left: 6px; }
   .soil-bar-label {
     font-size: 10px;
     color: var(--muted);
@@ -3470,6 +3478,7 @@
 <script src="/lib/bandfill.js"></script>
 <script src="/lib/soilstates.js"></script>
 <script src="/lib/stonepick.js"></script>
+<script src="/lib/academy.js"></script>
 <script src="/lib/cropstatecolors.js"></script>
 <script src="/lib/pfmap.js"></script>
 <script src="/lib/strategy.js"></script>
@@ -4516,6 +4525,7 @@ function renderHusbandryCard(h, idx) {
         ${waterBedding}
         ${outputs}
       </div>
+      ${(g => g ? `<p class="guide-line">${g}</p>` : '')(guideLinkHtml(Academy.animalTopic(h)))}
       ${hintsHtml ? `<div class="card-footer">${hintsHtml}</div>` : ''}
     </article>`;
 }
@@ -5123,7 +5133,7 @@ function _strategyBlockHtml(farmlandId) {
     const plan = _plannedCropsNow()[farmlandId] === c.crop
       ? `<span class="strategy-planned">${t('strategy.planned')}</span>`
       : `<button class="filter-btn strategy-plan" onclick="setPlannedCrop(${farmlandId}, '${c.crop}')">${t('strategy.plan')}</button>`;
-    return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${FarmStrategy.timeLine(c).map(p => t(p.key, p.period ? { month: month(p.period) } : {})).join(' · ')} ${plan}</span></div>`
+    return `<div class="strategy-crop"><span class="strategy-crop-name">${cropIconHtml(c.crop, ICON_PX.row)}<span>${_cropTitle(c.crop)}</span></span><span>${margin} · ${FarmStrategy.timeLine(c).map(p => t(p.key, p.period ? { month: month(p.period) } : {})).join(' · ')} ${plan}${guideLinkHtml(Academy.cropTopic(c.crop))}</span></div>`
       + (cyc ? `<div class="strategy-equip">${t(cyc.key, cyc)}</div>` : '') + plant
       + (hl ? `<div class="strategy-equip">${t(hl.key, { n: hl.n.toLocaleString(lang) })}</div>` : '')
       + buy + (e ? `<div class="strategy-equip">${t('strategy.sow')} : ${toolBadge(e.sow, e.sowOwned)}${need(e.sow, e.sowOwned)} · ${t('strategy.harvest')} : ${toolBadge(e.harvest, e.harvestOwned)}${need(e.harvest ?? t('strategy.specificHarvester'), e.harvestOwned)}${e.pickupOwned !== undefined ? ` · ${t('strategy.pickup')} : ${toolBadge(e.pickup, e.pickupOwned)}${need(e.pickup ?? t('strategy.pickupAny'), e.pickupOwned)}` : ''}</div>` : '');
@@ -5196,6 +5206,31 @@ function openFieldOnMap(farmlandId) {
   }, 50);
 }
 
+// A link to the Farming Simulator Academy guide of an advice topic
+// (lib/academy.js), labelled "Guide" unless told otherwise. The Academy has
+// English and German only; withLang tags an English guide shown in another
+// language (common.guideEnglishTag, "EN").
+function _guideIsEnglishOnly(g) {
+  return g.lang !== String(getCurrentLang() || 'en').slice(0, 2);
+}
+function guideLinkHtml(topic, label, withLang = true) {
+  const g = Academy.guide(topic, getCurrentLang());
+  if (!g) return '';
+  const en = _guideIsEnglishOnly(g);
+  const title = t('common.guideTitle') + (en ? ` (${t('common.guideInEnglish')})` : '');
+  return `<a class="guide-link" href="${_esc(g.url)}" target="_blank" rel="noopener" title="${_esc(title)}">`
+    + `${label ?? t('common.guide')}${en && withLang ? `<span class="guide-lang">${t('common.guideEnglishTag')}</span>` : ''}</a>`;
+}
+
+// "Guide : Labour · Chaulage", the guides of the soil bars that are not green.
+function _soilGuidesHtml(items) {
+  const shown = items.filter(([need]) => need);
+  if (!shown.length) return '';
+  const en = _guideIsEnglishOnly(Academy.guide(shown[0][1], getCurrentLang()));
+  return `<p class="guide-line">${t('common.guide')}${en ? `<span class="guide-lang">${t('common.guideEnglishTag')}</span>` : ''}${t('common.labelSep')}`
+    + shown.map(([, topic, label]) => guideLinkHtml(topic, label, false)).join('<span class="guide-sep">·</span>') + '</p>';
+}
+
 function _fieldCardHtml(f, idx, fruitTypeLookup) {
   if (!fruitTypeLookup) {
     fruitTypeLookup = {};
@@ -5240,7 +5275,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
         : '';
       cropSection = `
         <div class="field-crop-row">
-          <span class="field-crop-name">${cropIconHtml(f.fruitType, ICON_PX.row)}${f.fruitTitle || f.fruitType}</span>
+          <span class="field-crop-name">${cropIconHtml(f.fruitType, ICON_PX.row)}${f.fruitTitle || f.fruitType}${guideLinkHtml(Academy.cropTopic(f.fruitType))}</span>
           <span class="field-growth-label">${stageLabel}</span>
         </div>
         <div class="bar">
@@ -5287,7 +5322,18 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
       soilBar(t('fields.soilStone'), f.stonePct ?? 0, true, thr.fieldStoneWarn, thr.fieldStoneCrit),
     ].join('');
     const stoneAdvice = StonePick.advice(f, { minPct: thr.fieldStoneWarn });
-    const stoneNote = stoneAdvice ? `<p class="field-stone-note">${t(stoneAdvice.key)}</p>` : '';
+    const stoneNote = stoneAdvice ? `<p class="field-stone-note">${t(stoneAdvice.key)}${guideLinkHtml('stones')}</p>` : '';
+    // The same rules as the bars' colours: a guide for every bar not green.
+    const soilGuides = _soilGuidesHtml([
+      [(f.plowPct  ?? 0) < thr.fieldPlowWarn,  'plow',       t('fields.soilPlow')],
+      [(f.fertPct  ?? 0) < thr.fieldFertWarn,  'fertilizer', t('fields.soilFert')],
+      [(f.limePct  ?? 0) < thr.fieldLimeWarn,  'lime',       t('fields.soilLime')],
+      [(f.mulchPct ?? 0) < thr.fieldMulchWarn, 'mulch',      t('fields.soilMulch')],
+      [100 - (f.needsRollingPct ?? 0) < 90,    'roll',       t('fields.soilRoller')],
+      [(f.weedPct  ?? 0) >= thr.fieldWeedWarn, 'weeds',      t('fields.soilWeed')],
+      // The stone note carries its own guide.
+      [(f.stonePct ?? 0) >= thr.fieldStoneWarn && !stoneAdvice, 'stones', t('fields.soilStone')],
+    ]);
 
     // Need section: seed selector + missing soil treatments
     const _needLocale = FarmFormat.numberLocale(getCurrentLang());
@@ -5349,6 +5395,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
         ${cropSection}
         <div class="need-title" style="margin-top:8px">${t('fields.soilTitle')}</div>
         <div class="soil-bars">${chipsMain}<div class="soil-bars-gap"></div>${chipsExtra}</div>
+        ${soilGuides}
         ${stoneNote}
         ${needSection}
       </article>`;
@@ -11500,7 +11547,8 @@ function openMapDetail(type, id) {
     } else if (animalTypes.has(hs.type)) {
       const h = (appData?.husbandries?.husbandries || []).find(h => h.name === hs.name);
       if (h) { html = renderHusbandryCard(h, null); head = husbandryTitle(h); }
-      else html = `<div class="state-box"><span>${hs.name}</span></div>`;
+      else html = `<div class="state-box"><span>${hs.name}</span></div>`
+        + (hs.type === 'BEE' ? `<p class="guide-line">${guideLinkHtml('animal.BEE')}</p>` : '');
     }
     html += _placeSectionsHtml(Places.find(appData?.places, { uniqueId: hs.uniqueId, name: hs.name }), { withRecipes: !hasProdCard });
   } else if (type === 'building') {

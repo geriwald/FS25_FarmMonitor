@@ -401,7 +401,11 @@
     "stop": "Stop",
     "maxPieces": "Maks.: {{count}} szt.",
     "cardinals": ["N","NE","E","SE","S","SW","W","NW"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Poradnik",
+    "guideTitle": "Poradnik Farming Simulator Academy, otwiera się w nowej karcie",
+    "guideInEnglish": "po angielsku",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / dzień",

@@ -401,7 +401,11 @@
     "stop": "Oprește",
     "maxPieces": "Max.: {{count}} buc.",
     "cardinals": ["N","NE","E","SE","S","SV","V","NV"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Ghid",
+    "guideTitle": "Ghid din Farming Simulator Academy, se deschide într-o filă nouă",
+    "guideInEnglish": "în engleză",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / zi",

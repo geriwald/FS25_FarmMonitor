@@ -401,7 +401,11 @@
     "stop": "Stop",
     "maxPieces": "Max: {{count}} pcs.",
     "cardinals": ["N","NE","E","SE","S","SW","W","NW"],
-    "labelSep": ": "
+    "labelSep": ": ",
+    "guide": "Guide",
+    "guideTitle": "Farming Simulator Academy guide, opens in a new tab",
+    "guideInEnglish": "in English",
+    "guideEnglishTag": "EN"
   },
   "husbandries": {
     "perDay": "{{amount}} / day",
