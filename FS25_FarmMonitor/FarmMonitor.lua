@@ -314,6 +314,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.weather           = outputDir .. "weather.json"
     FarmMonitor.paths.farm              = outputDir .. "farm.json"
     FarmMonitor.paths.missions          = outputDir .. "missions.json"
+    FarmMonitor.paths.status            = outputDir .. "status.json"
     FarmMonitor.paths.commandsXml = outputDir .. "commands.xml"
     FarmMonitor.paths.commandsAck = outputDir .. "commands.ack"
     FarmMonitor.paths.config      = outputDir .. "config.xml"
@@ -337,7 +338,38 @@ function FarmMonitor:loadMap(name)
         pcall(function() g_messageCenter:subscribe(MessageType.AI_JOB_STOPPED, FarmMonitor.onAIJobStopped, FarmMonitor) end)
     end
 
+    FarmMonitor:registerPauseListener()
+
     print("[FarmMonitor] Mod loaded. Output directory: " .. outputDir)
+end
+
+-- Pause marker (status.json). A paused game stops calling update(): BaseMission
+-- returns before the mod listeners while not isRunning, so every export goes
+-- quiet and the dashboard could not tell a pause from a closed game. The
+-- mission's pause listeners still fire on each pause change (doPauseGame /
+-- doUnpauseGame call callbackFunc(target, paused)), in SP and on MP clients
+-- (GamePauseEvent), so the marker is written there.
+function FarmMonitor:writePauseMarker(paused)
+    if g_dedicatedServer ~= nil or FarmMonitor.paths.status == nil then return end
+    FarmMonitor:writeJSON(FarmMonitor.paths.status, FarmMonitor.obj(
+        "paused", paused == true,
+        "at",     getDate("%Y-%m-%dT%H:%M:%S")
+    ))
+end
+
+function FarmMonitor:onGamePaused(isPaused)
+    FarmMonitor:writePauseMarker(isPaused)
+end
+
+function FarmMonitor:registerPauseListener()
+    local mission = g_currentMission
+    if mission == nil or type(mission.addPauseListeners) ~= "function" then return end
+    local ok, err = pcall(mission.addPauseListeners, mission, FarmMonitor, FarmMonitor.onGamePaused)
+    if not ok then
+        print("[FarmMonitor] WARNING: could not register pause listener: " .. tostring(err))
+        return
+    end
+    FarmMonitor:writePauseMarker(mission.paused == true)
 end
 
 function FarmMonitor:loadConfig()
@@ -439,6 +471,11 @@ local function appendPerfLine(fn, modMs, frameDt)
 end
 
 function FarmMonitor:deleteMap()
+    local mission = g_currentMission
+    if mission ~= nil and type(mission.removePauseListeners) == "function" then
+        pcall(mission.removePauseListeners, mission, FarmMonitor)
+    end
+    FarmMonitor:writePauseMarker(false)
 end
 
 function FarmMonitor:update(dt)
