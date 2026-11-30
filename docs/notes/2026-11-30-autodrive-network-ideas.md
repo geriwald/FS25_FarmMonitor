@@ -40,3 +40,8 @@ in `docs/specs/` comes first (TDC07).
 - Marker export already exists (`autoDriveMarkers.json`, iterator trick).
 - AutoDrive's default colours (scripts/AutoDrive.lua): single connection green,
   dual blue, reverse light blue, subprio single orange, subprio dual brown.
+
+## Decisions (2026-11-30)
+
+- AutoDrive destinations (markers) appear only in the « Réseau AutoDrive » view, never on the main Map view.
+- Step 1 shipped: the main map draws the network (main 4 m, secondary 2 m drawn above), group opacity, AI roads as fallback.
