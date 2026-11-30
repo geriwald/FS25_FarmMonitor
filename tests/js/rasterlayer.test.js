@@ -25,3 +25,10 @@ test('a cropped raster sits where its pixels are, with no half-pixel shift', () 
 test('the palette goes in the URL as hex without #, in the given order', () => {
   assert.equal(R.paletteParam(['#ff0000', '#00FF00', '0000ff']), 'ff0000,00ff00,0000ff');
 });
+
+test('a full-resolution soil raster (0.5 m pixels, 4096 side) fills the same box as its 2 m cells did', () => {
+  const fine = R.parseRect('1736,0,2848,1080,4096');
+  const coarse = R.parseRect('434,0,712,270,1024');
+  assert.deepEqual(R.imageBox(fine), R.imageBox(coarse));
+  assert.deepEqual(R.imageBox(fine), { x: 473, y: 256, width: 139, height: 135 });
+});
