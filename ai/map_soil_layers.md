@@ -1,5 +1,7 @@
 # Karten-Bodenlayer — Implementierung
 
+> **Stand 2026-11-30:** Die Karte zeichnet die Bodenlayer als Raster aus Map-Dumps (`soilDump/`) oder dem Savegame; der 128×128-Grid-Scan unten ist nur noch Fallback. Siehe `docs/specs/2026-11-30-map-soil-live-cadence-design.md`.
+
 ## Überblick
 
 Die Bodenlayer (Kalk, Dünger, Pflug, Mulch, Walze, Unkraut, Steine) werden als vektorielle SVG-Flächen über die Karte gelegt. Grundlage ist der **Marching-Squares-Algorithmus**.
