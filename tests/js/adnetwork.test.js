@@ -10,8 +10,8 @@ test('two colours only, one per class, none for direction', () => {
   assert.equal(AD.CLASSES.secondary.color, '#ffb366');
 });
 
-test('the main roads draw above the secondary ones', () => {
-  assert.deepEqual(AD.DRAW_ORDER, ['secondary', 'main']);
+test('the secondary roads draw above the main ones', () => {
+  assert.deepEqual(AD.DRAW_ORDER, ['main', 'secondary']);
 });
 
 test('segmentsD draws every connection of a class as one path of M/L segments', () => {
@@ -34,8 +34,10 @@ test('a lane width in metres becomes map units: the overview covers twice the te
 
 test('lanes are a real road width, with a screen floor when zoomed out', () => {
   assert.equal(AD.CLASSES.main.laneM, 4);
-  assert.equal(AD.CLASSES.secondary.laneM, 3);
-  assert.ok(AD.CLASSES.main.minPx >= AD.CLASSES.secondary.minPx && AD.CLASSES.secondary.minPx >= 1);
+  assert.equal(AD.CLASSES.secondary.laneM, 2);
+  assert.equal(AD.CLASSES.main.minPx, 2);
+  assert.equal(AD.CLASSES.secondary.minPx, 1);
+  assert.equal(AD.CLASSES.secondary.laneM * 2, AD.CLASSES.main.laneM);
 });
 
 test('the road layer reads AutoDrive when the network exists, else the worker roads', () => {
@@ -48,6 +50,8 @@ test('the legend symbol is a thick round line under the group opacity', () => {
   assert.match(sym, /<g opacity="0\.7">/);
   assert.match(sym, /stroke="#8fb8ff"/);
   assert.match(sym, /stroke-linecap="round"/);
+  assert.match(sym, /stroke-width="6"/);
+  assert.match(AD.legendSymbol('#ffb366', AD.CLASSES.secondary.laneM), /stroke-width="3"/);
   assert.doesNotMatch(sym.replace('<g opacity="0.7">', ''), /opacity/);
 });
 

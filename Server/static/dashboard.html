@@ -11349,8 +11349,8 @@ mapLayers.register({
   // The AutoDrive network: its two road classes. The worker roads: one line.
   legend: () => adNetState.data
     ? { sub: _layerName('ai-roads'), lines: [
-      [ADNetwork.legendSymbol(ADNetwork.CLASSES.main.color), t('map.legendItem.adRoadMain')],
-      [ADNetwork.legendSymbol(ADNetwork.CLASSES.secondary.color), t('map.legendItem.adRoadSecondary')]] }
+      [ADNetwork.legendSymbol(ADNetwork.CLASSES.main.color, ADNetwork.CLASSES.main.laneM), t('map.legendItem.adRoadMain')],
+      [ADNetwork.legendSymbol(ADNetwork.CLASSES.secondary.color, ADNetwork.CLASSES.secondary.laneM), t('map.legendItem.adRoadSecondary')]] }
     : [[_symLine(`2px solid ${AIRoads.ROAD_COLOR}`), _layerName('ai-roads')]],
 });
 mapLayers.register({
