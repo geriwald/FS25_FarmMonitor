@@ -8,6 +8,7 @@ FarmMonitor = {}
 FarmMonitor.updateInterval    = 10000  -- milliseconds between exports
 FarmMonitor.timer             = 0
 FarmMonitor.fieldInterval     = 60000  -- milliseconds between field exports
+FarmMonitor.cropLiveInterval  = 10000  -- milliseconds between live crop state scans (map)
 FarmMonitor.fieldTimer        = 60000  -- start at max so first export fires immediately
 FarmMonitor.vehicleInterval     = 2000   -- milliseconds between vehicle exports
 FarmMonitor.vehicleTimer        = 0
@@ -350,6 +351,7 @@ function FarmMonitor:loadConfig()
         mainInterval     = 10,
         vehicleInterval  = 2,
         fieldInterval    = 60,
+        cropLiveInterval = 10,
         weatherInterval  = 30,
         commandInterval  = 1,
         soilResolution   = 128,
@@ -369,6 +371,8 @@ function FarmMonitor:loadConfig()
             cfg.mainInterval    = getInt("exportIntervals.main#seconds",    defaults.mainInterval)
             cfg.vehicleInterval = getInt("exportIntervals.vehicles#seconds", defaults.vehicleInterval)
             cfg.fieldInterval   = getInt("exportIntervals.fields#seconds",   defaults.fieldInterval)
+            -- Optional and hidden: no Settings row, not in the default file.
+            cfg.cropLiveInterval = getInt("exportIntervals.cropLive#seconds", defaults.cropLiveInterval)
             cfg.weatherInterval = getInt("exportIntervals.weather#seconds",  defaults.weatherInterval)
             cfg.commandInterval = getInt("exportIntervals.commands#seconds", defaults.commandInterval)
             cfg.soilResolution  = getInt("soilMap.resolution#value",         defaults.soilResolution)
@@ -413,6 +417,7 @@ function FarmMonitor:loadConfig()
     FarmMonitor.updateInterval      = cfg.mainInterval    * 1000
     FarmMonitor.vehicleInterval     = cfg.vehicleInterval * 1000
     FarmMonitor.fieldInterval       = cfg.fieldInterval   * 1000
+    FarmMonitor.cropLiveInterval    = cfg.cropLiveInterval * 1000
     FarmMonitor.weatherInterval     = cfg.weatherInterval * 1000
     FarmMonitor.commandInterval     = cfg.commandInterval * 1000
     FarmMonitor.soilResolution      = cfg.soilResolution
@@ -424,6 +429,7 @@ function FarmMonitor:loadConfig()
     print(string.format("[FarmMonitor]   Haupt-Export    : %d s", cfg.mainInterval))
     print(string.format("[FarmMonitor]   Fahrzeuge       : %d s", cfg.vehicleInterval))
     print(string.format("[FarmMonitor]   Felder          : %d s", cfg.fieldInterval))
+    print(string.format("[FarmMonitor]   Crop-Live-Scan  : %d s", cfg.cropLiveInterval))
     print(string.format("[FarmMonitor]   Wetter          : %d s", cfg.weatherInterval))
     print(string.format("[FarmMonitor]   IPC-Commands    : %d s", cfg.commandInterval))
     print(string.format("[FarmMonitor]   Soil-Aufloesung : %d px", cfg.soilResolution))
@@ -5775,7 +5781,7 @@ end
 -- Live crop state (spec: docs/specs/2026-11-30-map-crop-state-live-design.md).
 -- While a dashboard shows the crop state layer (presence token cropLive),
 -- the owned farmlands are read on a 1 m grid with the game's own fruit
--- lookup, at most 4 ms per frame, once per « Champs » interval. Each cell
+-- lookup, at most 4 ms per frame, once per cropLiveInterval (10 s). Each cell
 -- is packed as the savegame's crop map packs a pixel (plane | state << 7)
 -- so the server classes it with the same tables; rows are run-length
 -- coded into cropLive/crop.json, written once per full scan.
@@ -5929,13 +5935,14 @@ function FarmMonitor:writeCropLive(job)
             cpuMs = MathUtil.round(job.cpuMs, 1), wallMs = MathUtil.round((getTimeSec() - job.startedAt) * 1000),
             usPerCell = job.cells > 0 and MathUtil.round(job.cpuMs * 1000 / job.cells, 1) or 0,
             maxFrameMs = MathUtil.round(job.maxFrameMs, 2), budgetMs = FarmMonitor.CROP_LIVE_BUDGET_MS,
-            intervalMs = FarmMonitor.fieldInterval, cell = job.cell, ok = ok,
+            intervalMs = FarmMonitor.cropLiveInterval, cell = job.cell, ok = ok,
         })
     end)
 end
 
--- A scan starts once per « Champs » interval (exportIntervals.fields), or
--- right after the previous one when that one took longer.
+-- A scan starts once per cropLiveInterval (10 s by default, optional
+-- exportIntervals.cropLive#seconds), or right after the previous one when
+-- that one took longer.
 function FarmMonitor:tickCropLive(dt)
     if not FarmMonitor.cropLiveActive then
         FarmMonitor.cropLiveJob = nil
@@ -5943,7 +5950,7 @@ function FarmMonitor:tickCropLive(dt)
     end
     if FarmMonitor.cropLiveSince ~= nil then FarmMonitor.cropLiveSince = FarmMonitor.cropLiveSince + dt end
     if FarmMonitor.cropLiveJob == nil then
-        if FarmMonitor.cropLiveSince ~= nil and FarmMonitor.cropLiveSince < (FarmMonitor.fieldInterval or 60000) then return end
+        if FarmMonitor.cropLiveSince ~= nil and FarmMonitor.cropLiveSince < (FarmMonitor.cropLiveInterval or 10000) then return end
         FarmMonitor.cropLiveJob = FarmMonitor:newCropLiveJob()
         FarmMonitor.cropLiveSince = 0
         if FarmMonitor.cropLiveJob == nil then return end

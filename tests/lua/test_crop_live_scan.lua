@@ -2,7 +2,9 @@
 -- The live crop state scan (spec: docs/specs/2026-11-30-map-crop-state-live-design.md):
 -- 1 m cells of the owned farmlands inside the grown 8 m blocks, packed as
 -- plane | state << 7, run-length coded rows, a 4 ms frame budget, one file
--- per full scan, on demand (cropLive token) at the « Champs » interval.
+-- per full scan, on demand (cropLive token) every cropLiveInterval (10 s by
+-- default, exportIntervals.cropLive#seconds), independent of the « Champs »
+-- interval.
 
 addModEventListener = function() end
 Class = function(_, base) return { __index = base } end
@@ -111,7 +113,8 @@ eq(tonumber(status:match('"cells": *(%d+)')), 96, "status counts the cells read"
 eq(tonumber(status:match('"frames": *(%d+)')), frames, "status counts the frames")
 eq(status:match('"usPerCell":') ~= nil, true, "status gives the cost per cell")
 
--- 5. On demand, at the « Champs » interval.
+-- 5. On demand, every cropLiveInterval (10 s), not at the « Champs » interval.
+eq(FarmMonitor.cropLiveInterval, 10000, "the crop scan's own cadence defaults to 10 s")
 files, writes = {}, {}
 FarmMonitor.cropLiveJob = nil
 FarmMonitor:tickCropLive(16)
@@ -129,10 +132,13 @@ end
 runFor(5000)
 eq(writes["MEM/cropLive/crop.json"], 1, "the scan finished")
 eq(FarmMonitor.cropLiveJob, nil, "no scan until the interval")
-runFor(60000 - elapsed + 32)
-eq(FarmMonitor.cropLiveJob ~= nil or writes["MEM/cropLive/crop.json"] == 2, true, "the next scan after the interval")
+runFor(10000 - elapsed - 200)
+eq(FarmMonitor.cropLiveJob == nil and writes["MEM/cropLive/crop.json"] == 1, true, "still none just before 10 s")
+runFor(232)
+eq(FarmMonitor.cropLiveJob ~= nil or writes["MEM/cropLive/crop.json"] == 2, true, "the next scan after 10 s, not after the 60 s « Champs » interval")
+eq(tonumber((files["MEM/cropLive/status.json"] or ""):match('"intervalMs": *(%d+)')), 10000, "status gives the crop scan's interval")
 -- A scan longer than the interval: the next one starts when it finishes.
-FarmMonitor.fieldInterval = 50
+FarmMonitor.cropLiveInterval = 50
 FarmMonitor.cropLiveJob = nil
 FarmMonitor.cropLiveSince = nil
 FarmMonitor:tickCropLive(16)
@@ -150,6 +156,29 @@ eq(FarmMonitor.cropLiveJob, nil, "and none starts")
 -- 6. No owned farmland, no job.
 g_currentMission.getFarmId = function() return 9 end
 eq(FarmMonitor:newCropLiveJob(), nil, "nothing owned, nothing to scan")
+
+-- 7. The optional exportIntervals.cropLive#seconds in config.xml.
+local xmlInts = {}
+fileExists = function() return true end
+loadXMLFile = function() return 1 end
+getXMLInt = function(_, key) return xmlInts[key] end
+getXMLBool = function() return nil end
+delete = function() end
+FarmMonitor.paths.config = "MEM/config.xml"
+xmlInts["farmMonitor.exportIntervals.fields#seconds"] = 60
+FarmMonitor:loadConfig()
+eq(FarmMonitor.cropLiveInterval, 10000, "absent from config.xml: 10 s")
+xmlInts["farmMonitor.exportIntervals.cropLive#seconds"] = 5
+FarmMonitor:loadConfig()
+eq(FarmMonitor.cropLiveInterval, 5000, "config.xml sets the crop scan interval")
+eq(FarmMonitor.fieldInterval, 60000, "and the « Champs » interval stays its own")
+-- A freshly written default config does not carry the hidden entry.
+fileExists = function() return false end
+files = {}
+FarmMonitor:loadConfig()
+eq(FarmMonitor.cropLiveInterval, 10000, "no config.xml: 10 s")
+eq(files["MEM/config.xml"] ~= nil, true, "a default config.xml is written")
+eq((files["MEM/config.xml"] or ""):find("cropLive", 1, true), nil, "without the cropLive entry")
 
 io.open = realOpen
 print(string.format("%d passed, %d failed", passes, failures))
