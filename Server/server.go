@@ -1778,7 +1778,15 @@ func main() {
 		rasterSources[name] = src
 	}
 	pfs.livePresent = func() bool { return soilPres.claims("pfLive") }
-	rasterSources["crop-state"] = newCropSource(pfs)
+	cropSrc := newCropSource(pfs)
+	rasterSources["crop-state"] = cropSrc
+	// The crops of each own field, for the mixed crops alert (cropmix.go).
+	mux.HandleFunc("/api/fields/crops", handleFieldCrops(dataDir, newCropMixer(cropSrc, func() float64 {
+		if snap, err := pfs.get(); err == nil && snap != nil {
+			return snap.terrainSize
+		}
+		return 0
+	})))
 	if home, err := os.UserHomeDir(); err == nil {
 		pfs.gameDir = findGameDir(*game, "", home, runtime.GOOS, envMap())
 	}

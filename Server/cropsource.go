@@ -70,16 +70,17 @@ type cropSource struct {
 // image is the newest crop map: the live grid when it decodes, belongs to
 // the current savegame and is newer than the savegame's map, else the
 // savegame's (spec: docs/specs/2026-11-30-map-crop-state-live-design.md).
-func (s *cropSource) image() (gdmImage, time.Time, error) {
+// The flag says the live grid was taken.
+func (s *cropSource) image() (gdmImage, time.Time, bool, error) {
 	img, mtime, err := s.readGDM(s.gdmPath())
 	if s.livePath == nil || s.readLive == nil || s.savegameID == nil {
-		return img, mtime, err
+		return img, mtime, false, err
 	}
 	live, sg, at, lerr := s.readLive(s.livePath())
 	if lerr == nil && sg != "" && sg == s.savegameID() && (err != nil || at.After(mtime)) {
-		return live, at, nil
+		return live, at, true, nil
 	}
-	return img, mtime, err
+	return img, mtime, false, err
 }
 
 func (s *cropSource) Load(dataDir string) (int, func(int) int, time.Time, error) {
@@ -87,7 +88,7 @@ func (s *cropSource) Load(dataDir string) (int, func(int) int, time.Time, error)
 	if !ok {
 		return 0, nil, time.Time{}, fmt.Errorf("no crop state tables yet")
 	}
-	img, mtime, err := s.image()
+	img, mtime, _, err := s.image()
 	if err != nil {
 		return 0, nil, time.Time{}, err
 	}
