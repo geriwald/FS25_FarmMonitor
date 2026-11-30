@@ -227,3 +227,47 @@ func TestSoilRasterSourcePrefersAFreshDump(t *testing.T) {
 		t.Errorf("weed dump: %v", err)
 	}
 }
+
+// The mod no longer reads its dumps back (any open of a fresh dump left it at
+// 0 bytes), so the server takes the sizes with os.Stat and ignores empty files.
+func TestSoilDumpFileBytes(t *testing.T) {
+	dir := t.TempDir()
+	dumpDir := filepath.Join(dir, soilDumpDir)
+	os.MkdirAll(dumpDir, 0755)
+	os.WriteFile(filepath.Join(dumpDir, "full.grle"), []byte("12345"), 0644)
+	os.WriteFile(filepath.Join(dumpDir, "empty.grle"), nil, 0644)
+	if n, ok := soilDumpFileBytes(dir, "full.grle"); !ok || n != 5 {
+		t.Errorf("full: %d, %v; want 5, true", n, ok)
+	}
+	if n, ok := soilDumpFileBytes(dir, "empty.grle"); ok || n != 0 {
+		t.Errorf("empty: %d, %v; want 0, false (ignored)", n, ok)
+	}
+	if _, ok := soilDumpFileBytes(dir, "missing.grle"); ok {
+		t.Error("missing file reported as usable")
+	}
+}
+
+// A 0-byte dump is ignored and the savegame's raster is kept.
+func TestSoilRasterSourceIgnoresAnEmptyDump(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	store := newPFStore(dir, filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods"))
+	var meta pfMapMeta
+	pfReadJSON(filepath.Join(dir, "mapMeta.json"), &meta)
+	os.WriteFile(filepath.Join(dir, "fieldMeta.json"), []byte(`{"sprayLevelMax":2}`), 0644)
+	px := make([]byte, 1024*1024)
+	savePath := filepath.Join(store.savegameDir(), "infoLayer_sprayLevel.grle")
+	os.WriteFile(savePath, encodeGRLE(1024, 1024, px), 0644)
+	old := time.Now().Add(-time.Hour)
+	os.Chtimes(savePath, old, old)
+	dumpDir := filepath.Join(dir, soilDumpDir)
+	os.MkdirAll(dumpDir, 0755)
+	os.WriteFile(filepath.Join(dumpDir, "status.json"), []byte(`{"savegameId":"`+meta.SavegameID+`"}`), 0644)
+	os.WriteFile(filepath.Join(dumpDir, "infoLayer_sprayLevel.grle"), nil, 0644)
+	_, classOf, _, err := soilRasterSources(store)["soil-spray"].Load(dir)
+	if err != nil {
+		t.Fatalf("savegame raster not kept: %v", err)
+	}
+	if got := classOf(2*256 + 40); got != 1 {
+		t.Errorf("step %d, want 1 (the savegame's)", got)
+	}
+}

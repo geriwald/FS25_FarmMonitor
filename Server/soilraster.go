@@ -98,6 +98,17 @@ const soilDumpDir = "soilDump"
 // is announced on /api/events as "soilDump".
 const soilDumpStatusFile = soilDumpDir + "/status.json"
 
+// soilDumpFileBytes is the size of a dumped file, taken with os.Stat: the mod
+// never opens a file the engine has just written (it would leave it empty).
+// ok is false for a missing or 0-byte file, which the server ignores.
+func soilDumpFileBytes(dataDir, file string) (int64, bool) {
+	info, err := os.Stat(filepath.Join(dataDir, soilDumpDir, file))
+	if err != nil || info.Size() == 0 {
+		return 0, false
+	}
+	return info.Size(), true
+}
+
 // decode reads one soil map file: its side and the raw state of a pixel.
 func (s soilRasterSource) decode(path string) (int, func(int) int, time.Time, error) {
 	info, err := os.Stat(path)
@@ -136,6 +147,9 @@ func (s soilRasterSource) source(dataDir string) (int, func(int) int, time.Time,
 	var meta pfMapMeta
 	if pfReadJSON(filepath.Join(dataDir, soilDumpStatusFile), &st) != nil || st.SavegameID == "" ||
 		pfReadJSON(filepath.Join(dataDir, "mapMeta.json"), &meta) != nil || st.SavegameID != meta.SavegameID {
+		return size, state, mtime, err
+	}
+	if _, ok := soilDumpFileBytes(dataDir, s.file); !ok {
 		return size, state, mtime, err
 	}
 	dSize, dState, dTime, dErr := s.decode(filepath.Join(dataDir, soilDumpDir, s.file))
