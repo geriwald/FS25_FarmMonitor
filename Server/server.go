@@ -1518,7 +1518,11 @@ func handleData(dataDir string) http.HandlerFunc {
 	}
 }
 
-func handleEvents(b *broker) http.HandlerFunc {
+// handleEvents streams "update" when an exported data file changes and
+// "cropLive" when the mod finishes a live crop scan (cropLiveStatusFile). The
+// second is separate because the map view skips most full reloads, while the
+// crop raster should follow each scan.
+func handleEvents(b, crop *broker) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		flusher, ok := w.(http.Flusher)
 		if !ok {
@@ -1531,17 +1535,22 @@ func handleEvents(b *broker) http.HandlerFunc {
 		w.Header().Set("Connection", "keep-alive")
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 
+		ch := b.subscribe()
+		defer b.unsubscribe(ch)
+		cropCh := crop.subscribe()
+		defer crop.unsubscribe(cropCh)
+
 		// Send an initial ping so the client knows it's connected.
 		fmt.Fprintf(w, "data: connected\n\n")
 		flusher.Flush()
-
-		ch := b.subscribe()
-		defer b.unsubscribe(ch)
 
 		for {
 			select {
 			case <-ch:
 				fmt.Fprintf(w, "data: update\n\n")
+				flusher.Flush()
+			case <-cropCh:
+				fmt.Fprintf(w, "data: cropLive\n\n")
 				flusher.Flush()
 			case <-r.Context().Done():
 				return
@@ -1671,6 +1680,10 @@ func main() {
 	b := newBroker()
 	go watchFiles(slowFiles, 2*time.Second, b)
 
+	// The live crop scan's status, rewritten after each full scan: 1 s poll.
+	cb := newBroker()
+	go watchFiles([]string{filepath.Join(dataDir, cropLiveStatusFile)}, time.Second, cb)
+
 	// Fast-changing file: 500ms poll interval
 	vb := newBroker()
 	go watchFiles([]string{filepath.Join(dataDir, "vehicles.json")}, 500*time.Millisecond, vb)
@@ -1690,7 +1703,7 @@ func main() {
 	mux.HandleFunc("/api/status", handleStatus(dataDir, time.Now))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
 	mux.HandleFunc("/api/industry", handleIndustry(dataDir))
-	mux.HandleFunc("/api/events", handleEvents(b))
+	mux.HandleFunc("/api/events", handleEvents(b, cb))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/map/ai-roads", handleAIRoads(dataDir))
 	mux.HandleFunc("/api/map/roofs", handleRoofs(dataDir))

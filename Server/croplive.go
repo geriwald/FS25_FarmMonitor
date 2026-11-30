@@ -17,6 +17,10 @@ import (
 
 const cropLiveFile = "cropLive/crop.json"
 
+// cropLiveStatusFile is written right after crop.json at the end of each
+// full scan; its change is announced on /api/events as "cropLive".
+const cropLiveStatusFile = "cropLive/status.json"
+
 // decodeCropLive gives the grid as a size×size image (cells not scanned
 // read 0, no crop) and the savegame it was scanned on.
 func decodeCropLive(raw []byte) (gdmImage, string, error) {

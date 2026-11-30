@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bufio"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -142,5 +145,39 @@ func TestCropSourceClipsAFinerGridToACoarserFarmlandMap(t *testing.T) {
 func TestPresenceAcceptsTheCropLiveToken(t *testing.T) {
 	if !validSoilLayers["cropLive"] {
 		t.Error("the presence union must carry cropLive to the mod")
+	}
+}
+
+// A finished live scan is announced on /api/events as its own message, so
+// the map refetches the crop raster without the full data reload.
+func TestEventsAnnounceTheLiveCropScan(t *testing.T) {
+	data, crop := newBroker(), newBroker()
+	srv := httptest.NewServer(handleEvents(data, crop))
+	defer srv.Close()
+	res, err := http.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	lines := bufio.NewScanner(res.Body)
+	next := func() string {
+		for lines.Scan() {
+			if l := lines.Text(); l != "" {
+				return l
+			}
+		}
+		t.Fatal("event stream closed")
+		return ""
+	}
+	if l := next(); l != "data: connected" {
+		t.Fatalf("first message %q", l)
+	}
+	crop.broadcast()
+	if l := next(); l != "data: cropLive" {
+		t.Fatalf("after a crop scan: %q, want data: cropLive", l)
+	}
+	data.broadcast()
+	if l := next(); l != "data: update" {
+		t.Fatalf("after a data change: %q, want data: update", l)
 	}
 }
