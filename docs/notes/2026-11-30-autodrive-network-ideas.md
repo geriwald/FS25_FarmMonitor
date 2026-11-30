@@ -45,3 +45,4 @@ in `docs/specs/` comes first (TDC07).
 
 - AutoDrive destinations (markers) appear only in the « Réseau AutoDrive » view, never on the main Map view.
 - Step 1 shipped: the main map draws the network (main 4 m, secondary 2 m drawn above), group opacity, AI roads as fallback.
+- Check idea (from a real case, 2026-11-30): an unload destination placed ON the unload trigger never unloads, because AutoDrive tests the trailer over the trigger only while approaching (TrailerModule.lua, maxTriggerDistance 25 m) and stops with the tractor on it. Warn when an unload marker sits on a trigger; advise placing it ~10 m past the trigger along a one-way lane.
