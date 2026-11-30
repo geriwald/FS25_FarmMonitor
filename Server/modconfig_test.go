@@ -44,3 +44,23 @@ func TestModConfigKeepsTheOptionalCropLiveInterval(t *testing.T) {
 		t.Fatalf("after a Settings save: fields %d cropLive %d, want 90 and 5", got.ExportIntervals.Fields, got.ExportIntervals.CropLive)
 	}
 }
+
+// exportIntervals.soilDump#seconds is optional like cropLive.
+func TestModConfigKeepsTheOptionalSoilDumpInterval(t *testing.T) {
+	dir := t.TempDir()
+	cfg := modConfigDefaults
+	writeModConfig(dir, cfg)
+	raw, _ := os.ReadFile(filepath.Join(dir, "config.xml"))
+	if strings.Contains(string(raw), "soilDump") {
+		t.Fatal("a config without the entry gained one")
+	}
+	cfg.ExportIntervals.SoilDump = 20
+	writeModConfig(dir, cfg)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("PUT", "/api/mod-config", bytes.NewBufferString(`{"exportIntervals":{"mainSeconds":10,"vehicleSeconds":2,"fieldSeconds":60,"weatherSeconds":30,"commandSeconds":1},"soilMap":{"resolution":128,"rowsPerTick":2}}`))
+	req.Header.Set("Content-Type", "application/json")
+	handleModConfig(dir)(rec, req)
+	if got := readModConfig(dir).ExportIntervals.SoilDump; rec.Code != 200 || got != 20 {
+		t.Fatalf("after a Settings save: %d, soilDump %d, want 20", rec.Code, got)
+	}
+}

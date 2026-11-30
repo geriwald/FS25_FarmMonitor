@@ -236,6 +236,7 @@ type modConfigXML struct {
 		Weather  xmlSeconds `xml:"weather"`
 		Commands xmlSeconds `xml:"commands"`
 		CropLive xmlSeconds `xml:"cropLive"`
+		SoilDump xmlSeconds `xml:"soilDump"`
 	} `xml:"exportIntervals"`
 	SoilMap struct {
 		Resolution  xmlValue `xml:"resolution"`
@@ -254,6 +255,7 @@ type modConfig struct {
 		Commands int `json:"commandSeconds"`
 		// Optional, no Settings row: 0 means absent (the mod's 10 s).
 		CropLive int `json:"cropLiveSeconds,omitempty"`
+		SoilDump int `json:"soilDumpSeconds,omitempty"`
 	} `json:"exportIntervals"`
 	SoilMap struct {
 		Resolution  int `json:"resolution"`
@@ -290,6 +292,7 @@ func readModConfig(dataDir string) modConfig {
 	if parsed.ExportIntervals.Weather.Seconds > 0  { cfg.ExportIntervals.Weather = parsed.ExportIntervals.Weather.Seconds }
 	if parsed.ExportIntervals.Commands.Seconds > 0 { cfg.ExportIntervals.Commands = parsed.ExportIntervals.Commands.Seconds }
 	if parsed.ExportIntervals.CropLive.Seconds > 0 { cfg.ExportIntervals.CropLive = parsed.ExportIntervals.CropLive.Seconds }
+	if parsed.ExportIntervals.SoilDump.Seconds > 0 { cfg.ExportIntervals.SoilDump = parsed.ExportIntervals.SoilDump.Seconds }
 	if parsed.SoilMap.Resolution.Value > 0         { cfg.SoilMap.Resolution = parsed.SoilMap.Resolution.Value }
 	if parsed.SoilMap.RowsPerTick.Value > 0        { cfg.SoilMap.RowsPerTick = parsed.SoilMap.RowsPerTick.Value }
 	cfg.PerfLog = parsed.PerformanceLog.Enabled == "true"
@@ -310,6 +313,9 @@ func writeModConfig(dataDir string, cfg modConfig) error {
 	}
 	if cfg.ExportIntervals.CropLive > 0 {
 		lines = append(lines, fmt.Sprintf(`        <cropLive seconds="%d"/>`, cfg.ExportIntervals.CropLive))
+	}
+	if cfg.ExportIntervals.SoilDump > 0 {
+		lines = append(lines, fmt.Sprintf(`        <soilDump seconds="%d"/>`, cfg.ExportIntervals.SoilDump))
 	}
 	lines = append(lines,
 		`    </exportIntervals>`,
@@ -500,6 +506,9 @@ func handleModConfig(dataDir string) http.HandlerFunc {
 			}
 			if cfg.ExportIntervals.CropLive <= 0 {
 				cfg.ExportIntervals.CropLive = readModConfig(dataDir).ExportIntervals.CropLive
+			}
+			if cfg.ExportIntervals.SoilDump <= 0 {
+				cfg.ExportIntervals.SoilDump = readModConfig(dataDir).ExportIntervals.SoilDump
 			}
 			if err := writeModConfig(dataDir, cfg); err != nil {
 				http.Error(w, "cannot write config.xml", http.StatusInternalServerError)
@@ -1518,11 +1527,19 @@ func handleData(dataDir string) http.HandlerFunc {
 	}
 }
 
-// handleEvents streams "update" when an exported data file changes and
-// "cropLive" when the mod finishes a live crop scan (cropLiveStatusFile). The
-// second is separate because the map view skips most full reloads, while the
-// crop raster should follow each scan.
-func handleEvents(b, crop *broker) http.HandlerFunc {
+// namedBroker is a broker whose change is sent on /api/events as its name.
+type namedBroker struct {
+	name string
+	b    *broker
+}
+
+// handleEvents streams "update" when an exported data file changes, and
+// each named broker's name when it fires: "cropLive" after a live crop scan
+// (cropLiveStatusFile), "soilDump" after a soil dump cycle
+// (soilDumpStatusFile), "pfLive" after a live PF export. They are separate
+// because the map view skips most full reloads, while these layers should
+// follow each export.
+func handleEvents(b *broker, named ...namedBroker) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		flusher, ok := w.(http.Flusher)
 		if !ok {
@@ -1537,8 +1554,29 @@ func handleEvents(b, crop *broker) http.HandlerFunc {
 
 		ch := b.subscribe()
 		defer b.unsubscribe(ch)
-		cropCh := crop.subscribe()
-		defer crop.unsubscribe(cropCh)
+		// One goroutine per named broker forwards its signal to out.
+		out := make(chan string, 4)
+		for _, n := range named {
+			c := n.b.subscribe()
+			defer n.b.unsubscribe(c)
+			go func(name string, c chan struct{}) {
+				for {
+					select {
+					case _, ok := <-c:
+						if !ok {
+							return
+						}
+						select {
+						case out <- name:
+						case <-r.Context().Done():
+							return
+						}
+					case <-r.Context().Done():
+						return
+					}
+				}
+			}(n.name, c)
+		}
 
 		// Send an initial ping so the client knows it's connected.
 		fmt.Fprintf(w, "data: connected\n\n")
@@ -1549,8 +1587,8 @@ func handleEvents(b, crop *broker) http.HandlerFunc {
 			case <-ch:
 				fmt.Fprintf(w, "data: update\n\n")
 				flusher.Flush()
-			case <-cropCh:
-				fmt.Fprintf(w, "data: cropLive\n\n")
+			case name := <-out:
+				fmt.Fprintf(w, "data: %s\n\n", name)
 				flusher.Flush()
 			case <-r.Context().Done():
 				return
@@ -1683,6 +1721,12 @@ func main() {
 	// The live crop scan's status, rewritten after each full scan: 1 s poll.
 	cb := newBroker()
 	go watchFiles([]string{filepath.Join(dataDir, cropLiveStatusFile)}, time.Second, cb)
+	// The soil dump probe's and the live PF export's status, rewritten
+	// after each cycle: 1 s poll each.
+	sdb := newBroker()
+	go watchFiles([]string{filepath.Join(dataDir, soilDumpStatusFile)}, time.Second, sdb)
+	pfb := newBroker()
+	go watchFiles([]string{filepath.Join(dataDir, pfLiveDir, "status.json")}, time.Second, pfb)
 
 	// Fast-changing file: 500ms poll interval
 	vb := newBroker()
@@ -1703,7 +1747,7 @@ func main() {
 	mux.HandleFunc("/api/status", handleStatus(dataDir, time.Now))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
 	mux.HandleFunc("/api/industry", handleIndustry(dataDir))
-	mux.HandleFunc("/api/events", handleEvents(b, cb))
+	mux.HandleFunc("/api/events", handleEvents(b, namedBroker{"cropLive", cb}, namedBroker{"soilDump", sdb}, namedBroker{"pfLive", pfb}))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/map/ai-roads", handleAIRoads(dataDir))
 	mux.HandleFunc("/api/map/roofs", handleRoofs(dataDir))

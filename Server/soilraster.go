@@ -89,15 +89,17 @@ func soilRasterSources(store *pfStore) map[string]rasterSource {
 	return out
 }
 
-func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, error) {
-	snap, err := s.store.get()
-	if err != nil {
-		return 0, nil, time.Time{}, err
-	}
-	if !snap.hasGround {
-		return 0, nil, time.Time{}, fmt.Errorf("ground map not available")
-	}
-	path := filepath.Join(s.store.savegameDir(), s.file)
+// soilDumpDir holds the mod's whole-map dumps of the shown soil layers,
+// under the savegame's file names (spec:
+// docs/specs/2026-11-30-map-soil-live-cadence-design.md).
+const soilDumpDir = "soilDump"
+
+// soilDumpStatusFile is written at the end of each dump cycle; its change
+// is announced on /api/events as "soilDump".
+const soilDumpStatusFile = soilDumpDir + "/status.json"
+
+// decode reads one soil map file: its side and the raw state of a pixel.
+func (s soilRasterSource) decode(path string) (int, func(int) int, time.Time, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return 0, nil, time.Time{}, err
@@ -106,22 +108,54 @@ func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, e
 	if err != nil {
 		return 0, nil, time.Time{}, err
 	}
-	var size int
-	var state func(i int) int
 	if s.gdm {
 		g, err := decodeGDM(raw)
 		if err != nil {
 			return 0, nil, time.Time{}, err
 		}
-		size = g.Size
-		state = func(i int) int { return int(g.Values[i] & s.mask) }
-	} else {
-		w, _, px, err := decodeGRLE(raw)
-		if err != nil {
-			return 0, nil, time.Time{}, err
-		}
-		size = w
-		state = func(i int) int { return int(px[i]) }
+		return g.Size, func(i int) int { return int(g.Values[i] & s.mask) }, info.ModTime(), nil
+	}
+	w, h, px, err := decodeGRLE(raw)
+	if err != nil {
+		return 0, nil, time.Time{}, err
+	}
+	if w != h || len(px) < w*h {
+		return 0, nil, time.Time{}, fmt.Errorf("%s: %d×%d map", path, w, h)
+	}
+	return w, func(i int) int { return int(px[i]) }, info.ModTime(), nil
+}
+
+// source is the newest usable map of the layer: the mod's dump when it
+// decodes, its status names the current savegame and it is newer than the
+// savegame's file (or the savegame has none), else the savegame's file.
+func (s soilRasterSource) source(dataDir string) (int, func(int) int, time.Time, error) {
+	size, state, mtime, err := s.decode(filepath.Join(s.store.savegameDir(), s.file))
+	var st struct {
+		SavegameID string `json:"savegameId"`
+	}
+	var meta pfMapMeta
+	if pfReadJSON(filepath.Join(dataDir, soilDumpStatusFile), &st) != nil || st.SavegameID == "" ||
+		pfReadJSON(filepath.Join(dataDir, "mapMeta.json"), &meta) != nil || st.SavegameID != meta.SavegameID {
+		return size, state, mtime, err
+	}
+	dSize, dState, dTime, dErr := s.decode(filepath.Join(dataDir, soilDumpDir, s.file))
+	if dErr == nil && (err != nil || dTime.After(mtime)) {
+		return dSize, dState, dTime, nil
+	}
+	return size, state, mtime, err
+}
+
+func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, error) {
+	snap, err := s.store.get()
+	if err != nil {
+		return 0, nil, time.Time{}, err
+	}
+	if !snap.hasGround {
+		return 0, nil, time.Time{}, fmt.Errorf("ground map not available")
+	}
+	size, state, fileTime, err := s.source(dataDir)
+	if err != nil {
+		return 0, nil, time.Time{}, err
 	}
 	max := s.max
 	if s.maxKey != "" {
@@ -147,7 +181,7 @@ func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, e
 		}
 		return worstStep(s.layer, steps)
 	}
-	mtime := info.ModTime()
+	mtime := fileTime
 	if snap.savedAt.After(mtime) {
 		mtime = snap.savedAt
 	}

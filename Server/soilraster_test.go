@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strconv"
 	"testing"
+	"time"
 )
 
 // Soil layers per pixel from the savegame (spec: docs/specs/2026-11-29-map-stepped-layers-design.md,
@@ -149,5 +150,80 @@ func TestSoilCellTakesTheWorstState(t *testing.T) {
 		if got := worstStep(c.layer, c.steps); got != c.want {
 			t.Errorf("%s %v = %d, want %d", c.layer, c.steps, got, c.want)
 		}
+	}
+}
+
+// A dump of the mod (soilDump/, spec: 2026-11-30-map-soil-live-cadence-design.md)
+// wins over the savegame's file when it is of the current savegame and
+// newer; otherwise the savegame's file is read, as before.
+func TestSoilRasterSourcePrefersAFreshDump(t *testing.T) {
+	dir := pfGroundWorld(t, true)
+	store := newPFStore(dir, filepath.Join(filepath.Dir(filepath.Dir(dir)), "mods"))
+	var meta pfMapMeta
+	pfReadJSON(filepath.Join(dir, "mapMeta.json"), &meta)
+	os.WriteFile(filepath.Join(dir, "fieldMeta.json"), []byte(`{"sprayLevelMax":2}`), 0644)
+	full := func(v byte) []byte {
+		px := make([]byte, 1024*1024)
+		for i := range px {
+			px[i] = v
+		}
+		return px
+	}
+	savePath := filepath.Join(store.savegameDir(), "infoLayer_sprayLevel.grle")
+	dumpDir := filepath.Join(dir, soilDumpDir)
+	os.MkdirAll(dumpDir, 0755)
+	dumpPath := filepath.Join(dumpDir, "infoLayer_sprayLevel.grle")
+	status := func(sg string) {
+		os.WriteFile(filepath.Join(dumpDir, "status.json"), []byte(`{"savegameId":"`+sg+`"}`), 0644)
+	}
+	// Cell (40, 2) lies on the own farmland's ground: 0 = unfertilised
+	// (step 1), 2 = fertilised (no step).
+	cell := 2*256 + 40
+	spray := func() (int, error) {
+		_, classOf, _, err := soilRasterSources(store)["soil-spray"].Load(dir)
+		if err != nil {
+			return 0, err
+		}
+		return classOf(cell), nil
+	}
+	old := time.Now().Add(-time.Hour)
+
+	// The savegame says unfertilised; the dump, newer, says fertilised.
+	os.WriteFile(savePath, encodeGRLE(1024, 1024, full(0)), 0644)
+	os.Chtimes(savePath, old, old)
+	os.WriteFile(dumpPath, encodeGRLE(1024, 1024, full(2)), 0644)
+	status(meta.SavegameID)
+	if got, err := spray(); err != nil || got != -1 {
+		t.Errorf("fresh dump: step %d (%v), want -1 (fertilised)", got, err)
+	}
+	// A dump of another savegame is ignored.
+	status("other")
+	if got, _ := spray(); got != 1 {
+		t.Errorf("dump of another savegame: step %d, want 1 (the savegame's)", got)
+	}
+	status(meta.SavegameID)
+	// A dump older than the savegame's file is ignored.
+	os.Chtimes(dumpPath, old.Add(-time.Hour), old.Add(-time.Hour))
+	if got, _ := spray(); got != 1 {
+		t.Errorf("older dump: step %d, want 1", got)
+	}
+	// A broken dump is ignored.
+	os.WriteFile(dumpPath, []byte("broken"), 0644)
+	if got, _ := spray(); got != 1 {
+		t.Errorf("broken dump: step %d, want 1", got)
+	}
+	// The dump alone, without the savegame's file.
+	os.WriteFile(dumpPath, encodeGRLE(1024, 1024, full(2)), 0644)
+	os.Remove(savePath)
+	if got, err := spray(); err != nil || got != -1 {
+		t.Errorf("dump alone: step %d (%v), want -1", got, err)
+	}
+	// A density map dump (weeds) decodes too.
+	weed := make([]byte, 1024*1024)
+	weed[10*1024+100] = 5
+	os.WriteFile(filepath.Join(dumpDir, "densityMap_weed.gdm"), encodeGDM(1024, weed), 0644)
+	_, classOf, _, err := soilRasterSources(store)["soil-weed"].Load(dir)
+	if err != nil || classOf((10/4)*256+100/4) != 2 {
+		t.Errorf("weed dump: %v", err)
 	}
 }

@@ -152,7 +152,7 @@ func TestPresenceAcceptsTheCropLiveToken(t *testing.T) {
 // the map refetches the crop raster without the full data reload.
 func TestEventsAnnounceTheLiveCropScan(t *testing.T) {
 	data, crop := newBroker(), newBroker()
-	srv := httptest.NewServer(handleEvents(data, crop))
+	srv := httptest.NewServer(handleEvents(data, namedBroker{"cropLive", crop}))
 	defer srv.Close()
 	res, err := http.Get(srv.URL)
 	if err != nil {
@@ -179,5 +179,39 @@ func TestEventsAnnounceTheLiveCropScan(t *testing.T) {
 	data.broadcast()
 	if l := next(); l != "data: update" {
 		t.Fatalf("after a data change: %q, want data: update", l)
+	}
+}
+
+// The soil dump and the live PF export are announced on /api/events too,
+// each as its own message (spec: 2026-11-30-map-soil-live-cadence-design.md).
+func TestEventsAnnounceTheSoilDumpAndPFLive(t *testing.T) {
+	data, crop, soil, pf := newBroker(), newBroker(), newBroker(), newBroker()
+	srv := httptest.NewServer(handleEvents(data, namedBroker{"cropLive", crop}, namedBroker{"soilDump", soil}, namedBroker{"pfLive", pf}))
+	defer srv.Close()
+	res, err := http.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	lines := bufio.NewScanner(res.Body)
+	next := func() string {
+		for lines.Scan() {
+			if l := lines.Text(); l != "" {
+				return l
+			}
+		}
+		t.Fatal("event stream closed")
+		return ""
+	}
+	if l := next(); l != "data: connected" {
+		t.Fatalf("first message %q", l)
+	}
+	soil.broadcast()
+	if l := next(); l != "data: soilDump" {
+		t.Fatalf("after a soil dump: %q", l)
+	}
+	pf.broadcast()
+	if l := next(); l != "data: pfLive" {
+		t.Fatalf("after a PF export: %q", l)
 	}
 }
