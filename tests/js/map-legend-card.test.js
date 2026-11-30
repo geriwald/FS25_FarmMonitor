@@ -167,7 +167,7 @@ test('every legend value starts with a capital, whatever the language', () => {
   assert.match(fn('_soilLegend'), /\.map\(x => x\.trim\(\)\)\.map\(_capital\)/);
 });
 
-test('Crops lists a sown and a planned diamond under its name', () => {
+test('Crops lists a sown and a planned icon under its name', () => {
   const c = reg('crops');
   assert.match(c, /legend: \(\) => \{[\s\S]*sub: _layerName\('crops'\), lines: \[/);
   assert.match(c, /t\('map\.legendItem\.cropSown'\)/);
@@ -185,8 +185,9 @@ test('the planned crop legend reads « Culture prévue », as the field card, in
     assert.equal(d.map.legendItem.cropPlanned, d.fields.plannedCrop, f);
   }
   assert.equal(JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).map.legendItem.cropPlanned, 'Culture prévue');
-  // Both diamonds in one box wide enough for the ring, so they share a size.
-  assert.match(reg('crops'), /<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">/);
+  // Both icons in one box wide enough for the outline, so they share a size;
+  // 22 px fills the legend's 26 px symbol column. Wheat stands for any crop.
+  assert.match(reg('crops'), /<svg width="22" height="22" viewBox="-4 -4 40 40" overflow="visible">\$\{CropLayer\.markerMarkup\('wheat', opts\)\}/);
 });
 
 // Géraud via the Lead, 2026-11-29: a legend line says what a symbol MEANS,

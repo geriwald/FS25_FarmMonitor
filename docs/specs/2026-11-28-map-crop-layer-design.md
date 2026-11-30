@@ -22,7 +22,19 @@ Géraud wants to see on the map what grows on each field, with the game's own cr
 6. **Layer.** "Crops", rank 42 in the registry (just above the worked ground, 41), group of the fields. One marker per field with a crop, at the field's label point. The marker keeps a fixed size on screen and hides when the field is smaller on screen than the marker. The tooltip gives the crop's title and its state. Empty fields show no marker.
 7. **Default.** Off by default.
 
-## Acceptance criteria
+## Amendment, 2026-11-30: coloured glyphs, no background
+
+Géraud chose option D of the crop icon redesign (« couleurs du jeu »), with no background at all. It replaces decisions 1 and 2 for the markers and for every crop icon of the app.
+
+- **Glyph.** `lib/cropicons.js` draws each crop in colours picked by eye from the game, one fill colour per part, with a thin dark outline (`#1c1917`). The drawings are ours, on a 24-unit grid; nothing is copied, traced or embedded from any icon pack. A sprout stands for an unknown (modded) crop. Oilseed radish has no game reference and keeps our own drawing.
+- **No background.** No disc, no diamond, no crop-coloured fill. The glyph is drawn directly, on the map and everywhere else (field cards and sheets, crop picker, advisor rows, fill-type icons, legend).
+- **Map halo.** On the map the glyph sits on a light halo: its silhouette grown by one glyph unit, white at 0.85. An invisible disc keeps the whole marker box clickable and carries the tooltip.
+- **Dark panels.** Off the map the glyph has no halo, except the dark crops (rice, sorghum, potato, olive, poplar), which keep a soft one (white at 0.5).
+- **Planned crop.** The normal icon, unchanged, inside a dashed outline that follows the glyph: a band of its silhouette (2 to 3.1 glyph units out), cut into dashes by radial gaps, over a dark halo. Nothing planned: an empty dashed ring.
+- **Selection.** The amber contour (CSS drop-shadows on the marker) follows the glyph and its halo.
+- **Colour-blind colours.** The glyph colours are fixed; the colour-blind setting no longer changes the markers, which are told apart by shape. The dashboard no longer reads `/api/crops/colors`.
+
+
 
 - Go: `/api/crops/colors` parses a synthetic `maps_fruitTypes.xml` and two foliage XMLs, converts linear to sRGB, returns 404 without the game folder.
 - Lua: a test with stubbed farmlands, farmland ids and fruit lookups gets the majority crop and stage of an owned player-made farmland, ignores empty cells, other farms and farmlands with a Field.

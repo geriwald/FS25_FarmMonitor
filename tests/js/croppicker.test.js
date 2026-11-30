@@ -72,7 +72,7 @@ test('the planned crop row: the dashed marker of the map, the label centred on i
   assert.match(fn('_plannedCropHtml'), /<span class="planned-crop-label">\$\{plannedCropIconHtml\(current, ICON_PX\.row\)\}<span>\$\{t\('fields\.plannedCrop'\)\}<\/span><\/span>/);
   assert.match(html, /\.planned-crop-label \{ display: flex; align-items: center;/);
   // The legend draws the same marker.
-  assert.match(html, /\[diamond\(\{ halo: false, planned: true \}\), t\('map\.legendItem\.cropPlanned'\)\]/);
+  assert.match(html, /\[icon\(\{ halo: false, planned: true \}\), t\('map\.legendItem\.cropPlanned'\)\]/);
 });
 
 // The modal's display: flex must not override its hidden attribute: closed, it is not drawn.
@@ -97,9 +97,12 @@ test('« none » starts with a capital, as every name of the list', () => {
   }
 });
 
-// Lead's reader pass: a sheet opened before the crop colours arrive drew grey
-// diamonds; it redraws once they arrive, as the other views do.
-test('the crop colours redraw an open map sheet too', () => {
-  assert.match(fn('refreshCropColors'), /if \(currentView !== 'map' \|\| _mdpCurrent\) rerenderCurrentView\(\);/);
-  assert.match(fn('rerenderCurrentView'), /if \(_mdpCurrent\)\s+openMapDetail\(_mdpCurrent\.type, _mdpCurrent\.id\);/);
+// Géraud, 2026-11-30: the glyphs carry their own colours, so no view waits
+// for the crop colour table any more (a sheet opened early drew grey before).
+test('crop icons draw at once, from the glyph alone', () => {
+  for (const name of ['cropIconHtml', 'plannedCropIconHtml']) {
+    assert.doesNotMatch(fn(name), /cropState|refreshCropColors|inkOn/, name);
+    assert.match(fn(name), /CropLayer\.markerMarkup\((key|CropIcons\.keyFor\(name\)), \{ halo: false/, name);
+  }
+  assert.doesNotMatch(html, /function refreshCropColors|\/api\/crops\/colors/);
 });

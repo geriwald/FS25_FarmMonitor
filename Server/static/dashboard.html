@@ -4072,8 +4072,8 @@ const ANIMAL_ICON_PATHS = {
 // row), title (a card title), header (a panel header). Every call names one.
 const ICON_PX = IconScale.CARD;
 
-// A crop's diamond (as on the map's Crops layer) for a fruit or fill type
-// name; '' when the name is no crop (diesel, milk, a cut product…).
+// A crop's icon (as on the map's Crops layer, without its halo) for a fruit
+// or fill type name; '' when the name is no crop (diesel, milk, a cut product…).
 // ── Icon tooltips (spec 2026-11-29-icon-family-tooltips): "Family · Domain · Function",
 // built here from the taxonomy names and handed to the components; no view builds one.
 // Parts joined by a middle dot; a part repeating the one before ("Production · Production") is dropped.
@@ -4117,35 +4117,28 @@ function vehicleBadgeHtml(vehicle, size) {
 function cropIconHtml(name, px) {
   const key = CropIcons.keyFor(name);
   if (key === 'generic') return '';
-  if (cropState.colors === null) refreshCropColors();
-  const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
-  const bg = colors?.default || '#9ca3af';
   return `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" role="img" aria-label="${_esc(cropTitle(name))}"><title>${_esc(cropTitle(name))}</title>`
     + CropLayer.markerMarkup(key, { halo: false }) + '</svg>';
 }
 
-// A crop's diamond; a crop without its own glyph (greenhouse, a mod's) the generic one.
+// A crop's icon; a crop without its own glyph (greenhouse, a mod's) the generic sprout.
 function _cropIconAny(name, px) {
   return cropIconHtml(name, px)
     || `<svg class="inline-icon" width="${px}" height="${px}" viewBox="0 0 32 32" overflow="visible" shape-rendering="geometricPrecision" aria-hidden="true">`
      + CropLayer.markerMarkup('generic', { halo: false }) + '</svg>';
 }
 
-// A planned crop as the map draws it: its diamond inside the dashed outline;
-// nothing planned, the dashed outline alone. The outline reaches 4 units past
-// the 32-unit box, so the box is 40 units drawn at px.
+// A planned crop as the map draws it: its icon inside the dashed outline
+// that follows it; nothing planned, the empty dashed ring. The outline
+// reaches past the 32-unit box, so the box is 40 units drawn at px.
 function plannedCropIconHtml(name, px) {
   const svg = inner => `<svg class="inline-icon" width="${px}" height="${px}" viewBox="-4 -4 40 40" shape-rendering="geometricPrecision" aria-hidden="true">${inner}</svg>`;
   if (!name) return svg(CropLayer.plannedOutline());
-  if (cropState.colors === null) refreshCropColors();
-  const key = CropIcons.keyFor(name);
-  const colors = cropState.colors?.[String(name).toLowerCase()] || cropState.colors?.[key];
-  const bg = colors?.default || '#9ca3af';
-  return svg(CropLayer.markerMarkup(key, { halo: false, planned: true }));
+  return svg(CropLayer.markerMarkup(CropIcons.keyFor(name), { halo: false, planned: true }));
 }
 
 // The icon of any fill type, one switch for every view (lib/producticons.js):
-// a crop gets its diamond, a product its tag, a live animal its husbandry pin.
+// a crop gets its icon, a product its tag, a live animal its husbandry pin.
 function fillTypeIcon(fillType, px) {
   const r = ProductIcons.route(fillType);
   if (r.kind === 'crop') {
@@ -4996,7 +4989,7 @@ function _plannedCropHtml(farmlandId) {
 
 // ── Crop picker (Géraud, 2026-11-29): every crop choice of the app is a
 // button with the current crop's icon and name; it opens one modal listing
-// the crops by category (CropIcons.GROUPS), each with its diamond.
+// the crops by category (CropIcons.GROUPS), each with its icon.
 const _CROP_PICKERS = {
   // A field's planned crop (settings.json): any crop that can be sown, or none.
   planned: { title: 'fields.plannedCrop', tip: 'fields.plannedCropTip', none: 'fields.plannedNone', noneItem: true,
@@ -6164,7 +6157,7 @@ function _drawHistory() {
   const stocks = HistoryCharts.stockSeries(d.silos);
   const prices = HistoryCharts.priceSeries(d.goods);
   prices.series.forEach(s => { s.title = goodsTitle[s.key] || s.key; });
-  // Series of a crop carry its diamond in the legend.
+  // Series of a crop carry its icon in the legend.
   [...stocks.series, ...prices.series].forEach(s => { s.icon = fillTypeIcon(s.key, ICON_PX.nav); });
   const barns = HistoryCharts.barnSeries(d.husbandries);
 
@@ -11163,10 +11156,11 @@ mapLayers.register({
   // Markers persist while hidden, so a toggle realigns without a re-render.
   onToggle: () => _alignCropLabels(),
   legend: () => {
-    const diamond = opts => `<svg width="16" height="16" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('generic', opts)}</svg>`;
+    // Wheat stands for any crop: the generic sprout would read « unknown crop ».
+    const icon = opts => `<svg width="22" height="22" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('wheat', opts)}</svg>`;
     return ({ sub: _layerName('crops'), lines: [
-      [diamond({ halo: false }), t('map.legendItem.cropSown')],
-      [diamond({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });
+      [icon({ halo: false }), t('map.legendItem.cropSown')],
+      [icon({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });
   },
 });
 mapLayers.register({
@@ -11222,18 +11216,7 @@ mapLayers.register({
 // the growth state. Crop markers follow the shared map icon size (S / M / L).
 function cropMarkerPx() { return IconScale.size('crop', mapIconLevel()); }
 const CROP_STATE_KEYS = { planned: 'fields.plannedCrop', growing: 'map.legendGrowing', harvestReady: 'fields.badgeHarvest', needsPreparation: 'fields.badgePrep', withered: 'fields.badgeWithered', cut: 'fields.badgeCut' };
-const cropState = { colors: null, loading: false, sig: null };
-
-async function refreshCropColors() {
-  if (cropState.loading) return;
-  cropState.loading = true;
-  const res = await fetch('/api/crops/colors').catch(() => null);
-  cropState.colors = res && res.ok ? (await res.json()).crops : {};
-  cropState.sig = null;
-  if (mapLayerVisible('crops') && appData) renderCrops(mapLayerG('crops'), _mapLayerCtx(appData));
-  // Cards, lists and an open map sheet show crop diamonds too: redraw them in their colours.
-  if (currentView !== 'map' || _mdpCurrent) rerenderCurrentView();
-}
+const cropState = { sig: null };
 
 function renderCrops(g, ctx) {
   const markers = CropLayer.cropMarkers(appData?.fields, pfState.playerFields, _plannedCropsNow());
