@@ -43,6 +43,23 @@ The cost of each soil dump in game is unknown. This design is a probe: it dumps,
 9. **Dashboard.** On `soilDump` it refetches every soil layer it shows, at once and before the map view's 30 s reload throttle. On `pfLive` it runs its PF refresh (`refreshPF`), which refetches the PF layers when the data changed. The existing polls (30 s soil, 10 s PF) stay as fallbacks.
 10. **PF live maps every 10 s, one map per frame.** `PF_LIVE_DEFAULT_MS` becomes 10 000. The three maps are saved on three consecutive frames, so a frame carries about 2 ms instead of 6 ms. `pfLive/status.json` is written once per export, after the third map, with the same fields as today. The back-off stays: over `PF_LIVE_BUDGET_MS` (20 ms) in total, the interval doubles, up to `PF_LIVE_MAX_MS` (600 s).
 
+## Dump probe (amendment, 2026-11-30)
+
+Once per savegame session, 15 s after the session starts and never during a game save, the mod runs a probe before any soil dump (the dump waits for it). One engine call per frame, into `soilDump/` unless stated:
+
+| File | Map | Call | Opened by the mod |
+|---|---|---|---|
+| `probe_known_untouched.grle` | PF `soilMap.bitVectorMap` (known good; the spray map without PF) | bit vector | never |
+| `probe_known_rb.grle` | same | bit vector | at once with the old read-back (`"rb"` + `seek`), then in plain read 5 s later if plain reads are safe |
+| `probe_known_r.grle` | same | bit vector | plain read at once, 1 s and 5 s later |
+| `probe_spray_data.grle` | `getDensityMapData(SPRAY_LEVEL)` | bit vector | never |
+| `pfLive/probe_spray_data.grle` | same | bit vector | never |
+| `probe_spray_list.grle` | the `getDensityMaps()` entry whose file is `sprayLevel` | bit vector | never |
+| `probe_weed_sync.gdm` | `weedSystem:getDensityMapData()` | `saveDensityMapToFile` | never |
+| `probe_weed_prepared.gdm` | same | prepared pair, callback timed | never |
+
+`soilDump/probe.json` holds the handles (`info.ids`, `info.spraySameHandle`, `info.densityMaps`, `info.weedEngineFile`), each step's `ok`, `ret`, `ms`, the read-backs (`steps.known_rb.rb0`, `steps.known_r.r0`, `r1`, `r5`, `rbThenR`) and the verdict: `readSafe` (a plain read keeps a file whole) and `rbTruncates`. `readSafe` sets `FarmMonitor.soilReadSafe`, which gates the dump's own read-back. The sizes of the never-opened files on disk are the engine's alone and settle the other causes.
+
 ## Expected delay
 
 - Soil: the next cycle starts within 10 s, it takes one frame per shown layer, the server sees `status.json` within 1 s and the raster fetch is under a second (the server decodes a 4096² map). That is about 6 s on average and 12 s at worst, if the dumps are as cheap as the PF saves. To be measured in game.
