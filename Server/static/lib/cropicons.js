@@ -127,11 +127,25 @@
       marks: [['M7.4,6.2 l1,-0.2 M9.6,9.4 l1,-0.2 M8,11.6 l1,-0.2 M10.8,13 l1,-0.2 M6.6,4 l0.8,-0.2', 0.9]],
     };
   }
-  G.maize = {
-    stems: [],
-    parts: [E(11, 8.2, 7.2, 4.4, -70), L(3.2, 12, 20.2, 23, 2.6, 1.6), L(20.4, 6.8, 19.4, 23, 3, -1.4)],
-    marks: [['M8.2,4.6 l1.4,0.4 M10.8,4.4 l1.4,0.4 M7.6,7.8 l1.4,0.4 M10.4,8 l1.4,0.4 M13,7.6 l1.2,0.4 M8,11 l1.4,0.4 M10.6,11.4 l1.4,0.4', 1]],
-  };
+  {
+    // One axis from the stalk end B (bottom-right) toward the up-left: the cob
+    // grows out of B and the two husk leaves open from B, flanking the cob.
+    const B = [19, 22], ang = rad(-125.8), spread = rad(22);
+    const dir = a => [Math.cos(a), Math.sin(a)];
+    const at = (d, len) => [f(B[0] + d[0] * len), f(B[1] + d[1] * len)];
+    const c = at(dir(ang), 12), l1 = at(dir(ang + spread), 15), l2 = at(dir(ang - spread), 15);
+    // Kernel ticks: pairs across the cob axis, upper two thirds only.
+    let k = '';
+    for (const [s, o] of [[2, 1.3], [2, -1.3], [4, 1.5], [4, -1.5], [6, 1.5], [6, -1.5], [8, 1.2], [8, -1.2]]) {
+      const p = [6.4 + 0.585 * s + 0.81 * o, 4.6 + 0.81 * s - 0.585 * o];
+      k += `M${f(p[0])},${f(p[1])} l1.4,0.4 `;
+    }
+    G.maize = {
+      stems: [],
+      parts: [E(c[0], c[1], 9.5, 3.8, 54.2), L(B[0], B[1], l1[0], l1[1], 2.6, 1), L(B[0], B[1], l2[0], l2[1], 2.6, -1)],
+      marks: [[k.trim(), 1]],
+    };
+  }
 
   {
     // Canola: four-petal flowers grouped up-left, stem running down-right, small leaves.
