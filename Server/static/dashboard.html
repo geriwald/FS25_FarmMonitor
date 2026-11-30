@@ -11035,11 +11035,12 @@ function _cropStatePalette() {
 }
 
 // Crop state: the per-pixel map when the server has it (the mod's live scan,
-// or the savegame's), else one solid fill per field. The raster is fetched
-// again at most every 15 s, so a finished live scan shows within 15 s.
+// or the savegame's), else one solid fill per field. Each finished live scan
+// forces a refetch (the "cropLive" event); otherwise the raster is fetched
+// again at most every 30 s, which catches a game save.
 let _cropRasterAt = 0, _cropRasterOk = false;
 async function renderCropState(g, ctx, force) {
-  if (force || Date.now() - _cropRasterAt > 15000) {
+  if (force || Date.now() - _cropRasterAt > 30000) {
     _cropRasterAt = Date.now();
     _cropRasterOk = await drawRasterLayer(g, 'crop-state', _cropStatePalette());
   }
@@ -11848,6 +11849,11 @@ function connect() {
   };
   let lastFullLoad = 0;
   es.onmessage = e => {
+    // A finished live crop scan: only the crop raster, not the full reload.
+    if (e.data === 'cropLive') {
+      if (currentView === 'map' && appData && mapLayerVisible('crop-state')) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true);
+      return;
+    }
     if (e.data !== 'update') return;
     checkLiveStatus();
     const now = Date.now();

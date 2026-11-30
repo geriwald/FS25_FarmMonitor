@@ -49,3 +49,20 @@ test('crop state shows with Fields off, and Fields shows without crop state', ()
   assert.equal(r.isVisible(s, 'fields'), true);
   assert.deepEqual(r.layers().map(l => l.id), ['crop-state', 'fields'], 'the fill draws under the outlines');
 });
+
+// The crop raster follows each live crop scan: the server announces it on
+// /api/events as "cropLive" (spec: 2026-11-30-map-crop-state-live-design.md,
+// decision 9), handled before the map view's 30 s reload throttle.
+test('a finished live crop scan refetches the crop raster at once', () => {
+  const sse = block(/es\.onmessage = e => \{[\s\S]*?\n {2}\};/);
+  assert.ok(sse, 'SSE handler not found');
+  const crop = sse.indexOf("e.data === 'cropLive'");
+  assert.ok(crop >= 0, 'no cropLive message handling');
+  assert.ok(crop < sse.indexOf("e.data !== 'update'"), 'cropLive is handled before the update filter');
+  assert.match(sse, /e\.data === 'cropLive'[\s\S]*?mapLayerVisible\('crop-state'\)[\s\S]*?renderCropState\([^;]*, true\);/);
+});
+
+test('without a live scan the crop raster is polled only for a game save, every 30 s', () => {
+  const fn = block(/async function renderCropState\([\s\S]*?\n\}\n/);
+  assert.match(fn, /_cropRasterAt > 30000/);
+});
