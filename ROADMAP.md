@@ -130,3 +130,4 @@
 - Mehrsprachigkeit (DE/EN)
 - **QoL Dashboard:** Alert-Schwellwerte (z.B. Futter unter X%) konfigurierbar in Settings statt hardcoded
 - **Karte:** Züge live anzeigen (Lok + Waggons, Position und Fahrtrichtung, wie Fahrzeug-Pins) — niedrige Priorität
+- **Karte / neue Ansicht:** AutoDrive-Netz statt Arbeiterwege (Straßenkarten-Stil, Haupt-/Nebenstraße) und Ansicht « Réseau AutoDrive » mit Prüfungen (Duplikate, Höhen, Sackgassen, fehlende Marker, Nebenstraßen am Feld) — Ideen in `docs/notes/2026-11-30-autodrive-network-ideas.md`
