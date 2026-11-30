@@ -28,12 +28,11 @@ func TestCropTablesFromTheModsExport(t *testing.T) {
 	if !ok || c[6][8].Class != "harvestReady" || c[6][2].Class != "growing" || c[6][2].Progress != 0.25 {
 		t.Fatalf("classes = %v (ok %v)", c, ok)
 	}
-	// Without the export, the diagnostic's tables (cropLiveDebug.json).
+	// The one-off diagnostic's tables (cropLiveDebug.json) are no longer read.
 	dir2 := t.TempDir()
 	os.WriteFile(filepath.Join(dir2, "cropLiveDebug.json"), []byte(`{"fruitTypes":[{"name":"MAIZE","numGrowthStates":8,"fields":{"terrainDataPlaneIndex":9},"classes":{"6":"growing","9":"harvestReady"}}]}`), 0644)
-	c, ok = loadCropClasses(dir2)
-	if !ok || c[9][9].Class != "harvestReady" || c[9][6].Progress != 0.75 {
-		t.Fatalf("fallback classes = %v (ok %v)", c, ok)
+	if _, ok := loadCropClasses(dir2); ok {
+		t.Error("the diagnostic's tables are not a source")
 	}
 	if _, ok := loadCropClasses(t.TempDir()); ok {
 		t.Error("no table, no classes")

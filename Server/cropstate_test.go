@@ -9,8 +9,8 @@ import (
 // Spec: docs/specs/2026-11-28-map-crop-state-pixels-design.md. Synthetic
 // rasters only: the real crop density map stays at the player's.
 
-// Fruit type in bits 0-3, growth state in bits 4-7 (the real layout comes
-// from the map XML, read by the cropLiveDebug diagnostic).
+// Fruit type in bits 0-3, growth state in bits 4-7 (the real layout is
+// cropFruitLayout, checked on a savegame).
 var testLayout = cropLayout{TypeShift: 0, TypeBits: 4, StateShift: 4, StateBits: 4}
 
 // Wheat (type 2): 1-4 growing, 5 ready, 6 withered, 7 cut.
