@@ -235,6 +235,7 @@ type modConfigXML struct {
 		Fields   xmlSeconds `xml:"fields"`
 		Weather  xmlSeconds `xml:"weather"`
 		Commands xmlSeconds `xml:"commands"`
+		CropLive xmlSeconds `xml:"cropLive"`
 	} `xml:"exportIntervals"`
 	SoilMap struct {
 		Resolution  xmlValue `xml:"resolution"`
@@ -251,6 +252,8 @@ type modConfig struct {
 		Fields   int `json:"fieldSeconds"`
 		Weather  int `json:"weatherSeconds"`
 		Commands int `json:"commandSeconds"`
+		// Optional, no Settings row: 0 means absent (the mod's 10 s).
+		CropLive int `json:"cropLiveSeconds,omitempty"`
 	} `json:"exportIntervals"`
 	SoilMap struct {
 		Resolution  int `json:"resolution"`
@@ -286,6 +289,7 @@ func readModConfig(dataDir string) modConfig {
 	if parsed.ExportIntervals.Fields.Seconds > 0   { cfg.ExportIntervals.Fields = parsed.ExportIntervals.Fields.Seconds }
 	if parsed.ExportIntervals.Weather.Seconds > 0  { cfg.ExportIntervals.Weather = parsed.ExportIntervals.Weather.Seconds }
 	if parsed.ExportIntervals.Commands.Seconds > 0 { cfg.ExportIntervals.Commands = parsed.ExportIntervals.Commands.Seconds }
+	if parsed.ExportIntervals.CropLive.Seconds > 0 { cfg.ExportIntervals.CropLive = parsed.ExportIntervals.CropLive.Seconds }
 	if parsed.SoilMap.Resolution.Value > 0         { cfg.SoilMap.Resolution = parsed.SoilMap.Resolution.Value }
 	if parsed.SoilMap.RowsPerTick.Value > 0        { cfg.SoilMap.RowsPerTick = parsed.SoilMap.RowsPerTick.Value }
 	cfg.PerfLog = parsed.PerformanceLog.Enabled == "true"
@@ -303,6 +307,11 @@ func writeModConfig(dataDir string, cfg modConfig) error {
 		fmt.Sprintf(`        <fields seconds="%d"/>`, cfg.ExportIntervals.Fields),
 		fmt.Sprintf(`        <weather seconds="%d"/>`, cfg.ExportIntervals.Weather),
 		fmt.Sprintf(`        <commands seconds="%d"/>`, cfg.ExportIntervals.Commands),
+	}
+	if cfg.ExportIntervals.CropLive > 0 {
+		lines = append(lines, fmt.Sprintf(`        <cropLive seconds="%d"/>`, cfg.ExportIntervals.CropLive))
+	}
+	lines = append(lines,
 		`    </exportIntervals>`,
 		`    <!-- Soil map quality: resolution 64/128/256, rowsPerTick 1-8 -->`,
 		`    <soilMap>`,
@@ -311,7 +320,7 @@ func writeModConfig(dataDir string, cfg modConfig) error {
 		`    </soilMap>`,
 		fmt.Sprintf(`    <performanceLog enabled="%v"/>`, cfg.PerfLog),
 		`</farmMonitor>`,
-	}
+	)
 	content := strings.Join(lines, "\n") + "\n"
 	return os.WriteFile(filepath.Join(dataDir, "config.xml"), []byte(content), 0644)
 }
@@ -488,6 +497,9 @@ func handleModConfig(dataDir string) http.HandlerFunc {
 			if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 				http.Error(w, "invalid JSON", http.StatusBadRequest)
 				return
+			}
+			if cfg.ExportIntervals.CropLive <= 0 {
+				cfg.ExportIntervals.CropLive = readModConfig(dataDir).ExportIntervals.CropLive
 			}
 			if err := writeModConfig(dataDir, cfg); err != nil {
 				http.Error(w, "cannot write config.xml", http.StatusInternalServerError)
