@@ -509,8 +509,6 @@ function FarmMonitor:update(dt)
         FarmMonitor.cropLiveJob = nil
         FarmMonitor.cropLiveSince = nil
         FarmMonitor.soilDump = nil
-        FarmMonitor.soilProbe = nil
-        FarmMonitor.soilProbeClock = 0
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.storeCatalogExported = false
@@ -678,9 +676,8 @@ function FarmMonitor:update(dt)
     FarmMonitor:tickPFLive(dt)
     -- Live crop state, only while a browser shows the crop state layer.
     FarmMonitor:tickCropLive(dt)
-    -- Soil map dumps, only while a browser shows a soil layer; the session's
-    -- dump probe goes first.
-    if not FarmMonitor:tickSoilProbe(dt) then FarmMonitor:tickSoilDump(dt) end
+    -- Soil map dumps, only while a browser shows a soil layer.
+    FarmMonitor:tickSoilDump(dt)
 
     FarmMonitor.vehicleTimer = FarmMonitor.vehicleTimer + dt
     if FarmMonitor.vehicleTimer >= FarmMonitor.vehicleInterval then
@@ -5875,20 +5872,18 @@ end
 
 -- ---------------------------------------------------------------------------
 -- Soil map dumps (spec: docs/specs/2026-11-30-map-soil-live-cadence-design.md).
--- A probe: while a dashboard shows soil layers (the soilScan.setLayers
+-- While a dashboard shows soil layers (the soilScan.setLayers
 -- union), their maps are saved whole into soilDump/ under the savegame's
 -- file names, which the server decodes like the savegame's. One map per
 -- frame, a cycle every soilDumpInterval (10 s), never during a game save,
--- each call timed into soilDump/status.json so a game run gives the costs.
+-- each call timed into soilDump/status.json. The mod never opens a dumped
+-- file (an io.open on a file the engine has just written leaves it empty,
+-- whatever the mode); the server takes the sizes with os.Stat.
 -- ---------------------------------------------------------------------------
 FarmMonitor.SOIL_DUMP_SLOW_MS     = 8      -- a map slower than this is backed off
 FarmMonitor.SOIL_DUMP_BACKOFF_MS  = 60000
 FarmMonitor.SOIL_DUMP_CALLBACK_MS = 5000   -- longest wait for a prepared save's callback
-FarmMonitor.SOIL_DUMP_READBACK_MS = 2000   -- a dumped file's size is read this long after its save
 FarmMonitor.soilDump = nil
--- Whether opening a dumped file in plain read mode leaves it whole: nil until
--- the session's probe (soilDump/probe.json) gives its verdict.
-FarmMonitor.soilReadSafe = nil
 
 -- The savegame's file of each soil layer; the info layers are bit vectors,
 -- weeds and stones terrain data planes (density maps).
@@ -5957,19 +5952,6 @@ local function gameIsSaving()
 end
 
 local function msSince(t0) return MathUtil.round((getTimeSec() - t0) * 1000, 2) end
-
--- Length of a file read whole in plain read mode (a lower bound on Windows,
--- where text mode stops at a 0x1A byte); nil when it cannot be opened.
-local function readBytes(path)
-    local ok, n = pcall(function()
-        local f = io.open(path, "r")
-        if f == nil then return nil end
-        local s = f:read("*a")
-        f:close()
-        return s ~= nil and #s or nil
-    end)
-    return ok and n or nil
-end
 
 -- Saves one map; for a prepared save the row stays open (ok = nil) until
 -- its callback, onSoilDumpSaved.
@@ -6054,35 +6036,6 @@ local function settleSoilDumpRow(D, layer, row)
     D.dumped = true
 end
 
--- Reads back the size of the files saved SOIL_DUMP_READBACK_MS ago, never in
--- the frame of their save, and only once the probe has shown that a plain
--- read leaves the file whole; the status is rewritten with the bytes.
-local function stepSoilReadBacks(D)
-    local done = false
-    for i = #D.readBacks, 1, -1 do
-        local r = D.readBacks[i]
-        if D.clock >= r.at then
-            if r.row.ok == nil then
-                r.at = D.clock + 1000 -- its prepared save has not called back yet
-            else
-                table.remove(D.readBacks, i)
-                if r.row.ok then
-                    if FarmMonitor.soilReadSafe == true then
-                        r.row.bytes = readBytes(r.path)
-                        r.row.readBack = "r"
-                    elseif FarmMonitor.soilReadSafe == false then
-                        r.row.readBack = "skipped: probe says reading truncates"
-                    else
-                        r.row.readBack = "skipped: probe has no verdict"
-                    end
-                    done = true
-                end
-            end
-        end
-    end
-    if done and D.queue == nil and D.pending == nil then writeSoilDumpStatus(D, D.known) end
-end
-
 function FarmMonitor:tickSoilDump(dt)
     if next(FarmMonitor.soilActiveLayers or {}) == nil then
         FarmMonitor.soilDump = nil
@@ -6090,12 +6043,11 @@ function FarmMonitor:tickSoilDump(dt)
     end
     local D = FarmMonitor.soilDump
     if D == nil then
-        D = { clock = 0, since = nil, queue = nil, pending = nil, maps = {}, rows = {}, readBacks = {} }
+        D = { clock = 0, since = nil, queue = nil, pending = nil, maps = {}, rows = {} }
         FarmMonitor.soilDump = D
     end
     D.clock = D.clock + dt
     if D.since ~= nil then D.since = D.since + dt end
-    if #D.readBacks > 0 then stepSoilReadBacks(D) end
     -- A prepared save in flight: wait for its callback, 5 s at most.
     if D.pending ~= nil then
         if D.clock - D.pending.at < FarmMonitor.SOIL_DUMP_CALLBACK_MS then return end
@@ -6123,10 +6075,6 @@ function FarmMonitor:tickSoilDump(dt)
         D.maps[t.layer] = D.maps[t.layer] or {}
         D.maps[t.layer].lastCycle = D.cycleAt
         settleSoilDumpRow(D, t.layer, row)
-        if row.ok ~= false then
-            D.readBacks[#D.readBacks + 1] = { row = row, path = FarmMonitor.paths.soilDumpDir .. t.file,
-                at = D.clock + FarmMonitor.SOIL_DUMP_READBACK_MS }
-        end
         if D.pending ~= nil then return end
     end
     if #D.queue == 0 then
@@ -6391,7 +6339,7 @@ function FarmMonitor:cmdSoilScanSetLayers(cmd)
     FarmMonitor.soilActiveLayers = newSet
     -- Laufenden Scan-Zyklus neu starten damit neue Layer-Auswahl sofort greift
     FarmMonitor.soilState = nil
-    -- The dump probe starts a new cycle at once; a prepared save in flight is kept.
+    -- The soil dump starts a new cycle at once; a prepared save in flight is kept.
     if FarmMonitor.soilDump ~= nil then
         FarmMonitor.soilDump.queue = nil
         FarmMonitor.soilDump.since = nil
@@ -6489,196 +6437,6 @@ function FarmMonitor:tickPFLive(dt)
         FarmMonitor.pfLiveTimer = 0
         FarmMonitor:stepPFLive()
     end
-end
-
--- ---------------------------------------------------------------------------
--- Soil dump probe, once per savegame session, into soilDump/probe.json.
--- The 0.4.16.50 dumps were 0 bytes while the PF maps were whole; the probe
--- separates the causes: the read-back (io.open "rb" + seek), the folder,
--- the spray map's handle (getDensityMapData versus getDensityMaps), and the
--- weed map's call (synchronous versus prepared). One engine call per frame.
--- The files whose name ends in _untouched, _data, _list, _sync or _prepared
--- are never opened by the mod: their size on disk is the engine's alone.
--- ---------------------------------------------------------------------------
-FarmMonitor.SOIL_PROBE_DELAY_MS = 15000
-FarmMonitor.soilProbe = nil        -- the probe in progress
-FarmMonitor.soilProbeClock = 0     -- game time since the session started
-FarmMonitor.soilProbeDoneFor = nil -- savegameId of the last finished probe
-
--- The read-back the dump used until 0.4.16.50, kept for the probe alone.
-local function seekBytes(path)
-    local out = {}
-    local ok, err = pcall(function()
-        local f, openErr = io.open(path, "rb")
-        out.opened = f ~= nil
-        if f == nil then out.openError = tostring(openErr); return end
-        out.seekType = type(f.seek)
-        out.bytes = f:seek("end")
-        f:close()
-    end)
-    if not ok then out.error = tostring(err) end
-    return out
-end
-
-local function probeHandles()
-    local h, info = {}, {}
-    local mission = g_currentMission
-    local fgs = mission and mission.fieldGroundSystem
-    local ok, err = pcall(function() h.sprayData = fgs:getDensityMapData(FieldDensityMap.SPRAY_LEVEL) end)
-    if not ok then info.sprayDataError = tostring(err) end
-    info.densityMaps = {}
-    ok, err = pcall(function()
-        for key, dm in pairs(fgs:getDensityMaps() or {}) do
-            local name = type(dm.filename) == "string" and dm.filename or nil
-            info.densityMaps[#info.densityMaps + 1] = { key = tostring(key), map = dm.map, filename = name,
-                isBitVector = dm.isBitVector }
-            if name ~= nil and name:find("sprayLevel", 1, true) then h.sprayList = dm.map end
-        end
-    end)
-    if not ok then info.densityMapsError = tostring(err) end
-    local pf = pfLiveObject()
-    local pfMap = pf ~= nil and type(pf.soilMap) == "table" and pf.soilMap.bitVectorMap or nil
-    h.known = pfMap or h.sprayData
-    info.knownSource = pfMap ~= nil and "pf.soilMap" or "sprayData"
-    ok, err = pcall(function() h.weed = mission.weedSystem:getDensityMapData() end)
-    if not ok then info.weedError = tostring(err) end
-    info.ids = { sprayData = h.sprayData, sprayList = h.sprayList, known = h.known, weed = h.weed }
-    info.spraySameHandle = h.sprayData ~= nil and h.sprayData == h.sprayList
-    if getBitVectorMapSize ~= nil and h.sprayData ~= nil then
-        local okSize, w, hh = pcall(getBitVectorMapSize, h.sprayData)
-        info.sprayDataBitVectorSize = okSize and { w, hh } or tostring(w)
-    end
-    if getDensityMapFilename ~= nil and h.weed ~= nil then
-        local okName, name = pcall(getDensityMapFilename, h.weed)
-        info.weedEngineFile = okName and name or tostring(name)
-    end
-    info.ioOpen = type(io) == "table" and type(io.open) or "none"
-    return h, info
-end
-
--- One save per step; `after` runs in the same frame, right after the save.
-local function soilProbeSteps(h)
-    local dir, pfDir = FarmMonitor.paths.soilDumpDir, FarmMonitor.paths.outputDir .. "pfLive/"
-    return {
-        { name = "known_untouched", fn = "bitVector", id = h.known, path = dir .. "probe_known_untouched.grle" },
-        { name = "known_rb", fn = "bitVector", id = h.known, path = dir .. "probe_known_rb.grle",
-            after = function(row, path) row.rb0 = seekBytes(path) end },
-        { name = "known_r", fn = "bitVector", id = h.known, path = dir .. "probe_known_r.grle",
-            after = function(row, path) row.r0 = readBytes(path) end },
-        { name = "spray_data", fn = "bitVector", id = h.sprayData, path = dir .. "probe_spray_data.grle" },
-        { name = "spray_data_pfLive", fn = "bitVector", id = h.sprayData, path = pfDir .. "probe_spray_data.grle" },
-        { name = "spray_list", fn = "bitVector", id = h.sprayList, path = dir .. "probe_spray_list.grle" },
-        { name = "weed_sync", fn = "sync", id = h.weed, path = dir .. "probe_weed_sync.gdm" },
-        { name = "weed_prepared", fn = "prepared", id = h.weed, path = dir .. "probe_weed_prepared.gdm" },
-    }
-end
-
-local function runSoilProbeStep(P, step)
-    local row = { path = step.path, fn = step.fn, id = step.id }
-    P.out.steps[step.name] = row
-    if step.id == nil then row.error = "no handle"; return end
-    local t0 = getTimeSec()
-    local ok, ret
-    if step.fn == "bitVector" then
-        if saveBitVectorMapToFile == nil then row.error = "saveBitVectorMapToFile missing"; return end
-        ok, ret = pcall(saveBitVectorMapToFile, step.id, step.path)
-    elseif step.fn == "sync" then
-        if saveDensityMapToFile == nil then row.error = "saveDensityMapToFile missing"; return end
-        ok, ret = pcall(saveDensityMapToFile, step.id, step.path)
-    else
-        if prepareSaveDensityMapToFile == nil or savePreparedDensityMapToFile == nil then
-            row.error = "prepared pair missing"; return
-        end
-        ok, ret = pcall(prepareSaveDensityMapToFile, step.id, step.path)
-        if ok then
-            P.pending = { row = row, t0 = t0, at = P.clock }
-            P.inSaveCall = true
-            ok, ret = pcall(savePreparedDensityMapToFile, step.id, "onSoilProbeSaved", FarmMonitor)
-            P.inSaveCall = false
-            if not ok then P.pending = nil end
-        end
-    end
-    row.ms = msSince(t0)
-    row.ok = ok
-    row.ret = tostring(ret)
-    if not ok then row.error = tostring(ret) end
-    if ok and step.after ~= nil then step.after(row, step.path) end
-end
-
-function FarmMonitor:onSoilProbeSaved(success)
-    local P = FarmMonitor.soilProbe
-    local p = P and P.pending
-    if p == nil then return end
-    p.row.callback = tostring(success)
-    p.row.callbackMs = msSince(p.t0)
-    p.row.callbackInsideSaveCall = P.inSaveCall == true
-    P.pending = nil
-end
-
-local function finishSoilProbe(P)
-    local known = P.out.steps.known_r or {}
-    local r0, r1, r5 = known.r0, P.out.r1, P.out.r5
-    local verdict = P.out.verdict
-    if r0 ~= nil and r0 > 0 and r1 ~= nil and r1 >= 0 and r5 ~= nil and r5 >= 0 then
-        verdict.readSafe = r1 == r0 and r5 == r0
-    end
-    FarmMonitor.soilReadSafe = verdict.readSafe
-    if verdict.readSafe == true and P.out.rbThenR ~= nil then
-        verdict.rbTruncates = P.out.rbThenR == 0
-    end
-    P.out.savegameId = tostring(FarmMonitor.savegameId or "")
-    pcall(function() FarmMonitor:writeJSON(FarmMonitor.paths.soilDumpDir .. "probe.json", P.out) end)
-    FarmMonitor.soilProbeDoneFor = FarmMonitor.savegameId
-    FarmMonitor.soilProbe = nil
-end
-
--- Runs the probe; true while it runs (the soil dump then waits).
-function FarmMonitor:tickSoilProbe(dt)
-    FarmMonitor.soilProbeClock = (FarmMonitor.soilProbeClock or 0) + dt
-    local P = FarmMonitor.soilProbe
-    if P == nil then
-        if FarmMonitor.savegameId == nil or FarmMonitor.soilProbeDoneFor == FarmMonitor.savegameId then return false end
-        if FarmMonitor.soilProbeClock < FarmMonitor.SOIL_PROBE_DELAY_MS then return false end
-        if FarmMonitor.soilDump ~= nil and FarmMonitor.soilDump.pending ~= nil then return false end
-        if gameIsSaving() then return false end
-        local h, info = probeHandles()
-        P = { clock = 0, i = 0, steps = soilProbeSteps(h), out = { info = info, steps = {}, verdict = {} } }
-        FarmMonitor.soilProbe = P
-        if createFolder ~= nil then
-            pcall(createFolder, FarmMonitor.paths.soilDumpDir)
-            pcall(createFolder, FarmMonitor.paths.outputDir .. "pfLive/")
-        end
-        return true
-    end
-    P.clock = P.clock + dt
-    if P.pending ~= nil then
-        if P.clock - P.pending.at < FarmMonitor.SOIL_DUMP_CALLBACK_MS then return true end
-        P.pending.row.callback = "none within 5 s"
-        P.pending = nil
-    end
-    if P.i < #P.steps then
-        if gameIsSaving() then return true end
-        P.i = P.i + 1
-        runSoilProbeStep(P, P.steps[P.i])
-        if P.i == #P.steps then P.savedAt = P.clock end
-        return true
-    end
-    local since = P.clock - (P.savedAt or 0)
-    local dir = FarmMonitor.paths.soilDumpDir
-    if P.out.r1 == nil and since >= 1000 then
-        P.out.r1 = readBytes(dir .. "probe_known_r.grle") or -1
-    end
-    if since >= 5000 then
-        P.out.r5 = readBytes(dir .. "probe_known_r.grle") or -1
-        -- The rb file is read only when a plain read is known to keep a file whole.
-        local r0 = (P.out.steps.known_r or {}).r0
-        if r0 ~= nil and r0 > 0 and P.out.r1 == r0 and P.out.r5 == r0 then
-            P.out.rbThenR = readBytes(dir .. "probe_known_rb.grle")
-        end
-        finishSoilProbe(P)
-        return false
-    end
-    return true
 end
 
 function FarmMonitor:cmdSetProductionOutputMode(cmd)
