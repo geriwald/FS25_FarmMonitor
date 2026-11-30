@@ -7,6 +7,7 @@ const C = require('../../Server/static/lib/cropicons.js');
 const BASE = ['wheat', 'barley', 'canola', 'oat', 'maize', 'sunflower', 'soybean', 'potato', 'rice', 'riceLongGrain',
   'sugarbeet', 'sugarcane', 'cotton', 'sorghum', 'grape', 'olive', 'poplar', 'beetRoot', 'carrot', 'parsnip',
   'greenBean', 'pea', 'spinach', 'grass', 'oilseedRadish'];
+const KEYS = [...new Set(BASE.map(C.keyFor)), 'generic'];
 
 test('every base-game crop has its own pictogram', () => {
   for (const name of BASE) {
@@ -29,15 +30,27 @@ test('an unknown or missing crop falls back to the generic sprout', () => {
   assert.equal(C.glyph('nope'), C.glyph('generic'));
 });
 
-test('glyphs are monochrome filled shapes: currentColor only, no stroke, no style', () => {
-  for (const key of [...new Set(BASE.map(C.keyFor)), 'generic']) {
+// Géraud, 2026-11-30: option D, the game's colours, no background. Each part
+// carries its own colour and a thin dark outline; nothing takes the ink of
+// the caller any more.
+test('glyphs are coloured: one fill colour per part, a thin dark outline, no currentColor', () => {
+  for (const key of KEYS) {
     const g = C.glyph(key);
-    assert.doesNotMatch(g, /stroke/, `${key}: no stroke`);
-    assert.doesNotMatch(g, /<style|class=|style=/, `${key}: no style`);
-    const fills = [...g.matchAll(/fill="([^"]*)"/g)].map(m => m[1]);
-    assert.ok(fills.length > 0 && fills.every(f => f === 'currentColor'), `${key}: fill currentColor only`);
-    assert.ok((g.match(/<(path|circle|ellipse|rect|polygon)\b/g) || []).length <= 12, `${key}: few primitives`);
+    assert.doesNotMatch(g, /currentColor/, `${key}: no caller ink`);
+    assert.doesNotMatch(g, /<style|class=|style=|url\(/, `${key}: no style, no reference`);
+    const fills = [...g.matchAll(/fill="([^"]*)"/g)].map(m => m[1]).filter(f => f !== 'none');
+    assert.ok(fills.length > 0 && fills.every(f => /^#[0-9a-f]{6}$/.test(f)), `${key}: hex fills`);
+    assert.ok(new Set(fills).size >= 1);
+    assert.match(g, new RegExp(`stroke="${C.OUTLINE}"`), `${key}: dark outline`);
+    // A part's outline is about one unit (0.75 px at 16 px); a union's, drawn under it, two.
+    for (const m of g.matchAll(/fill="#[0-9a-f]{6}" stroke="#1c1917" stroke-width="([\d.]+)"/g)) assert.ok(+m[1] <= 1.2, `${key}: thin outline ${m[1]}`);
   }
+  assert.equal(C.OUTLINE, '#1c1917');
+});
+
+test('multi-coloured crops keep their colours apart (maize, carrot, sunflower)', () => {
+  const colours = key => new Set([...C.glyph(key).matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]));
+  for (const key of ['maize', 'carrot', 'sunflower', 'beetroot', 'grape']) assert.ok(colours(key).size >= 2, key);
 });
 
 test('distinct crops get distinct pictograms', () => {
@@ -45,19 +58,37 @@ test('distinct crops get distinct pictograms', () => {
   assert.equal(glyphs.size, BASE.length);
 });
 
-test('glyph details stay at least 2 units wide, so they keep about 1.5 px at M', () => {
-  for (const key of C.KEYS) {
-    const svg = C.glyph(key);
-    for (const m of svg.matchAll(/<rect [^>]*width="([\d.]+)" height="([\d.]+)"/g)) {
-      assert.ok(+m[1] >= 2 && +m[2] >= 2, `${key}: rect ${m[1]}×${m[2]}`);
-    }
-    for (const m of svg.matchAll(/<ellipse [^>]*rx="([\d.]+)" ry="([\d.]+)"/g)) {
-      assert.ok(+m[1] >= 1 && +m[2] >= 1, `${key}: ellipse ${m[1]}×${m[2]}`);
-    }
-    for (const m of svg.matchAll(/<circle [^>]*r="([\d.]+)"/g)) assert.ok(+m[1] >= 1, `${key}: circle r ${m[1]}`);
-    // slits cut in a shape (relative h/v of a thin bar) are no thinner than 1.4
-    for (const m of svg.matchAll(/[hv](0\.\d+|1\.[0-3]\d*)\b/g)) assert.fail(`${key}: slit ${m[0]}`);
+test('silhouette: the glyph shape in one colour, grown by a margin, for halos and outlines', () => {
+  for (const key of KEYS) {
+    const s = C.silhouette(key, '#ffffff', 1.2);
+    const colours = new Set([...s.matchAll(/(?:fill|stroke)="([^"]*)"/g)].map(m => m[1]).filter(c => c !== 'none'));
+    assert.deepEqual([...colours], ['#ffffff'], `${key}: one colour`);
+    assert.doesNotMatch(s, /#1c1917/);
   }
+  // Grown by 1.2 on each side: a part's stroke is its outline width plus 2.4.
+  assert.match(C.silhouette('potato', '#fff', 1.2), /stroke-width="3\.45"/);
+  assert.equal(C.silhouette('nope', '#fff', 1), C.silhouette('generic', '#fff', 1));
+});
+
+// Phase 1 weak spots (Géraud's review of option D, 2026-11-30).
+test('barley awns are drawn lines joined to the grains, wide enough for 16 px', () => {
+  const g = C.glyph('barley');
+  const awns = [...g.matchAll(/<path d="([^"]+)" fill="none" stroke="(#[0-9a-f]{6})" stroke-width="([\d.]+)" stroke-linecap="round"/g)]
+    .filter(m => m[2] !== C.OUTLINE);
+  assert.ok(awns.length >= 8, 'one awn per grain');
+  for (const m of awns.slice(1)) assert.ok(+m[3] >= 0.9, `awn ${m[3]} wide`);
+  assert.doesNotMatch(g, /A0\.9,0\.55/, 'no floating awn dots');
+});
+
+test('the dark crops are lifted off dark panels with a halo, the others are not', () => {
+  for (const k of ['rice', 'sorghum', 'potato', 'olive', 'poplar']) assert.equal(C.needsLift(k), true, k);
+  for (const k of ['wheat', 'maize', 'ricelonggrain', 'generic']) assert.equal(C.needsLift(k), false, k);
+});
+
+test('oat keeps few, large husks so it reads at 16 px', () => {
+  const g = C.glyph('oat');
+  const husks = (g.match(/<path d="M[^"]*Q[^"]*Z" fill="#/g) || []).length;
+  assert.ok(husks <= 8, `${husks} husks`);
 });
 
 test('MEADOW draws as grass, and the map marker and the field sheet resolve the same key', () => {

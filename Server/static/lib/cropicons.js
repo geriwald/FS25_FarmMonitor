@@ -1,95 +1,322 @@
-// Crop pictograms for the Map view's Crops layer: one monochrome glyph per
-// crop, drawn from scratch in the flat language of the vehicle badges
-// (lib/vehicleicons.js). Each glyph is the inner markup of a 0 0 24 24
-// viewBox, filled shapes only, fill="currentColor": the layer sets the
-// colour (black or white for contrast) and the badge around it.
+// Crop pictograms: one coloured glyph per crop, drawn from scratch on a
+// 24-unit grid (Géraud chose option D on 2026-11-30: the game's colours,
+// picked by eye, a thin dark outline, no background). Each glyph is the
+// inner markup of a 0 0 24 24 viewBox, one fill colour per part. The map
+// adds a light halo with silhouette(); nothing else frames the glyph.
+// Original drawings: no path, raster or trace from any icon pack.
 // Pure functions, unit-tested with node (tests/js/), loaded as-is.
 (function (root) {
-  const F = 'fill="currentColor"';
-  const E = (cx, cy, rx, ry, rot = 0) =>
-    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ''} ${F}/>`;
-  const C = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${F}/>`;
-  const R = (x, y, w, h, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${F}/>`;
-  const P = (d, evenodd = false) => `<path d="${d}"${evenodd ? ' fill-rule="evenodd"' : ''} ${F}/>`;
+  const f = n => +n.toFixed(2);
+  const rad = d => d * Math.PI / 180;
 
-  const sunflower = () => {
-    let s = C(12, 12, 3.4);
-    for (let i = 0; i < 8; i++) {
-      const a = i * 45, rad = a * Math.PI / 180;
-      s += E(+(12 + 7.2 * Math.sin(rad)).toFixed(2), +(12 - 7.2 * Math.cos(rad)).toFixed(2), 1.9, 3, a);
+  // Ellipse as a path; rx along the axis rotated by rot degrees.
+  function E(cx, cy, rx, ry, rot = 0) {
+    const c = Math.cos(rad(rot)), s = Math.sin(rad(rot));
+    const x1 = cx - rx * c, y1 = cy - rx * s, x2 = cx + rx * c, y2 = cy + rx * s;
+    return `M${f(x1)},${f(y1)} A${rx},${ry} ${f(rot)} 1 0 ${f(x2)},${f(y2)} A${rx},${ry} ${f(rot)} 1 0 ${f(x1)},${f(y1)} Z`;
+  }
+  const C = (cx, cy, r) => E(cx, cy, r, r);
+  // Lens between A and B, half-width w; bend pushes the middle sideways.
+  function L(ax, ay, bx, by, w, bend = 0) {
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+    const mx = (ax + bx) / 2 + nx * bend, my = (ay + by) / 2 + ny * bend;
+    return `M${f(ax)},${f(ay)} Q${f(mx + nx * 2 * w)},${f(my + ny * 2 * w)} ${f(bx)},${f(by)} Q${f(mx - nx * 2 * w)},${f(my - ny * 2 * w)} ${f(ax)},${f(ay)} Z`;
+  }
+  // Teardrop: sharp tip at T, round end of radius r centred on B.
+  function TD(tx, ty, bx, by, r, belly = 1) {
+    const dx = bx - tx, dy = by - ty, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const p1 = [bx + nx * r, by + ny * r], p2 = [bx - nx * r, by - ny * r], fa = [bx + ux * r, by + uy * r];
+    const c1 = [tx + dx * 0.5 + nx * r * belly, ty + dy * 0.5 + ny * r * belly];
+    const c2 = [tx + dx * 0.5 - nx * r * belly, ty + dy * 0.5 - ny * r * belly];
+    return `M${f(tx)},${f(ty)} Q${f(c1[0])},${f(c1[1])} ${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 0 ${f(fa[0])},${f(fa[1])} A${r},${r} 0 0 0 ${f(p2[0])},${f(p2[1])} Q${f(c2[0])},${f(c2[1])} ${f(tx)},${f(ty)} Z`;
+  }
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  // A cereal ear: grains in pairs along the base->tip axis plus a top grain.
+  function ear(base, tip, { at, off, rx, ry, splay, top = true, shape = 'ellipse' }) {
+    const a = Math.atan2(tip[1] - base[1], tip[0] - base[0]), deg = a * 180 / Math.PI;
+    const nx = -Math.sin(a), ny = Math.cos(a);
+    const grain = (cx, cy, rot) => {
+      if (shape === 'ellipse') return E(cx, cy, rx, ry, rot);
+      const c = Math.cos(rad(rot)), s = Math.sin(rad(rot));
+      return L(cx - rx * c, cy - rx * s, cx + rx * c, cy + rx * s, ry * 0.95);
+    };
+    const parts = [], tips = [];
+    for (const t of at) {
+      const p = lerp(base, tip, t);
+      for (const side of [-1, 1]) {
+        const rot = deg + side * splay, cx = p[0] + nx * off * side, cy = p[1] + ny * off * side;
+        parts.push(grain(cx, cy, rot));
+        tips.push([cx + rx * Math.cos(rad(rot)), cy + rx * Math.sin(rad(rot)), rot]);
+      }
+    }
+    if (top) {
+      const p = lerp(base, tip, 1);
+      parts.push(grain(p[0], p[1], deg));
+      tips.push([p[0] + rx * Math.cos(a), p[1] + rx * Math.sin(a), deg]);
+    }
+    return { parts, tips };
+  }
+
+  // ---- Geometry on a 24-unit grid. stems: [[d, width]] stroked lines;
+  // parts: filled shapes, one colour each (an array of shapes is one part,
+  // outlined as a whole); marks: [[d, width]] inner details. ----
+  const G = {};
+
+  {
+    const e = ear([20, 23], [6.6, 2.8], { at: [0.38, 0.55, 0.71, 0.86], off: 4.1, rx: 3.2, ry: 2.25, splay: 52 });
+    G.wheat = { stems: [['M19.8,23 L9.4,6.4', 1.7]], parts: e.parts,
+      marks: e.tips.slice(0, 8).map(([x, y, r]) => [`M${f(x - 3.4 * Math.cos(rad(r)))},${f(y - 3.4 * Math.sin(rad(r)))} l${f(1.6 * Math.cos(rad(r)))},${f(1.6 * Math.sin(rad(r)))}`, 0.7]) };
+  }
+  {
+    const e = ear([20, 23], [7.6, 4.2], { at: [0.38, 0.55, 0.71, 0.86], off: 3.8, rx: 3.1, ry: 1.9, splay: 52, shape: 'lens' });
+    // Awns: a drawn line from each grain tip, joined to it, wide enough to
+    // survive 16 px (the detached dots of phase 1 turned to noise there).
+    const awns = e.tips.map(([x, y, r]) => `M${f(x - 0.6 * Math.cos(rad(r)))},${f(y - 0.6 * Math.sin(rad(r)))} l${f(2.6 * Math.cos(rad(r)))},${f(2.6 * Math.sin(rad(r)))}`);
+    G.barley = { stems: [['M19.8,23 L10.2,7.4', 1.7], ...awns.map(d => [d, 0.95])], parts: e.parts, marks: [] };
+  }
+  {
+    // Oat: a branching panicle, open double husks hanging from the branches;
+    // four large pairs, so it still reads at 16 px.
+    const husk = (x, y, ang) => [L(x, y, x + 5.4 * Math.cos(rad(ang - 18)), y + 5.4 * Math.sin(rad(ang - 18)), 1.55, 0.2),
+      L(x, y, x + 5.4 * Math.cos(rad(ang + 18)), y + 5.4 * Math.sin(rad(ang + 18)), 1.55, -0.2)];
+    G.oat = {
+      stems: [['M17.2,23 L12.4,13.4 L9.4,2.2', 2.1], ['M12.4,13.4 L4.8,10.8', 1.8], ['M13.4,15.4 L19.6,12.4', 1.8], ['M10.8,7.6 L16.4,4.8', 1.6]],
+      parts: [...husk(4.8, 10.8, 115), ...husk(19.6, 12.4, 65), ...husk(16.4, 4.8, 75), ...husk(9.4, 2.2, 100)],
+      marks: [],
+    };
+  }
+  {
+    // Rice: two upright blades on the right; the stem arches over and the grain
+    // cluster droops down on the left.
+    const axis = t => { // quadratic from the arch top down-left
+      const p0 = [12.4, 4.4], p1 = [7.2, 4.6], p2 = [4.4, 19.4];
+      return [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
+    };
+    const cluster = (rx, ry, ts, off, splay) => {
+      const out = [];
+      ts.forEach((t, i) => {
+        const p = axis(t), q = axis(Math.min(1, t + 0.02));
+        const a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a), deg = a * 180 / Math.PI;
+        for (const side of [-1, 1]) {
+          if (i === ts.length - 1 && side === 1) continue;
+          out.push(E(p[0] + nx * off * side, p[1] + ny * off * side, rx, ry, deg + side * splay));
+        }
+      });
+      return out;
+    };
+    const base = {
+      stems: [['M17.6,23 C17.2,15 17,8 14.6,5 C13.8,4 12.6,4 11.6,4.4', 1.5]],
+      blades: [L(17.4, 23, 16.4, 3.2, 1.15, 0.6), L(18.4, 23, 22.2, 6.8, 1.05, -0.4)],
+    };
+    G.rice = { stems: base.stems, parts: [...base.blades, ...cluster(2.05, 1.4, [0.1, 0.27, 0.44, 0.61, 0.78, 0.94], 2.2, 34)], marks: [] };
+    G.ricelonggrain = { stems: base.stems, parts: [...base.blades, ...cluster(2.6, 0.95, [0.08, 0.23, 0.38, 0.53, 0.68, 0.83, 0.97], 2.5, 42)], marks: [] };
+  }
+  {
+    // Sorghum: one dense tapering panicle (bumpy edge) leaning up-left, stem with two leaves.
+    const bumps = [];
+    const base = [12.6, 14.6], tip = [5.2, 1.6];
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6, p = lerp(base, tip, t), w = 3.9 - 2.3 * t;
+      const a = Math.atan2(tip[1] - base[1], tip[0] - base[0]), nx = -Math.sin(a), ny = Math.cos(a);
+      bumps.push(C(p[0] + nx * w, p[1] + ny * w, 1.35 - 0.45 * t), C(p[0] - nx * w, p[1] - ny * w, 1.35 - 0.45 * t));
+    }
+    G.sorghum = {
+      stems: [['M12.4,13.6 C14.6,17 15.4,19.4 15.6,23', 1.6]],
+      parts: [[TD(5, 1.2, 10.6, 10.8, 4.4, 0.9), ...bumps], L(15.4, 19.4, 21.8, 12.6, 1.2, 0.6), L(15.2, 20.6, 5.8, 20.2, 1.15, 1.2)],
+      marks: [['M7.4,6.2 l1,-0.2 M9.6,9.4 l1,-0.2 M8,11.6 l1,-0.2 M10.8,13 l1,-0.2 M6.6,4 l0.8,-0.2', 0.9]],
+    };
+  }
+  G.maize = {
+    stems: [],
+    parts: [E(11, 8.2, 7.2, 4.4, -70), L(3.2, 12, 20.2, 23, 2.6, 1.6), L(20.4, 6.8, 19.4, 23, 3, -1.4)],
+    marks: [['M8.2,4.6 l1.4,0.4 M10.8,4.4 l1.4,0.4 M7.6,7.8 l1.4,0.4 M10.4,8 l1.4,0.4 M13,7.6 l1.2,0.4 M8,11 l1.4,0.4 M10.6,11.4 l1.4,0.4', 1]],
+  };
+
+  {
+    // Canola: four-petal flowers grouped up-left, stem running down-right, small leaves.
+    const flower = (x, y, r = 1.55, d = 1.55) => [C(x, y - d, r), C(x + d, y, r), C(x, y + d, r), C(x - d, y, r)].join(' ');
+    G.canola = {
+      stems: [['M6,6.4 L11.6,12.2 L18.4,23 M14.4,5.4 L11.6,12.2 M5.8,14 L11.2,12.6', 1.2]],
+      parts: [flower(5.6, 5.6, 1.7, 1.75), flower(14.6, 4.8, 1.7, 1.75), flower(5, 14.4, 1.5, 1.55), L(15.6, 17.4, 21.4, 14.2, 1.1, 0.4), L(16.8, 20.2, 12.4, 22.4, 0.95, -0.4)],
+      marks: [['M5.6,5.6 l0.01,0 M14.6,4.8 l0.01,0 M5,14.4 l0.01,0', 1.3]],
+    };
+  }
+  {
+    let petals = '';
+    for (let i = 0; i < 12; i++) {
+      const a = rad(i * 30), b = rad(i * 30 + 15);
+      petals += L(f(12 + 5 * Math.cos(a)), f(12 + 5 * Math.sin(a)), f(12 + 11.3 * Math.cos(a)), f(12 + 11.3 * Math.sin(a)), 1.25) + ' ';
+      petals += L(f(12 + 5 * Math.cos(b)), f(12 + 5 * Math.sin(b)), f(12 + 9.4 * Math.cos(b)), f(12 + 9.4 * Math.sin(b)), 1.15) + ' ';
+    }
+    G.sunflower = { stems: [], parts: [petals, C(12, 12, 6.1)],
+      marks: [['M9.4,10.4 l0.01,0 M12,9.2 l0.01,0 M14.6,10.4 l0.01,0 M10.2,13.4 l0.01,0 M13.8,13.4 l0.01,0 M12,15 l0.01,0 M12,12 l0.01,0', 1.3]] };
+  }
+  G.soybean = {
+    stems: [],
+    parts: ['M1.6,21.2 C1.2,17.6 3.2,15.2 7,13.2 C11.6,10.8 14.6,7.4 17,2.6 C18.6,1.2 21.4,1.6 22.4,3.6 C23.6,10.4 18.6,17.2 11.4,20.4 C7.6,22 4.2,22.8 1.6,21.2 Z',
+      E(5.6, 18.6, 2.3, 1.7, -20), E(11.4, 15.4, 2.4, 1.75, -35), E(16.6, 10, 2.3, 1.7, -55)],
+    marks: [],
+  };
+
+  G.potato = { stems: [], parts: [E(12.2, 12.4, 10.2, 8.2, 75)],
+    marks: [['M9.2,6.6 l0.01,0 M15.6,9.4 l0.01,0 M8.6,14.6 l0.01,0 M14.8,17.6 l0.01,0 M11.8,20.6 l0.01,0', 1.5]] };
+  G.sugarbeet = {
+    stems: [],
+    parts: [E(6.4, 7, 6.2, 4.2, -125), E(12, 5.4, 5.8, 3.8, -72),
+      'M9.4,11.6 C10.4,8.4 19.4,7.4 21.4,11 C23.2,14.6 21.2,20.6 17.4,22.6 C14,24 10.6,21.4 9.8,17.6 C9.4,15.6 9.1,13.4 9.4,11.6 Z'],
+    marks: [['M13.2,15.4 l3.2,-0.6 M14.6,18.4 l3,-0.6', 1]],
+  };
+  G.beetroot = {
+    stems: [['M13.2,10.4 L8.6,5.4 M14.2,10 L14,4.2', 1.1]],
+    parts: [E(6.2, 5, 5.2, 3.9, -150), E(14, 3.8, 4.4, 3.2, -100),
+      'M15.6,8.6 C20.4,8.6 23,12.4 22.2,16.4 C21.6,19.4 19.4,21 17.6,21.6 L16.6,23.4 L15.4,21.8 C11.6,21.4 9,18.6 9,15.2 C9,11.4 11.8,8.6 15.6,8.6 Z'],
+    marks: [['M12.4,14.8 C14.4,13.8 16.8,14 19,15.2 M12.8,18 C14.8,17.4 16.6,17.6 18.4,18.4', 0.8]],
+  };
+  G.carrot = {
+    stems: [['M10.6,9.6 L7.2,5.4 M11.4,9 L10.6,3.4', 1.1]],
+    parts: [TD(21.6, 22.6, 12.2, 11.4, 3.1, 1.05), [E(6, 4.8, 4.2, 2.7, -135), E(10.4, 3.2, 3.4, 2.3, -95), E(4.6, 8.8, 3.2, 2.1, 170)]],
+    marks: [['M12.8,15.2 l1.8,-1.4 M15.2,18 l1.6,-1.2 M17.4,20.4 l1.2,-0.9', 0.9]],
+  };
+  G.parsnip = {
+    stems: [['M8.2,6.6 L5.2,1.6 M9.2,5.8 L8.2,0.8 M7.2,7.4 L2.6,3.6', 1.45]],
+    parts: [TD(21.6, 22.8, 10.4, 9.6, 4.3, 1.0)],
+    marks: [['M12.6,12.6 l3,-2.2 M15.6,16.6 l2.2,-1.6 M18,19.8 l1.3,-1', 0.9]],
+  };
+
+  G.greenbean = { stems: [],
+    parts: [L(2.2, 2, 20.2, 22.8, 2.9, -4), L(10.4, 1.2, 22.4, 19.8, 2.7, -3.4)],
+    marks: [['M5.2,5.6 C8,10.4 11.6,16.4 18.4,21.4 M12.2,4.6 C14,9.6 16.6,14.4 20.6,18.6', 0.6]] };
+  {
+    const peas = [[7.4, 6.2], [14.6, 4.4], [19.6, 9.4], [4.4, 12.6], [11.2, 11.2], [17.4, 15.4], [7.8, 18.2], [13.6, 18.8]];
+    G.pea = { stems: [], parts: peas.map(([x, y]) => C(x, y, 3.65)),
+      marks: [['M' + peas.map(([x, y]) => `${f(x - 2.1)},${f(y - 0.4)} a2.2,2.2 0 0 1 1.6,-1.7`).join(' M'), 0.8]] };
+  }
+  G.spinach = {
+    stems: [['M6.8,17.6 L6.4,23 M14.2,18 L12.4,23', 1.4]],
+    parts: [E(7.4, 9.8, 9, 6, -98), E(15.6, 10.6, 9, 6.2, -78)],
+    marks: [['M6.8,17.4 L7.8,3.4 M7.4,8.4 L4.4,6 M7.2,12.2 L3.8,10.2 M7.6,8.4 L10.4,6.8 M7.4,12.2 L10.6,10.6',
+      0.75], ['M14.2,17.6 L17.4,3.6 M16.4,8.4 L13.6,6.4 M15.6,12 L12.4,10.2 M16.6,8.4 L19.6,7.4 M15.8,12 L19.2,11.2', 0.75]],
+  };
+
+  {
+    const blades = [L(10.4, 22.8, 1.8, 13.6, 1.5, -1.4), L(11.2, 22.8, 6.2, 4.2, 1.55, -1.2), L(12.2, 22.8, 13.4, 1.4, 1.6, 0.8),
+      L(13, 22.8, 19.4, 3.6, 1.45, 1.2), L(13.4, 22.8, 22.2, 12.4, 1.3, 1.2)];
+    G.grass = { stems: [], parts: blades, marks: [] };
+  }
+  {
+    // No reference in the game pack: a slim radish root with upright lobed leaves.
+    G.oilseedradish = {
+      stems: [['M12,11 L9.2,5.6 M12,11 L12,3.4 M12,11 L14.8,5.6', 1]],
+      parts: [L(9.6, 9.2, 4.6, 2.2, 1.7, -0.3), L(12, 9, 12.4, 0.8, 1.7), L(14.4, 9.2, 19.6, 2.4, 1.7, 0.3), TD(12, 23.2, 12, 14.2, 3.7, 1.0)],
+      marks: [['M5.6,4.4 l1.2,0.4 M7,6.4 l1.2,0.4 M18.4,4.4 l-1.2,0.4 M17,6.4 l-1.2,0.4', 0.8]],
+    };
+  }
+  G.sugarcane = {
+    stems: [],
+    parts: [L(12.6, 12.4, 12.8, 1.2, 1.2, 0.4), L(13.2, 12.6, 18.4, 2.2, 1.1, 0.6), L(12.2, 12.6, 9.2, 2.6, 1, -0.4),
+      'M3.4,4.6 L6.8,2.4 L12.8,11.6 L9.4,13.8 Z', 'M9.8,14.6 L13.4,12.4 L19.8,21.8 L16.2,24 Z', 'M8.6,13.4 L13.8,10.2 L14.6,11.4 L9.4,14.6 Z'],
+    marks: [['M4.4,4.8 L7.4,9.4 M11.2,15.8 L14.6,21', 0.7]],
+  };
+  G.cotton = {
+    stems: [['M18.6,19 L21.6,23', 1.5]],
+    parts: [[C(6.6, 9.4, 4.6), C(11.6, 6, 5.2), C(17.2, 8.4, 4.8), C(9.4, 12.6, 4.2), C(15.8, 12.4, 4.2)],
+      'M7.6,15.2 C10.4,13.4 18,13 21.2,15.4 C21.8,17.6 20.6,19.8 18.6,19.8 C17.4,21.2 15.6,21 14.8,19.6 C13.4,21 11.4,20.8 10.8,19.2 C8.8,19.6 7.2,17.4 7.6,15.2 Z'],
+    marks: [['M14.6,15 L14.8,19.4 M10.8,15.6 L11,19', 0.8]],
+  };
+  {
+    const berries = [[8.2, 10.8], [12.8, 10], [17.2, 11], [10.2, 14.8], [14.8, 14.6], [19, 15.4], [12.4, 18.8], [16.8, 19], [14.4, 22.4]];
+    G.grape = { stems: [['M7.6,4.4 C10,3.8 11.8,5.6 12.6,7.8', 1.3]],
+      parts: [L(12.2, 6.4, 16.8, 1.2, 1.6, 0.3), ...berries.map(([x, y]) => C(x, y, 2.5))],
+      marks: [['M' + berries.map(([x, y]) => `${f(x - 1.3)},${f(y - 0.3)} a1.4,1.4 0 0 1 1,-1`).join(' M'), 0.7]] };
+  }
+  G.olive = {
+    stems: [['M5.2,1.4 C5.8,5 6.4,8 8.4,12 M6.4,7.6 C9,8.2 11.4,8.4 13.6,9.8', 1.3]],
+    parts: [L(6.2, 3.6, 17.4, 2.8, 1.7, 0.4), E(8.6, 16.8, 5.3, 4.1, 75), E(16.2, 13.8, 5.4, 4.2, 20)],
+    marks: [['M6.6,15 a2.6,3.2 0 0 1 1.4,-2.4 M14,11.4 a3,2.4 0 0 1 2.6,-0.8', 0.8]],
+  };
+  G.poplar = { stems: [['M12,17.6 L12,23', 2.2]], parts: [TD(12, 0.8, 12, 12.2, 6.4, 1.15)],
+    marks: [['M10.2,6.6 l1.4,1 M13.8,9.6 l1.4,1 M9.4,12.4 l1.4,1 M13,14.8 l1.4,1', 0.8]] };
+
+
+  // Unknown crop (e.g. from a mod): a sprout on a mound of soil.
+  G.generic = {
+    stems: [['M12,21 L12,11.6', 1.7]],
+    parts: [L(12, 12.4, 3.4, 5.2, 2.3, 0.6), L(12, 10.6, 20.6, 3, 2.3, -0.6), 'M4.6,22.8 C7.4,18.8 16.6,18.8 19.4,22.8 Z'],
+    marks: [['M5.8,6.4 L10.6,11 M19.2,4.2 L13.4,9.6', 0.7]],
+  };
+
+  // ---- Colours, one per part (the last one repeats), picked by eye. ----
+  const OUTLINE = '#1c1917', MK = 'rgba(28,25,23,0.45)', HI = 'rgba(255,255,255,0.6)';
+  const COLORS = {
+    wheat: { stem: '#9a6a2c', parts: ['#e9a92b'], mark: 'rgba(120,70,10,0.55)' },
+    barley: { stem: '#a8834d', parts: ['#ecd48e'] },
+    oat: { stem: '#a88d64', parts: ['#f1e5c2'] },
+    rice: { stem: '#3f8f3a', parts: ['#3f8f3a', '#3f8f3a', '#8c776c'] },
+    ricelonggrain: { stem: '#3f8f3a', parts: ['#3f8f3a', '#3f8f3a', '#f0e28c'] },
+    sorghum: { stem: '#4f9a3a', parts: ['#8f5c38', '#4f9a3a'], mark: MK },
+    maize: { parts: ['#f4c431', '#5aa83f'], mark: 'rgba(180,120,0,0.75)' },
+    canola: { stem: '#5fae4a', parts: ['#f4d94a', '#f4d94a', '#f4d94a', '#6cc05a'], mark: '#d9a21c' },
+    sunflower: { parts: ['#f6c923', '#6b4527'], mark: '#3a2412' },
+    soybean: { parts: ['#ebc53f', '#f8eaa2'] },
+    potato: { parts: ['#9c7664'], mark: 'rgba(70,40,30,0.6)' },
+    sugarbeet: { parts: ['#3f7a48', '#4a8a52', '#e8d8b8'], mark: 'rgba(110,80,40,0.6)' },
+    beetroot: { stem: '#b03050', parts: ['#6cb03e', '#78ba44', '#cc2152'], mark: 'rgba(90,0,30,0.5)' },
+    carrot: { stem: '#3f7a34', parts: ['#ee7b2c', '#3f7a34'], mark: 'rgba(140,50,0,0.6)' },
+    parsnip: { stem: '#3f6a36', parts: ['#efe5cf'], mark: 'rgba(120,100,70,0.55)' },
+    greenbean: { parts: ['#6dbb4b', '#5aa83f'], mark: 'rgba(30,80,20,0.5)' },
+    pea: { parts: ['#7fd66c'], mark: HI },
+    spinach: { stem: '#3c9446', parts: ['#3c9446', '#46a24f'], mark: '#9fdc98' },
+    grass: { parts: ['#8fd3a2', '#7cc892'] },
+    oilseedradish: { stem: '#4f9a3a', parts: ['#5aa83f', '#5aa83f', '#5aa83f', '#f2ede6'], mark: 'rgba(30,80,20,0.6)' },
+    sugarcane: { parts: ['#4f9a3e', '#4f9a3e', '#4f9a3e', '#bfe28e', '#bfe28e', '#9ccc6a'], mark: 'rgba(60,110,30,0.6)' },
+    cotton: { stem: '#7a5640', parts: ['#f5f5f3', '#8d6652'], mark: 'rgba(60,35,20,0.6)' },
+    grape: { stem: '#7a5030', parts: ['#5aa83f', '#5b66bb'], mark: HI },
+    olive: { stem: '#6b4a2c', parts: ['#3f8a6c', '#84902f'], mark: 'rgba(255,255,230,0.55)' },
+    poplar: { stem: '#6a4428', parts: ['#4f914a'], mark: 'rgba(20,60,20,0.5)' },
+    generic: { stem: '#5aa83f', parts: ['#6cc05a', '#6cc05a', '#8d6652'], mark: 'rgba(30,80,20,0.5)' },
+  };
+
+  const STEM_OUTLINE = 1.1, PART_OUTLINE = 1.05, UNION_OUTLINE = 2.1;
+  const line = (d, colour, w) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${+w.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // The coloured glyph: stems over a dark under-stroke, then each part
+  // filled with its colour and outlined, then the inner marks.
+  function render(key) {
+    const g = G[key], c = COLORS[key];
+    const col = i => c.parts[Math.min(i, c.parts.length - 1)];
+    let s = '';
+    for (const [d, w] of g.stems) s += line(d, OUTLINE, w + STEM_OUTLINE) + line(d, c.stem || OUTLINE, w);
+    g.parts.forEach((d, i) => {
+      if (Array.isArray(d)) s += d.map(x => `<path d="${x}" fill="none" stroke="${OUTLINE}" stroke-width="${UNION_OUTLINE}"/>`).join('') + d.map(x => `<path d="${x}" fill="${col(i)}"/>`).join('');
+      else s += `<path d="${d}" fill="${col(i)}" stroke="${OUTLINE}" stroke-width="${PART_OUTLINE}" stroke-linejoin="round"/>`;
+    });
+    for (const [d, w] of g.marks) s += `<path d="${d}" fill="none" stroke="${c.mark || MK}" stroke-width="${w}" stroke-linecap="round"/>`;
+    return s;
+  }
+
+  // The glyph's shape in one colour, grown by `grow` units past its dark
+  // outline: the map's halo, and the band of the planned outline.
+  function silhouette(id, colour, grow) {
+    const g = G[id] || G.generic, w = n => +(n + 2 * grow).toFixed(2);
+    let s = '';
+    for (const [d, sw] of g.stems) s += line(d, colour, w(sw + STEM_OUTLINE));
+    for (const d of g.parts) {
+      for (const x of Array.isArray(d) ? d : [d]) {
+        s += `<path d="${x}" fill="${colour}" stroke="${colour}" stroke-width="${w(Array.isArray(d) ? UNION_OUTLINE : PART_OUTLINE)}" stroke-linejoin="round"/>`;
+      }
     }
     return s;
-  };
+  }
 
-  const GLYPHS = {
-    // Cereals
-    wheat: R(11, 12, 2, 10.5, 0.9) + E(12, 3.6, 1.7, 2.6)
-      + E(9.9, 7, 1.6, 2.6, -28) + E(14.1, 7, 1.6, 2.6, 28)
-      + E(9.9, 10.4, 1.6, 2.6, -28) + E(14.1, 10.4, 1.6, 2.6, 28)
-      + E(9.9, 13.8, 1.6, 2.6, -28) + E(14.1, 13.8, 1.6, 2.6, 28),
-    barley: R(11, 12, 2, 10.5, 0.9)
-      + E(10.3, 8, 1.3, 2.2, -20) + E(13.7, 8, 1.3, 2.2, 20) + E(10.3, 11, 1.3, 2.2, -20)
-      + E(13.7, 11, 1.3, 2.2, 20) + E(10.3, 14, 1.3, 2.2, -20) + E(13.7, 14, 1.3, 2.2, 20)
-      + P('M10.4,6.6 L6.8,0.8 L8.2,0.4 L11.4,6.2 Z M11.4,5.6 L11.6,0 L12.6,0 L12.6,5.6 Z M13.6,6.6 L17.2,0.8 L15.8,0.4 L12.6,6.2 Z'),
-    oat: R(11, 3, 2, 19.5, 0.9) + E(12, 3.4, 1.5, 2.5)
-      + P('M11.2,6 L7.6,6.8 L7.6,7.8 L11.2,7.4 Z M12.8,6 L16.4,6.8 L16.4,7.8 L12.8,7.4 Z'
-        + ' M11.2,12 L8.9,12.8 L8.9,13.8 L11.2,13.4 Z M12.8,12 L15.1,12.8 L15.1,13.8 L12.8,13.4 Z')
-      + E(7.2, 10.3, 1.6, 2.8, 12) + E(16.8, 10.3, 1.6, 2.8, -12) + E(8.6, 16.3, 1.5, 2.6, 12) + E(15.4, 16.3, 1.5, 2.6, -12),
-    rice: P('M6,22.5 C7,14 10,6 16,3.6 L16.8,5.2 C11.5,7.4 8.7,14.5 8.2,22.5 Z')
-      + E(15.2, 7.6, 1.4, 2.4, 25) + E(17.6, 10, 1.4, 2.4, 20) + E(18.9, 13.4, 1.4, 2.4, 8)
-      + E(12.4, 9.8, 1.4, 2.4, 32) + E(14.5, 12.8, 1.4, 2.4, 18),
-    ricelonggrain: P('M6,22.5 C7,14 10,6 16,3.6 L16.8,5.2 C11.5,7.4 8.7,14.5 8.2,22.5 Z')
-      + E(15.4, 8, 1, 3.3, 28) + E(18.2, 11.6, 1, 3.3, 14) + E(12.2, 10.6, 1, 3.3, 34) + E(14.8, 14.4, 1, 3.3, 20),
-    sorghum: R(11, 10, 2, 12.5, 0.9) + E(12, 6.2, 3.4, 5.4) + E(16, 16.6, 1.5, 4.4, 42) + E(8.2, 18.6, 1.3, 3.6, -40),
-    maize: P('M12,2.6 A3.7,7.4 0 1,1 11.99,2.6 Z M10.2,5.4 h1.4 v9 h-1.4 Z M12.4,5.4 h1.4 v9 h-1.4 Z', true)
-      + P('M12,22.5 C6,19.5 5,13.5 7.2,9 C7.8,14 9.8,17.4 12,18.6 Z')
-      + P('M12,22.5 C18,19.5 19,13.5 16.8,9 C16.2,14 14.2,17.4 12,18.6 Z'),
-    // Oil and protein crops
-    canola: E(12, 3.9, 1.9, 2.5) + E(12, 9.7, 1.9, 2.5) + E(9.1, 6.8, 2.5, 1.9) + E(14.9, 6.8, 2.5, 1.9)
-      + R(11, 12.6, 2, 9.9, 0.9) + E(15.6, 17, 1.7, 3.6, 45) + C(7.6, 14.6, 1.7),
-    sunflower: sunflower(),
-    soybean: C(7.5, 16.6, 3.3) + C(11.8, 12.2, 3.4) + C(16.1, 7.9, 3.3) + P('M16.6,5 L19.6,1.8 L20.7,2.9 L18.1,5.8 Z'),
-    // Roots and tubers
-    potato: P('M3.4,13.4 a8.6,6.4 -18 1,0 17.2,-2.8 a8.6,6.4 -18 1,0 -17.2,2.8 Z'
-      + ' M8.2,11.6 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M13.4,14.4 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z'
-      + ' M14.1,9 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 Z', true),
-    sugarbeet: P('M6.4,10.2 C6.4,8.6 17.6,8.6 17.6,10.2 C17.6,15 14,19 12,23.2 C10,19 6.4,15 6.4,10.2 Z')
-      + E(8.9, 4.6, 1.9, 4, -25) + E(12, 3.8, 1.9, 4.2) + E(15.1, 4.6, 1.9, 4, 25),
-    beetroot: C(12, 14, 5.6) + P('M11,19 L12,23.6 L13,19 Z') + E(9.9, 4.9, 1.7, 3.8, -20) + E(14.1, 4.9, 1.7, 3.8, 20),
-    carrot: P('M8.4,9.2 C8.4,7.9 15.6,7.9 15.6,9.2 L12.7,23.2 L11.3,23.2 Z')
-      + E(9.9, 4.5, 1.2, 3.6, -25) + E(12, 3.6, 1.2, 3.8) + E(14.1, 4.5, 1.2, 3.6, 25),
-    parsnip: P('M7.4,9.6 C7.4,7.8 16.6,7.8 16.6,9.6 L12.8,23.2 L11.2,23.2 Z M9.3,12.4 h5.4 v1.4 h-5.4 Z M10.2,16.2 h3.6 v1.4 h-3.6 Z', true)
-      + E(10.1, 4.4, 2, 3.4, -30) + E(13.9, 4.4, 2, 3.4, 30),
-    oilseedradish: P('M4.2,20.6 C3.4,12 8,4 19.8,3 C20.6,13 14.6,20.4 4.2,20.6 Z M5.4,19.8 L17.6,5.4 L18.2,6 L6,20.4 Z', true)
-      + P('M2.4,22.6 L4.6,19.4 L5.8,20.4 L3.4,23.4 Z'),
-    // Industrial crops
-    sugarcane: P('M6.4,4 h2.6 v18.5 h-2.6 Z M10.9,1.5 h2.6 v21 h-2.6 Z M15.4,5 h2.6 v17.5 h-2.6 Z'
-      + ' M6.4,9.6 h2.6 v1.4 h-2.6 Z M6.4,15.6 h2.6 v1.4 h-2.6 Z M10.9,7.4 h2.6 v1.4 h-2.6 Z M10.9,14 h2.6 v1.4 h-2.6 Z'
-      + ' M15.4,11 h2.6 v1.4 h-2.6 Z M15.4,17 h2.6 v1.4 h-2.6 Z', true)
-      + E(19.6, 6.6, 1.3, 4.6, 32),
-    cotton: C(9, 8.6, 3.4) + C(15, 8.6, 3.4) + C(12, 5.3, 3.4) + C(12, 10.4, 3.1)
-      + P('M7.2,14.2 L12,17.2 L16.8,14.2 L15.4,17 L12,19.2 L8.6,17 Z') + R(11, 18.8, 2, 4, 0.9),
-    // Permanent crops and trees
-    grape: P('M11.6,1.6 h1.4 v4.6 h-1.4 Z') + E(16.4, 3.4, 2.8, 1.6, -20)
-      + C(7.7, 8.6, 2.1) + C(12, 8.6, 2.1) + C(16.3, 8.6, 2.1) + C(9.85, 12.5, 2.1) + C(14.15, 12.5, 2.1) + C(12, 16.4, 2.1),
-    olive: P('M3,20 L19,4 L20.2,5.2 L4.2,21.2 Z') + E(8.4, 12, 1.2, 3.6, -40) + E(16.2, 9.6, 1.2, 3.6, 40)
-      + E(14.6, 14.4, 2.3, 3.1, -20) + E(9.6, 18.6, 2.1, 2.9, -20),
-    poplar: P('M12,1.4 C16.6,6 16.6,15 12,19.2 C7.4,15 7.4,6 12,1.4 Z') + R(11, 18.4, 2, 5, 0.6),
-    // Vegetables
-    greenbean: P('M4.6,3.6 C9,3.8 11.2,9 12.6,12.8 C14,16.8 16.4,19.6 20.2,20.2 C19.8,21.6 18.9,22.4 17.6,22.4'
-      + ' C13.4,22 11.3,18.4 9.9,14.8 C8.5,11 7,7 4.2,5.4 Z') + P('M3,2.6 L5.2,3.4 L4.6,5.2 Z'),
-    pea: P('M2.8,11.4 C6,19.4 18,19.4 21.2,11.4 C17.6,15.6 6.4,15.6 2.8,11.4 Z')
-      + C(7.4, 11.4, 2) + C(12, 12, 2.1) + C(16.6, 11.4, 2) + P('M19.5,9.5 C20.5,7 22.5,6.5 22.8,8 C22,7.6 21,8.2 20.6,10 Z'),
-    spinach: P('M11.4,21 C3,19.6 2,10 6.4,4.6 C12.4,6.6 14,14.2 11.4,21 Z M10.6,19 L6.6,7.6 L7.4,7.4 L11.4,18.8 Z', true)
-      + P('M12.6,21 C21,19.6 22,10 17.6,4.6 C11.6,6.6 10,14.2 12.6,21 Z M13.4,19 L17.4,7.6 L16.6,7.4 L12.6,18.8 Z', true),
-    // Grassland
-    grass: P('M4,22.5 C4.5,15 3.5,10 2,6 C5,9.5 6.4,15 6.4,22.5 Z M9,22.5 C9,14 8.5,8 7,2.5 C10.5,8 11.4,14 11.2,22.5 Z'
-      + ' M13.4,22.5 C13.5,14 14.5,8 17,3.5 C15.6,9 15.6,15 15.6,22.5 Z M18,22.5 C18.5,16 19.5,12 22,8.5 C21.2,13 20.4,17 20.2,22.5 Z'),
-    // Unknown crop (e.g. from a mod): a sprout.
-    generic: R(11, 10, 2, 11, 0.9)
-      + P('M12,11 C8,11 4.5,8.5 4,4.5 C8,4.5 11.5,7 12,11 Z M12,9 C12.5,5 15.5,2.5 20,2.5 C19.5,6.5 16,9 12,9 Z')
-      + P('M5,22.5 C8,19.6 16,19.6 19,22.5 Z'),
-  };
+  // Crops whose main colour is dark: they need a light halo even off the map,
+  // on the dashboard's dark panels (Géraud's review of option D).
+  const LIFT = ['rice', 'sorghum', 'potato', 'olive', 'poplar'];
+  function needsLift(id) {
+    return LIFT.includes(id);
+  }
+
+  const GLYPHS = Object.fromEntries(Object.keys(G).map(k => [k, render(k)]));
 
   // Map-specific variants that draw as a base crop.
   const ALIASES = { meadow: 'grass', meadowalpin: 'grass' };
@@ -132,7 +359,7 @@
     })).filter(g => g.crops.length);
   }
 
-  const api = { keyFor, glyph, KEYS: Object.keys(GLYPHS), GROUPS, groupOf, groupCrops };
+  const api = { OUTLINE, keyFor, glyph, silhouette, needsLift, KEYS: Object.keys(GLYPHS), GROUPS, groupOf, groupCrops };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropIcons = api;
 })(this);
