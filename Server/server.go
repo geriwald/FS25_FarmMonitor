@@ -1788,6 +1788,7 @@ func main() {
 		log.Printf("[pf] -game %s has no data/maps folder, ignored", *game)
 	}
 	mux.HandleFunc("/api/map/layer/{name}", handleMapLayerWithPF(dataDir, pfs))
+	mux.HandleFunc("/api/autodrive/network", newADNetworkCache().handler(pfs.savegameDir))
 	mux.HandleFunc("/api/pf/fields", handlePFFields(pfs))
 	mux.HandleFunc("/api/fields/player", handlePlayerFields(pfs))
 	mux.HandleFunc("/api/fields/mine", handleOwnFields(dataDir, pfs))
