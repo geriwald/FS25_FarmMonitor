@@ -11157,7 +11157,7 @@ mapLayers.register({
   onToggle: () => _alignCropLabels(),
   legend: () => {
     // Wheat stands for any crop: the generic sprout would read « unknown crop ».
-    const icon = opts => `<svg width="22" height="22" viewBox="-4 -4 40 40" overflow="visible">${CropLayer.markerMarkup('wheat', opts)}</svg>`;
+    const icon = opts => `<svg width="16" height="16" viewBox="-2 -2 36 36" overflow="visible">${CropLayer.markerMarkup('wheat', opts)}</svg>`;
     return ({ sub: _layerName('crops'), lines: [
       [icon({ halo: false }), t('map.legendItem.cropSown')],
       [icon({ halo: false, planned: true }), t('map.legendItem.cropPlanned')]] });

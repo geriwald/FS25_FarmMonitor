@@ -186,8 +186,9 @@ test('the planned crop legend reads « Culture prévue », as the field card, in
   }
   assert.equal(JSON.parse(readFileSync('Server/static/i18n/fr.json', 'utf8')).map.legendItem.cropPlanned, 'Culture prévue');
   // Both icons in one box wide enough for the outline, so they share a size;
-  // 22 px fills the legend's 26 px symbol column. Wheat stands for any crop.
-  assert.match(reg('crops'), /<svg width="22" height="22" viewBox="-4 -4 40 40" overflow="visible">\$\{CropLayer\.markerMarkup\('wheat', opts\)\}/);
+  // 16 px, the legend's symbol height (.ls-sym > svg); the outline may spill
+  // a pixel past the tight box. Wheat stands for any crop.
+  assert.match(reg('crops'), /<svg width="16" height="16" viewBox="-2 -2 36 36" overflow="visible">\$\{CropLayer\.markerMarkup\('wheat', opts\)\}/);
 });
 
 // Géraud via the Lead, 2026-11-29: a legend line says what a symbol MEANS,
