@@ -26,16 +26,46 @@ func gameDataUpdatedAt(dataDir string) time.Time {
 	return newest
 }
 
-// handleStatus tells the dashboard how old the game's last export is. The age
+// pauseMarkerFile is written by the mod's pause listener on each pause change,
+// because a paused game stops calling update() and so stops every export.
+const pauseMarkerFile = "status.json"
+
+// gamePaused reports whether the mod's last pause marker says paused and is
+// not older than the newest export. Exports written after the marker prove the
+// game runs again, even if the resume marker was lost.
+func gamePaused(dataDir string, dataAt time.Time) bool {
+	p := filepath.Join(dataDir, pauseMarkerFile)
+	info, err := os.Stat(p)
+	if err != nil || info.ModTime().Before(dataAt) {
+		return false
+	}
+	body, err := os.ReadFile(p)
+	if err != nil {
+		return false
+	}
+	var marker struct {
+		Paused bool `json:"paused"`
+	}
+	if json.Unmarshal(body, &marker) != nil {
+		return false
+	}
+	return marker.Paused
+}
+
+// handleStatus tells the dashboard how old the game's last export is and
+// whether the game is paused. The age
 // is computed here so a phone or tablet with a skewed clock reads it right.
 func handleStatus(dataDir string, now func() time.Time) http.HandlerFunc {
 	type payload struct {
 		DataUpdatedAt *int64 `json:"dataUpdatedAt"`
 		DataAgeMs     *int64 `json:"dataAgeMs"`
+		Paused        bool   `json:"paused"`
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		var p payload
-		if at := gameDataUpdatedAt(dataDir); !at.IsZero() {
+		at := gameDataUpdatedAt(dataDir)
+		p.Paused = gamePaused(dataDir, at)
+		if !at.IsZero() {
 			ms := at.UnixMilli()
 			age := now().Sub(at).Milliseconds()
 			if age < 0 {

@@ -68,3 +68,58 @@ func TestStatusAgeIsNullWithoutAnyExport(t *testing.T) {
 		t.Fatalf("dataUpdatedAt = %v (present %v), want null", v, ok)
 	}
 }
+
+func writeAt(t *testing.T, dir, name, body string, at time.Time) {
+	t.Helper()
+	p := filepath.Join(dir, name)
+	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(p, at, at); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStatusIsPausedWhenThePauseMarkerIsNewerThanTheData(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 11, 30, 1, 0, 0, 0, time.UTC)
+	touchAt(t, dir, "vehicles.json", now.Add(-5*time.Minute))
+	writeAt(t, dir, "status.json", `{"paused":true,"at":"2026-11-30T01:55:00"}`, now.Add(-5*time.Minute+time.Second))
+	if got := fetchStatus(t, dir, now); got["paused"] != true {
+		t.Fatalf("paused = %v, want true", got["paused"])
+	}
+}
+
+func TestStatusIsNotPausedOnceDataFollowsTheMarker(t *testing.T) {
+	// A resume whose marker write was lost: fresh exports prove the game runs.
+	dir := t.TempDir()
+	now := time.Date(2026, 11, 30, 1, 0, 0, 0, time.UTC)
+	writeAt(t, dir, "status.json", `{"paused":true}`, now.Add(-time.Minute))
+	touchAt(t, dir, "vehicles.json", now.Add(-time.Second))
+	if got := fetchStatus(t, dir, now); got["paused"] != false {
+		t.Fatalf("paused = %v, want false", got["paused"])
+	}
+}
+
+func TestStatusIsNotPausedWhenTheMarkerSaysRunning(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 11, 30, 1, 0, 0, 0, time.UTC)
+	touchAt(t, dir, "vehicles.json", now.Add(-time.Hour))
+	writeAt(t, dir, "status.json", `{"paused":false}`, now.Add(-time.Minute))
+	if got := fetchStatus(t, dir, now); got["paused"] != false {
+		t.Fatalf("paused = %v, want false", got["paused"])
+	}
+}
+
+func TestStatusIsNotPausedWithoutOrWithABrokenMarker(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 11, 30, 1, 0, 0, 0, time.UTC)
+	touchAt(t, dir, "vehicles.json", now.Add(-time.Hour))
+	if got := fetchStatus(t, dir, now); got["paused"] != false {
+		t.Fatalf("no marker: paused = %v, want false", got["paused"])
+	}
+	writeAt(t, dir, "status.json", `{"paused":tr`, now.Add(-time.Minute))
+	if got := fetchStatus(t, dir, now); got["paused"] != false {
+		t.Fatalf("broken marker: paused = %v, want false", got["paused"])
+	}
+}
