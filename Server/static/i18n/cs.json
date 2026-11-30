@@ -549,6 +549,7 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Cesty pomocníků AI",
       "aiTraffic": "Doprava",
+      "adRoads": "Trasy AutoDrive",
       "fieldPolygons": "Původní hranice polí",
       "crops": "Plodiny",
       "cropState": "Stav plodin",
@@ -615,6 +616,8 @@
       "forSale": "Na prodej"
     },
     "legendItem": {
+      "adRoadMain": "Hlavní trasa",
+      "adRoadSecondary": "Vedlejší trasa",
       "trailerOrTool": "Přívěs nebo nářadí",
       "vehicleOutlines": "Obrysy vozidel",
       "buildingsAndPens": "Budovy a výběhy",

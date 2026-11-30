@@ -549,6 +549,7 @@
       "vehiclesIcons": "Pictograme",
       "aiRoads": "Drumurile ajutoarelor AI",
       "aiTraffic": "Trafic",
+      "adRoads": "Rute AutoDrive",
       "fieldPolygons": "Limitele originale ale câmpurilor",
       "crops": "Culturi",
       "cropState": "Starea culturilor",
@@ -615,6 +616,8 @@
       "forSale": "De vânzare"
     },
     "legendItem": {
+      "adRoadMain": "Rută principală",
+      "adRoadSecondary": "Rută secundară",
       "trailerOrTool": "Remorcă sau utilaj",
       "vehicleOutlines": "Contururile vehiculelor",
       "buildingsAndPens": "Clădiri și țarcuri",

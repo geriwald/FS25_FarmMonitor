@@ -549,6 +549,7 @@
       "vehiclesIcons": "Simgeler",
       "aiRoads": "Yapay zekâ yardımcı yolları",
       "aiTraffic": "Trafik",
+      "adRoads": "AutoDrive rotaları",
       "fieldPolygons": "Tarlaların özgün sınırları",
       "crops": "Ekinler",
       "cropState": "Ekin durumu",
@@ -615,6 +616,8 @@
       "forSale": "Satılık"
     },
     "legendItem": {
+      "adRoadMain": "Ana rota",
+      "adRoadSecondary": "İkincil rota",
       "trailerOrTool": "Römork veya ekipman",
       "vehicleOutlines": "Araç dış hatları",
       "buildingsAndPens": "Binalar ve ağıllar",

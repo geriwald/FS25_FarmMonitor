@@ -549,6 +549,7 @@
       "vehiclesIcons": "아이콘",
       "aiRoads": "AI 일꾼 도로",
       "aiTraffic": "교통",
+      "adRoads": "AutoDrive 경로",
       "fieldPolygons": "원래 밭 경계",
       "crops": "작물",
       "cropState": "작물 상태",
@@ -615,6 +616,8 @@
       "forSale": "판매 중"
     },
     "legendItem": {
+      "adRoadMain": "주 경로",
+      "adRoadSecondary": "보조 경로",
       "trailerOrTool": "트레일러 또는 작업기",
       "vehicleOutlines": "차량 윤곽",
       "buildingsAndPens": "건물과 우리",

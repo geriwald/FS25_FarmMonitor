@@ -549,6 +549,7 @@
       "vehiclesIcons": "Symbole",
       "aiRoads": "Wege der KI-Helfer",
       "aiTraffic": "Verkehr",
+      "adRoads": "AutoDrive-Routen",
       "fieldPolygons": "Ursprüngliche Feldgrenzen",
       "crops": "Kulturen",
       "cropState": "Zustand der Kulturen",
@@ -615,6 +616,8 @@
       "forSale": "Zu verkaufen"
     },
     "legendItem": {
+      "adRoadMain": "Hauptroute",
+      "adRoadSecondary": "Nebenroute",
       "trailerOrTool": "Anhänger oder Gerät",
       "vehicleOutlines": "Fahrzeugumrisse",
       "buildingsAndPens": "Gebäude und Gehege",

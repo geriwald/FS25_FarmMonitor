@@ -549,6 +549,7 @@
       "vehiclesIcons": "Ikonok",
       "aiRoads": "MI-segítők útjai",
       "aiTraffic": "Forgalom",
+      "adRoads": "AutoDrive-útvonalak",
       "fieldPolygons": "Eredeti táblahatárok",
       "crops": "Növények",
       "cropState": "Növények állapota",
@@ -615,6 +616,8 @@
       "forSale": "Eladó"
     },
     "legendItem": {
+      "adRoadMain": "Főútvonal",
+      "adRoadSecondary": "Mellékútvonal",
       "trailerOrTool": "Pótkocsi vagy munkagép",
       "vehicleOutlines": "Járműkörvonalak",
       "buildingsAndPens": "Épületek és karámok",

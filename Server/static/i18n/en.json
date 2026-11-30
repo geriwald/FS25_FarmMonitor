@@ -549,6 +549,7 @@
       "vehiclesIcons": "Icons",
       "aiRoads": "AI worker roads",
       "aiTraffic": "Traffic",
+      "adRoads": "AutoDrive roads",
       "fieldPolygons": "Original field boundaries",
       "crops": "Crops",
       "cropState": "Crop state",
@@ -615,6 +616,8 @@
       "forSale": "For sale"
     },
     "legendItem": {
+      "adRoadMain": "Main road",
+      "adRoadSecondary": "Secondary road",
       "trailerOrTool": "Trailer or tool",
       "vehicleOutlines": "Vehicle outlines",
       "buildingsAndPens": "Buildings and pens",

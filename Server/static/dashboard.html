@@ -2916,6 +2916,8 @@
   #layer-ai-roads path.ai-road { stroke-width: calc(2.5px / var(--map-zoom, 1)); pointer-events: stroke; }
   #layer-ai-roads path.ai-traffic { stroke-width: calc(1px / var(--map-zoom, 1)); opacity: .8; }
   #layer-ai-roads.hide-traffic .ai-traffic { display: none; }
+  /* AutoDrive network: a road width in metres (--ad-w) with a screen floor (--ad-min). */
+  #layer-ai-roads .ad-road { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; stroke-width: max(var(--ad-w), calc(var(--ad-min) / var(--map-zoom, 1))); }
   .layers-iconsize { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
   .layers-iconsize span { flex: 1; }
   .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
@@ -3478,6 +3480,7 @@
 <script src="/lib/rasterlayer.js"></script>
 <script src="/lib/viewstate.js"></script>
 <script src="/lib/airoads.js"></script>
+<script src="/lib/adnetwork.js"></script>
 <script src="/lib/footprint.js"></script>
 <script src="/lib/format.js"></script>
 <script src="/lib/animals.js"></script>
@@ -11283,13 +11286,44 @@ async function refreshAIRoads() {
   if (aiRoadsState.data && mapLayerVisible('ai-roads') && appData) renderAIRoads(mapLayerG('ai-roads'), _mapLayerCtx(appData));
 }
 
+// ── AutoDrive network (spec: docs/specs/2026-11-30-map-autodrive-network-design.md) ──
+// It takes the place of the worker roads in the same layer when the savegame has one.
+const adNetState = { data: null };
+
+async function refreshADNetwork() {
+  const res = await fetch(`/api/autodrive/network?t=${Date.now()}`).catch(() => null);
+  const had = !!adNetState.data;
+  adNetState.data = res && res.ok ? await res.json() : null;
+  mapLayers.get('ai-roads').labelKey = ADNetwork.roadLabelKey(!!adNetState.data);
+  aiRoadsState.sig = null;
+  if (had !== !!adNetState.data) { buildMapLayersPanel(); applyMapLayers(); }
+  if (mapLayerVisible('ai-roads') && appData) renderAIRoads(mapLayerG('ai-roads'), _mapLayerCtx(appData));
+}
+
+function renderADNetwork(g, ctx) {
+  const d = adNetState.data;
+  for (const cls of ADNetwork.DRAW_ORDER) {
+    const c = ADNetwork.CLASSES[cls];
+    const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    grp.setAttribute('opacity', String(ADNetwork.GROUP_OPACITY));
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.classList.add('ad-road');
+    path.setAttribute('stroke', c.color);
+    path.style.setProperty('--ad-w', `${ADNetwork.metresToMap(c.laneM, ctx.terrainSize, MAP_PX)}px`);
+    path.style.setProperty('--ad-min', `${c.minPx}px`);
+    path.setAttribute('d', ADNetwork.segmentsD(d.nodes, d[cls], ctx.toMap));
+    grp.appendChild(path);
+    g.appendChild(grp);
+  }
+}
+
 function renderAIRoads(g, ctx) {
-  const d = aiRoadsState.data;
-  const sig = d ? `${d.savegameId}|${d.splines.length}|${ctx.terrainSize}` : null;
+  const d = aiRoadsState.data, ad = adNetState.data;
+  const sig = (d || ad) ? `${d ? `${d.savegameId}|${d.splines.length}` : ''}|${ad ? `${ad.mapName}|${ad.stats.connections}` : ''}|${ctx.terrainSize}` : null;
   if (sig === aiRoadsState.sig) return;
   aiRoadsState.sig = sig;
   g.innerHTML = '';
-  if (!d) return;
+  if (!d) { if (ad) renderADNetwork(g, ctx); return; }
   const add = (cls, color, spline, title) => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', AIRoads.pathD(spline.points, ctx.toMap));
@@ -11304,14 +11338,20 @@ function renderAIRoads(g, ctx) {
   };
   // Traffic first, so the workers' roads draw over it.
   for (const s of d.splines) if (s.kind === 'traffic') add('ai-traffic', AIRoads.TRAFFIC_COLOR, s, null);
+  if (ad) { renderADNetwork(g, ctx); return; }
   for (const s of d.splines) if (s.kind !== 'traffic') add('ai-road', AIRoads.ROAD_COLOR, s, t('map.aiRoads.tooltip', { name: s.name, n: s.part }));
 }
 
 mapLayers.register({
   id: 'ai-roads', group: 'transport', order: 60, defaultOn: false, labelKey: 'map.layer.aiRoads',
-  available: () => !!aiRoadsState.data,
+  available: () => !!(aiRoadsState.data || adNetState.data),
   render: (g, data, ctx) => renderAIRoads(g, ctx),
-  legend: () => [[_symLine(`2px solid ${AIRoads.ROAD_COLOR}`), _layerName('ai-roads')]],
+  // The AutoDrive network: its two road classes. The worker roads: one line.
+  legend: () => adNetState.data
+    ? { sub: _layerName('ai-roads'), lines: [
+      [ADNetwork.legendSymbol(ADNetwork.CLASSES.main.color), t('map.legendItem.adRoadMain')],
+      [ADNetwork.legendSymbol(ADNetwork.CLASSES.secondary.color), t('map.legendItem.adRoadSecondary')]] }
+    : [[_symLine(`2px solid ${AIRoads.ROAD_COLOR}`), _layerName('ai-roads')]],
 });
 mapLayers.register({
   id: 'ai-traffic', group: 'transport', order: 61, defaultOn: false, labelKey: 'map.layer.aiTraffic', parent: 'ai-roads', flat: true,
@@ -11382,6 +11422,7 @@ function renderMap(data) {
     initMapLayers();
     refreshPF();
     refreshAIRoads();
+    refreshADNetwork();
   } else {
     // Re-render field polygons when field status changes (e.g. harvested) —
     // their fill/stroke color comes from _fieldGrowthColor(). Guard with a

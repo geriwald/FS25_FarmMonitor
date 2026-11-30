@@ -549,6 +549,7 @@
       "vehiclesIcons": "Pictogrammen",
       "aiRoads": "Wegen van AI-helpers",
       "aiTraffic": "Verkeer",
+      "adRoads": "AutoDrive-routes",
       "fieldPolygons": "Oorspronkelijke veldgrenzen",
       "crops": "Gewassen",
       "cropState": "Gewasstatus",
@@ -615,6 +616,8 @@
       "forSale": "Te koop"
     },
     "legendItem": {
+      "adRoadMain": "Hoofdroute",
+      "adRoadSecondary": "Nevenroute",
       "trailerOrTool": "Aanhanger of werktuig",
       "vehicleOutlines": "Voertuigomtrekken",
       "buildingsAndPens": "Gebouwen en verblijven",

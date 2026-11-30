@@ -549,6 +549,7 @@
       "vehiclesIcons": "Icônes",
       "aiRoads": "Routes des ouvriers",
       "aiTraffic": "Trafic",
+      "adRoads": "Routes AutoDrive",
       "fieldPolygons": "Limites d’origine des champs",
       "crops": "Cultures",
       "cropState": "État des cultures",
@@ -615,6 +616,8 @@
       "forSale": "À vendre"
     },
     "legendItem": {
+      "adRoadMain": "Route principale",
+      "adRoadSecondary": "Route secondaire",
       "trailerOrTool": "Remorque ou outil",
       "vehicleOutlines": "Contour des véhicules",
       "buildingsAndPens": "Bâtiments et enclos",

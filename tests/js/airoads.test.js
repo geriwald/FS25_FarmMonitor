@@ -23,6 +23,7 @@ test('the map and its legend draw the roads in that one colour, the tooltip name
   const render = html.match(/function renderAIRoads\([\s\S]*?\n\}\n/)[0];
   assert.match(render, /add\('ai-road', AIRoads\.ROAD_COLOR, s, t\('map\.aiRoads\.tooltip', \{ name: s\.name, n: s\.part \}\)\)/);
   const reg = html.match(/mapLayers\.register\(\{\s*id: 'ai-roads',[\s\S]*?\n\}\);/)[0];
-  assert.match(reg, /legend: \(\) => \[\[_symLine\(`2px solid \$\{AIRoads\.ROAD_COLOR\}`\), _layerName\('ai-roads'\)\]\]/);
+  // The fallback branch of the legend, when the savegame has no AutoDrive network.
+  assert.match(reg, /: \[\[_symLine\(`2px solid \$\{AIRoads\.ROAD_COLOR\}`\), _layerName\('ai-roads'\)\]\]/);
   assert.doesNotMatch(html, /AIRoads\.(partColor|legendParts)/);
 });

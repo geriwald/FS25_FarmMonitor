@@ -549,6 +549,7 @@
       "vehiclesIcons": "图标",
       "aiRoads": "AI 帮工道路",
       "aiTraffic": "交通",
+      "adRoads": "AutoDrive 路线",
       "fieldPolygons": "原始田地边界",
       "crops": "作物",
       "cropState": "作物状态",
@@ -615,6 +616,8 @@
       "forSale": "出售中"
     },
     "legendItem": {
+      "adRoadMain": "主要路线",
+      "adRoadSecondary": "次要路线",
       "trailerOrTool": "拖车或农具",
       "vehicleOutlines": "车辆轮廓",
       "buildingsAndPens": "建筑与围栏",

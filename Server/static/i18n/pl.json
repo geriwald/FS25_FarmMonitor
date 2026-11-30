@@ -549,6 +549,7 @@
       "vehiclesIcons": "Ikony",
       "aiRoads": "Drogi pomocników AI",
       "aiTraffic": "Ruch",
+      "adRoads": "Trasy AutoDrive",
       "fieldPolygons": "Pierwotne granice pól",
       "crops": "Uprawy",
       "cropState": "Stan upraw",
@@ -615,6 +616,8 @@
       "forSale": "Na sprzedaż"
     },
     "legendItem": {
+      "adRoadMain": "Trasa główna",
+      "adRoadSecondary": "Trasa drugorzędna",
       "trailerOrTool": "Przyczepa lub narzędzie",
       "vehicleOutlines": "Obrysy pojazdów",
       "buildingsAndPens": "Budynki i wybiegi",

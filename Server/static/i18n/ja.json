@@ -549,6 +549,7 @@
       "vehiclesIcons": "アイコン",
       "aiRoads": "AIヘルパーの道",
       "aiTraffic": "交通",
+      "adRoads": "AutoDriveルート",
       "fieldPolygons": "元の畑の境界",
       "crops": "作物",
       "cropState": "作物の状態",
@@ -615,6 +616,8 @@
       "forSale": "売り出し中"
     },
     "legendItem": {
+      "adRoadMain": "主要ルート",
+      "adRoadSecondary": "補助ルート",
       "trailerOrTool": "トレーラーまたは作業機",
       "vehicleOutlines": "車両の輪郭",
       "buildingsAndPens": "建物と囲い",
