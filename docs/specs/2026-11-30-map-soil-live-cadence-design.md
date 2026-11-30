@@ -14,7 +14,7 @@ Géraud spreads slurry and the map's soil layers (« Engrais manquant », plough
 - **What was learnt about dumps.** The engine saves maps with `saveBitVectorMapToFile(id, path)` (info layers, `.grle`) and `saveDensityMapToFile(id, path)` or the non-blocking pair `prepareSaveDensityMapToFile(id, path)` + `savePreparedDensityMapToFile(id, callbackName, target)` (terrain data planes, `.gdm`). FS22's `SavegameController` uses them for every map of the savegame, picking the bit-vector or density call from `fieldGroundSystem:getDensityMaps()` (`isBitVector`, `filename`). The 2026-11-29 diagnostic called `saveBitVectorMapToFile` on the weed and stone map ids: it returned without error, wrote no file, and the engine logged "Entity 'stone' for 'object' has invalid type". Weeds and stones are therefore density maps, not bit vectors. The PF maps, which are bit vectors, save in about 2 ms each.
 - **PF live maps:** `pfLive/status.json` gives 2 ms per map, 6 ms in total, all three saved in the same frame, every 60 s (`PF_LIVE_DEFAULT_MS`). The dashboard polls `/api/pf` every 10 s and refetches the PF layers when `savedAt` changes.
 
-The cost of each soil dump in game is unknown. This design is a probe: it dumps, times each call and writes the timings, so that the next game run gives the numbers.
+The cost of each soil dump was unknown. The design dumps, times each call and writes the timings; the game run of 2026-11-30 gave the numbers (see the dump probe results and the current cadence).
 
 ## Decisions
 
@@ -34,31 +34,48 @@ The cost of each soil dump in game is unknown. This design is a probe: it dumps,
 2. **Calls.** A bit-vector map is saved with `saveBitVectorMapToFile`. A density map is saved with `prepareSaveDensityMapToFile` then `savePreparedDensityMapToFile` in the same frame, with a callback on the mod; when the pair is missing or fails, with `saveDensityMapToFile`. Every call runs under `pcall`.
 3. **Never during a game save.** The prepared state of a map belongs to the engine, and the game's own save prepares the same map ids. A dump does not start while the savegame controller says it is saving (`g_savegameController:getIsSaving()`, or the mission's `savegameController`), and the pair is called in one frame so that no game save can start between the two calls. While a prepared save of the mod is in flight, the next density dump waits for its callback, for 5 s at most.
 4. **On demand and paced.** Only the maps of the soil layers some browser shows are dumped (the `soilScan.setLayers` union). A dump cycle starts every `soilDumpInterval`, 10 s by default, which the optional `exportIntervals.soilDump#seconds` of `config.xml` overrides (no Settings row, not in the default file, kept by the server when Settings rewrite the file). A cycle dumps at most one map per frame. A map whose call took more than 8 ms is backed off to one dump per 60 s and flagged, as the PF export does.
-5. **Status: `soilDump/status.json`, written at the end of each cycle that dumped a map.** Fields: `savegameId`, `intervalMs`, and per map (keyed by layer): `file`, `method` (`bitVector`, `prepared`, `sync`), `ok`, `error`, `ms` (wall time of the frame's calls, `getTimeSec` around them), `prepareMs` and `saveMs` for the pair, `doneMs` (from the prepare to the callback, when it came), `bytes` and `readBack` (see below), `backedOff` and `intervalMs`.
+5. **Status: `soilDump/status.json`, written at the end of each cycle that dumped a map.** Fields: `savegameId`, `intervalMs`, and per map (keyed by layer): `file`, `method` (`bitVector`, `prepared`, `sync`), `ok`, `error`, `ms` (wall time of the frame's calls, `getTimeSec` around them), `prepareMs` and `saveMs` for the pair, `doneMs` (from the prepare to the callback, when it came), `backedOff` and `intervalMs`.
 
-   *Amended 2026-11-30 (in game, 0.4.16.50):* every dumped file was 0 bytes, while the PF maps, saved by the same `saveBitVectorMapToFile` and never opened by the mod, were whole. The only difference in code was the read-back, `io.open(path, "rb")` + `seek` in the frame of the save (and in the prepared save's callback). The dump no longer opens a dumped file in the frame of its save. It reads the file back `SOIL_DUMP_READBACK_MS` (2 s) later, in plain read mode, only once the session's probe (`soilDump/probe.json`) has shown that such a read leaves the file whole (`FarmMonitor.soilReadSafe`); otherwise `readBack` says why it was skipped. The status is rewritten with `bytes`.
+   *Amended 2026-11-30 (in game, 0.4.16.51):* the mod never opens a dumped file, in any mode, and has no `bytes` or `readBack` field: an `io.open` on a file the engine has just written leaves it at 0 bytes (see the dump probe results). The server takes the sizes with `os.Stat`, ignores 0-byte files and falls back to the savegame's raster.
 6. **The old 128 grid scan stays as it is,** as the fallback the dashboard already draws when the server has no raster. Once the dump timings are known, a follow-up can stop it for the layers whose dump works.
 7. **Server: dump, then savegame, then the dashboard's fallback.** The soil raster source reads `soilDump/<file>` when it decodes, `soilDump/status.json` names the current savegame and the dump is newer than the savegame's file (or the savegame has none). Otherwise it reads the savegame's file, as today. The classification (`soilStepOf`, `worstStep`, 2 m cells) and the clip to the owned farmlands' worked ground do not change. When neither file is usable the raster request fails and the dashboard draws the `layer_*.json` contours, as today.
 8. **Server events.** The server watches `soilDump/status.json` and `pfLive/status.json` every second, as it watches `cropLive/status.json`, and sends `data: soilDump` and `data: pfLive` on `/api/events` when they change.
 9. **Dashboard.** On `soilDump` it refetches every soil layer it shows, at once and before the map view's 30 s reload throttle. On `pfLive` it runs its PF refresh (`refreshPF`), which refetches the PF layers when the data changed. The existing polls (30 s soil, 10 s PF) stay as fallbacks.
 10. **PF live maps every 10 s, one map per frame.** `PF_LIVE_DEFAULT_MS` becomes 10 000. The three maps are saved on three consecutive frames, so a frame carries about 2 ms instead of 6 ms. `pfLive/status.json` is written once per export, after the third map, with the same fields as today. The back-off stays: over `PF_LIVE_BUDGET_MS` (20 ms) in total, the interval doubles, up to `PF_LIVE_MAX_MS` (600 s).
 
-## Dump probe (amendment, 2026-11-30)
+## Dump probe (results, 2026-11-30)
 
-Once per savegame session, 15 s after the session starts and never during a game save, the mod runs a probe before any soil dump (the dump waits for it). One engine call per frame, into `soilDump/` unless stated:
+The probe ran once in game (mod 0.4.16.51) and has been removed from the mod (code, `probe.json`, and the gate that made the dump wait for it). It saved a known-good map (the PF soil map) and the soil maps under several handles, folders and calls, and opened some of the files at once. Results:
 
-| File | Map | Call | Opened by the mod |
+| File | Saved by | Opened by the mod | Size on disk |
 |---|---|---|---|
-| `probe_known_untouched.grle` | PF `soilMap.bitVectorMap` (known good; the spray map without PF) | bit vector | never |
-| `probe_known_rb.grle` | same | bit vector | at once with the old read-back (`"rb"` + `seek`), then in plain read 5 s later if plain reads are safe |
-| `probe_known_r.grle` | same | bit vector | plain read at once, 1 s and 5 s later |
-| `probe_spray_data.grle` | `getDensityMapData(SPRAY_LEVEL)` | bit vector | never |
-| `pfLive/probe_spray_data.grle` | same | bit vector | never |
-| `probe_spray_list.grle` | the `getDensityMaps()` entry whose file is `sprayLevel` | bit vector | never |
-| `probe_weed_sync.gdm` | `weedSystem:getDensityMapData()` | `saveDensityMapToFile` | never |
-| `probe_weed_prepared.gdm` | same | prepared pair, callback timed | never |
+| `probe_known_untouched.grle` | `saveBitVectorMapToFile` (PF soil map) | never | 30,545 bytes, intact |
+| `probe_known_rb.grle` | same | `"rb"` + `seek`, at once | 0 bytes |
+| `probe_known_r.grle` | same | plain `"r"` + read, at once | 0 bytes |
+| spray, via `getDensityMapData` and via `getDensityMaps()` | `saveBitVectorMapToFile` | never | 117,648 bytes each (same handle) |
+| weed, sync and prepared | `saveDensityMapToFile` / prepared pair | never | 214,792 bytes each |
 
-`soilDump/probe.json` holds the handles (`info.ids`, `info.spraySameHandle`, `info.densityMaps`, `info.weedEngineFile`), each step's `ok`, `ret`, `ms`, the read-backs (`steps.known_rb.rb0`, `steps.known_r.r0`, `r1`, `r5`, `rbThenR`) and the verdict: `readSafe` (a plain read keeps a file whole) and `rbTruncates`. `readSafe` sets `FarmMonitor.soilReadSafe`, which gates the dump's own read-back. The sizes of the never-opened files on disk are the engine's alone and settle the other causes.
+Verdict: any `io.open` by the mod on a file the engine has just written leaves it empty, whatever the mode. The earlier read-back (`"rb"` + `seek`, then plain `"r"` in 0.4.16.50 and its follow-up) was the cause of the 0-byte dumps. The folder, the spray handle and the sync versus prepared call are not causes. The prepared save's callback runs inside the same call, so it brings no asynchronous gain.
+
+Measured cost per dump, in one frame:
+
+| Map | Cost |
+|---|---|
+| PF soil map (30 KB) | about 2 ms |
+| spray grle (117 KB) | about 20 ms |
+| weed gdm (215 KB) | about 31 ms, sync or prepared |
+
+## Current cadence and hitch
+
+The back-off sends any map above `SOIL_DUMP_SLOW_MS` (8 ms) to one dump per 60 s. With the costs above, the spray and weed layers are backed off: each refreshes about once a minute, and each refresh is a frame of 20 to 30 ms (a visible hitch at 60 fps). The PF soil map (2 ms) keeps the 10 s cadence. This is the behaviour as implemented; nothing was changed for it.
+
+### Open decision for the Lead
+
+Not implemented, to be decided:
+
+1. Accept the hitch: keep the 60 s back-off for spray and weed (about 1 frame of 20 to 30 ms per minute per layer).
+2. Lower the cadence further for those layers (for example 120 s or more), trading freshness for fewer hitches.
+3. Fall back to the budgeted 128 grid scan (`soilScan`, spread over many frames) for those layers, and keep the dump for the cheap maps only.
 
 ## Expected delay
 
@@ -68,6 +85,7 @@ Once per savegame session, 15 s after the session starts and never during a game
 ## Acceptance criteria
 
 - Lua, with a stubbed engine: no dump while no soil layer is shown; the maps of the shown layers only, one per frame; the bit-vector call for info layers, the prepared pair for weeds and stones, the synchronous call when the pair is missing or fails; every call under `pcall`, an error recorded and the other maps still dumped; nothing while the game saves; the next density dump waits for the callback (5 s at most); per-map `ms`, `method`, `ok`, `error` in `status.json`, written once per cycle into `soilDump/`; a map over 8 ms backed off to 60 s and flagged; a cycle every 10 s, `exportIntervals.soilDump#seconds` overrides it and a fresh default config does not carry it; no path outside the mod's settings folder.
+- Lua: no `io.open` on `soilDump/` or `pfLive/` paths and no probe code in the mod; the status carries `ms` but no `bytes`. Go: the file size is taken with `os.Stat` and a 0-byte dump is ignored in favour of the savegame's raster.
 - Lua, PF: the default interval is 10 s; the three maps on three consecutive frames; one status per export; the back-off still doubles the interval over 20 ms in total.
 - Go, with synthetic files: the soil source uses a dump of the current savegame newer than the savegame's file, falls back to the savegame's file when the dump is older, of another savegame or broken, and works from the dump alone; `/api/events` sends `data: soilDump` and `data: pfLive` when their status files change; a Settings save keeps an optional `soilDump` interval.
 - JS: `soilDump` refetches the shown soil layers and `pfLive` runs the PF refresh, both handled before the update throttle.
@@ -83,7 +101,7 @@ Once per savegame session, 15 s after the session starts and never during a game
 
 ## Scope
 
-The mod's soil dump probe, its cadence and status; the PF cadence and its frame spreading; the server's soil source switch and the two events; the dashboard's refetch.
+The mod's soil dump, its cadence and status; the PF cadence and its frame spreading; the server's soil source switch and the two events; the dashboard's refetch.
 
 ## Out of scope
 
