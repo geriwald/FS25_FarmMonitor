@@ -65,6 +65,8 @@
     "live": "实时",
     "connectionStatus": "连接状态",
     "gameStopped": "游戏已停止",
+    "gamePaused": "游戏已暂停",
+    "gamePausedTip": "游戏已暂停，继续游戏后数据将恢复更新。最近游戏数据：{{time}}",
     "serverUnreachable": "无法连接服务器",
     "lastGameData": "最近游戏数据：{{time}}",
     "noGameData": "尚无游戏数据",

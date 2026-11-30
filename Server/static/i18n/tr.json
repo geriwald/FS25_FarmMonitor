@@ -65,6 +65,8 @@
     "live": "Canlı",
     "connectionStatus": "Bağlantı durumu",
     "gameStopped": "Oyun durdu",
+    "gamePaused": "Oyun duraklatıldı",
+    "gamePausedTip": "Oyun duraklatıldı, devam edince veriler yeniden gelir. Son oyun verisi: {{time}}",
     "serverUnreachable": "Sunucuya ulaşılamıyor",
     "lastGameData": "Son oyun verisi: {{time}}",
     "noGameData": "Henüz oyun verisi yok",

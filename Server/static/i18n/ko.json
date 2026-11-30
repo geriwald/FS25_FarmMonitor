@@ -65,6 +65,8 @@
     "live": "실시간",
     "connectionStatus": "연결 상태",
     "gameStopped": "게임 중지됨",
+    "gamePaused": "일시 정지됨",
+    "gamePausedTip": "게임이 일시 정지되었습니다. 재개하면 데이터도 다시 갱신됩니다. 마지막 게임 데이터: {{time}}",
     "serverUnreachable": "서버에 연결할 수 없음",
     "lastGameData": "마지막 게임 데이터: {{time}}",
     "noGameData": "아직 게임 데이터 없음",

@@ -312,6 +312,13 @@
     animation: none;
   }
 
+  /* The game is paused: its exports wait, nothing is wrong. */
+  .live-dot.paused {
+    background: var(--orange);
+    box-shadow: none;
+    animation: none;
+  }
+
   /* ── Shared card / panel ── */
   .card,
   .panel,
@@ -11856,11 +11863,11 @@ async function loadData() {
 // SSE
 // ═══════════════════════════════════════════════════════════
 
-// Header pill: game running, game stopped or server lost (lib/livestatus.js).
-const _live = { sseOk: false, statusOk: false, ageMs: null, at: null };
+// Header pill: game running, paused, stopped or server lost (lib/livestatus.js).
+const _live = { sseOk: false, statusOk: false, ageMs: null, at: null, paused: false };
 
 function renderLivePill() {
-  const state = LiveStatus.stateOf({ serverOk: _live.sseOk && _live.statusOk, ageMs: _live.ageMs });
+  const state = LiveStatus.stateOf({ serverOk: _live.sseOk && _live.statusOk, ageMs: _live.ageMs, paused: _live.paused });
   const pill = LiveStatus.PILL[state];
   const label = document.getElementById('live-label');
   label.setAttribute('data-i18n-text', pill.textKey);
@@ -11869,16 +11876,18 @@ function renderLivePill() {
   document.getElementById('live-dot').className = pill.dotClass;
   const time = _live.at == null ? null
     : new Date(_live.at).toLocaleTimeString(i18next.language || [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  document.getElementById('live-pill').title = time ? t('header.lastGameData', { time }) : t('header.noGameData');
+  document.getElementById('live-pill').title = pill.tipKey ? t(pill.tipKey, { time: time || '—' })
+    : time ? t('header.lastGameData', { time }) : t('header.noGameData');
 }
 
 async function checkLiveStatus() {
   try {
     const res = await fetch('/api/status', { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    const { dataAgeMs } = await res.json();
+    const { dataAgeMs, paused } = await res.json();
     _live.statusOk = true;
     _live.ageMs = dataAgeMs;
+    _live.paused = paused === true;
     // From the server-side age, so a skewed client clock still shows the right time.
     _live.at = dataAgeMs == null ? null : Date.now() - dataAgeMs;
   } catch (e) {

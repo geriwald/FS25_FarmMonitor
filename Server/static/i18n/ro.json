@@ -65,6 +65,8 @@
     "live": "Live",
     "connectionStatus": "Starea conexiunii",
     "gameStopped": "Joc oprit",
+    "gamePaused": "Joc în pauză",
+    "gamePausedTip": "Jocul este în pauză, datele revin la reluare. Ultimele date din joc: {{time}}",
     "serverUnreachable": "Server inaccesibil",
     "lastGameData": "Ultimele date din joc: {{time}}",
     "noGameData": "Încă nu există date din joc",

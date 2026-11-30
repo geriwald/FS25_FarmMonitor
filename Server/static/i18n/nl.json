@@ -65,6 +65,8 @@
     "live": "Live",
     "connectionStatus": "Verbindingsstatus",
     "gameStopped": "Spel gestopt",
+    "gamePaused": "Spel gepauzeerd",
+    "gamePausedTip": "Het spel is gepauzeerd, de gegevens lopen verder zodra het doorgaat. Laatste spelgegevens: {{time}}",
     "serverUnreachable": "Server onbereikbaar",
     "lastGameData": "Laatste spelgegevens: {{time}}",
     "noGameData": "Nog geen spelgegevens",

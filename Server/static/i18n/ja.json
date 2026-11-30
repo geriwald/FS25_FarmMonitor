@@ -65,6 +65,8 @@
     "live": "ライブ",
     "connectionStatus": "接続状態",
     "gameStopped": "ゲーム停止中",
+    "gamePaused": "一時停止中",
+    "gamePausedTip": "ゲームは一時停止中です。再開するとデータの更新も再開します。最終ゲームデータ: {{time}}",
     "serverUnreachable": "サーバーに接続できません",
     "lastGameData": "最終ゲームデータ: {{time}}",
     "noGameData": "ゲームデータはまだありません",

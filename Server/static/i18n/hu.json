@@ -65,6 +65,8 @@
     "live": "Élő",
     "connectionStatus": "Kapcsolat állapota",
     "gameStopped": "Játék leállítva",
+    "gamePaused": "Játék szüneteltetve",
+    "gamePausedTip": "A játék szünetel, az adatok a folytatáskor újraindulnak. Utolsó játékadatok: {{time}}",
     "serverUnreachable": "A szerver nem érhető el",
     "lastGameData": "Utolsó játékadatok: {{time}}",
     "noGameData": "Még nincsenek játékadatok",

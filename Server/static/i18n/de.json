@@ -65,6 +65,8 @@
     "live": "Live",
     "connectionStatus": "Verbindungsstatus",
     "gameStopped": "Spiel gestoppt",
+    "gamePaused": "Spiel pausiert",
+    "gamePausedTip": "Das Spiel ist pausiert, die Daten laufen weiter, sobald es fortgesetzt wird. Letzte Spieldaten: {{time}}",
     "serverUnreachable": "Server nicht erreichbar",
     "lastGameData": "Letzte Spieldaten: {{time}}",
     "noGameData": "Noch keine Spieldaten",

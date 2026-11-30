@@ -65,6 +65,8 @@
     "live": "Živě",
     "connectionStatus": "Stav připojení",
     "gameStopped": "Hra zastavena",
+    "gamePaused": "Hra pozastavena",
+    "gamePausedTip": "Hra je pozastavena, data budou pokračovat po jejím obnovení. Poslední data ze hry: {{time}}",
     "serverUnreachable": "Server nedostupný",
     "lastGameData": "Poslední data ze hry: {{time}}",
     "noGameData": "Zatím žádná data ze hry",
