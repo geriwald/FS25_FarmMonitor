@@ -353,6 +353,7 @@
     "noMatch": "没有田地符合筛选条件",
     "fieldNum": "田地 {{id}}",
     "playerMade": "由玩家创建",
+    "mixedCrops": "作物混种：{{crops}}",
     "fieldArea": "田地",
     "landArea": "地块",
     "noPlanting": "未种植",

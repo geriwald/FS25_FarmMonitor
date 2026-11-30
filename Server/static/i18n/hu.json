@@ -353,6 +353,7 @@
     "noMatch": "Egyetlen mező sem felel meg a szűrőnek",
     "fieldNum": "{{id}}. mező",
     "playerMade": "A játékos hozta létre",
+    "mixedCrops": "Kevert növények: {{crops}}",
     "fieldArea": "Mező",
     "landArea": "Földterület",
     "noPlanting": "Nincs növény",

@@ -353,6 +353,7 @@
     "noMatch": "Geen veld komt overeen met het filter",
     "fieldNum": "Veld {{id}}",
     "playerMade": "Door de speler aangelegd",
+    "mixedCrops": "Gemengde gewassen: {{crops}}",
     "fieldArea": "Veld",
     "landArea": "Perceel",
     "noPlanting": "Geen gewas",

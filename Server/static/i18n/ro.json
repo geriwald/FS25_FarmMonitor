@@ -353,6 +353,7 @@
     "noMatch": "Niciun câmp nu corespunde filtrului",
     "fieldNum": "Câmpul {{id}}",
     "playerMade": "Creat de jucător",
+    "mixedCrops": "Culturi amestecate: {{crops}}",
     "fieldArea": "Câmp",
     "landArea": "Parcelă",
     "noPlanting": "Fără cultură",

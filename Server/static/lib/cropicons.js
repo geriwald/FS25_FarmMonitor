@@ -379,7 +379,7 @@
     })).filter(g => g.crops.length);
   }
 
-  const api = { OUTLINE, keyFor, glyph, silhouette, needsLift, KEYS: Object.keys(GLYPHS), GROUPS, groupOf, groupCrops };
+  const api = { OUTLINE, ALIASES, keyFor, glyph, silhouette, needsLift, KEYS: Object.keys(GLYPHS), GROUPS, groupOf, groupCrops };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropIcons = api;
 })(this);

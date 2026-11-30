@@ -353,6 +353,7 @@
     "noMatch": "Žádné pole neodpovídá filtru",
     "fieldNum": "Pole {{id}}",
     "playerMade": "Vytvořeno hráčem",
+    "mixedCrops": "Smíšené plodiny: {{crops}}",
     "fieldArea": "Pole",
     "landArea": "Pozemek",
     "noPlanting": "Bez osiva",

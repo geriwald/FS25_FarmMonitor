@@ -353,6 +353,7 @@
     "noMatch": "フィルターに一致する畑がありません",
     "fieldNum": "畑 {{id}}",
     "playerMade": "プレイヤーが作成",
+    "mixedCrops": "作物が混在：{{crops}}",
     "fieldArea": "畑",
     "landArea": "農地区画",
     "noPlanting": "未作付け",

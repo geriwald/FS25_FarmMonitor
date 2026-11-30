@@ -353,6 +353,7 @@
     "noMatch": "Żadne pole nie pasuje do filtru",
     "fieldNum": "Pole {{id}}",
     "playerMade": "Utworzone przez gracza",
+    "mixedCrops": "Mieszane uprawy: {{crops}}",
     "fieldArea": "Pole",
     "landArea": "Działka",
     "noPlanting": "Brak uprawy",

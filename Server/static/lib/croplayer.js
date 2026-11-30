@@ -147,7 +147,13 @@
   // so the field label keeps clear of it.
   const RING_OVERHANG = Math.ceil((PLAN_OUT + 0.8 + 0.525) * 1.2 - (1.6 + 0.8 * 1.2));
 
-  const api = { RING_OVERHANG, HALO_GROW, PLAN_IN, PLAN_OUT, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, plannedOutline, labelStack };
+  // The warning dot of a field holding more than one crop, at the marker's
+  // top right, with a dark ring so it reads on any terrain.
+  function mixedDot() {
+    return '<circle cx="27" cy="5" r="5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>';
+  }
+
+  const api = { RING_OVERHANG, mixedDot, HALO_GROW, PLAN_IN, PLAN_OUT, plannedCrops, plannedPatch, ownFields, fieldStats, stateKey, cropMarkers, markerVisible, markerMarkup, plannedOutline, labelStack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CropLayer = api;
 })(this);

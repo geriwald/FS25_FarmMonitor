@@ -353,6 +353,7 @@
     "noMatch": "No fields match the filter",
     "fieldNum": "Field {{id}}",
     "playerMade": "Made by the player",
+    "mixedCrops": "Mixed crops: {{crops}}",
     "fieldArea": "Field",
     "landArea": "Farmland",
     "noPlanting": "No crop",

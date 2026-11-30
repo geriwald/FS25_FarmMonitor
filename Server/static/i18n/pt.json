@@ -353,6 +353,7 @@
     "noMatch": "Nenhum campo corresponde ao filtro",
     "fieldNum": "Campo {{id}}",
     "playerMade": "Criado pelo jogador",
+    "mixedCrops": "Culturas misturadas: {{crops}}",
     "fieldArea": "Campo",
     "landArea": "Parcela",
     "noPlanting": "Sem cultura",

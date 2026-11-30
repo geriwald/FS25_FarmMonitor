@@ -353,6 +353,7 @@
     "noMatch": "Kein Feld passt zum Filter",
     "fieldNum": "Feld {{id}}",
     "playerMade": "Vom Spieler angelegt",
+    "mixedCrops": "Gemischte Kulturen: {{crops}}",
     "fieldArea": "Feld",
     "landArea": "Grundstück",
     "noPlanting": "Kein Anbau",

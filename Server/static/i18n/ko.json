@@ -353,6 +353,7 @@
     "noMatch": "필터와 일치하는 농지 없음",
     "fieldNum": "농지 {{id}}",
     "playerMade": "플레이어가 만든 밭",
+    "mixedCrops": "작물 혼재: {{crops}}",
     "fieldArea": "농지",
     "landArea": "농지",
     "noPlanting": "미경작",
