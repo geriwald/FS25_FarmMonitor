@@ -9,6 +9,7 @@ FarmMonitor.updateInterval    = 10000  -- milliseconds between exports
 FarmMonitor.timer             = 0
 FarmMonitor.fieldInterval     = 60000  -- milliseconds between field exports
 FarmMonitor.cropLiveInterval  = 10000  -- milliseconds between live crop state scans (map)
+FarmMonitor.soilDumpInterval  = 10000  -- milliseconds between soil map dump cycles (map)
 FarmMonitor.fieldTimer        = 60000  -- start at max so first export fires immediately
 FarmMonitor.vehicleInterval     = 2000   -- milliseconds between vehicle exports
 FarmMonitor.vehicleTimer        = 0
@@ -295,6 +296,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.aiRoadsDebug = outputDir .. "aiRoadsDebug.json"
     FarmMonitor.paths.cropStates = outputDir .. "cropStates.json"
     FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
+    FarmMonitor.paths.soilDumpDir = outputDir .. "soilDump/"
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
@@ -379,6 +381,7 @@ function FarmMonitor:loadConfig()
         vehicleInterval  = 2,
         fieldInterval    = 60,
         cropLiveInterval = 10,
+        soilDumpInterval = 10,
         weatherInterval  = 30,
         commandInterval  = 1,
         soilResolution   = 128,
@@ -400,6 +403,7 @@ function FarmMonitor:loadConfig()
             cfg.fieldInterval   = getInt("exportIntervals.fields#seconds",   defaults.fieldInterval)
             -- Optional and hidden: no Settings row, not in the default file.
             cfg.cropLiveInterval = getInt("exportIntervals.cropLive#seconds", defaults.cropLiveInterval)
+            cfg.soilDumpInterval = getInt("exportIntervals.soilDump#seconds", defaults.soilDumpInterval)
             cfg.weatherInterval = getInt("exportIntervals.weather#seconds",  defaults.weatherInterval)
             cfg.commandInterval = getInt("exportIntervals.commands#seconds", defaults.commandInterval)
             cfg.soilResolution  = getInt("soilMap.resolution#value",         defaults.soilResolution)
@@ -445,6 +449,7 @@ function FarmMonitor:loadConfig()
     FarmMonitor.vehicleInterval     = cfg.vehicleInterval * 1000
     FarmMonitor.fieldInterval       = cfg.fieldInterval   * 1000
     FarmMonitor.cropLiveInterval    = cfg.cropLiveInterval * 1000
+    FarmMonitor.soilDumpInterval    = cfg.soilDumpInterval * 1000
     FarmMonitor.weatherInterval     = cfg.weatherInterval * 1000
     FarmMonitor.commandInterval     = cfg.commandInterval * 1000
     FarmMonitor.soilResolution      = cfg.soilResolution
@@ -457,6 +462,7 @@ function FarmMonitor:loadConfig()
     print(string.format("[FarmMonitor]   Fahrzeuge       : %d s", cfg.vehicleInterval))
     print(string.format("[FarmMonitor]   Felder          : %d s", cfg.fieldInterval))
     print(string.format("[FarmMonitor]   Crop-Live-Scan  : %d s", cfg.cropLiveInterval))
+    print(string.format("[FarmMonitor]   Soil-Dump       : %d s", cfg.soilDumpInterval))
     print(string.format("[FarmMonitor]   Wetter          : %d s", cfg.weatherInterval))
     print(string.format("[FarmMonitor]   IPC-Commands    : %d s", cfg.commandInterval))
     print(string.format("[FarmMonitor]   Soil-Aufloesung : %d px", cfg.soilResolution))
@@ -502,6 +508,7 @@ function FarmMonitor:update(dt)
         FarmMonitor.cropStatesExported = false
         FarmMonitor.cropLiveJob = nil
         FarmMonitor.cropLiveSince = nil
+        FarmMonitor.soilDump = nil
         FarmMonitor.storeCatalogDebugExported = false
         FarmMonitor.fruitTypesExported = false
         FarmMonitor.storeCatalogExported = false
@@ -669,6 +676,8 @@ function FarmMonitor:update(dt)
     FarmMonitor:tickPFLive(dt)
     -- Live crop state, only while a browser shows the crop state layer.
     FarmMonitor:tickCropLive(dt)
+    -- Soil map dumps, only while a browser shows a soil layer.
+    FarmMonitor:tickSoilDump(dt)
 
     FarmMonitor.vehicleTimer = FarmMonitor.vehicleTimer + dt
     if FarmMonitor.vehicleTimer >= FarmMonitor.vehicleInterval then
@@ -5861,6 +5870,229 @@ function FarmMonitor:tickCropLive(dt)
     if not ok or done then FarmMonitor.cropLiveJob = nil end
 end
 
+-- ---------------------------------------------------------------------------
+-- Soil map dumps (spec: docs/specs/2026-11-30-map-soil-live-cadence-design.md).
+-- A probe: while a dashboard shows soil layers (the soilScan.setLayers
+-- union), their maps are saved whole into soilDump/ under the savegame's
+-- file names, which the server decodes like the savegame's. One map per
+-- frame, a cycle every soilDumpInterval (10 s), never during a game save,
+-- each call timed into soilDump/status.json so a game run gives the costs.
+-- ---------------------------------------------------------------------------
+FarmMonitor.SOIL_DUMP_SLOW_MS     = 8      -- a map slower than this is backed off
+FarmMonitor.SOIL_DUMP_BACKOFF_MS  = 60000
+FarmMonitor.SOIL_DUMP_CALLBACK_MS = 5000   -- longest wait for a prepared save's callback
+FarmMonitor.soilDump = nil
+
+-- The savegame's file of each soil layer; the info layers are bit vectors,
+-- weeds and stones terrain data planes (density maps).
+local SOIL_DUMP_MAPS = {
+    { layer = "weed",   file = "densityMap_weed.gdm",               bitVector = false, system = "weedSystem" },
+    { layer = "stone",  file = "densityMap_stones.gdm",             bitVector = false, system = "stoneSystem" },
+    { layer = "plow",   file = "infoLayer_plowLevel.grle",          bitVector = true,  ground = "PLOW_LEVEL" },
+    { layer = "spray",  file = "infoLayer_sprayLevel.grle",         bitVector = true,  ground = "SPRAY_LEVEL" },
+    { layer = "lime",   file = "infoLayer_limeLevel.grle",          bitVector = true,  ground = "LIME_LEVEL" },
+    { layer = "mulch",  file = "infoLayer_stubbleShredLevel.grle",  bitVector = true,  ground = "STUBBLE_SHRED_LEVEL" },
+    { layer = "roller", file = "infoLayer_rollerLevel.grle",        bitVector = true,  ground = "ROLLER_LEVEL" },
+}
+
+-- The maps of the shown layers: map id, file and call. The ground system's
+-- own list (getDensityMaps) says whether a map is a bit vector when it
+-- lists the id; its file name is kept as engineFile when it differs.
+function FarmMonitor:soilDumpTargets()
+    local mission = g_currentMission
+    local active = FarmMonitor.soilActiveLayers or {}
+    local fgs = mission and mission.fieldGroundSystem
+    local listed = {}
+    if fgs ~= nil and fgs.getDensityMaps ~= nil then
+        pcall(function()
+            for _, dm in ipairs(fgs:getDensityMaps() or {}) do
+                if dm.map ~= nil then listed[dm.map] = dm end
+            end
+        end)
+    end
+    local out = {}
+    for _, d in ipairs(SOIL_DUMP_MAPS) do
+        if active[d.layer] then
+            local ok, id = pcall(function()
+                if d.system ~= nil then
+                    local sys = mission[d.system]
+                    return sys ~= nil and sys:getDensityMapData() or nil
+                end
+                if fgs == nil or FieldDensityMap == nil then return nil end
+                return fgs:getDensityMapData(FieldDensityMap[d.ground])
+            end)
+            if ok and id ~= nil then
+                local t = { layer = d.layer, id = id, file = d.file, bitVector = d.bitVector }
+                local dm = listed[id]
+                if dm ~= nil then
+                    if dm.isBitVector ~= nil then t.bitVector = dm.isBitVector == true end
+                    local name = type(dm.filename) == "string" and dm.filename:match("[^/\\]+$") or nil
+                    if name ~= nil and name ~= d.file then t.engineFile = name end
+                end
+                out[#out + 1] = t
+            end
+        end
+    end
+    return out
+end
+
+-- Whether the game is saving; a dump must not take the prepared save of a
+-- map the game is saving. known is false when no savegame controller says.
+local function gameIsSaving()
+    local sc = g_savegameController or (g_currentMission and g_currentMission.savegameController)
+    if type(sc) ~= "table" then return false, false end
+    if sc.getIsSaving ~= nil then
+        local ok, saving = pcall(sc.getIsSaving, sc)
+        if ok then return saving == true, true end
+    end
+    if sc.isSavingGame ~= nil then return sc.isSavingGame == true, true end
+    return false, false
+end
+
+local function msSince(t0) return MathUtil.round((getTimeSec() - t0) * 1000, 2) end
+
+local function fileBytes(path)
+    local ok, n = pcall(function()
+        local f = io.open(path, "rb")
+        if f == nil then return nil end
+        local size = f:seek("end")
+        f:close()
+        return size
+    end)
+    return ok and n or nil
+end
+
+-- Saves one map; for a prepared save the row stays open (ok = nil) until
+-- its callback, onSoilDumpSaved.
+function FarmMonitor:dumpSoilMap(t)
+    local D = FarmMonitor.soilDump
+    local path = FarmMonitor.paths.soilDumpDir .. t.file
+    local row = { file = t.file, engineFile = t.engineFile, ok = false }
+    local function timed(fn, ...)
+        local t0 = getTimeSec()
+        local ok, err = pcall(fn, ...)
+        return ok, err, msSince(t0)
+    end
+    if t.bitVector then
+        row.method = "bitVector"
+        if saveBitVectorMapToFile == nil then
+            row.error = "saveBitVectorMapToFile missing"
+        else
+            local ok, err, ms = timed(saveBitVectorMapToFile, t.id, path)
+            row.ms, row.ok = ms, ok and err ~= false
+            if not ok then row.error = tostring(err) end
+        end
+    else
+        if prepareSaveDensityMapToFile ~= nil and savePreparedDensityMapToFile ~= nil then
+            local t0 = getTimeSec()
+            local ok, err, prepMs = timed(prepareSaveDensityMapToFile, t.id, path)
+            if ok then
+                local saveMs
+                ok, err, saveMs = timed(savePreparedDensityMapToFile, t.id, "onSoilDumpSaved", FarmMonitor)
+                if ok then
+                    row.method, row.ok = "prepared", nil
+                    row.prepareMs, row.saveMs, row.ms = prepMs, saveMs, msSince(t0)
+                    D.pending = { row = row, path = path, t0 = t0, at = D.clock }
+                    return row
+                end
+            end
+            row.preparedError = tostring(err)
+        end
+        row.method = "sync"
+        if saveDensityMapToFile == nil then
+            row.error = "saveDensityMapToFile missing"
+        else
+            local ok, err, ms = timed(saveDensityMapToFile, t.id, path)
+            row.ms, row.ok = ms, ok and err ~= false
+            if not ok then row.error = tostring(err) end
+        end
+    end
+    if row.ok then row.bytes = fileBytes(path) end
+    return row
+end
+
+-- The engine's callback of a prepared save.
+function FarmMonitor:onSoilDumpSaved(success)
+    local D = FarmMonitor.soilDump
+    local p = D and D.pending
+    if p == nil then return end
+    p.row.ok = success ~= false
+    if not p.row.ok then p.row.error = "save callback reported failure" end
+    p.row.doneMs = msSince(p.t0)
+    if p.row.ok then p.row.bytes = fileBytes(p.path) end
+    D.pending = nil
+end
+
+local function writeSoilDumpStatus(D, known)
+    local maps = {}
+    for layer, row in pairs(D.rows) do maps[layer] = row end
+    pcall(function()
+        FarmMonitor:writeJSON(FarmMonitor.paths.soilDumpDir .. "status.json", {
+            savegameId = tostring(FarmMonitor.savegameId or ""), intervalMs = FarmMonitor.soilDumpInterval,
+            saveGuard = known, maps = maps,
+        })
+    end)
+end
+
+-- A map's call over SOIL_DUMP_SLOW_MS backs it off to one dump per 60 s.
+local function settleSoilDumpRow(D, layer, row)
+    local m = D.maps[layer] or {}
+    D.maps[layer] = m
+    m.backedOff = (row.ms or 0) > FarmMonitor.SOIL_DUMP_SLOW_MS
+    row.backedOff = m.backedOff
+    row.intervalMs = m.backedOff and FarmMonitor.SOIL_DUMP_BACKOFF_MS or FarmMonitor.soilDumpInterval
+    m.intervalMs = row.intervalMs
+    D.rows[layer] = row
+    D.dumped = true
+end
+
+function FarmMonitor:tickSoilDump(dt)
+    if next(FarmMonitor.soilActiveLayers or {}) == nil then
+        FarmMonitor.soilDump = nil
+        return
+    end
+    local D = FarmMonitor.soilDump
+    if D == nil then
+        D = { clock = 0, since = nil, queue = nil, pending = nil, maps = {}, rows = {} }
+        FarmMonitor.soilDump = D
+    end
+    D.clock = D.clock + dt
+    if D.since ~= nil then D.since = D.since + dt end
+    -- A prepared save in flight: wait for its callback, 5 s at most.
+    if D.pending ~= nil then
+        if D.clock - D.pending.at < FarmMonitor.SOIL_DUMP_CALLBACK_MS then return end
+        D.pending.row.ok = false
+        D.pending.row.error = "no callback within 5 s"
+        D.pending = nil
+    end
+    local saving, known = gameIsSaving()
+    if D.queue == nil then
+        if saving then return end
+        if D.since ~= nil and D.since < (FarmMonitor.soilDumpInterval or 10000) then return end
+        D.since, D.cycleAt, D.queue, D.dumped = 0, D.clock, {}, false
+        for _, t in ipairs(FarmMonitor:soilDumpTargets()) do
+            local m = D.maps[t.layer]
+            if m == nil or m.lastCycle == nil or D.cycleAt - m.lastCycle >= (m.intervalMs or FarmMonitor.soilDumpInterval) then
+                D.queue[#D.queue + 1] = t
+            end
+        end
+        if createFolder ~= nil and #D.queue > 0 then pcall(createFolder, FarmMonitor.paths.soilDumpDir) end
+    end
+    if #D.queue > 0 then
+        if saving then return end
+        local t = table.remove(D.queue, 1)
+        local row = FarmMonitor:dumpSoilMap(t)
+        D.maps[t.layer] = D.maps[t.layer] or {}
+        D.maps[t.layer].lastCycle = D.cycleAt
+        settleSoilDumpRow(D, t.layer, row)
+        if D.pending ~= nil then return end
+    end
+    if #D.queue == 0 then
+        if D.dumped then writeSoilDumpStatus(D, known) end
+        D.queue = nil
+    end
+end
+
 -- One-shot diagnostic of the shop catalogue (storeCatalogDebug.json): item
 -- counts per category and three samples of every sowing or harvesting
 -- category, each with its store item and its loaded specs, so that the
@@ -6117,6 +6349,11 @@ function FarmMonitor:cmdSoilScanSetLayers(cmd)
     FarmMonitor.soilActiveLayers = newSet
     -- Laufenden Scan-Zyklus neu starten damit neue Layer-Auswahl sofort greift
     FarmMonitor.soilState = nil
+    -- The dump probe starts a new cycle at once; a prepared save in flight is kept.
+    if FarmMonitor.soilDump ~= nil then
+        FarmMonitor.soilDump.queue = nil
+        FarmMonitor.soilDump.since = nil
+    end
 
     local names = {}
     for k in pairs(newSet) do names[#names + 1] = k end
