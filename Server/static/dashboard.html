@@ -7205,6 +7205,11 @@ function initMapInteraction() {
   container.addEventListener('touchend', e => {
     if (_mapGesture.dragged()) { e.stopPropagation(); e.preventDefault(); }
   }, { capture: true, passive: false });
+  // A tap on the background (objects stop the event) closes the sheets, like
+  // the click above; touchstart is prevented, so no click follows a tap.
+  container.addEventListener('touchend', e => {
+    if (e.touches.length === 0 && !_mapGesture.dragged()) { closeMapDetail(); closeVehicleDetail(); }
+  });
 }
 
 // Tap-safe click: adds both mouse click and touch tap (touchstart/touchend)
@@ -8885,12 +8890,22 @@ function openVehicleDetail(id) {
   }
 }
 
-// Close detail panel when clicking outside — but not on fleet cards (they handle themselves)
+// Close the vehicle sheet on a click outside it, but not on fleet cards (they
+// handle themselves) nor on the map (its container closes the sheets on a real
+// click or tap). It must wait for the click: closing on the press would close
+// the sheet when the press starts a drag.
+const _outsideGesture = MapGesture.tracker(5);
 document.addEventListener('pointerdown', function(e) {
-  if (!_vdRootId) return;
+  _outsideGesture.start(e.clientX, e.clientY);
+}, true);
+document.addEventListener('pointermove', function(e) {
+  if (e.buttons) _outsideGesture.move(e.clientX, e.clientY);
+}, true);
+document.addEventListener('click', function(e) {
+  if (!_vdRootId || _outsideGesture.dragged()) return;
   const panel = document.getElementById('vd-panel');
   if (!panel || panel.contains(e.target)) return;
-  if (e.target.closest('.fleet-cell')) return;
+  if (e.target.closest('.fleet-cell, #map-container')) return;
   closeVehicleDetail();
 }, true);
 

@@ -45,3 +45,30 @@ test('the pan handlers feed the gesture tracker', () => {
   assert.match(src, /_mapGesture\.move\(e\.touches\[0\]\.clientX, e\.touches\[0\]\.clientY\)/);
   assert.match(src, /_mapGesture\.multiTouch\(\)/);
 });
+
+// Géraud, 2026-11-30: dragging the map with a sheet open closed the sheet,
+// because an outside-press handler closed it on pointerdown, before the
+// gesture could be told from a drag.
+test('no handler closes a sheet on the press itself', () => {
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart']) {
+    const re = new RegExp(`addEventListener\\('${ev}',\\s*(?:function\\s*)?\\(?[^)]*\\)?\\s*(?:=>\\s*)?\\{([\\s\\S]*?)\\n\\s*\\}[,)]`, 'g');
+    for (const m of src.matchAll(re)) {
+      assert.doesNotMatch(m[1], /close(Vehicle|Map)Detail\(/, `${ev} handler closes a sheet`);
+    }
+  }
+});
+
+test('the outside-press close of the vehicle sheet waits for a click that was not a drag', () => {
+  const m = src.match(/const _outsideGesture = MapGesture\.tracker\(5\);[\s\S]*?closeVehicleDetail\(\);\n\}, true\);/);
+  assert.ok(m, 'outside gesture block not found');
+  assert.match(m[0], /addEventListener\('pointerdown'[\s\S]*_outsideGesture\.start\(/);
+  assert.match(m[0], /addEventListener\('pointermove'[\s\S]*_outsideGesture\.move\(/);
+  assert.match(m[0], /addEventListener\('click'[\s\S]*_outsideGesture\.dragged\(\)[\s\S]*closeVehicleDetail\(\)/);
+});
+
+test('a tap on the map background closes the sheets only when it was not a drag or pinch', () => {
+  const m = src.match(/container\.addEventListener\('touchend', e => \{\s*if \(e\.touches\.length === 0 && !_mapGesture\.dragged\(\)\)[^\n]*\n[\s\S]*?\}\);/);
+  assert.ok(m, 'tap-to-close touchend handler not found');
+  assert.match(m[0], /closeMapDetail\(\)/);
+  assert.match(m[0], /closeVehicleDetail\(\)/);
+});
