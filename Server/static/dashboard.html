@@ -11888,6 +11888,16 @@ function connect() {
       if (currentView === 'map' && appData && mapLayerVisible('crop-state')) renderCropState(mapLayerG('crop-state'), _mapLayerCtx(appData), true);
       return;
     }
+    // A finished soil dump: only the soil layers shown.
+    if (e.data === 'soilDump') {
+      if (currentView === 'map' && activeSoilLayers.size > 0) refreshActiveSoilLayers();
+      return;
+    }
+    // A finished live PF export: the PF refresh refetches the PF layers when the data changed.
+    if (e.data === 'pfLive') {
+      refreshPF();
+      return;
+    }
     if (e.data !== 'update') return;
     checkLiveStatus();
     const now = Date.now();
