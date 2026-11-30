@@ -58,7 +58,7 @@ func soilStepOf(layer string, state, max int) int {
 }
 
 // soilRasterSource is one soil layer read from the savegame at its native
-// resolution, clipped to the worked ground of the player's farmlands.
+// resolution (one raster pixel per file pixel), clipped to the worked ground of the player's farmlands.
 type soilRasterSource struct {
 	layer  string
 	file   string
@@ -178,49 +178,22 @@ func (s soilRasterSource) Load(dataDir string) (int, func(int) int, time.Time, e
 			max = meta[s.maxKey]
 		}
 	}
-	// 2 m cells (soilCell × soilCell pixels), as the game's own map shows
-	// them: a cell takes the most severe state of its worked pixels.
+	// One raster pixel per pixel of the layer's own file (0.5 m on a 4096²
+	// file of a 2048 m map, as the game's own map), whatever its side: the
+	// header's last number is that side. No pixels merge, so the state of a
+	// pixel gives its step directly.
 	keep := soilKeep(snap, size)
-	cells := size / soilCell
-	classOf := func(j int) int {
-		cx, cy := j%cells*soilCell, j/cells*soilCell
-		var buf [soilCell * soilCell]int
-		steps := buf[:0]
-		for y := cy; y < cy+soilCell; y++ {
-			for x := cx; x < cx+soilCell; x++ {
-				if i := y*size + x; keep(i) {
-					steps = append(steps, soilStepOf(s.layer, state(i), max))
-				}
-			}
+	classOf := func(i int) int {
+		if !keep(i) {
+			return -1
 		}
-		return worstStep(s.layer, steps)
+		return soilStepOf(s.layer, state(i), max)
 	}
 	mtime := fileTime
 	if snap.savedAt.After(mtime) {
 		mtime = snap.savedAt
 	}
-	return cells, classOf, mtime, nil
-}
-
-// soilCell is the side of a raster cell in map pixels: 4 × 0.5 m = 2 m.
-const soilCell = 4
-
-// worstStep is the most severe of a cell's steps: the highest step, but for
-// weeds the live ones before the killed (index 3), as the mod's scan order.
-func worstStep(layer string, steps []int) int {
-	rank := func(s int) int {
-		if layer == "weed" && s == 3 {
-			return 0 // killed: only when nothing lives
-		}
-		return s + 1
-	}
-	best := -1
-	for _, s := range steps {
-		if s >= 0 && (best < 0 || rank(s) > rank(best)) {
-			best = s
-		}
-	}
-	return best
+	return size, classOf, mtime, nil
 }
 
 // soilKeep tells whether pixel i of a size × size map lies on worked ground

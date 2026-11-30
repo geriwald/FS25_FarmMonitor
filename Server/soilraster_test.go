@@ -111,45 +111,37 @@ func TestSoilRasterSourceFromTheSavegame(t *testing.T) {
 
 	src := soilRasterSources(store)
 	size, classOf, mtime, err := src["soil-weed"].Load(dir)
-	// 2 m cells (4 × 4 ground pixels), as the game's own weed map.
-	if err != nil || size != 256 || mtime.IsZero() {
+	// One raster pixel per map pixel: the size is the file's side.
+	if err != nil || size != 1024 || mtime.IsZero() {
 		t.Fatalf("weed: size %d, mtime %v, %v", size, mtime, err)
 	}
-	for _, c := range []struct{ x, y, want int }{{100, 10, 3}, {200, 10, 2}, {600, 10, -1}, {300, 10, -1}, {10, 10, -1}} {
-		if got := classOf((c.y/4)*256 + c.x/4); got != c.want {
+	for _, c := range []struct{ x, y, want int }{{100, 10, 3}, {200, 10, 2}, {600, 10, -1}, {300, 10, -1}, {10, 10, -1}, {101, 10, -1}, {100, 11, -1}} {
+		if got := classOf(c.y*1024 + c.x); got != c.want {
 			t.Errorf("weed (%d, %d) = %d, want %d", c.x, c.y, got, c.want)
 		}
 	}
 	_, classOf, _, err = src["soil-lime"].Load(dir)
-	if err != nil || classOf(2*256+37) != 2 || classOf(2*256+38) != -1 {
-		t.Errorf("lime: %v, cell with an unlimed pixel %d, limed cell %d", err, classOf(2*256+37), classOf(2*256+38))
+	if err != nil || classOf(10*1024+150) != 2 || classOf(10*1024+151) != -1 || classOf(10*1024+149) != -1 {
+		t.Errorf("lime: %v, unlimed pixel %d, limed neighbours %d %d", err, classOf(10*1024+150), classOf(10*1024+149), classOf(10*1024+151))
+	}
+	// A layer file of another side keeps its own pixels: a 512² lime map gives
+	// a 512 raster, limed at (75, 5) only (an unlimed neighbour is step 2).
+	small := make([]byte, 512*512)
+	small[5*512+75] = 3
+	os.WriteFile(filepath.Join(store.savegameDir(), "infoLayer_limeLevel.grle"), encodeGRLE(512, 512, small), 0644)
+	size2, classOf2, _, err := src["soil-lime"].Load(dir)
+	if err != nil || size2 != 512 || classOf2(5*512+75) != -1 || classOf2(5*512+76) != 2 {
+		t.Errorf("512 lime: size %d, %v, steps %d %d", size2, err, classOf2(5*512+75), classOf2(5*512+76))
+	}
+	if r := src["soil-lime"].Rect(dir, size2); r.Min.X > 16 || r.Max.X < 240 || r.Max.X > 256 {
+		t.Errorf("512 lime rect %v, want pixels 0-255", r)
 	}
 	r := src["soil-weed"].Rect(dir, size)
-	if r.Min.X > 8 || r.Max.X < 120 || r.Max.X > 128 {
-		t.Errorf("rect %v, want the player's farmland 1 (cells 0-127)", r)
+	if r.Min.X > 32 || r.Max.X < 480 || r.Max.X > 512 {
+		t.Errorf("rect %v, want the player's farmland 1 (pixels 0-511)", r)
 	}
 	if _, _, _, err := src["soil-stone"].Load(dir); err == nil {
 		t.Error("no stone map in the savegame: want an error (the dashboard falls back)")
-	}
-}
-
-// A 2 m cell takes its most severe state; for weeds, live weeds before the
-// killed ones (the scan order of the mod).
-func TestSoilCellTakesTheWorstState(t *testing.T) {
-	for _, c := range []struct {
-		layer string
-		steps []int
-		want  int
-	}{
-		{"weed", []int{-1, 0, 3, 1}, 1},
-		{"weed", []int{3, -1, 3, -1}, 3},
-		{"weed", []int{2, 3, 0, -1}, 2},
-		{"lime", []int{-1, 0, 2, 1}, 2},
-		{"stone", []int{-1, -1, -1, -1}, -1},
-	} {
-		if got := worstStep(c.layer, c.steps); got != c.want {
-			t.Errorf("%s %v = %d, want %d", c.layer, c.steps, got, c.want)
-		}
 	}
 }
 
@@ -176,9 +168,9 @@ func TestSoilRasterSourcePrefersAFreshDump(t *testing.T) {
 	status := func(sg string) {
 		os.WriteFile(filepath.Join(dumpDir, "status.json"), []byte(`{"savegameId":"`+sg+`"}`), 0644)
 	}
-	// Cell (40, 2) lies on the own farmland's ground: 0 = unfertilised
+	// Pixel (160, 10) lies on the own farmland's ground: 0 = unfertilised
 	// (step 1), 2 = fertilised (no step).
-	cell := 2*256 + 40
+	cell := 10*1024 + 160
 	spray := func() (int, error) {
 		_, classOf, _, err := soilRasterSources(store)["soil-spray"].Load(dir)
 		if err != nil {
@@ -223,7 +215,7 @@ func TestSoilRasterSourcePrefersAFreshDump(t *testing.T) {
 	weed[10*1024+100] = 5
 	os.WriteFile(filepath.Join(dumpDir, "densityMap_weed.gdm"), encodeGDM(1024, weed), 0644)
 	_, classOf, _, err := soilRasterSources(store)["soil-weed"].Load(dir)
-	if err != nil || classOf((10/4)*256+100/4) != 2 {
+	if err != nil || classOf(10*1024+100) != 2 {
 		t.Errorf("weed dump: %v", err)
 	}
 }
@@ -267,7 +259,7 @@ func TestSoilRasterSourceIgnoresAnEmptyDump(t *testing.T) {
 	if err != nil {
 		t.Fatalf("savegame raster not kept: %v", err)
 	}
-	if got := classOf(2*256 + 40); got != 1 {
+	if got := classOf(10*1024 + 160); got != 1 {
 		t.Errorf("step %d, want 1 (the savegame's)", got)
 	}
 }
