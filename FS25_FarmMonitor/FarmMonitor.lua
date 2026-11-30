@@ -6366,13 +6366,15 @@ end
 -- as a GRLE, under the savegame's file names, which the server reads like
 -- the savegame's own. Only while a browser shows PF data (presence token
 -- pfLive), timed, and spaced out when an export costs more than 20 ms.
+-- Every 10 s, one map per frame (docs/specs/2026-11-30-map-soil-live-cadence-design.md).
 -- ---------------------------------------------------------------------------
-FarmMonitor.PF_LIVE_DEFAULT_MS = 60000
+FarmMonitor.PF_LIVE_DEFAULT_MS = 10000
 FarmMonitor.PF_LIVE_MAX_MS     = 600000
 FarmMonitor.PF_LIVE_BUDGET_MS  = 20
 FarmMonitor.pfLiveActive   = false
 FarmMonitor.pfLiveInterval = FarmMonitor.PF_LIVE_DEFAULT_MS
 FarmMonitor.pfLiveTimer    = 0
+FarmMonitor.pfLiveExport   = nil -- the export in progress, one map per frame
 
 local PF_LIVE_MAPS = {
     { key = "soilMap",     file = "precisionFarming_soilMap.grle" },
@@ -6386,46 +6388,64 @@ local function pfLiveObject()
     return type(env.g_precisionFarming) == "table" and env.g_precisionFarming or nil
 end
 
-function FarmMonitor:exportPFLive()
-    local dir = FarmMonitor.paths.outputDir .. "pfLive/"
-    local pf = pfLiveObject()
-    local status = { found = pf ~= nil, maps = {}, intervalMs = FarmMonitor.pfLiveInterval, backedOff = false }
-    if pf ~= nil then
-        createFolder(dir)
-        local total = 0
-        for _, m in ipairs(PF_LIVE_MAPS) do
-            local map = pf[m.key]
-            local handle = type(map) == "table" and map.bitVectorMap or nil
-            local row = { ok = false }
-            if type(handle) ~= "number" then
-                row.error = "no bitVectorMap"
-            elseif saveBitVectorMapToFile == nil then
-                row.error = "saveBitVectorMapToFile missing"
-            else
-                local t0 = getTimeSec()
-                local ok, err = pcall(saveBitVectorMapToFile, handle, dir .. m.file)
-                row.ms = MathUtil.round((getTimeSec() - t0) * 1000)
-                total = total + row.ms
-                row.ok = ok and err ~= false
-                if not ok then row.error = tostring(err) end
-            end
-            status.maps[m.key] = row
+-- Saves one PF map per call, so an export spreads over three frames; true
+-- when the export is done (its status is then written).
+function FarmMonitor:stepPFLive()
+    local job = FarmMonitor.pfLiveExport
+    if job == nil then
+        local pf = pfLiveObject()
+        job = { i = 0, total = 0, pf = pf, dir = FarmMonitor.paths.outputDir .. "pfLive/",
+            status = { found = pf ~= nil, maps = {}, intervalMs = FarmMonitor.pfLiveInterval, backedOff = false } }
+        FarmMonitor.pfLiveExport = job
+        if pf ~= nil then createFolder(job.dir) end
+    end
+    local status = job.status
+    if job.pf ~= nil and job.i < #PF_LIVE_MAPS then
+        job.i = job.i + 1
+        local m = PF_LIVE_MAPS[job.i]
+        local map = job.pf[m.key]
+        local handle = type(map) == "table" and map.bitVectorMap or nil
+        local row = { ok = false }
+        if type(handle) ~= "number" then
+            row.error = "no bitVectorMap"
+        elseif saveBitVectorMapToFile == nil then
+            row.error = "saveBitVectorMapToFile missing"
+        else
+            local t0 = getTimeSec()
+            local ok, err = pcall(saveBitVectorMapToFile, handle, job.dir .. m.file)
+            row.ms = MathUtil.round((getTimeSec() - t0) * 1000)
+            job.total = job.total + row.ms
+            row.ok = ok and err ~= false
+            if not ok then row.error = tostring(err) end
         end
-        status.totalMs = total
-        if total > FarmMonitor.PF_LIVE_BUDGET_MS then
+        status.maps[m.key] = row
+        if job.i < #PF_LIVE_MAPS then return false end
+    end
+    if job.pf ~= nil then
+        status.totalMs = job.total
+        if job.total > FarmMonitor.PF_LIVE_BUDGET_MS then
             FarmMonitor.pfLiveInterval = math.min(FarmMonitor.pfLiveInterval * 2, FarmMonitor.PF_LIVE_MAX_MS)
             status.backedOff = true
         end
     end
-    pcall(function() FarmMonitor:writeJSON(dir .. "status.json", status) end)
+    FarmMonitor.pfLiveExport = nil
+    pcall(function() FarmMonitor:writeJSON(job.dir .. "status.json", status) end)
+    return true
 end
 
 function FarmMonitor:tickPFLive(dt)
-    if not FarmMonitor.pfLiveActive then return end
+    if not FarmMonitor.pfLiveActive then
+        FarmMonitor.pfLiveExport = nil
+        return
+    end
+    if FarmMonitor.pfLiveExport ~= nil then
+        FarmMonitor:stepPFLive()
+        return
+    end
     FarmMonitor.pfLiveTimer = FarmMonitor.pfLiveTimer + dt
     if FarmMonitor.pfLiveTimer >= FarmMonitor.pfLiveInterval then
         FarmMonitor.pfLiveTimer = 0
-        FarmMonitor:exportPFLive()
+        FarmMonitor:stepPFLive()
     end
 end
 
