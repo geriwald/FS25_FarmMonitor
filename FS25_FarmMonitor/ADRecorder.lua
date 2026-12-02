@@ -177,13 +177,21 @@ end
 function R.loadIndex()
     if rec.index ~= nil then return rec.index end
     rec.index = {}
-    local f = io.open(R.dir() .. "index.json", "r")
-    if f ~= nil then
-        local s = f:read("*a") or ""
+    -- Reading through io is not used elsewhere in the mod [U in game]: a
+    -- failed read starts an empty index, which only delays the rotation.
+    local ok, s = pcall(function()
+        local f = io.open(R.dir() .. "index.json", "r")
+        if f == nil then return "" end
+        local content = f:read("*a") or ""
         f:close()
-        for n in s:gmatch('"([^"]+)"') do
-            if n ~= "pairs" then rec.index[#rec.index + 1] = n end
-        end
+        return content
+    end)
+    if not ok then
+        print("[FarmMonitor] Recorder: could not read index.json: " .. tostring(s))
+        s = ""
+    end
+    for n in s:gmatch('"([^"]+)"') do
+        if n ~= "pairs" then rec.index[#rec.index + 1] = n end
     end
     return rec.index
 end
