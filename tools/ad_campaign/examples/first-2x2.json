@@ -1,0 +1,17 @@
+{
+  "name": "first-2x2",
+  "server": "http://localhost:8091",
+  "adConfig": "~/FS25/savegame3/AutoDrive_config.xml",
+  "lanes": ["R20 dense", "R50 dense"],
+  "vehicles": [
+    {"label": "Pickup2017", "owned": {"name": "Pickup 2017", "nth": 1}},
+    {"label": "Vario1050", "owned": {"name": "1050 Vario", "nth": 2}}
+  ],
+  "parallel": 2,
+  "leadInM": 0,
+  "refill": true,
+  "settleTimeoutS": 20,
+  "runTimeoutS": 300,
+  "parking": {"origin": [1700, -1300], "headingDeg": 0, "spacingM": 15, "slots": 8},
+  "out": "~/autodrive-archive/campaigns"
+}
