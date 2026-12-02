@@ -11,13 +11,22 @@ import (
 	"path/filepath"
 )
 
-const campaignOpsFile = "campaign/ops.json"
+const (
+	campaignOpsFile  = "campaign/ops.json"
+	terrainPaintFile = "terrainPaint.json" // TerrainPaint.lua job status
+)
 
-// registerCampaign adds GET /api/campaign/ops. Read-only, so guardWrites is
+// registerCampaign adds GET /api/campaign/ops and GET /api/terrain/paint
+// (polled by tools/ad_campaign/paint_lanes.py). Read-only, so guardWrites is
 // not involved.
 func registerCampaign(mux *http.ServeMux, dataDir string) {
-	mux.HandleFunc("GET /api/campaign/ops", func(w http.ResponseWriter, r *http.Request) {
-		data, err := os.ReadFile(filepath.Join(dataDir, campaignOpsFile))
+	mux.HandleFunc("GET /api/campaign/ops", serveJSONFile(filepath.Join(dataDir, campaignOpsFile)))
+	mux.HandleFunc("GET /api/terrain/paint", serveJSONFile(filepath.Join(dataDir, terrainPaintFile)))
+}
+
+func serveJSONFile(path string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		data, err := os.ReadFile(path)
 		if err != nil {
 			http.NotFound(w, r)
 			return
@@ -25,5 +34,5 @@ func registerCampaign(mux *http.ServeMux, dataDir string) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Write(data)
-	})
+	}
 }

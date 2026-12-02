@@ -546,6 +546,9 @@ type xmlCommand struct {
 	Rects           string   `xml:"rects,attr,omitempty"`  // terrain.paintRects: "x0,z0,x1,z1;..."
 	Margin          string   `xml:"margin,attr,omitempty"` // terrain.paintRects: metres around each rect
 	DryRun          string   `xml:"dryRun,attr,omitempty"` // terrain.paintRects: "1" = count tiles only
+	Points          string   `xml:"points,attr,omitempty"`       // terrain.paintPath: "x,z;x,z;..."
+	Width           string   `xml:"width,attr,omitempty"`        // terrain.paintPath: metres
+	NoFieldClear    string   `xml:"noFieldClear,attr,omitempty"` // terrain.paintPath: "0" = clear field layers too
 	Heading         string   `xml:"heading,attr,omitempty"` // vehicle.place: degrees, 0 = +Z
 	Refill          string   `xml:"refill,attr,omitempty"`  // vehicle.place: "1" = top up fuel
 }
@@ -616,6 +619,9 @@ func handleCommand(dataDir string) http.HandlerFunc {
 		Rects           string `json:"rects,omitempty"`   // terrain.paintRects
 		Margin          string `json:"margin,omitempty"`  // terrain.paintRects
 		DryRun          string `json:"dryRun,omitempty"`  // terrain.paintRects
+		Points          string `json:"points,omitempty"`       // terrain.paintPath
+		Width           string `json:"width,omitempty"`        // terrain.paintPath
+		NoFieldClear    string `json:"noFieldClear,omitempty"` // terrain.paintPath
 		Heading         string `json:"heading,omitempty"` // vehicle.place
 		Refill          string `json:"refill,omitempty"`  // vehicle.place
 	}
@@ -657,6 +663,9 @@ func handleCommand(dataDir string) http.HandlerFunc {
 			Rects:           cmd.Rects,
 			Margin:          cmd.Margin,
 			DryRun:          cmd.DryRun,
+			Points:          cmd.Points,
+			Width:           cmd.Width,
+			NoFieldClear:    cmd.NoFieldClear,
 			Heading:         cmd.Heading,
 			Refill:          cmd.Refill,
 		}
