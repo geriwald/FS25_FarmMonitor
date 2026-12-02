@@ -46,6 +46,9 @@ FarmMonitor.autoDriveMarkersExported  = false
 FarmMonitor.savegameName        = nil
 FarmMonitor.savegameId          = nil
 FarmMonitor.savegameDirectory   = nil
+FarmMonitor.savegameCandidateDir    = nil  -- a different directory seen on consecutive frames, not yet adopted
+FarmMonitor.savegameCandidateFrames = 0
+FarmMonitor.savegameChangeFrames    = 30   -- frames a new directory must persist before it counts as a switch
 FarmMonitor.savegameInfoReady   = false  -- true once savegame info is known (server: after XML read; client: after event or timeout)
 FarmMonitor.savegameInfoTimeout = 10000  -- ms: give up waiting for server event after this long
 FarmMonitor.savegameRequestSent = false  -- true once client has sent FarmMonitorRequestEvent to server
@@ -494,13 +497,44 @@ function FarmMonitor:deleteMap()
     if FarmMonitor.campaignAbort ~= nil then FarmMonitor:campaignAbort("mapUnload") end
 end
 
+-- The engine saves through "<profile>/tempsavegame" and missionInfo.savegameDirectory points
+-- there (or is nil) for a few frames, then returns to the real folder. Such a save is not a
+-- savegame change. Returns the directory to compare: the adopted one until a different real
+-- directory has persisted for savegameChangeFrames consecutive frames. The first directory
+-- is adopted at once.
+function FarmMonitor:stableSavegameDirectory(rawDir)
+    local adopted = FarmMonitor.savegameDirectory
+    local isTransient = rawDir == nil or tostring(rawDir):gsub("[/\\]+$", ""):match("[^/\\]*$") == "tempsavegame"
+    if isTransient then
+        if adopted ~= nil then
+            FarmMonitor.savegameCandidateDir, FarmMonitor.savegameCandidateFrames = nil, 0
+            return adopted
+        end
+        return rawDir
+    end
+    if adopted == nil or rawDir == adopted then
+        FarmMonitor.savegameCandidateDir, FarmMonitor.savegameCandidateFrames = nil, 0
+        return rawDir
+    end
+    if rawDir ~= FarmMonitor.savegameCandidateDir then
+        FarmMonitor.savegameCandidateDir, FarmMonitor.savegameCandidateFrames = rawDir, 0
+    end
+    FarmMonitor.savegameCandidateFrames = FarmMonitor.savegameCandidateFrames + 1
+    if FarmMonitor.savegameCandidateFrames >= FarmMonitor.savegameChangeFrames then
+        FarmMonitor.savegameCandidateDir, FarmMonitor.savegameCandidateFrames = nil, 0
+        return rawDir
+    end
+    return adopted
+end
+
 function FarmMonitor:update(dt)
     if g_currentMission == nil or not g_currentMission.isMissionStarted then
         return
     end
 
     -- Detect savegame change: reset state so files are re-exported for the new savegame
-    local currentDir = g_currentMission.missionInfo and g_currentMission.missionInfo.savegameDirectory
+    local currentDir = FarmMonitor:stableSavegameDirectory(
+        g_currentMission.missionInfo and g_currentMission.missionInfo.savegameDirectory)
     if currentDir ~= FarmMonitor.savegameDirectory then
         if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("savegameChanged") end
         if FarmMonitor.terrainPaintAbort ~= nil then FarmMonitor:terrainPaintAbort("savegameChanged") end

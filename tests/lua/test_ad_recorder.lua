@@ -489,7 +489,8 @@ eq(ticked, 1, "update ticks the recorder once per call")
 start(v, "manual", "sgchange")
 tick(2)
 g_currentMission.missionInfo.savegameDirectory = "sg_b"
-pcall(FarmMonitor.update, FarmMonitor, 16)
+-- a switch only counts once the new directory persists (a save passes through tempsavegame)
+for _ = 1, FarmMonitor.savegameChangeFrames do pcall(FarmMonitor.update, FarmMonitor, 16) end
 header = fs[(csvFiles()[1] or ""):gsub("%.csv$", ".json")] or ""
 ok(header:find('"endReason":"savegameChanged"', 1, true), "savegame change flushes with savegameChanged")
 
