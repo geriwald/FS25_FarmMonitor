@@ -3,7 +3,8 @@
 A lane <L> is the marker pair "TT <L> start" / "TT <L> end". Its start is the
 start marker's waypoint, its heading points to the first outgoing waypoint of
 that node (yaw = atan2(dx, dz), 0 = +Z), its end is the end marker's waypoint.
-Its path follows the first outgoing waypoint from the start to the end.
+Its path follows the first outgoing waypoint from the start to the end;
+path_xz holds the coordinates of those waypoints.
 Spec: docs/specs/2026-12-02-ad-test-campaign-design.md, section 3.
 """
 import math
@@ -27,6 +28,7 @@ class Lane:
     end_x: float
     end_z: float
     path: list = field(default_factory=list)  # waypoint ids from start to end, [] if not found
+    path_xz: list = field(default_factory=list)  # [x, z] of each path waypoint
 
     def place_point(self, lead_in_m):
         """The placement point, lead_in_m metres behind the start along the heading."""
@@ -80,7 +82,8 @@ def parse_lanes(xml_text):
             path = []
         lanes[lane] = Lane(name=lane, start_marker=name, end_marker=end_name,
                            start_wp=wid, next_wp=nxt, end_wp=markers[end_name],
-                           x=x, z=z, heading_deg=heading, end_x=ex, end_z=ez, path=path)
+                           x=x, z=z, heading_deg=heading, end_x=ex, end_z=ez, path=path,
+                           path_xz=[[pos[w][0], pos[w][1]] for w in path])
     return lanes
 
 

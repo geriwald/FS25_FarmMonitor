@@ -62,6 +62,14 @@ class LaneExtractionTest(unittest.TestCase):
         xml = _config([(1, 0, 0, "2"), (2, 0, 10, "-1"), (3, 5, 5, "-1")],
                       [(1, "TT A start"), (3, "TT A end")])
         self.assertEqual(lanes.parse_lanes(xml)["A"].path, [])
+        self.assertEqual(lanes.parse_lanes(xml)["A"].path_xz, [])
+
+    def test_path_xz_gives_the_coordinates_of_every_path_waypoint(self):
+        for name, lane in self.lanes.items():
+            self.assertEqual(len(lane.path_xz), len(lane.path), name)
+            self.assertEqual(lane.path_xz[0], [lane.x, lane.z], name)
+            self.assertEqual(lane.path_xz[-1], [lane.end_x, lane.end_z], name)
+        self.assertEqual(self.lanes["R5 dense"].path_xz[1], [1548.5, -1167.438])
 
     def test_heading_is_atan2_dx_dz(self):
         xml = _config([(1, 0, 0, "2"), (2, 10, 0, "-1"), (3, 5, 5, "-1")],
