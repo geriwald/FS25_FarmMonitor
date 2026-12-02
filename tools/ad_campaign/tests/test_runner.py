@@ -132,7 +132,8 @@ class FakeGame:
         name = "2026-12-02_1800%02d_%s" % (self.pair_n, e["label"])
         header = {"label": e["label"], "endReason": reason, "durationMs": 42000, "errors": ["x: y"],
                   "vehicle": {"configFileName": "data/vehicles/x.xml"},
-                  "routes": [{"waypoints": [{"id": lane.next_wp}, {"id": lane.end_wp}]}]}
+                  "routes": [{"waypoints": [{"id": lane.next_wp, "x": lane.x, "z": lane.z},
+                                            {"id": lane.end_wp, "x": lane.end_x, "z": lane.end_z}]}]}
         rows = ["t_ms,x,z,ad_active", "0,%.1f,%.1f,1" % (lane.x, lane.z), "1,%.1f,%.1f,1" % (ex, ez),
                 "2,%.1f,%.1f,0" % (ex, ez + 50)]
         self.files[name + ".json"] = json.dumps(header).encode()
@@ -293,14 +294,30 @@ class RunnerTest(unittest.TestCase):
 
 
 class ClassifyTest(unittest.TestCase):
-    def test_route_starting_at_the_start_node_matches(self):
+    def route(self, ids, lane):
+        pos = {lane.start_wp: (lane.x, lane.z)}
+        return {"routes": [{"waypoints": [dict(id=i, x=pos.get(i, (lane.x, lane.z + 23.1))[0],
+                                              z=pos.get(i, (lane.x, lane.z + 23.1))[1]) for i in ids]}]}
+
+    def test_route_match(self):
         lane = LANES["R5 dense"]
         csv_text = "x,z,ad_active\n%f,%f,1\n" % (lane.end_x, lane.end_z)
-        for first, want in ((lane.start_wp, True), (lane.next_wp, True), (999, False)):
-            res = runner.classify({"routes": [{"waypoints": [{"id": first}]}]}, csv_text, lane, False, False)
-            self.assertEqual(res["routeMatchesLane"], want)
-            self.assertEqual(res["outcome"], "reached")
+
+        def match(ids, header=None):
+            return runner.classify(header or self.route(ids, lane), csv_text, lane, False, False)["routeMatchesLane"]
+        # Recording 2026-12-02_180030_Vario1050solo-R5_dense: AD drove 3..28,
+        # skipping the two waypoints next to the vehicle.
+        self.assertTrue(match(list(range(3, 29))))
+        self.assertTrue(match(list(range(1, 29))))
+        self.assertFalse(match([3, 4, 1927, 28]), "a waypoint off the lane")
+        self.assertFalse(match(list(range(3, 20))), "does not end at the lane end")
+        self.assertFalse(match([3, 5, 4, 28]), "out of order")
+        far = self.route(list(range(20, 29)), lane)
+        far["routes"][0]["waypoints"][0]["z"] = lane.z + 120
+        self.assertFalse(match(None, far), "starts far from the lane start")
         self.assertIsNone(runner.classify({}, csv_text, lane, False, False)["routeMatchesLane"])
+        self.assertEqual(runner.classify(self.route(list(range(3, 29)), lane), csv_text, lane, False,
+                                         False)["outcome"], "reached")
 
     def test_ad_error_wins(self):
         lane = LANES["R5 dense"]

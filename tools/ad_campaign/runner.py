@@ -97,6 +97,29 @@ class Server:
 
 # ── Outcome ────────────────────────────────────────────────────────────
 
+ROUTE_START_MAX_M = 30.0
+
+
+def route_matches_lane(header, lane):
+    """True when AD's first route runs along the lane to its end: every waypoint
+    on the lane path, in order, the last one the lane end, the first one within
+    ROUTE_START_MAX_M of the lane start. AD drops the waypoints next to the
+    vehicle (recording 2026-12-02_180030_Vario1050solo-R5_dense starts at
+    waypoint 3 of 1..28). None without a route or a lane path."""
+    routes = header.get("routes") or []
+    wps = routes[0].get("waypoints") if routes else None
+    if not wps or not lane.path:
+        return None
+    rank = {wid: i for i, wid in enumerate(lane.path)}
+    ranks = [rank.get(w.get("id")) for w in wps]
+    if None in ranks or ranks != sorted(ranks) or wps[-1].get("id") != lane.end_wp:
+        return False
+    first = wps[0]
+    if first.get("x") is None or first.get("z") is None:
+        return False
+    return math.hypot(first["x"] - lane.x, first["z"] - lane.z) <= ROUTE_START_MAX_M
+
+
 def classify(header, csv_text, lane, timed_out, ad_error_seen):
     """Outcome fields of one recording (spec 6.5)."""
     last = None
@@ -106,12 +129,7 @@ def classify(header, csv_text, lane, timed_out, ad_error_seen):
     end_dist = None
     if last is not None:
         end_dist = math.hypot(float(last["x"]) - lane.end_x, float(last["z"]) - lane.end_z)
-    route_ok = None
-    routes = header.get("routes") or []
-    if routes and routes[0].get("waypoints"):
-        # AD starts the route at the start node or, when the vehicle stands on
-        # it, at its successor (recording 2026-12-02_162032_Pickup_2017).
-        route_ok = routes[0]["waypoints"][0].get("id") in (lane.start_wp, lane.next_wp)
+    route_ok = route_matches_lane(header, lane)
     if ad_error_seen:
         outcome = "ad_error"
     elif timed_out:

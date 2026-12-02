@@ -50,6 +50,19 @@ class LaneExtractionTest(unittest.TestCase):
             self.assertEqual(lane.end_marker, "TT %s end" % name)
             self.assertEqual(lane.next_wp, start + 1, name)
 
+    def test_lane_path_follows_first_outgoing_waypoints_to_the_end(self):
+        self.assertEqual(self.lanes["R5 dense"].path, list(range(1, 29)))
+        for name, lane in self.lanes.items():
+            self.assertEqual(lane.path[0], lane.start_wp, name)
+            self.assertEqual(lane.path[1], lane.next_wp, name)
+            self.assertEqual(lane.path[-1], lane.end_wp, name)
+        self.assertEqual(len(self.lanes["Brake dense"].path), 310)
+
+    def test_path_is_empty_when_the_end_is_not_reached(self):
+        xml = _config([(1, 0, 0, "2"), (2, 0, 10, "-1"), (3, 5, 5, "-1")],
+                      [(1, "TT A start"), (3, "TT A end")])
+        self.assertEqual(lanes.parse_lanes(xml)["A"].path, [])
+
     def test_heading_is_atan2_dx_dz(self):
         xml = _config([(1, 0, 0, "2"), (2, 10, 0, "-1"), (3, 5, 5, "-1")],
                       [(1, "TT East start"), (3, "TT East end")])

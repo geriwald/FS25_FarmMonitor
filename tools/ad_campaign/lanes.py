@@ -3,11 +3,12 @@
 A lane <L> is the marker pair "TT <L> start" / "TT <L> end". Its start is the
 start marker's waypoint, its heading points to the first outgoing waypoint of
 that node (yaw = atan2(dx, dz), 0 = +Z), its end is the end marker's waypoint.
+Its path follows the first outgoing waypoint from the start to the end.
 Spec: docs/specs/2026-12-02-ad-test-campaign-design.md, section 3.
 """
 import math
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 PREFIX = "TT "
 
@@ -25,6 +26,7 @@ class Lane:
     heading_deg: float
     end_x: float
     end_z: float
+    path: list = field(default_factory=list)  # waypoint ids from start to end, [] if not found
 
     def place_point(self, lead_in_m):
         """The placement point, lead_in_m metres behind the start along the heading."""
@@ -70,9 +72,15 @@ def parse_lanes(xml_text):
         nx, nz, _ = pos[nxt]
         ex, ez, _ = pos[markers[end_name]]
         heading = math.degrees(math.atan2(nx - x, nz - z)) % 360.0
+        path, cur = [wid], wid
+        while cur != markers[end_name] and cur in pos and pos[cur][2] and len(path) <= len(ids):
+            cur = pos[cur][2][0]
+            path.append(cur)
+        if cur != markers[end_name]:
+            path = []
         lanes[lane] = Lane(name=lane, start_marker=name, end_marker=end_name,
                            start_wp=wid, next_wp=nxt, end_wp=markers[end_name],
-                           x=x, z=z, heading_deg=heading, end_x=ex, end_z=ez)
+                           x=x, z=z, heading_deg=heading, end_x=ex, end_z=ez, path=path)
     return lanes
 
 
