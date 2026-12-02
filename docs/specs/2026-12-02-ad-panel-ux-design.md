@@ -14,9 +14,11 @@ Géraud's feedback on the vehicle detail sheet:
 ### 2.1 Tabs
 
 - The sheet body gets two tabs under the header: **AutoDrive** and **Vehicle**. The Vehicle tab holds today's body (tanks, damage, information, trailers). The AutoDrive tab holds the former AD column, full width. The vertical AUTODRIVE strip and the right-hand column disappear.
-- The header (speed, name, status, close), the "Enter vehicle" / "Teleport" action, and the AD and Courseplay banners stay above the tabs.
-- Default tab: AutoDrive when the vehicle has AutoDrive, else Vehicle. A vehicle without AutoDrive shows no tab bar, only the Vehicle content.
-- The last tab the user clicked is remembered for the browser session, in memory only (no localStorage). It applies to the next vehicle that has AutoDrive.
+- The header (speed, name, status, close) and the AD and Courseplay banners stay above the tabs.
+- Default tab: Vehicle. A vehicle without AutoDrive shows no tab bar, only the Vehicle content.
+- The last tab the user clicked is remembered in this browser under its own localStorage key, `farmmonitor_vehicle_sheet_tab` (`ad` or `vehicle`). It applies to the next vehicle that has AutoDrive. A first visit, or an unreadable store, gives Vehicle.
+
+*Revision 2026-12-02 (Géraud's feedback on the deployed panel):* the default tab became Vehicle and the memory moved from the page session to localStorage; the big "Board vehicle" button became an icon in the header, see 2.5.
 - The "Auto-open AutoDrive panel" fleet option becomes meaningless and is removed (its stored value is ignored).
 
 ### 2.2 Dropdowns (destination 1, destination 2, fill types)
@@ -42,20 +44,25 @@ Géraud's feedback on the vehicle detail sheet:
 
 It called `_adConfigure`, which sent the locally selected mode and both destinations in one `autodrive.configure` without starting. Destinations and mode now apply on choice, so the button has no remaining purpose and is removed.
 
-### 2.5 Unchanged
+### 2.5 Board / Teleport icon
+
+The large "Board vehicle" / "Teleport" button below the header is removed. The header row carries the fleet cards' enter icon as a square icon button, just left of the close ×: the board icon with the tooltip "Board vehicle" for a motorized vehicle, the teleport pin with the tooltip "Teleport" (which also closes the sheet) for a loose non-motorized vehicle, nothing for an attached implement. Fleet cards and the sheet build it with the same helper, `_vehicleActionBtn`.
+
+### 2.6 Unchanged
 
 Start/stop, skip to next destination, park, swap destinations, loop counter, speed limits, corner speed, pipe offset, follow distance, unload fill level, harvester settings, setting icons, the status box, and the trajectory recorder block (last in the AutoDrive tab).
 
 ## 3. Acceptance criteria
 
-1. The sheet shows the two tabs for a vehicle with AutoDrive, AutoDrive selected by default; a vehicle without AutoDrive shows the Vehicle content and no tab bar.
-2. Switching tab, closing, and opening another AD vehicle reopens the last clicked tab; a page reload forgets it.
+1. The sheet shows the two tabs for a vehicle with AutoDrive, Vehicle selected on a first visit; a vehicle without AutoDrive shows the Vehicle content and no tab bar.
+2. The last clicked tab is reopened for the next AD vehicle, also after a page reload; only the key `farmmonitor_vehicle_sheet_tab` is written.
 3. The open destination list shows 20 rows when the viewport has room, flips above when the room is above, scrolls beyond 20 rows.
 4. Choosing a destination shows it immediately with the hourglass, sends exactly one configure, and the hourglass disappears when SSE reports the marker.
 5. Without confirmation in 6 s the old value returns with the error line and a console warning.
 6. Several choices during a pending one send only the last, after confirmation.
 7. All existing AD controls still send the same commands as before.
 8. Pure logic (pending machine, list geometry, filtering, keyboard stepping, initial tab) is unit-tested in `tests/js/adpick.test.js`.
+9. The header shows the fleet card's enter icon next to the close ×, with the tooltip "Board vehicle" (or "Teleport"); no large action button remains.
 
 ## 4. Out of scope
 
