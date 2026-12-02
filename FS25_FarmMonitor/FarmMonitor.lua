@@ -6787,6 +6787,17 @@ function FarmMonitor:cmdAutoDriveConfigure(cmd)
     end
 end
 
+-- AutoDrive's start only sets forceIsActive. A vehicle nobody sits in (a
+-- teleported campaign tractor, a parked one) stays asleep with its motor off,
+-- so AD is active but never gets a task. Entering it once cures that, which
+-- is what these two calls do on the server.
+function FarmMonitor.wakeUnoccupiedVehicle(vehicle)
+    vehicle:raiseActive()
+    if vehicle.startMotor ~= nil and not vehicle:getIsMotorStarted() and vehicle:getCanMotorRun() then
+        vehicle:startMotor()
+    end
+end
+
 function FarmMonitor:cmdAutoDriveStartStop(cmd)
     if not (g_modIsLoaded and g_modIsLoaded["FS25_AutoDrive"]) then
         error("AutoDrive not loaded")
@@ -6817,6 +6828,7 @@ function FarmMonitor:cmdAutoDriveStartStop(cmd)
         if not sm:isActive() then
             currentMode:start()
             print("[FarmMonitor] AD mode:start() called")
+            FarmMonitor.wakeUnoccupiedVehicle(vehicle)
         else
             print("[FarmMonitor] AD already active, stopping first then restarting")
             vehicle:stopAutoDrive()
