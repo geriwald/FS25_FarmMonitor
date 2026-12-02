@@ -1,6 +1,6 @@
 # AutoDrive trajectory recorder (debug module)
 
-Date: 2026-12-02. Status: design, awaiting validation. Branch: `integration` only (debug module, not for upstream PRs).
+Date: 2026-12-02 (revised 2026-12-02, see "Revisions"). Status: design, awaiting validation. Branch: `integration` only (debug module, not for upstream PRs).
 
 ## Summary
 
@@ -119,11 +119,12 @@ Heading convention: `heading = atan2(dx, dz)` of the node's forward vector `loca
 | 34 | `rev_angle_to_trailer` | raw | `specialDrivingModule.angleToTrailer` | name [V: RN §5]; unit [U] |
 | 35 | `rev_angle_to_point` | raw | `specialDrivingModule.angleToPoint` | name [V: RN §5, SDM 475-566]; unit [U] |
 | 36 | `ad_blocked` | 0/1 | `specialDrivingModule.isBlocked` | [V: FM:2671-2672] |
+| 37 | `on_field` | 0/1 | first return value of `FSDensityMapUtil.getFieldDataAtWorldPosition(x, y, z)` at the pose node, the call `AutoDrive.checkIsOnField` makes; empty when the function is missing | call [V: paint note, "How AutoDrive decides"]; AD's own probe point may differ from the pose node [U]. Added in schema `/2`. |
 
 Rules:
 
 - Columns 32-35 are read only when `ad_reversing = 1`, to save cost on forward frames.
-- Column order is frozen for schema `fm-ad-recording/1`. New columns are appended at the end and the schema minor version goes up.
+- Column order is frozen. New columns are appended at the end and the schema version goes up: `fm-ad-recording/1` has columns 1-36, `fm-ad-recording/2` adds column 37 `on_field`.
 - Trailers are limited to three slots, which covers tractor + trailer + dolly/second trailer. Extra implements are listed in the header with `slot: null` and are not sampled.
 - Implements: only `x`, `z` and heading are sampled because this phase is flat ground. The tractor keeps `y` so a later relief phase can check whether "flat" was really flat.
 
@@ -133,7 +134,7 @@ Written after the CSV is closed. Field values that could not be read are `null`;
 
 ```json
 {
-  "schema": "fm-ad-recording/1",
+  "schema": "fm-ad-recording/2",
   "csv": "2026-12-02_153012_curve-R10.csv",
   "label": "curve-R10",
   "mode": "auto",
@@ -403,3 +404,7 @@ Out of scope:
 - Exact field names on wheel objects (`steeringAngle`, position node) and on implements (`steeringCenterNode`), and whether `wayPoints` entries carry `incoming`: all [U], all resolved by P0/P4 with the `unavailable` list.
 - Whether FarmMonitor's `update` runs before or after the vehicle update within a frame: [U]; analysis tolerates a one-frame shift.
 - Whether `dt` is scaled by the game time scale: [U]; the protocol runs at 1×.
+
+## Revisions
+
+- **2026-12-02, schema `fm-ad-recording/2`.** Column 37 `on_field` (0/1) is appended after `ad_blocked`. It is computed every sampled frame with `FSDensityMapUtil.getFieldDataAtWorldPosition` at the pose node, the same engine call as `AutoDrive.checkIsOnField` (research note `/home/geraud/code/AutoDrive_Course_Editor/docs/notes/2026-12-02-paint-field-asphalt-research.md`, "How AutoDrive decides on field"). It lets the field 14 asphalt test (spec `2026-12-02-terrain-paint-debug-design.md`) check that AutoDrive no longer sees a field there. Like every column it has `available`/`attempted` in the header and appears in `unavailable` when the call is missing. Columns 1-36 are unchanged, so a reader of `/1` reads `/2` by ignoring the extra column. Test: `tests/lua/test_ad_recorder.lua` section 12.
