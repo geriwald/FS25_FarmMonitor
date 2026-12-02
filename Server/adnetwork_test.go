@@ -105,8 +105,29 @@ func TestADNetworkFieldPointFlagIsNotSubprio(t *testing.T) {
 
 func TestADNetworkKeepsOnlyMarkersOnKnownWaypoints(t *testing.T) {
 	n := parseSynthetic(t)
-	if len(n.Markers) != 1 || n.Markers[0] != (adMarker{Name: "Farm", Group: "All", Node: 0}) {
+	if len(n.Markers) != 1 || n.Markers[0] != (adMarker{Name: "Farm", Group: "All", Node: 0, X: 0, Z: 0, WpID: 1}) {
 		t.Errorf("markers = %+v, want only Farm on node 0", n.Markers)
+	}
+}
+
+// Addendum 2026-12-02: a destination carries its waypoint's position and id.
+func TestADNetworkMarkersCarryTheirWaypointPosition(t *testing.T) {
+	n, err := parseADConfig([]byte(`<AutoDrive><waypoints><id>7,9,11</id><x>1.04,-250.26,3</x><y>0,0,0</y><z>2,812.35,4</z><out>9;11;-1</out><flags>0,0,0</flags></waypoints>
+<mapmarker><mm1><id>9</id><name>Silo</name><group>Farm</group></mm1><mm2><id>10</id><name>Gone</name><group>All</group></mm2><mm3><id>11.0</id><name>Shop</name><group>All</group></mm3><mm4><id>x</id><name>Bad</name></mm4></mapmarker></AutoDrive>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []adMarker{
+		{Name: "Silo", Group: "Farm", Node: 1, X: -250.3, Z: 812.4, WpID: 9},
+		{Name: "Shop", Group: "All", Node: 2, X: 3, Z: 4, WpID: 11},
+	}
+	if len(n.Markers) != len(want) {
+		t.Fatalf("markers = %+v, want %+v (10 points at no waypoint, x is no id)", n.Markers, want)
+	}
+	for i := range want {
+		if n.Markers[i] != want[i] {
+			t.Errorf("marker %d = %+v, want %+v", i, n.Markers[i], want[i])
+		}
 	}
 }
 

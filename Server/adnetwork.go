@@ -44,10 +44,15 @@ type adConfigXML struct {
 	} `xml:"mapmarker"`
 }
 
+// adMarker is an AutoDrive destination: its node index, the node's world
+// position and the waypoint id it points at (addendum 2026-12-02).
 type adMarker struct {
-	Name  string `json:"name"`
-	Group string `json:"group"`
-	Node  int    `json:"node"`
+	Name  string  `json:"name"`
+	Group string  `json:"group"`
+	Node  int     `json:"node"`
+	X     float64 `json:"x"`
+	Z     float64 `json:"z"`
+	WpID  int     `json:"wpId"`
 }
 
 type adNetworkStats struct {
@@ -173,7 +178,8 @@ func parseADConfig(data []byte) (adNetwork, error) {
 			continue
 		}
 		if k, ok := index[int(id)]; ok {
-			n.Markers = append(n.Markers, adMarker{Name: m.Name, Group: m.Group, Node: k})
+			n.Markers = append(n.Markers, adMarker{Name: m.Name, Group: m.Group, Node: k,
+				X: n.Nodes[2*k], Z: n.Nodes[2*k+1], WpID: int(id)})
 		}
 	}
 	return n, nil
