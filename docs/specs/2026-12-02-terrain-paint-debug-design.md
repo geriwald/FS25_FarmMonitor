@@ -51,3 +51,30 @@ Out: any dashboard UI, polygons other than rectangles, undo, buying farmland 14 
 - `getTerrainNumOfLayers` is the expected name of the layer count function. If it is missing, the command writes an error saying so.
 - The exact `addArea` argument list is taken from the note's reading of FS25 code, not re-read here.
 - AutoDrive's own probe point for `checkIsOnField` may differ by a few metres from the recorder's pose node (AI steering node).
+
+## Paint path (2026-12-02, revision)
+
+Status: requested by the Lead. Goal: draw the AutoDrive test lanes on the ground, so a vehicle's deviation from its lane is visible in game.
+
+### Decisions
+
+1. **`terrain.paintPath` attributes.** `layer` (exact layer name), `points` (`x,z;x,z;...`, a polyline in world metres, at least two distinct points; consecutive repeats are dropped), `width` (metres, default 0.6, above 0 and at most 20), `noFieldClear` (default true; only `0`, `false` or `no` turns the field clear of decision 7 on), `dryRun`.
+2. **Geometry.** Each segment becomes pieces of at most 16 m along it and `width` across it, centred on the segment. Each piece is one `addArea(sx, 0, sz, ux, 0, uz, vx, 0, vz, layerIndex, false)`: the start corner is the piece start shifted by half the width to the right, `u` runs along the segment, `v` is the segment direction turned left times the width. That keeps the winding `u × v > 0` of the axis-aligned tiles of decision 6. Pieces of one segment share their edges, so a straight segment has no gap.
+3. **Joint caps.** Each inner point gets one extra axis-aligned square of side `width` centred on it. It contains the disc of radius `width / 2` around the joint, so it fills the wedge a turn opens between two pieces. The two end points get no cap.
+4. **Same job machinery.** `terrain.paintPath` reuses the job, the tick, the callback timeout, the 5000-piece guard, the refusals and the status file of `terrain.paintRects`. One paint job runs at a time, whatever its command. The status file gains `id` (the command id), `cmd`, `width`, `fieldClear` and `points`; `tileSize` is 16 for a path, `tilesTotal` counts pieces and caps.
+5. **Field clear with `noFieldClear=0`** uses the piece's parallelogram corners (start, start + u, start + v) and its bounding box for `setAreaDirty`. `terrain.paintRects` uses the same code, which gives the same corners as before for its tiles.
+6. **Go server.** `/api/command` passes `points`, `width`, `noFieldClear`. `GET /api/terrain/paint` returns `terrainPaint.json` (404 when absent).
+7. **`tools/ad_campaign/paint_lanes.py`.** It reads the lanes with `lanes.py` (each lane's waypoint path from the start marker to the end marker, now with coordinates in `path_xz`), defaults to `~/FS25/savegame3/AutoDrive_config.xml`, `http://localhost:8091`, layer `concrete01` and width 0.6. It waits until no job runs, then sends one `terrain.paintPath` per lane and polls `/api/terrain/paint` until the status carries that command's id in an ended state. A failed or timed-out job stops the script with exit code 1. `--lane` selects lanes, `--dry-run` prints the commands and sends nothing.
+
+### Acceptance criteria (automated, `tests/run-all.sh`)
+
+11. Points parsing drops repeats and refuses one point, malformed and non-number points.
+12. A 40 m segment along +X with width 0.6 gives pieces of 16, 16 and 8 m, starting at `z = -0.3`, `u = (16, 0)`, `v = (0, 0.6)`. A diagonal segment gets a perpendicular width vector of the right length, the same winding, and is centred on the line.
+13. A right-angle joint gets one `width × width` cap centred on it; the outer corner of the turn lies in the cap and in neither piece.
+14. A run paints every piece and cap with the right `addArea` vectors and layer, touches no field layer by default, and clears the piece's corners with `noFieldClear=0`. A dry run counts pieces and paints nothing. A zero or bad width, an unknown layer and a running job are refused.
+15. `/api/command` writes `points`, `width`, `noFieldClear`; `/api/terrain/paint` serves the status file.
+16. `paint_lanes.py --dry-run` prints one command per lane with the whole path and sends nothing; a live run sends one command per lane and waits for each; a failed job exits 1; an unknown lane or an unreachable server exits 2.
+
+### Out of scope
+
+Removing a painted lane (repaint with the original layer by hand), skipping caps on straight-through joints, deploy.
