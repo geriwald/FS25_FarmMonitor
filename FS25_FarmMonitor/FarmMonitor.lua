@@ -299,6 +299,8 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.soilDumpDir = outputDir .. "soilDump/"
     FarmMonitor.paths.recordingsDir = outputDir .. "recordings/"
     createFolder(FarmMonitor.paths.recordingsDir)
+    FarmMonitor.paths.campaignDir = outputDir .. "campaign/"
+    createFolder(FarmMonitor.paths.campaignDir)
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
@@ -488,6 +490,8 @@ function FarmMonitor:deleteMap()
     if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("mapUnload") end
     -- Terrain paint debug job (TerrainPaint.lua): stop it before the terrain goes.
     if FarmMonitor.terrainPaintAbort ~= nil then FarmMonitor:terrainPaintAbort("mapUnload") end
+    -- AD test campaign placements (CampaignOps.lua): drop the pending watches.
+    if FarmMonitor.campaignAbort ~= nil then FarmMonitor:campaignAbort("mapUnload") end
 end
 
 function FarmMonitor:update(dt)
@@ -500,6 +504,7 @@ function FarmMonitor:update(dt)
     if currentDir ~= FarmMonitor.savegameDirectory then
         if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("savegameChanged") end
         if FarmMonitor.terrainPaintAbort ~= nil then FarmMonitor:terrainPaintAbort("savegameChanged") end
+        if FarmMonitor.campaignAbort ~= nil then FarmMonitor:campaignAbort("savegameChanged") end
         FarmMonitor.savegameDirectory  = currentDir
         FarmMonitor.savegameName        = nil
         FarmMonitor.savegameId          = nil
@@ -578,6 +583,8 @@ function FarmMonitor:update(dt)
     if FarmMonitor.recorderTick ~= nil then FarmMonitor:recorderTick(dt) end
     -- Terrain paint debug job (TerrainPaint.lua): a few tiles per frame while one runs.
     if FarmMonitor.terrainPaintTick ~= nil then FarmMonitor:terrainPaintTick(dt) end
+    -- AD test campaign placements (CampaignOps.lua): one table check when idle.
+    if FarmMonitor.campaignTick ~= nil then FarmMonitor:campaignTick(dt) end
 
     if not FarmMonitor.modInfoExported then
         FarmMonitor:exportModInfo()
@@ -6239,6 +6246,8 @@ function FarmMonitor:processCommands()
             rects           = getXMLString(xmlId, base .. "#rects")           or "",
             margin          = getXMLString(xmlId, base .. "#margin")          or "",
             dryRun          = getXMLString(xmlId, base .. "#dryRun")          or "",
+            heading         = getXMLString(xmlId, base .. "#heading")         or "",  -- vehicle.place (CampaignOps.lua), degrees
+            refill          = getXMLString(xmlId, base .. "#refill")          or "",  -- vehicle.place: "1" = top up fuel
         }
         if cmd.cmd ~= "" then
             local ok, err = pcall(FarmMonitor.dispatchCommand, FarmMonitor, cmd)
@@ -6297,6 +6306,7 @@ function FarmMonitor:dispatchCommand(cmd)
         ["recorder.stop"]                 = FarmMonitor.cmdRecorderStop,
         ["terrain.listLayers"]            = FarmMonitor.cmdTerrainListLayers,
         ["terrain.paintRects"]            = FarmMonitor.cmdTerrainPaintRects,
+        ["vehicle.place"]                 = FarmMonitor.cmdVehiclePlace,
     }
     local handler = handlers[cmd.cmd]
     if handler then

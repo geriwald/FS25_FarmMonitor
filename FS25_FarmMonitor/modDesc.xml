@@ -16,5 +16,6 @@
         <sourceFile filename="RoofProbe.lua"/>
         <sourceFile filename="ADRecorder.lua"/>
         <sourceFile filename="TerrainPaint.lua"/>
+        <sourceFile filename="CampaignOps.lua"/>
     </extraSourceFiles>
 </modDesc>
