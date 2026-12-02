@@ -546,6 +546,8 @@ type xmlCommand struct {
 	Rects           string   `xml:"rects,attr,omitempty"`  // terrain.paintRects: "x0,z0,x1,z1;..."
 	Margin          string   `xml:"margin,attr,omitempty"` // terrain.paintRects: metres around each rect
 	DryRun          string   `xml:"dryRun,attr,omitempty"` // terrain.paintRects: "1" = count tiles only
+	Heading         string   `xml:"heading,attr,omitempty"` // vehicle.place: degrees, 0 = +Z
+	Refill          string   `xml:"refill,attr,omitempty"`  // vehicle.place: "1" = top up fuel
 }
 
 type xmlCommands struct {
@@ -614,6 +616,8 @@ func handleCommand(dataDir string) http.HandlerFunc {
 		Rects           string `json:"rects,omitempty"`   // terrain.paintRects
 		Margin          string `json:"margin,omitempty"`  // terrain.paintRects
 		DryRun          string `json:"dryRun,omitempty"`  // terrain.paintRects
+		Heading         string `json:"heading,omitempty"` // vehicle.place
+		Refill          string `json:"refill,omitempty"`  // vehicle.place
 	}
 
 	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
@@ -653,6 +657,8 @@ func handleCommand(dataDir string) http.HandlerFunc {
 			Rects:           cmd.Rects,
 			Margin:          cmd.Margin,
 			DryRun:          cmd.DryRun,
+			Heading:         cmd.Heading,
+			Refill:          cmd.Refill,
 		}
 
 		if err := appendCommand(dataDir, newCmd); err != nil {
