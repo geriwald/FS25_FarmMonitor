@@ -3504,6 +3504,7 @@
 <script src="/lib/maplayers.js"></script>
 <script src="/lib/rasterlayer.js"></script>
 <script src="/lib/viewstate.js"></script>
+<script src="/lib/savegameswitch.js"></script>
 <script src="/lib/airoads.js"></script>
 <script src="/lib/adnetwork.js"></script>
 <script src="/lib/footprint.js"></script>
@@ -3718,6 +3719,7 @@ let husFilter        = 'all';
 let husTypeFilter    = 'all';
 let fieldFilter      = 'all';
 let savegameId       = null;
+let _seenMapSavegameId = null;
 let savegameSettings = { placeables: {} };
 let globalSettings   = {};
 
@@ -11962,6 +11964,11 @@ async function loadData() {
       const ir = await fetch('/api/industry');
       d.industry = ir.ok ? FarmIndustry.pointsById(await ir.json()) : {};
     } catch (e) { d.industry = {}; }
+    // The map image, points of interest, AutoDrive network and road layers are
+    // loaded once per page: after a savegame switch, start over (the hash keeps the view).
+    const mapSavegameId = SavegameSwitch.idOf(d);
+    if (SavegameSwitch.hasSwitched(_seenMapSavegameId, mapSavegameId)) { location.reload(); return; }
+    _seenMapSavegameId = mapSavegameId || _seenMapSavegameId;
     appData = d;
     _applyUnits(d.modInfo);
     // Build name→title lookup for fill types (fillTypes is an array)
