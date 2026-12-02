@@ -14,5 +14,6 @@
     <extraSourceFiles>
         <sourceFile filename="FarmMonitor.lua"/>
         <sourceFile filename="RoofProbe.lua"/>
+        <sourceFile filename="ADRecorder.lua"/>
     </extraSourceFiles>
 </modDesc>

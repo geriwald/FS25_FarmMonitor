@@ -297,6 +297,8 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.cropStates = outputDir .. "cropStates.json"
     FarmMonitor.paths.cropLiveDir = outputDir .. "cropLive/"
     FarmMonitor.paths.soilDumpDir = outputDir .. "soilDump/"
+    FarmMonitor.paths.recordingsDir = outputDir .. "recordings/"
+    createFolder(FarmMonitor.paths.recordingsDir)
     FarmMonitor.paths.storeCatalogDebug = outputDir .. "storeCatalogDebug.json"
     FarmMonitor.paths.goods        = outputDir .. "goods.json"
     FarmMonitor.paths.fields       = outputDir .. "fields.json"
@@ -482,6 +484,8 @@ function FarmMonitor:deleteMap()
         pcall(mission.removePauseListeners, mission, FarmMonitor)
     end
     FarmMonitor:writePauseMarker(false)
+    -- AD recorder (ADRecorder.lua): write what is buffered before the map goes.
+    if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("mapUnload") end
 end
 
 function FarmMonitor:update(dt)
@@ -492,6 +496,7 @@ function FarmMonitor:update(dt)
     -- Detect savegame change: reset state so files are re-exported for the new savegame
     local currentDir = g_currentMission.missionInfo and g_currentMission.missionInfo.savegameDirectory
     if currentDir ~= FarmMonitor.savegameDirectory then
+        if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("savegameChanged") end
         FarmMonitor.savegameDirectory  = currentDir
         FarmMonitor.savegameName        = nil
         FarmMonitor.savegameId          = nil
@@ -565,6 +570,9 @@ function FarmMonitor:update(dt)
     -- Dedicated Server: savegame info is now set (so onClientJoined can send it),
     -- but skip all file exports — no local player, no output directory needed.
     if g_dedicatedServer ~= nil then return end
+
+    -- AD trajectory recorder (ADRecorder.lua): every frame, one table check when idle.
+    if FarmMonitor.recorderTick ~= nil then FarmMonitor:recorderTick(dt) end
 
     if not FarmMonitor.modInfoExported then
         FarmMonitor:exportModInfo()
@@ -6276,6 +6284,8 @@ function FarmMonitor:dispatchCommand(cmd)
         ["autodrive.cornerSpeed"]         = FarmMonitor.cmdAutoDriveCornerSpeed,
         ["autodrive.preCallLevel"]        = FarmMonitor.cmdAutoDrivePreCallLevel,
         ["autodrive.chaseSide"]           = FarmMonitor.cmdAutoDriveChaseSide,
+        ["recorder.start"]                = FarmMonitor.cmdRecorderStart,
+        ["recorder.stop"]                 = FarmMonitor.cmdRecorderStop,
     }
     local handler = handlers[cmd.cmd]
     if handler then
