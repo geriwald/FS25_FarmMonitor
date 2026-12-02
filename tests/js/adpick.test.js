@@ -174,10 +174,11 @@ test('arrow keys skip group headers and stop at the ends', () => {
 
 // ── Initial tab ───────────────────────────────────────────────────
 
-test('the initial tab is AutoDrive for an AD vehicle unless Vehicle was chosen', () => {
-  assert.equal(P.initialTab(true, null), 'ad');
+test('the initial tab is Vehicle unless AutoDrive was the last tab chosen', () => {
+  assert.equal(P.initialTab(true, null), 'vehicle', 'first visit');
   assert.equal(P.initialTab(true, 'vehicle'), 'vehicle');
   assert.equal(P.initialTab(true, 'ad'), 'ad');
-  assert.equal(P.initialTab(false, 'ad'), 'vehicle');
+  assert.equal(P.initialTab(true, 'junk'), 'vehicle');
+  assert.equal(P.initialTab(false, 'ad'), 'vehicle', 'no AutoDrive, no AutoDrive tab');
   assert.equal(P.initialTab(false, null), 'vehicle');
 });

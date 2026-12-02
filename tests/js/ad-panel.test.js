@@ -17,8 +17,7 @@ test('the sheet has a tab bar and the AutoDrive content inside it, no side colum
   assert.match(html, /<div class="vd-tabs" id="vd-tabs" role="tablist" hidden><\/div>/);
   assert.match(html, /<div class="vd-ad-inner" id="vd-ad-inner" hidden><\/div>/);
   assert.doesNotMatch(html, /id="vd-ad-tab"|id="vd-ad-panel"|toggleAdPanel/);
-  const main = html.slice(html.indexOf('<div class="vd-main">'), html.indexOf('<div class="vd-ad-inner"'));
-  assert.ok(main.indexOf('id="vd-actions"') < main.indexOf('id="vd-tabs"'), 'the action button sits above the tabs');
+  assert.doesNotMatch(html, /id="vd-actions"|vd-action-btn/, 'no big action button any more');
 });
 
 test('the dropdown logic is loaded', () => {
@@ -62,4 +61,43 @@ test('every language labels the Vehicle tab, the pending icon and the refusal', 
       assert.ok(fleet[k] && fleet[k].trim(), `${f}: fleet.${k}`);
     }
   }
+});
+
+test('the sheet header carries the fleet card enter icon next to the close button', () => {
+  const header = fn('_renderVehicleDetail');
+  const i = header.indexOf("document.getElementById('vd-header').innerHTML");
+  const tpl = header.slice(i, header.indexOf('`;', i));
+  assert.match(tpl, /\$\{_vehicleActionBtn\(rootId, isMotorized, isAttached, true\)\}\s*<button class="vd-close"/);
+  const card = html.slice(html.indexOf('// Action button: enter (motorized) or teleport'));
+  assert.match(card.slice(0, 300), /_vehicleActionBtn\(id, isMotorized, isAttached, false\)/, 'fleet cards use the same helper');
+});
+
+test('the enter button: board for a motorized vehicle, teleport for a loose one, none when attached', () => {
+  const ctx = { t: k => 'T(' + k + ')', _tpIcon: '<tp/>' };
+  vm.runInNewContext(fn('_vehicleActionBtn') + '\nthis.f = _vehicleActionBtn;', ctx);
+  const board = ctx.f('12', true, false, true);
+  assert.match(board, /class="tp-btn vd-head-btn"/);
+  assert.match(board, /sendVehicleEnter\('12'\)/);
+  assert.match(board, /title="T\(common\.boardVehicle\)"/);
+  const tpSheet = ctx.f('13', false, false, true);
+  assert.match(tpSheet, /sendVehicleTeleport\('13'\);closeVehicleDetail\(\)/);
+  assert.match(tpSheet, /title="T\(common\.teleport\)"/);
+  const tpCard = ctx.f('13', false, false, false);
+  assert.match(tpCard, /event\.stopPropagation\(\);sendVehicleTeleport\('13'\)"/);
+  assert.match(tpCard, /title="T\(common\.driveToVehicle\)"/);
+  assert.equal(ctx.f('14', false, true, true), '');
+});
+
+test('the last tab chosen is stored under its own localStorage key', () => {
+  const store = {};
+  const ctx = {
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    VD_TAB_KEY: 'farmmonitor_vehicle_sheet_tab',
+  };
+  vm.runInNewContext(fn('_vdLoadTab') + fn('_vdSaveTab') + '\nthis.load = _vdLoadTab; this.save = _vdSaveTab;', ctx);
+  assert.equal(ctx.load(), null, 'first visit');
+  ctx.save('ad');
+  assert.deepEqual(store, { farmmonitor_vehicle_sheet_tab: 'ad' });
+  assert.equal(ctx.load(), 'ad');
+  assert.match(html, /const VD_TAB_KEY = 'farmmonitor_vehicle_sheet_tab';/);
 });

@@ -2441,6 +2441,7 @@
     line-height: 1; align-self: flex-start; margin-top: -2px;
   }
   .vd-close:hover { color: var(--fg); background: rgba(255,255,255,0.08); }
+  .vd-head-btn { margin-left: 0; align-self: flex-start; margin-top: -4px; }
 
   /* AutoDrive status banner (between header and body) */
   .vd-ad-banner {
@@ -2664,20 +2665,6 @@
   .vd-cc-slot.diff-locked { background: rgba(229,57,53,.1);  }
   .vd-cc-slot.diff-locked .vd-cc-label, .vd-cc-slot.diff-locked .vd-cc-speed { color: #ef9a9a; }
 
-  .vd-actions { display: flex; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-  .vd-actions:empty { display: none; }
-  .vd-action-btn {
-    flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line);
-    background: rgba(255,255,255,0.05); color: var(--fg);
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    transition: background .15s, border-color .15s;
-  }
-  .vd-action-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
-  .vd-action-btn.primary {
-    background: rgba(154,227,58,.12); border-color: rgba(154,227,58,.35); color: var(--green);
-  }
-  .vd-action-btn.primary:hover { background: rgba(154,227,58,.2); border-color: rgba(154,227,58,.5); }
 
   /* Side by side, clear of an open sheet (--map-cover: updateSidePanels). */
   .map-controls {
@@ -4249,6 +4236,20 @@ async function sendTeleport(uniqueId, x, y, z) {
     ? { cmd: 'player.teleportToPlaceable', x: String(x), y: String(y), z: String(z) }
     : { cmd: 'player.teleportToPlaceable', uniqueId };
   await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+// Enter icon of the fleet cards, reused in the vehicle sheet header: board a
+// motorized vehicle, teleport to a loose one, nothing for an attached one.
+function _vehicleActionBtn(id, isMotorized, isAttached, inSheet) {
+  if (isMotorized) {
+    return `<button class="tp-btn${inSheet ? ' vd-head-btn' : ''}" onclick="${inSheet ? '' : 'event.stopPropagation();'}sendVehicleEnter('${id}')" title="${t('common.boardVehicle')}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      </button>`;
+  }
+  if (isAttached) return '';
+  return inSheet
+    ? `<button class="tp-btn vd-head-btn" onclick="sendVehicleTeleport('${id}');closeVehicleDetail()" title="${t('common.teleport')}">${_tpIcon}</button>`
+    : `<button class="tp-btn" onclick="event.stopPropagation();sendVehicleTeleport('${id}')" title="${t('common.driveToVehicle')}">${_tpIcon}</button>`;
 }
 
 async function sendVehicleEnter(vehicleId) {
@@ -8884,7 +8885,7 @@ function openVehicleDetail(id) {
   // An old refusal line is not news when the sheet opens again.
   for (const k of Object.keys(_adPick)) if (k.startsWith(_vdRootId + ':')) _adPick[k] = { ..._adPick[k], error: false };
   const rootSt = stateList.find(s => String(s.id) === String(_vdRootId));
-  _vdTab = AdPick.initialTab(rootSt?.adActive != null, _vdTabChosen);
+  _vdTab = AdPick.initialTab(rootSt?.adActive != null, _vdLoadTab());
   if (_vdTab === 'ad') _preloadAdSettingIcons();
   _renderVehicleDetail(id);
   const overlay = document.getElementById('vehicle-detail-overlay');
@@ -8998,9 +8999,15 @@ function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').r
 
 // ── Vehicle sheet tabs: AutoDrive / Vehicle ───────────────────────
 // Spec docs/specs/2026-12-02-ad-panel-ux-design.md, section 2.1. The last tab
-// the user clicked is kept for this page session only (no localStorage).
+// the user clicked is remembered in this browser under its own key.
+const VD_TAB_KEY = 'farmmonitor_vehicle_sheet_tab';
+function _vdLoadTab() {
+  try { return localStorage.getItem(VD_TAB_KEY); } catch { return null; }
+}
+function _vdSaveTab(tab) {
+  try { localStorage.setItem(VD_TAB_KEY, tab); } catch {}
+}
 let _vdTab = 'vehicle';
-let _vdTabChosen = null;
 let _adPanelOpen = false; // the AutoDrive tab is the visible one
 
 function _vdApplyTab(hasAD) {
@@ -9018,7 +9025,7 @@ function _vdApplyTab(hasAD) {
 }
 
 function _vdSelectTab(tab) {
-  _vdTabChosen = tab;
+  _vdSaveTab(tab);
   if (_vdTab === tab) return;
   _vdTab = tab;
   _adDdClose();
@@ -9898,6 +9905,7 @@ function _renderVehicleDetail(id) {
 
   const catLabel    = fleetCategoryLabel(rootMeta.category, appData);
   const isMotorized = rootState.motorized || (rootMeta.motorKw != null);
+  const isAttached  = rootState && rootState.rootId && rootState.rootId !== rootId;
   const speed       = rootState.speed || 0;
   const isMoving    = speed > 0.5;
   const damage      = rootState.damage     || 0;
@@ -9976,6 +9984,7 @@ function _renderVehicleDetail(id) {
       ${(statusBadge || nearTag) ? `<div class="vd-status-row">${statusBadge}${nearTag}</div>` : ''}
     </div>
     ${colorSwatch}
+    ${_vehicleActionBtn(rootId, isMotorized, isAttached, true)}
     <button class="vd-close" onclick="closeVehicleDetail()" title="${t('common.close')}">✕</button>
   `;
 
@@ -10211,21 +10220,6 @@ function _renderVehicleDetail(id) {
     vdBody.innerHTML += implHtml;
   }
 
-  // ── Actions ─────────────────────────────────────────────────────
-  const isAttached = rootState && rootState.rootId && rootState.rootId !== rootId;
-  let actionsHtml = '';
-  if (isMotorized) {
-    actionsHtml = `<button class="vd-action-btn primary" onclick="sendVehicleEnter('${rootId}')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      ${t('common.boardVehicle')}
-    </button>`;
-  } else if (!isAttached) {
-    actionsHtml = `<button class="vd-action-btn primary" onclick="sendVehicleTeleport('${rootId}');closeVehicleDetail()">
-      ${_tpIcon}
-      ${t('common.teleport')}
-    </button>`;
-  }
-  document.getElementById('vd-actions').innerHTML = actionsHtml;
 
   // AD panel mitaktualisieren (Fahrzeugwechsel oder frische Render), aber nicht wenn User gerade editiert
   _vdApplyTab(rootState.adActive != null);
@@ -10577,16 +10571,7 @@ function renderVehicleFleet(appData) {
 
     // Action button: enter (motorized) or teleport (unattached non-motorized)
     const isAttached = state && state.rootId && state.rootId !== id;
-    let actionBtn = '';
-    if (isMotorized) {
-      actionBtn = `<button class="tp-btn" onclick="event.stopPropagation();sendVehicleEnter('${id}')" title="${t('common.boardVehicle')}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      </button>`;
-    } else if (!isAttached) {
-      actionBtn = `<button class="tp-btn" onclick="event.stopPropagation();sendVehicleTeleport('${id}')" title="${t('common.driveToVehicle')}">
-        ${_tpIcon}
-      </button>`;
-    }
+    const actionBtn = _vehicleActionBtn(id, isMotorized, isAttached, false);
 
     const speedBlock = isMotorized
       ? `<div class="fleet-left-col">
@@ -12127,7 +12112,6 @@ if (window._adIconVer) {
   <div class="vd-panel" id="vd-panel" role="dialog" aria-modal="true">
     <div class="vd-main">
       <div class="vd-header" id="vd-header"></div>
-      <div class="vd-actions" id="vd-actions"></div>
       <div class="vd-ad-banner" id="vd-ad-banner"></div>
       <div class="vd-cp-banner" id="vd-cp-banner"></div>
       <div class="vd-tabs" id="vd-tabs" role="tablist" hidden></div>

@@ -99,8 +99,7 @@
 
   // ── Initial tab ──
   function initialTab(hasAD, lastChosen) {
-    if (!hasAD) return 'vehicle';
-    return lastChosen === 'vehicle' ? 'vehicle' : 'ad';
+    return hasAD && lastChosen === 'ad' ? 'ad' : 'vehicle';
   }
 
   const api = { idle, shown, isPending, choose, observe, expire, listGeometry, filterRows, step, initialTab, fold };
