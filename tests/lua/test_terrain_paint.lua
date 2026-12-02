@@ -83,7 +83,7 @@ local function reset()
 end
 local function cmd(t)
     t.cmd = t.cmd or "terrain.paintRects"
-    for _, k in ipairs({ "layer", "rects", "margin", "dryRun" }) do t[k] = t[k] or "" end
+    for _, k in ipairs({ "layer", "rects", "margin", "dryRun", "points", "width", "noFieldClear" }) do t[k] = t[k] or "" end
     return pcall(FarmMonitor.dispatchCommand, FarmMonitor, t)
 end
 local function tick(n) for _ = 1, n or 1 do FarmMonitor:terrainPaintTick(16) end end
@@ -257,6 +257,111 @@ do
     ok(not cmd({ cmd = "terrain.listLayers" }), "8: missing engine function refused")
     ok((fs[LAYERS] or ""):find("getTerrainNumOfLayers", 1, true), "8: error names the missing function")
     getTerrainNumOfLayers = saved
+end
+
+-- 9. terrain.paintPath geometry: oriented parallelograms centred on each segment.
+local function corners(a)   -- the four corners of an area {sx,sz,ux,uz,vx,vz}
+    return { { a.sx, a.sz }, { a.sx + a.ux, a.sz + a.uz }, { a.sx + a.vx, a.sz + a.vz },
+        { a.sx + a.ux + a.vx, a.sz + a.uz + a.vz } }
+end
+do
+    local pts, err = T.parsePoints(" 0,0 ; 40, 0;40,0; 40,30 ")
+    eq(#pts, 3, "9: points parsed, the repeated point dropped (" .. tostring(err) .. ")")
+    ok(pts[3][1] == 40 and pts[3][2] == 30, "9: last point")
+    ok(T.parsePoints("1,2") == nil, "9: one point refused")
+    ok(T.parsePoints("1,2;1,2") == nil, "9: two equal points refused")
+    ok(T.parsePoints("1,2,3;4,5") == nil, "9: three numbers refused")
+    ok(T.parsePoints("a,b;1,2") == nil, "9: non numbers refused")
+
+    -- One 40 m segment along +X, width 0.6: three pieces (16 + 16 + 8 m), no cap.
+    local areas = T.pathAreas({ { 0, 0 }, { 40, 0 } }, 0.6, 16)
+    eq(#areas, 3, "9: 40 m segment split into 3 pieces of at most 16 m")
+    local a = areas[1]
+    ok(near(a.sx, 0) and near(a.sz, -0.3), "9: piece start is the segment start shifted by half the width")
+    ok(near(a.ux, 16) and near(a.uz, 0), "9: first side vector along the segment, 16 m")
+    ok(near(a.vx, 0) and near(a.vz, 0.6), "9: second side vector across the segment, the width")
+    ok(near(areas[3].sx, 32) and near(areas[3].ux, 8), "9: last piece is the 8 m remainder")
+    local len = 0
+    for _, p in ipairs(areas) do len = len + p.ux; ok(not p.cap, "9: no cap on a straight segment") end
+    ok(near(len, 40), "9: pieces cover the segment exactly")
+
+    -- Diagonal segment: centred on the line, width perpendicular, same handedness as paintRects.
+    local d = T.pathAreas({ { 10, 10 }, { 13, 14 } }, 1, 16)
+    eq(#d, 1, "9: 5 m segment is one piece")
+    local q = d[1]
+    ok(near(q.ux, 3) and near(q.uz, 4), "9: diagonal side vector")
+    ok(near(q.ux * q.vx + q.uz * q.vz, 0) and near(math.sqrt(q.vx ^ 2 + q.vz ^ 2), 1), "9: width vector perpendicular, 1 m long")
+    ok(q.ux * q.vz - q.uz * q.vx > 0, "9: same winding as an axis-aligned rect")
+    ok(near(q.sx + q.vx / 2, 10) and near(q.sz + q.vz / 2, 10), "9: piece centred on the segment")
+
+    -- A right-angle joint gets one square cap of side width centred on it.
+    local c = T.pathAreas({ { 0, 0 }, { 10, 0 }, { 10, 10 } }, 0.6, 16)
+    local caps = {}
+    for _, p in ipairs(c) do if p.cap then caps[#caps + 1] = p end end
+    eq(#c, 3, "9: two pieces and one cap")
+    eq(#caps, 1, "9: one cap at the joint")
+    local k = caps[1]
+    ok(near(k.sx + (k.ux + k.vx) / 2, 10) and near(k.sz + (k.uz + k.vz) / 2, 0), "9: cap centred on the joint")
+    ok(near(math.abs(k.ux * k.vz - k.uz * k.vx), 0.36), "9: cap is width x width")
+    -- The outer corner of the joint, (10.3, -0.3), lies in neither piece but in the cap.
+    local function inside(p, x, z)
+        local det = p.ux * p.vz - p.uz * p.vx
+        local rx, rz = x - p.sx, z - p.sz
+        local s = (rx * p.vz - rz * p.vx) / det
+        local t = (p.ux * rz - p.uz * rx) / det
+        return s >= -1e-9 and s <= 1 + 1e-9 and t >= -1e-9 and t <= 1 + 1e-9
+    end
+    ok(not inside(c[1], 10.25, -0.25) and not inside(c[3], 10.25, -0.25), "9: the joint wedge is outside both pieces")
+    ok(inside(k, 10.25, -0.25), "9: the cap fills the joint wedge")
+    for _, p in ipairs(c) do eq(#corners(p), 4, "9: four corners") end
+end
+
+-- 10. terrain.paintPath run: oriented addArea, no field clear by default.
+do
+    reset()
+    ok(cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;40,0;40,30", width = "0.6" }), "10: run accepted")
+    ok(fs[STATUS]:find('"state": *"running"') and fs[STATUS]:find('"cmd": *"terrain.paintPath"'), "10: status running, cmd named")
+    ok(fs[STATUS]:find('"width": *0.6') and fs[STATUS]:find('"fieldClear": *false'), "10: width and fieldClear in status")
+    tick(20)
+    -- 40 m → 3 pieces, cap, 30 m → 2 pieces.
+    eq(#deforms, 6, "10: 5 pieces and 1 cap painted")
+    local a = deforms[1].areas[1]
+    ok(near(a[1], 0) and a[2] == 0 and near(a[3], -0.3), "10: addArea start point")
+    ok(near(a[4], 16) and a[5] == 0 and near(a[6], 0) and near(a[7], 0) and a[8] == 0 and near(a[9], 0.6), "10: addArea side vectors")
+    ok(a[10] == 2 and a[11] == false, "10: addArea layer index")
+    eq(#calls, 0, "10: field layers untouched by default")
+    ok(fs[STATUS]:find('"state": *"done"') and fs[STATUS]:find('"tilesDone": *6'), "10: status done")
+
+    reset()
+    ok(cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;10,0", noFieldClear = "0" }), "10: field clear on request")
+    tick(5)
+    local counts = {}
+    for _, c in ipairs(calls) do counts[c[1]] = (counts[c[1]] or 0) + 1 end
+    eq(counts.removeFieldArea, 1, "10: removeFieldArea once")
+    eq(counts.setAreaDirty, 1, "10: setAreaDirty once")
+    local rf = calls[1]
+    ok(near(rf[2], 0) and near(rf[3], -0.3) and near(rf[4], 10) and near(rf[5], -0.3) and near(rf[6], 0) and near(rf[7], 0.3),
+        "10: removeFieldArea gets the piece's corners (default width 0.6)")
+
+    reset()
+    ok(cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;100,0", dryRun = "1" }), "10: dry run accepted")
+    ok(fs[STATUS]:find('"state": *"dryRun"') and fs[STATUS]:find('"tilesTotal": *7'), "10: dry run counts 7 pieces")
+    tick(3)
+    eq(#deforms, 0, "10: dry run paints nothing")
+
+    reset()
+    ok(not cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0" }), "10: one point refused")
+    ok(fs[STATUS]:find('"state": *"error"'), "10: refusal status")
+    ok(not cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;1,0", width = "0" }), "10: zero width refused")
+    ok(not cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;1,0", width = "x" }), "10: bad width refused")
+    ok(not cmd({ cmd = "terrain.paintPath", layer = "lava", points = "0,0;1,0" }), "10: unknown layer refused")
+    eq(#deforms, 0, "10: nothing painted after refusals")
+
+    reset()
+    asyncMode = true
+    cmd({ cmd = "terrain.paintRects", layer = "asphalt", rects = "0,0,100,130" })
+    tick(1)
+    ok(not cmd({ cmd = "terrain.paintPath", layer = "gravel", points = "0,0;10,0" }), "10: refused while a rects job runs")
 end
 
 print = realPrint

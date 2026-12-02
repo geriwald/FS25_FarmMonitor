@@ -6280,6 +6280,9 @@ function FarmMonitor:processCommands()
             rects           = getXMLString(xmlId, base .. "#rects")           or "",
             margin          = getXMLString(xmlId, base .. "#margin")          or "",
             dryRun          = getXMLString(xmlId, base .. "#dryRun")          or "",
+            points          = getXMLString(xmlId, base .. "#points")          or "",  -- terrain.paintPath: "x,z;x,z;..."
+            width           = getXMLString(xmlId, base .. "#width")           or "",  -- terrain.paintPath: metres
+            noFieldClear    = getXMLString(xmlId, base .. "#noFieldClear")    or "",  -- terrain.paintPath: default true
             heading         = getXMLString(xmlId, base .. "#heading")         or "",  -- vehicle.place (CampaignOps.lua), degrees
             refill          = getXMLString(xmlId, base .. "#refill")          or "",  -- vehicle.place: "1" = top up fuel
         }
@@ -6340,6 +6343,7 @@ function FarmMonitor:dispatchCommand(cmd)
         ["recorder.stop"]                 = FarmMonitor.cmdRecorderStop,
         ["terrain.listLayers"]            = FarmMonitor.cmdTerrainListLayers,
         ["terrain.paintRects"]            = FarmMonitor.cmdTerrainPaintRects,
+        ["terrain.paintPath"]             = FarmMonitor.cmdTerrainPaintPath,
         ["vehicle.place"]                 = FarmMonitor.cmdVehiclePlace,
     }
     local handler = handlers[cmd.cmd]
