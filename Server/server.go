@@ -1536,7 +1536,8 @@ type namedBroker struct {
 // handleEvents streams "update" when an exported data file changes, and
 // each named broker's name when it fires: "cropLive" after a live crop scan
 // (cropLiveStatusFile), "soilDump" after a soil dump cycle
-// (soilDumpStatusFile), "pfLive" after a live PF export. They are separate
+// (soilDumpStatusFile), "pfLive" after a live PF export, "recorder" after a
+// change of the AD recorder's status (recorderStatusFile). They are separate
 // because the map view skips most full reloads, while these layers should
 // follow each export.
 func handleEvents(b *broker, named ...namedBroker) http.HandlerFunc {
@@ -1727,6 +1728,8 @@ func main() {
 	go watchFiles([]string{filepath.Join(dataDir, soilDumpStatusFile)}, time.Second, sdb)
 	pfb := newBroker()
 	go watchFiles([]string{filepath.Join(dataDir, pfLiveDir, "status.json")}, time.Second, pfb)
+	// The AD recorder's status (recordings.go): 1 s poll.
+	recb := watchRecorderStatus(dataDir, time.Second)
 
 	// Fast-changing file: 500ms poll interval
 	vb := newBroker()
@@ -1747,7 +1750,7 @@ func main() {
 	mux.HandleFunc("/api/status", handleStatus(dataDir, time.Now))
 	mux.HandleFunc("/api/animals", handleAnimals(dataDir, *historyDir))
 	mux.HandleFunc("/api/industry", handleIndustry(dataDir))
-	mux.HandleFunc("/api/events", handleEvents(b, namedBroker{"cropLive", cb}, namedBroker{"soilDump", sdb}, namedBroker{"pfLive", pfb}))
+	mux.HandleFunc("/api/events", handleEvents(b, namedBroker{"cropLive", cb}, namedBroker{"soilDump", sdb}, namedBroker{"pfLive", pfb}, recb))
 	mux.HandleFunc("/api/vehicles", handleVehicles(dataDir))
 	mux.HandleFunc("/api/map/ai-roads", handleAIRoads(dataDir))
 	mux.HandleFunc("/api/map/roofs", handleRoofs(dataDir))
@@ -1767,6 +1770,7 @@ func main() {
 	mux.HandleFunc("/api/assistant/chat", asst.chatHandler())
 	mux.HandleFunc("/api/savegame/{savegameId}", handleSavegame())
 	mux.HandleFunc("/api/command", handleCommand(dataDir))
+	registerRecordings(mux, dataDir)
 	soilPres := newSoilPresence(dataDir)
 	mux.HandleFunc("/api/soil/presence", soilPres.handler())
 	mux.HandleFunc("/api/map/overview", handleMapOverview(mc))
