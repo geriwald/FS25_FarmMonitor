@@ -542,6 +542,10 @@ type xmlCommand struct {
 	Value           string   `xml:"value,attr"`   // for AD speed/loop/setting commands
 	Setting         string   `xml:"setting,attr"` // for autodrive.setting
 	Layers          string   `xml:"layers,attr"`  // for soilScan.setLayers (comma-separated)
+	Layer           string   `xml:"layer,attr,omitempty"`  // terrain.paintRects: terrain layer name
+	Rects           string   `xml:"rects,attr,omitempty"`  // terrain.paintRects: "x0,z0,x1,z1;..."
+	Margin          string   `xml:"margin,attr,omitempty"` // terrain.paintRects: metres around each rect
+	DryRun          string   `xml:"dryRun,attr,omitempty"` // terrain.paintRects: "1" = count tiles only
 }
 
 type xmlCommands struct {
@@ -606,6 +610,10 @@ func handleCommand(dataDir string) http.HandlerFunc {
 		Value           string `json:"value,omitempty"`   // for AD speed/loop/setting commands
 		Setting         string `json:"setting,omitempty"` // for autodrive.setting
 		Layers          string `json:"layers,omitempty"`  // for soilScan.setLayers (comma-separated)
+		Layer           string `json:"layer,omitempty"`   // terrain.paintRects
+		Rects           string `json:"rects,omitempty"`   // terrain.paintRects
+		Margin          string `json:"margin,omitempty"`  // terrain.paintRects
+		DryRun          string `json:"dryRun,omitempty"`  // terrain.paintRects
 	}
 
 	return guardWrites(func(w http.ResponseWriter, r *http.Request) {
@@ -641,6 +649,10 @@ func handleCommand(dataDir string) http.HandlerFunc {
 			Value:           cmd.Value,
 			Setting:         cmd.Setting,
 			Layers:          cmd.Layers,
+			Layer:           cmd.Layer,
+			Rects:           cmd.Rects,
+			Margin:          cmd.Margin,
+			DryRun:          cmd.DryRun,
 		}
 
 		if err := appendCommand(dataDir, newCmd); err != nil {
