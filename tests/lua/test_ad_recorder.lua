@@ -84,6 +84,9 @@ g_currentMission = {
     missionInfo = { mapTitle = "Test map", timeScale = 1 },
     vehicleSystem = { vehicles = vehicles },
 }
+-- AutoDrive's checkIsOnField reads this call; the stub says "field" west of x = 50.
+local fieldProbe = function(x) return x < 50, 7, 2 end
+FSDensityMapUtil = { getFieldDataAtWorldPosition = function(x, y, z) return fieldProbe(x, y, z) end }
 NetworkUtil = { getObjectId = function(v) return v.netIdStub end, getObject = function() return nil end }
 
 local function makeVehicle(opts)
@@ -192,8 +195,8 @@ eq(rows[1], table.concat({ "t_ms", "dt_ms", "frame", "x", "y", "z", "heading", "
     "rot_time", "steer_rad", "i1_x", "i1_z", "i1_heading", "i2_x", "i2_z", "i2_heading", "i3_x", "i3_z",
     "i3_heading", "ad_active", "ad_route", "ad_wp", "ad_target_x", "ad_target_z", "ad_speed_limit",
     "ad_accel", "ad_max_angle", "ad_max_angle_speed", "ad_lookahead_dist", "ad_reversing", "rev_target_x",
-    "rev_target_z", "rev_angle_to_trailer", "rev_angle_to_point", "ad_blocked" }, ","), "2: frozen column header")
-eq(#split(rows[2] or ""), 36, "2: 36 cells per row")
+    "rev_target_z", "rev_angle_to_trailer", "rev_angle_to_point", "ad_blocked", "on_field" }, ","), "2: frozen column header")
+eq(#split(rows[2] or ""), 37, "2: 37 cells per row")
 local r2 = split(rows[2] or "")
 eq(r2[1], "0.00", "2: t_ms starts at 0")
 eq(r2[2], "16.00", "2: dt_ms")
@@ -206,7 +209,7 @@ eq(r2[21], "0", "2: AD columns are read in manual mode too (ad_active, AD off)")
 eq(split(rows[3] or "")[1], "16.00", "2: t_ms sums dt")
 local header = fs[DIR .. "2026-12-02_153012_curve-R10.json"] or ""
 ok(header:find('"samples":' .. N, 1, true), "2: header samples = N")
-ok(header:find('"schema":"fm-ad-recording/1"', 1, true), "2: header schema")
+ok(header:find('"schema":"fm-ad-recording/2"', 1, true), "2: header schema")
 ok(header:find('"mode":"manual"', 1, true), "2: header mode")
 ok(header:find('"endReason":"stop"', 1, true), "2: header end reason")
 ok(header:find('"framesSource":"g_updateLoopIndex"', 1, true), "2: frames source")
@@ -489,6 +492,35 @@ g_currentMission.missionInfo.savegameDirectory = "sg_b"
 pcall(FarmMonitor.update, FarmMonitor, 16)
 header = fs[(csvFiles()[1] or ""):gsub("%.csv$", ".json")] or ""
 ok(header:find('"endReason":"savegameChanged"', 1, true), "savegame change flushes with savegameChanged")
+
+-- 12. on_field: AutoDrive's field test at the pose node, last column.
+resetAll()
+v = makeVehicle()
+start(v, "manual", "onfield")
+tick(2)
+local steerNode = v.getAISteeringNode()
+nodes[steerNode].x = 80
+tick(2)
+stop(v)
+drain()
+rows = lines(fs[csvFiles()[1] or ""] or "")
+eq(split(rows[2] or "")[37], "1", "12: on field at x = 10")
+eq(split(rows[5] or "")[37], "0", "12: off field at x = 80")
+header = fs[(csvFiles()[1] or ""):gsub("%.csv$", ".json")] or ""
+ok(header:find('"name":"on_field","unit":"0/1","available":1', 1, true), "12: on_field available")
+resetAll()
+v = makeVehicle()
+local savedProbe = FSDensityMapUtil.getFieldDataAtWorldPosition
+FSDensityMapUtil.getFieldDataAtWorldPosition = nil
+start(v, "manual", "nofieldfn")
+tick(2)
+stop(v)
+drain()
+FSDensityMapUtil.getFieldDataAtWorldPosition = savedProbe
+rows = lines(fs[csvFiles()[1] or ""] or "")
+eq(split(rows[2] or "")[37], "", "12: empty cell without the engine function")
+header = fs[(csvFiles()[1] or ""):gsub("%.csv$", ".json")] or ""
+ok(header:find('"unavailable":%[[^%]]*"on_field"'), "12: on_field listed in unavailable")
 
 print(string.format("%d passed, %d failed", passes, failures))
 if failures > 0 then os.exit(1) end

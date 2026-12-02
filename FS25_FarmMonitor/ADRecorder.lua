@@ -13,7 +13,7 @@
 local modName = g_currentModName
 
 FMRecorder = {
-    SCHEMA = "fm-ad-recording/1",
+    SCHEMA = "fm-ad-recording/2",
     MAX_VEHICLES = 4,
     MAX_SAMPLES = 60000,
     MAX_MEMORY_BYTES = 30 * 1024 * 1024,
@@ -33,8 +33,8 @@ local R = FMRecorder
 FarmMonitor.recorder = { vehicles = {}, writes = {} }
 local rec = FarmMonitor.recorder
 
--- Frozen column order of schema fm-ad-recording/1: {name, unit, format}.
--- New columns go at the end, with a new schema minor version.
+-- Frozen column order: {name, unit, format}. New columns go at the end,
+-- with a new schema version (/2 added on_field).
 R.COLUMNS = {
     { "t_ms", "ms", "%.2f" }, { "dt_ms", "ms", "%.2f" }, { "frame", "int", "%.0f" },
     { "x", "m", "%.3f" }, { "y", "m", "%.3f" }, { "z", "m", "%.3f" },
@@ -51,6 +51,7 @@ R.COLUMNS = {
     { "rev_target_x", "m", "%.3f" }, { "rev_target_z", "m", "%.3f" },
     { "rev_angle_to_trailer", "raw", "%.4f" }, { "rev_angle_to_point", "raw", "%.4f" },
     { "ad_blocked", "0/1" },
+    { "on_field", "0/1" },
 }
 local NCOL = #R.COLUMNS
 local names = {}
@@ -446,6 +447,12 @@ function R.sample(e, dt)
 
     local x, y, z, heading = nodePose(r, "pose", r.poseNode)
     c[4], c[5], c[6], c[7] = cell(4, x), cell(5, y), cell(6, z), cell(7, heading)
+    -- on_field: the same engine call as AutoDrive.checkIsOnField (research
+    -- note 2026-12-02-paint-field-asphalt-research.md), at the pose node.
+    r.attempted[37] = r.attempted[37] + 1
+    if x ~= nil and FSDensityMapUtil ~= nil then
+        c[37] = flag((call(r, "getFieldDataAtWorldPosition", FSDensityMapUtil.getFieldDataAtWorldPosition, x, y, z)))
+    end
     local speed = call(r, "getLastSpeed", v.getLastSpeed, v)
     local md = v.movingDirection
     if type(speed) == "number" and type(md) == "number" and md < 0 then speed = -speed end
