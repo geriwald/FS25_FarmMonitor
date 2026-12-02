@@ -1792,6 +1792,7 @@ func main() {
 	mux.HandleFunc("/api/savegame/{savegameId}", handleSavegame())
 	mux.HandleFunc("/api/command", handleCommand(dataDir))
 	registerRecordings(mux, dataDir)
+	registerCampaign(mux, dataDir)
 	soilPres := newSoilPresence(dataDir)
 	mux.HandleFunc("/api/soil/presence", soilPres.handler())
 	mux.HandleFunc("/api/map/overview", handleMapOverview(mc, filepath.Join(dataDir, "mapMeta.json")))
