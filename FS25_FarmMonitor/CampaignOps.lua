@@ -1,8 +1,10 @@
 -- AD test campaign commands, a debug module of the integration branch
 -- (spec: docs/specs/2026-12-02-ad-test-campaign-design.md, lot 1).
--- vehicle.place teleports an owned vehicle with its attached implements to
--- a lane start through the engine's own g_currentMission:teleportVehicle,
--- optionally tops up its fuel, then watches it settle. Every command and its
+-- vehicle.place teleports an owned vehicle to a lane start: a lone vehicle
+-- through the engine's own g_currentMission:teleportVehicle, a vehicle with
+-- implements by the same steps with every implement straightened behind its
+-- parent (the engine keeps each implement's old angle). It optionally tops
+-- up the fuel, then watches the vehicle settle. Every command and its
 -- result go to campaign/ops.json, keyed by the command id, because
 -- commands.ack only says "processed". The campaign runner
 -- (tools/ad_campaign/) reads that file through /api/campaign/ops.
@@ -202,19 +204,94 @@ end
 
 -- ── Teleport and settle watch ──────────────────────────────────────────
 
+-- The implements to straighten, parents first: {parent, object,
+-- jointDescIndex, inputIndex, moveDown}. Additional attachments (weights,
+-- twin wheels) are left to the engine, as FS22's teleportVehicle does.
+local function hitches(root)
+    local list = {}
+    local function walk(v)
+        if type(v.getAttachedImplements) ~= "function" then return end
+        for _, impl in ipairs(v:getAttachedImplements()) do
+            local obj = impl.object
+            local additional = obj ~= nil and type(obj.getIsAdditionalAttachment) == "function"
+                and obj:getIsAdditionalAttachment()
+            if obj ~= nil and not additional then
+                local jd = v:getAttacherJoints()[impl.jointDescIndex]
+                list[#list + 1] = { parent = v, object = obj, jointDescIndex = impl.jointDescIndex,
+                    inputIndex = obj:getActiveInputAttacherJointDescIndex(),
+                    moveDown = jd ~= nil and jd.moveDown == true }
+                walk(obj)
+            end
+        end
+    end
+    walk(root)
+    return list
+end
+
+-- Puts h.object on heading yaw with its input attacher joint on the parent's
+-- attacher joint: first at the joint, then shifted by what is left between
+-- the two joint nodes (setAbsolutePosition also lays its components out
+-- straight, Vehicle.lua:2184-2201 in FS25).
+local function placeBehind(h, yaw)
+    local jx, jy, jz = getWorldTranslation(h.parent:getAttacherJoints()[h.jointDescIndex].jointTransform)
+    local input = h.object:getInputAttacherJoints()[h.inputIndex].node
+    h.object:setAbsolutePosition(jx, jy, jz, 0, yaw, 0)
+    local ix, iy, iz = getWorldTranslation(input)
+    h.object:setAbsolutePosition(2 * jx - ix, 2 * jy - iy, 2 * jz - iz, 0, yaw, 0)
+end
+
+-- FS22's FSBaseMission:teleportVehicle order (detach, remove from physics,
+-- place, add to physics, re-attach), with every implement placed straight
+-- behind its parent instead of at its old angle. Re-attach as a savegame
+-- load does (AttacherJoints.lua:667 in FS25): no event, no smooth attach.
+-- Whatever fails, the chain goes back into physics and is re-attached.
+local function straightTeleport(root, list, x, z, yaw)
+    local all = { root }
+    for _, h in ipairs(list) do all[#all + 1] = h.object end
+    local detached, removed = {}, {}
+    local ok, err = pcall(function()
+        for i = #list, 1, -1 do
+            list[i].parent:detachImplementByObject(list[i].object, true)
+            detached[list[i]] = true
+        end
+        for _, v in ipairs(all) do
+            v:removeFromPhysics()
+            removed[#removed + 1] = v
+        end
+        local terrain = g_terrainNode or g_currentMission.terrainRootNode
+        root:setAbsolutePosition(x, getTerrainHeightAtWorldPos(terrain, x, 300, z) + 0.5, z, 0, yaw, 0)
+        for _, h in ipairs(list) do placeBehind(h, yaw) end
+    end)
+    for _, v in ipairs(removed) do pcall(v.addToPhysics, v) end
+    for _, h in ipairs(list) do
+        if detached[h] then
+            local okA, errA = pcall(h.parent.attachImplement, h.parent, h.object, h.inputIndex, h.jointDescIndex,
+                true, nil, h.moveDown, true, true)
+            if not okA and ok then ok, err = false, "re-attach: " .. tostring(errA) end
+        end
+    end
+    if not ok then error(err, 0) end
+end
+
 local function teleport(w)
     local o, t = w.op, w.op.target
-    local ok, err = pcall(g_currentMission.teleportVehicle, g_currentMission, w.root, t.x, t.z, math.rad(t.headingDeg))
+    local yaw = math.rad(t.headingDeg)
+    local ok, err
+    if #w.hitches > 0 then
+        ok, err = pcall(straightTeleport, w.root, w.hitches, t.x, t.z, yaw)
+    else
+        ok, err = pcall(g_currentMission.teleportVehicle, g_currentMission, w.root, t.x, t.z, yaw)
+    end
     if not ok then
         camp.watches[w.root] = nil
-        setState(o, "error", "teleportVehicle failed: " .. tostring(err))
+        setState(o, "error", "teleport failed: " .. tostring(err))
         return
     end
     if w.refill then o.refilled = refill(w.root) end
     w.phase, w.elapsed, w.still = "settle", 0, 0
     setState(o, "placed")
-    print(string.format("[FarmMonitor] vehicle.place %s: %s to %.1f, %.1f heading %.1f", o.id,
-        tostring(o.root.name), t.x, t.z, t.headingDeg))
+    print(string.format("[FarmMonitor] vehicle.place %s: %s to %.1f, %.1f heading %.1f (%d implements straightened)",
+        o.id, tostring(o.root.name), t.x, t.z, t.headingDeg, #w.hitches))
 end
 
 local function settle(w)
@@ -222,7 +299,7 @@ local function settle(w)
     local x, _, z = getWorldTranslation(root.rootNode)
     local yaw = yawOf(root)
     local impl = {}
-    for i = 2, #w.chain do impl[#impl + 1] = yawDiffDeg(yawOf(w.chain[i]), yaw) end
+    for i, h in ipairs(w.hitches) do impl[i] = yawDiffDeg(yawOf(h.object), yaw) end
     o.pose = {
         x = x, z = z, headingDeg = math.deg(yaw) % 360,
         errM = math.sqrt((x - t.x) ^ 2 + (z - t.z) ^ 2),
@@ -296,11 +373,12 @@ function FarmMonitor:cmdVehiclePlace(cmd)
     if playerInside(chain) then refuse(o, "the player is inside the vehicle") end
     local ad = adActive(root)
     if aiActive(root) and not ad then refuse(o, "another AI job is active") end
-    if type(g_currentMission.teleportVehicle) ~= "function" then refuse(o, "teleportVehicle missing") end
+    local list = hitches(root)
+    if #list == 0 and type(g_currentMission.teleportVehicle) ~= "function" then refuse(o, "teleportVehicle missing") end
 
     local old = camp.watches[root]
     if old ~= nil then setState(old.op, "error", "superseded by " .. tostring(cmd.id)) end
-    local w = { op = o, root = root, chain = chain, refill = cmd.refill == "1" }
+    local w = { op = o, root = root, chain = chain, hitches = list, refill = cmd.refill == "1" }
     camp.watches[root] = w
     if ad then
         root:stopAutoDrive()
