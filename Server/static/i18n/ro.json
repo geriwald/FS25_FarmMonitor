@@ -551,6 +551,7 @@
       "aiRoads": "Drumurile ajutoarelor AI",
       "aiTraffic": "Trafic",
       "adRoads": "Rute AutoDrive",
+      "adMarkers": "Destinații",
       "fieldPolygons": "Limitele originale ale câmpurilor",
       "crops": "Culturi",
       "cropState": "Starea culturilor",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Trafic (mașini NPC, nefolosit de ajutoare)",
       "tooltip": "{{name}} · rețeaua {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · punct {{id}}"
     }
   },
   "goods": {

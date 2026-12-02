@@ -551,6 +551,7 @@
       "aiRoads": "Drogi pomocników AI",
       "aiTraffic": "Ruch",
       "adRoads": "Trasy AutoDrive",
+      "adMarkers": "Cele",
       "fieldPolygons": "Pierwotne granice pól",
       "crops": "Uprawy",
       "cropState": "Stan upraw",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Ruch (auta NPC, nieużywany przez pomocników)",
       "tooltip": "{{name}} · sieć {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · punkt {{id}}"
     }
   },
   "goods": {

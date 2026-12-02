@@ -551,6 +551,7 @@
       "aiRoads": "Routes des ouvriers",
       "aiTraffic": "Trafic",
       "adRoads": "Routes AutoDrive",
+      "adMarkers": "Destinations",
       "fieldPolygons": "Limites d’origine des champs",
       "crops": "Cultures",
       "cropState": "État des cultures",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Trafic (voitures PNJ, non utilisé par les ouvriers)",
       "tooltip": "{{name}} · réseau {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · point {{id}}"
     }
   },
   "goods": {

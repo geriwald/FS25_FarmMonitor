@@ -551,6 +551,7 @@
       "aiRoads": "Wege der KI-Helfer",
       "aiTraffic": "Verkehr",
       "adRoads": "AutoDrive-Routen",
+      "adMarkers": "Ziele",
       "fieldPolygons": "Ursprüngliche Feldgrenzen",
       "crops": "Kulturen",
       "cropState": "Zustand der Kulturen",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Verkehr (NPC-Autos, nicht von Helfern genutzt)",
       "tooltip": "{{name}} · Netz {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · Wegpunkt {{id}}"
     }
   },
   "goods": {

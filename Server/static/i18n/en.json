@@ -551,6 +551,7 @@
       "aiRoads": "AI worker roads",
       "aiTraffic": "Traffic",
       "adRoads": "AutoDrive roads",
+      "adMarkers": "Destinations",
       "fieldPolygons": "Original field boundaries",
       "crops": "Crops",
       "cropState": "Crop state",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Traffic (NPC cars, not used by workers)",
       "tooltip": "{{name}} · network {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · waypoint {{id}}"
     }
   },
   "goods": {

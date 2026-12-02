@@ -551,6 +551,7 @@
       "aiRoads": "Caminhos dos ajudantes IA",
       "aiTraffic": "Tráfego",
       "adRoads": "Rotas do AutoDrive",
+      "adMarkers": "Destinos",
       "fieldPolygons": "Limites originais dos campos",
       "crops": "Culturas",
       "cropState": "Estado das culturas",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Tráfego (carros NPC, não usado pelos ajudantes)",
       "tooltip": "{{name}} · rede {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · ponto {{id}}"
     }
   },
   "goods": {

@@ -2943,6 +2943,10 @@
   #layer-ai-roads.hide-traffic .ai-traffic { display: none; }
   /* AutoDrive network: a road width in metres (--ad-w) with a screen floor (--ad-min). */
   #layer-ai-roads .ad-road { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; stroke-width: max(var(--ad-w), calc(var(--ad-min) / var(--map-zoom, 1))); }
+  /* AutoDrive destinations: a screen-sized pin and its name (addendum 2026-12-02). */
+  #layer-ai-roads .ad-marker { pointer-events: all; }
+  #layer-ai-roads .ad-marker text { pointer-events: none; }
+  #layer-ai-roads.hide-ad-markers .ad-marker { display: none; }
   .layers-iconsize { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
   .layers-iconsize span { flex: 1; }
   .layers-legend-btn.active { border-color: #9ae33a; color: #9ae33a; }
@@ -7017,7 +7021,8 @@ function applyMapTransform() {
   });
   // Screen-constant markers sit on whole pixels (IconScale.snap): crisp edges.
   const snapped = el => `translate(${IconScale.snap(+el.dataset.x, mapPanX, mapZoom).toFixed(4)}px,${IconScale.snap(+el.dataset.y, mapPanY, mapZoom).toFixed(4)}px) scale(${iconS})`;
-  document.querySelectorAll('.hotspot-pin, .field-label').forEach(el => { el.style.transform = snapped(el); });
+  document.querySelectorAll('.hotspot-pin, .field-label, .ad-marker').forEach(el => { el.style.transform = snapped(el); });
+  _applyADMarkerNames();
   // Crop markers keep their screen size and hide when their field is smaller.
   const cropPxPerMetre = mapPxPerMetre();
   document.querySelectorAll('.crop-marker').forEach(el => {
@@ -11443,6 +11448,52 @@ function renderADNetwork(g, ctx) {
     grp.appendChild(path);
     g.appendChild(grp);
   }
+  renderADMarkers(g, ctx);
+}
+
+// Each destination: a pin on its node and its name beside it, both keeping
+// their screen size (applyMapTransform); which names fit is decided per zoom.
+function renderADMarkers(g, ctx) {
+  const size = ADNetwork.markerPx(IconScale.size('poi', mapIconLevel()));
+  const tip = ADNetwork.markerTipOffset(size);
+  for (const m of adNetState.data.markers || []) {
+    const p = ctx.toMap(m.x, m.z);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.classList.add('ad-marker');
+    el.dataset.x = p.x.toFixed(1);
+    el.dataset.y = p.y.toFixed(1);
+    el.dataset.size = String(size);
+    el.dataset.name = m.name;
+    el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(1 / mapZoom).toFixed(4)})`;
+    el.innerHTML = `<g transform="translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})">${ADNetwork.markerPinSvg(size)}</g>`;
+    const box = ADNetwork.labelBox(0, 0, m.name, size);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', String(box.x0));
+    txt.setAttribute('y', String((box.y0 + box.y1) / 2));
+    txt.setAttribute('dominant-baseline', 'middle');
+    txt.setAttribute('fill', 'rgba(241,245,249,0.95)');
+    txt.setAttribute('stroke', 'rgba(0,0,0,0.6)');
+    txt.setAttribute('stroke-width', '3');
+    txt.setAttribute('paint-order', 'stroke');
+    txt.setAttribute('font-size', String(ADNetwork.LABEL_FONT_PX));
+    txt.setAttribute('font-weight', '600');
+    txt.setAttribute('font-family', 'system-ui, sans-serif');
+    txt.textContent = m.name;
+    el.appendChild(txt);
+    const tt = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    tt.textContent = `${m.name}\n${t('map.adMarker.tooltip', { group: m.group || '—', id: m.wpId })}`;
+    el.appendChild(tt);
+    g.appendChild(el);
+  }
+  _applyADMarkerNames();
+}
+
+function _applyADMarkerNames() {
+  const els = [...document.querySelectorAll('#layer-ai-roads .ad-marker')];
+  if (!els.length) return;
+  const shown = ADNetwork.namesShown(els.map(el => ({ name: el.dataset.name, x: +el.dataset.x, y: +el.dataset.y })),
+    mapPxPerMetre(), mapZoom, +els[0].dataset.size);
+  els.forEach((el, i) => { el.querySelector('text').style.display = shown[i] ? '' : 'none'; });
 }
 
 function renderAIRoads(g, ctx) {
@@ -11486,6 +11537,12 @@ mapLayers.register({
   available: () => !!aiRoadsState.data,
   apply: vis => mapLayerG('ai-roads').classList.toggle('hide-traffic', !vis),
   legend: () => [[_symLine(`2px solid ${AIRoads.TRAFFIC_COLOR}`), _layerName('ai-traffic')]],
+});
+mapLayers.register({
+  id: 'ad-markers', group: 'transport', order: 62, defaultOn: true, labelKey: 'map.layer.adMarkers', parent: 'ai-roads',
+  available: () => !!adNetState.data,
+  apply: vis => mapLayerG('ai-roads').classList.toggle('hide-ad-markers', !vis),
+  legend: () => [[ADNetwork.markerPinSvg(12), _layerName('ad-markers')]],
 });
 mapLayers.register({
   id: 'hotspots', group: 'icons', order: 66, panelOrder: 75, defaultOn: true, labelKey: 'map.layer.hotspots',

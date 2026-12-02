@@ -551,6 +551,7 @@
       "aiRoads": "Cesty pomocníků AI",
       "aiTraffic": "Doprava",
       "adRoads": "Trasy AutoDrive",
+      "adMarkers": "Cíle",
       "fieldPolygons": "Původní hranice polí",
       "crops": "Plodiny",
       "cropState": "Stav plodin",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Doprava (auta NPC, pomocníci ji nepoužívají)",
       "tooltip": "{{name}} · síť {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · bod trasy {{id}}"
     }
   },
   "goods": {

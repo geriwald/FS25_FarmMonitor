@@ -551,6 +551,7 @@
       "aiRoads": "AIヘルパーの道",
       "aiTraffic": "交通",
       "adRoads": "AutoDriveルート",
+      "adMarkers": "目的地",
       "fieldPolygons": "元の畑の境界",
       "crops": "作物",
       "cropState": "作物の状態",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "交通（NPCの車、ヘルパーは使用しない）",
       "tooltip": "{{name}} · ネットワーク {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · ウェイポイント {{id}}"
     }
   },
   "goods": {

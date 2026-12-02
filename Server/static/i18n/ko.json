@@ -551,6 +551,7 @@
       "aiRoads": "AI 일꾼 도로",
       "aiTraffic": "교통",
       "adRoads": "AutoDrive 경로",
+      "adMarkers": "목적지",
       "fieldPolygons": "원래 밭 경계",
       "crops": "작물",
       "cropState": "작물 상태",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "교통(NPC 차량, 일꾼은 사용하지 않음)",
       "tooltip": "{{name}} · 네트워크 {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · 웨이포인트 {{id}}"
     }
   },
   "goods": {

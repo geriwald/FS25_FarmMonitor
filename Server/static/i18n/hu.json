@@ -551,6 +551,7 @@
       "aiRoads": "MI-segítők útjai",
       "aiTraffic": "Forgalom",
       "adRoads": "AutoDrive-útvonalak",
+      "adMarkers": "Célpontok",
       "fieldPolygons": "Eredeti táblahatárok",
       "crops": "Növények",
       "cropState": "Növények állapota",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Forgalom (NPC-autók, a segítők nem használják)",
       "tooltip": "{{name}} · {{n}}. hálózat"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · útpont {{id}}"
     }
   },
   "goods": {

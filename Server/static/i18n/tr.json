@@ -551,6 +551,7 @@
       "aiRoads": "Yapay zekâ yardımcı yolları",
       "aiTraffic": "Trafik",
       "adRoads": "AutoDrive rotaları",
+      "adMarkers": "Hedefler",
       "fieldPolygons": "Tarlaların özgün sınırları",
       "crops": "Ekinler",
       "cropState": "Ekin durumu",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Trafik (NPC arabaları, yardımcılar kullanmaz)",
       "tooltip": "{{name}} · ağ {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · nokta {{id}}"
     }
   },
   "goods": {

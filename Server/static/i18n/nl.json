@@ -551,6 +551,7 @@
       "aiRoads": "Wegen van AI-helpers",
       "aiTraffic": "Verkeer",
       "adRoads": "AutoDrive-routes",
+      "adMarkers": "Bestemmingen",
       "fieldPolygons": "Oorspronkelijke veldgrenzen",
       "crops": "Gewassen",
       "cropState": "Gewasstatus",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "Verkeer (NPC-auto's, niet gebruikt door helpers)",
       "tooltip": "{{name}} · netwerk {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · waypoint {{id}}"
     }
   },
   "goods": {

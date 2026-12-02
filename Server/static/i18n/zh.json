@@ -551,6 +551,7 @@
       "aiRoads": "AI 帮工道路",
       "aiTraffic": "交通",
       "adRoads": "AutoDrive 路线",
+      "adMarkers": "目的地",
       "fieldPolygons": "原始田地边界",
       "crops": "作物",
       "cropState": "作物状态",
@@ -631,6 +632,9 @@
     "aiRoads": {
       "traffic": "交通（NPC 车辆，帮工不使用）",
       "tooltip": "{{name}} · 路网 {{n}}"
+    },
+    "adMarker": {
+      "tooltip": "{{group}} · 路点 {{id}}"
     }
   },
   "goods": {
