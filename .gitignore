@@ -32,3 +32,6 @@ reference/giants-icons/*
 
 # Logs of local dev servers (Server/server-8091.log)
 Server/server-*.log
+
+# Python caches (tools/ad_campaign)
+__pycache__/
