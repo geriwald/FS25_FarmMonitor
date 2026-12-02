@@ -486,6 +486,8 @@ function FarmMonitor:deleteMap()
     FarmMonitor:writePauseMarker(false)
     -- AD recorder (ADRecorder.lua): write what is buffered before the map goes.
     if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("mapUnload") end
+    -- Terrain paint debug job (TerrainPaint.lua): stop it before the terrain goes.
+    if FarmMonitor.terrainPaintAbort ~= nil then FarmMonitor:terrainPaintAbort("mapUnload") end
 end
 
 function FarmMonitor:update(dt)
@@ -497,6 +499,7 @@ function FarmMonitor:update(dt)
     local currentDir = g_currentMission.missionInfo and g_currentMission.missionInfo.savegameDirectory
     if currentDir ~= FarmMonitor.savegameDirectory then
         if FarmMonitor.recorderFlushAll ~= nil then FarmMonitor:recorderFlushAll("savegameChanged") end
+        if FarmMonitor.terrainPaintAbort ~= nil then FarmMonitor:terrainPaintAbort("savegameChanged") end
         FarmMonitor.savegameDirectory  = currentDir
         FarmMonitor.savegameName        = nil
         FarmMonitor.savegameId          = nil
@@ -573,6 +576,8 @@ function FarmMonitor:update(dt)
 
     -- AD trajectory recorder (ADRecorder.lua): every frame, one table check when idle.
     if FarmMonitor.recorderTick ~= nil then FarmMonitor:recorderTick(dt) end
+    -- Terrain paint debug job (TerrainPaint.lua): a few tiles per frame while one runs.
+    if FarmMonitor.terrainPaintTick ~= nil then FarmMonitor:terrainPaintTick(dt) end
 
     if not FarmMonitor.modInfoExported then
         FarmMonitor:exportModInfo()
@@ -6230,6 +6235,10 @@ function FarmMonitor:processCommands()
             value           = getXMLString(xmlId, base .. "#value")           or "",
             setting         = getXMLString(xmlId, base .. "#setting")         or "",
             layers          = getXMLString(xmlId, base .. "#layers")          or "",  -- for soilScan.setLayers (comma-separated)
+            layer           = getXMLString(xmlId, base .. "#layer")           or "",  -- terrain.paintRects (TerrainPaint.lua)
+            rects           = getXMLString(xmlId, base .. "#rects")           or "",
+            margin          = getXMLString(xmlId, base .. "#margin")          or "",
+            dryRun          = getXMLString(xmlId, base .. "#dryRun")          or "",
         }
         if cmd.cmd ~= "" then
             local ok, err = pcall(FarmMonitor.dispatchCommand, FarmMonitor, cmd)
@@ -6286,6 +6295,8 @@ function FarmMonitor:dispatchCommand(cmd)
         ["autodrive.chaseSide"]           = FarmMonitor.cmdAutoDriveChaseSide,
         ["recorder.start"]                = FarmMonitor.cmdRecorderStart,
         ["recorder.stop"]                 = FarmMonitor.cmdRecorderStop,
+        ["terrain.listLayers"]            = FarmMonitor.cmdTerrainListLayers,
+        ["terrain.paintRects"]            = FarmMonitor.cmdTerrainPaintRects,
     }
     local handler = handlers[cmd.cmd]
     if handler then
