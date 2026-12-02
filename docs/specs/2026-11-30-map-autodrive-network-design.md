@@ -40,3 +40,21 @@ Players who use AutoDrive drive their helpers on the AutoDrive network, not on t
 ## Out of scope
 
 Editing the network, the « Réseau AutoDrive » checks view (step 2), drawing markers, routing on the AutoDrive network, the legacy `AutoDrive_<map>_config.xml` file name and the per-map nested XML layout, direction arrows, live updates between saves.
+
+## Addendum 2026-12-02: destinations and their names
+
+Géraud: « il manque les noms des waypoints AD sur FarmMonitor ». Decision 10 left the markers out; the Lead decided this step.
+
+### Decisions
+
+12. **Payload.** Each entry of `markers` gains its world position and its waypoint id: `{ "name", "group", "node", "x", "z", "wpId" }`, with `x`, `z` those of the node (rounded to 0.1 m). A marker whose `<id>` is no waypoint of the file is dropped, as before. Same endpoint, same cache key (path, size, modification time).
+13. **Pin.** With the AutoDrive network drawn, each destination is a small pin whose tip sits on its node, in AutoDrive's destination style: a dark body with a white outline and a white dot. It keeps its screen size at every zoom, like the points of interest, and is smaller than them (`IconScale` « poi » size × 0.6), so it never hides a place.
+14. **Name.** The name sits right of the pin in the map's label style (11 px, weight 600, light text with a dark halo, `paint-order: stroke`). Names show only from 0.5 screen px per metre of terrain (2 m per pixel): below that the map shows the pins alone. Above it, names are placed greedily in alphabetical order and a name whose box would overlap an earlier name or another pin stays hidden. The map has no shared label-collision mechanism (the field labels never collide by construction), so this rule is new, a pure function of `lib/adnetwork.js` run on each zoom.
+15. **Tooltip.** The pin's tooltip reads the name, then the group and the waypoint id (« Group · waypoint 42 »).
+16. **Toggle.** A sub-layer « Destinations » (`ad-markers`) under the road layer, default on, saved like every layer toggle. It is offered only when the AutoDrive network exists. A click on a pin does nothing for now.
+
+### Acceptance criteria
+
+- Go tests: markers carry `x`, `z`, `wpId` of their node; a marker on a missing waypoint id is dropped.
+- JS tests: the pin markup, the zoom threshold, the collision rule, and the sub-layer's registration (parent `ai-roads`, default on, offered only with the network).
+- A render of the Map view with the network and destinations, saved under `spikes/ad-labels/`.
