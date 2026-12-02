@@ -1354,8 +1354,11 @@ func handleVehicleEvents(b *broker) http.HandlerFunc {
 	}
 }
 
-func handleMapOverview(cache *mapCache) http.HandlerFunc {
+func handleMapOverview(cache *mapCache, metaPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// A savegame switch rewrites mapMeta.json; do not wait for the watcher's
+		// next tick (rebuild is a no-op while the image path is unchanged).
+		cache.rebuild(metaPath)
 		data := cache.getPNG()
 		if data == nil {
 			http.Error(w, "overview not available yet", http.StatusNotFound)
@@ -1773,7 +1776,7 @@ func main() {
 	registerRecordings(mux, dataDir)
 	soilPres := newSoilPresence(dataDir)
 	mux.HandleFunc("/api/soil/presence", soilPres.handler())
-	mux.HandleFunc("/api/map/overview", handleMapOverview(mc))
+	mux.HandleFunc("/api/map/overview", handleMapOverview(mc, filepath.Join(dataDir, "mapMeta.json")))
 	mux.HandleFunc("/api/map/heightmap", handleMapHeightmap(dataDir))
 	pfs := newPFStore(dataDir, resolveModsDir(*mods, dataDir))
 	pfs.settingsFile = settingsPath()
