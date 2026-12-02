@@ -2147,42 +2147,28 @@
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  /* Vertical AutoDrive tab strip */
-  .vd-ad-tab {
-    flex: 0 0 26px; width: 26px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px;
-    background: rgba(20,191,108,.06);
-    border: none; border-left: 1px solid var(--line);
-    color: rgba(20,191,108,.45);
-    cursor: pointer;
-    padding: 0;
-    transition: background .2s, color .2s, border-color .2s;
-    font-size: 8px; font-weight: 800; letter-spacing: 0.12em;
+  /* Sheet tabs: AutoDrive / Vehicle (spec 2026-12-02-ad-panel-ux-design.md) */
+  .vd-tabs {
+    display: flex; gap: 2px; padding: 0 18px; flex-shrink: 0;
+    border-bottom: 1px solid var(--line);
   }
-  .vd-ad-tab span { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); }
-  .vd-ad-tab:hover { background: rgba(20,191,108,.14); color: rgba(20,191,108,.8); border-color: rgba(20,191,108,.25); }
-  .vd-ad-tab.active { background: rgba(20,191,108,.16); color: rgba(20,191,108,1); border-color: rgba(20,191,108,.4); }
-  .vd-ad-tab svg { opacity: .5; transition: opacity .2s; }
-  .vd-ad-tab:hover svg, .vd-ad-tab.active svg { opacity: 1; }
-  /* AutoDrive sub-panel — max-width animiert zuverlässig in allen Browsern */
-  .vd-ad-panel {
-    max-width: 0;
-    overflow: hidden;
-    transition: max-width .3s cubic-bezier(0.32,0,0.15,1),
-                border-color .3s;
-    display: flex; flex-direction: column;
-    border-left: 1px solid transparent;
+  .vd-tab {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--fg-muted); cursor: pointer; padding: 9px 14px 8px; margin-bottom: -1px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: color .15s, border-color .15s;
   }
-  .vd-ad-panel.open {
-    max-width: 300px;
-    border-left-color: rgba(20,191,108,.2);
-  }
+  .vd-tab:hover { color: var(--fg); }
+  .vd-tab.active { color: #14bf6c; border-bottom-color: #14bf6c; }
+  .vd-tabs[hidden], .vd-body[hidden], .vd-ad-inner[hidden], .ad-dd-list[hidden] { display: none; }
+  /* Full-width tab: keep the square AD buttons at their former size */
+  .vd-ad-inner .vd-ad-mode-btn { aspect-ratio: auto; height: 48px; }
+  .vd-ad-inner .vd-ad-setting-btn { aspect-ratio: auto; height: 54px; }
+  .vd-ad-inner .vd-ad-btn { aspect-ratio: auto; height: 44px; }
   .vd-ad-inner {
-    width: 300px; /* fixed so content doesn't squish during animation */
-    height: 100%; overflow-y: auto;
+    flex: 1; overflow-y: auto;
     display: flex; flex-direction: column;
-    padding: 16px 14px;
+    padding: 14px 18px;
     gap: 10px;
   }
   /* AD panel elements */
@@ -2230,8 +2216,6 @@
   .vd-ad-btn-start:hover { background: rgba(20,191,108,.28); }
   .vd-ad-btn-stop  { background: rgba(220,60,60,.15); border-color: rgba(220,60,60,.4); color: rgba(220,100,100,1); }
   .vd-ad-btn-stop:hover  { background: rgba(220,60,60,.28); }
-  .vd-ad-btn-apply { background: rgba(0,200,120,.15); border-color: rgba(0,200,120,.4); color: rgba(0,210,130,1); }
-  .vd-ad-btn-apply:hover { background: rgba(0,200,120,.28); }
   .vd-ad-btn-next  { background: rgba(220,160,0,.15); border-color: rgba(220,160,0,.4); color: rgba(230,170,0,1); }
   .vd-ad-btn-next:hover  { background: rgba(220,160,0,.28); }
   /* AD trajectory recorder block (lib/recorder.js), same language as the AD controls */
@@ -2327,43 +2311,6 @@
   .vd-ad-toggle-btn:hover { background: rgba(255,255,255,.09); color: var(--fg); }
   .vd-ad-toggle-btn.on { background: rgba(20,191,108,.15); border-color: rgba(20,191,108,.4); color: #14bf6c; }
   .vd-ad-toggle-btn.cycle { flex: 1 1 100%; font-size: 10px; }
-  /* AD panel — tag-input style multi-filltype field */
-  .ad-ft-field {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
-    padding: 4px 7px; border-radius: 6px; min-height: 32px; width: 100%; box-sizing: border-box;
-    border: 1px solid var(--line); background: rgba(255,255,255,.06); cursor: text;
-    transition: border-color .15s, background .15s;
-  }
-  .ad-ft-field:focus-within { border-color: rgba(20,191,108,.5); background: rgba(20,191,108,.06); }
-  .ad-ft-chip {
-    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
-    padding: 2px 5px 2px 7px; border-radius: 10px;
-    background: rgba(20,191,108,.12); border: 1px solid rgba(20,191,108,.3);
-    font-size: 10px; color: rgba(0,210,240,.9); line-height: 1; white-space: nowrap;
-  }
-  .ad-ft-chip.active { background: rgba(20,191,108,.22); border-color: rgba(20,191,108,.55); color: #14bf6c; }
-  .ad-ft-chip button {
-    background: none; border: none; padding: 0; cursor: pointer;
-    color: inherit; opacity: .55; font-size: 10px; line-height: 1; display: flex; align-items: center;
-    transition: opacity .12s;
-  }
-  .ad-ft-chip button:hover { opacity: 1; }
-  .ad-ft-real-input {
-    flex: 1; min-width: 70px; background: none; border: none; outline: none;
-    color: var(--fg); font-size: 11px; padding: 1px 0; font-family: inherit;
-  }
-  .ad-ft-real-input::placeholder { color: var(--fg-muted); opacity: .5; }
-  .ad-ft-dropdown { position: relative; width: 100%; }
-  .ad-ft-dd-list {
-    position: absolute; top: 2px; left: 0; right: 0; z-index: 200;
-    background: #0e1a0e; border: 1px solid rgba(20,191,108,.2); border-radius: 6px;
-    max-height: 160px; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,.55);
-  }
-  .ad-ft-dd-item {
-    padding: 7px 10px; font-size: 11px; color: var(--fg-muted); cursor: pointer;
-    transition: background .1s;
-  }
-  .ad-ft-dd-item:hover, .ad-ft-dd-item.focused { background: rgba(20,191,108,.12); color: #14bf6c; }
   /* AD panel — vehicle settings icon buttons */
   .vd-ad-setting-icons { display: flex; gap: 5px; width: 100%; }
   .vd-ad-setting-btn {
@@ -2376,55 +2323,61 @@
   .vd-ad-setting-btn:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.2); }
   .vd-ad-setting-btn:active { transform: scale(.95); }
   .vd-ad-setting-icon { width: 40px; height: 40px; image-rendering: pixelated; opacity: .75; display: block; }
-  /* ── AutoDrive Marker Search ────────────────────────────────────────── */
-  .ad-ms { flex: 1; display: flex; flex-direction: column; position: relative; }
-  .ad-ms-input-row {
-    display: flex; align-items: center;
-    background: rgba(255,255,255,.06); border: 1px solid var(--line);
-    border-radius: 6px; padding: 1px 4px 1px 8px;
+  /* ── AutoDrive dropdowns (lib/adpick.js) ── */
+  .ad-dd-line { display: flex; align-items: flex-start; gap: 6px; }
+  .ad-dd-icon { height: 30px; width: 30px; object-fit: contain; image-rendering: pixelated; opacity: .75; flex-shrink: 0; }
+  .ad-dd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ad-dd-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--fg); padding: 0 8px 0 10px; cursor: pointer; text-align: left; font: inherit; font-size: 12.5px;
     transition: border-color .15s, background .15s;
   }
-  .ad-ms-input-row:focus-within {
-    border-color: rgba(20,191,108,.5); background: rgba(20,191,108,.06);
+  .ad-dd-btn:hover { border-color: rgba(255,255,255,.22); }
+  .ad-dd-btn.open { border-color: rgba(20,191,108,.55); background: rgba(20,191,108,.07); }
+  .ad-dd-btn.pending { border-color: rgba(230,170,0,.45); }
+  .ad-dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ad-dd-value.empty { color: var(--fg-muted); opacity: .6; }
+  .ad-dd-caret { color: var(--fg-muted); font-size: 14px; flex-shrink: 0; transition: transform .15s; }
+  .ad-dd-btn.open .ad-dd-caret { transform: rotate(180deg); }
+  .ad-pending { display: inline-flex; color: rgba(230,170,0,1); flex-shrink: 0; }
+  .ad-pending-icon { animation: ad-pending-turn 1.6s ease-in-out infinite; }
+  @keyframes ad-pending-turn { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
+  .vd-ad-mode-btn { position: relative; }
+  .vd-ad-mode-btn .ad-pending { position: absolute; top: 2px; right: 2px; }
+  .ad-dd-error { font-size: 11px; color: rgba(230,110,110,1); padding-left: 2px; }
+  .ad-dd-list {
+    position: fixed; z-index: 1200; display: flex; flex-direction: column;
+    background: #0e1a0e; border: 1px solid rgba(20,191,108,.35); border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.6); overflow: hidden;
   }
-  .ad-ms-input-row.open { border-radius: 6px 6px 0 0; border-bottom-color: transparent; }
-  .ad-ms-input {
-    flex: 1; background: none; border: none; outline: none;
-    color: var(--fg); font-size: 12px; padding: 5px 0; min-width: 0;
+  .ad-dd-filter {
+    flex: 0 0 40px; height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 6px;
+    padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.08); color: var(--fg-muted);
   }
-  .ad-ms-input::placeholder { color: var(--fg-muted); opacity: .5; }
-  .ad-ms-clear {
-    background: none; border: none; color: var(--fg-muted); opacity: .4;
-    cursor: pointer; padding: 2px 5px; font-size: 12px; flex-shrink: 0; line-height: 1;
+  .ad-dd-filter input {
+    flex: 1; min-width: 0; background: none; border: none; outline: none;
+    color: var(--fg); font: inherit; font-size: 12.5px;
   }
-  .ad-ms-clear:hover { opacity: .9; }
-  .ad-ms-dropdown {
-    position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
-    max-height: 180px; overflow-y: auto;
-    background: #0e1a0e; border: 1px solid rgba(20,191,108,.2);
-    border-radius: 0 0 6px 6px;
+  .ad-dd-filter input::placeholder { color: var(--fg-muted); opacity: .55; }
+  .ad-dd-rows { flex: 1; min-height: 0; overflow-y: auto; }
+  .ad-dd-row {
+    height: 26px; box-sizing: border-box; display: flex; align-items: center; gap: 6px;
+    padding: 0 10px; font-size: 12px; user-select: none; white-space: nowrap;
   }
-  .ad-ms-item {
-    padding: 6px 10px; font-size: 12px; cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    border-bottom: 1px solid rgba(255,255,255,.04);
-    transition: background .1s; user-select: none;
+  .ad-dd-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ad-dd-item { cursor: pointer; color: var(--fg); }
+  .ad-dd-item.indented { padding-left: 22px; }
+  .ad-dd-item:hover, .ad-dd-item.focused { background: rgba(255,255,255,.09); }
+  .ad-dd-item.selected { color: #14bf6c; }
+  .ad-dd-item.active .ad-dd-name { font-weight: 700; }
+  .ad-dd-check { color: #14bf6c; font-size: 14px; flex-shrink: 0; }
+  .ad-dd-group {
+    color: rgba(20,191,108,.8); background: rgba(20,191,108,.07);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
   }
-  .ad-ms-item:last-child { border-bottom: none; }
-  .ad-ms-item:hover, .ad-ms-item.focused { background: rgba(255,255,255,.09); }
-  .ad-ms-group {
-    color: rgba(20,191,108,.75); font-weight: 700; font-size: 10px;
-    letter-spacing: 0.07em; text-transform: uppercase;
-    background: rgba(20,191,108,.07); padding: 5px 10px;
-  }
-  .ad-ms-group:hover, .ad-ms-group.focused { background: rgba(20,191,108,.14); }
-  .ad-ms-gi { font-size: 9px; opacity: .6; flex-shrink: 0; }
-  .ad-ms-count { margin-left: auto; font-size: 10px; opacity: .4; font-weight: 400; text-transform: none; letter-spacing: 0; }
-  .ad-ms-marker { color: var(--fg); }
-  .ad-ms-indented { padding-left: 20px; color: var(--fg-muted); font-size: 11.5px; }
-  .ad-ms-item.selected { color: #14bf6c; }
-  .ad-ms-check { margin-left: auto; color: rgba(20,191,108,1); font-size: 11px; flex-shrink: 0; }
-  .ad-ms-empty { padding: 12px; font-size: 11px; color: var(--fg-muted); opacity: .5; text-align: center; }
+  .ad-dd-count { margin-left: auto; opacity: .45; font-weight: 400; }
+  .ad-dd-empty { color: var(--fg-muted); opacity: .6; justify-content: center; }
   .vd-header {
     display: flex; align-items: flex-start; gap: 12px;
     padding: 18px 18px 14px; border-bottom: 1px solid var(--line);
@@ -2711,7 +2664,8 @@
   .vd-cc-slot.diff-locked { background: rgba(229,57,53,.1);  }
   .vd-cc-slot.diff-locked .vd-cc-label, .vd-cc-slot.diff-locked .vd-cc-speed { color: #ef9a9a; }
 
-  .vd-actions { display: flex; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--line); flex-shrink: 0; }
+  .vd-actions { display: flex; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .vd-actions:empty { display: none; }
   .vd-action-btn {
     flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
     padding: 10px 14px; border-radius: 9px; border: 1px solid var(--line);
@@ -3543,6 +3497,7 @@
 <script src="/lib/goodsadvice.js"></script>
 <script src="/lib/workerdone.js"></script>
 <script src="/lib/recorder.js"></script>
+<script src="/lib/adpick.js"></script>
 <script src="/lib/livestatus.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/vehiclerep.js"></script>
@@ -6833,7 +6788,6 @@ const SETTINGS_FIELDS = [
   ['mcfg-soil-rows', { type: 'int', min: 1, max: 16, key: 'soilMap.rowsPerTick', target: 'modConfig' }],
   ['mcfg-perflog', { mode: 'immediate', type: 'bool', key: 'perfLog', target: 'modConfig' }],
   ['tp-ad-pulse', { mode: 'immediate', type: 'int', key: 'donePulseDuration', target: 'fleet' }],
-  ['tp-ad-autoopen', { mode: 'immediate', type: 'bool', key: 'autoOpenAD', target: 'fleet' }],
 ];
 
 // The three stores: the server's settings.json, our mod's config.xml, and
@@ -6927,7 +6881,6 @@ async function renderThirdPartyMods() {
   const options = key => key !== 'autoDrive' ? '' : `
       <div class="tp-options">
         <label>${t('fleet.fssAdCpPulse')} <select id="tp-ad-pulse" class="filter-btn">${pulseOpts}</select></label>
-        <label><input type="checkbox" id="tp-ad-autoopen"${fs.autoOpenAD ? ' checked' : ''}> ${t('fleet.fssAutoOpenAD')}</label>
       </div>`;
   box.innerHTML = (data.mods || []).map(m => `
     <div class="placeable-item tp-row">
@@ -8829,7 +8782,7 @@ const FLEET_FUEL_LABELS = { DIESEL:'fleet.fuelDiesel', ELECTRICCHARGE:'fleet.fue
 const FLEET_SETTINGS_DEFAULTS = {
   showColor: true, showPower: true, showPs: false, showDamage: false, showHours: false, showAge: false,
   showFuel: true, showDef: false, showAir: false, showCargo: true,
-  sortMode: 'default', donePulseDuration: 120, autoOpenAD: false
+  sortMode: 'default', donePulseDuration: 120
 };
 
 // Tracks last timestamp (ms) when each vehicle had speed > 0
@@ -8876,7 +8829,6 @@ function saveFleetSettings() {
     showCargo:  document.getElementById('fss-cargo').checked,
     sortMode:          document.getElementById('fss-sort').value,
     donePulseDuration: parseInt(document.getElementById('fss-pulse-dur').value) || 0,
-    autoOpenAD:        document.getElementById('fss-auto-ad').checked,
   };
   localStorage.setItem(fleetSettingsKey(), JSON.stringify(s));
   if (currentView === 'vehicles') renderVehicleFleet(appData);
@@ -8895,7 +8847,6 @@ function openFleetSettings() {
   document.getElementById('fss-cargo').checked  = s.showCargo;
   document.getElementById('fss-sort').value      = s.sortMode || 'default';
   document.getElementById('fss-pulse-dur').value = s.donePulseDuration ?? 120;
-  document.getElementById('fss-auto-ad').checked = !!s.autoOpenAD;
   document.getElementById('fleet-settings-modal').style.display = 'flex';
 }
 function closeFleetSettings() {
@@ -8906,15 +8857,6 @@ function closeFleetSettings() {
 let _vdCurrentId = null;
 let _vdRootId    = null;
 let _vdLastRender = 0;
-function _adPanelHasFocus() {
-  const inner = document.getElementById('vd-ad-inner');
-  return inner ? inner.contains(document.activeElement) && document.activeElement !== inner : false;
-}
-
-function _adAnyDropdownOpen() {
-  return Object.values(_adMs).some(ms => ms?.isOpen);
-}
-
 function _renderVehicleDetailThrottled() {
   const now = Date.now();
   if (now - _vdLastRender < 2000) return;  // max once per 2s from SSE
@@ -8938,7 +8880,12 @@ function openVehicleDetail(id) {
   const stateList = appData?.vehicles?.vehicles || [];
   const st = stateList.find(s => String(s.id) === String(id));
   _vdRootId = (st?.rootId) || id;
-  _adClearEditing(); // new vehicle — allow updates again
+  _adDdClose();
+  // An old refusal line is not news when the sheet opens again.
+  for (const k of Object.keys(_adPick)) if (k.startsWith(_vdRootId + ':')) _adPick[k] = { ..._adPick[k], error: false };
+  const rootSt = stateList.find(s => String(s.id) === String(_vdRootId));
+  _vdTab = AdPick.initialTab(rootSt?.adActive != null, _vdTabChosen);
+  if (_vdTab === 'ad') _preloadAdSettingIcons();
   _renderVehicleDetail(id);
   const overlay = document.getElementById('vehicle-detail-overlay');
   overlay.style.display = '';
@@ -8946,10 +8893,6 @@ function openVehicleDetail(id) {
   if (!overlay.classList.contains('open')) {
     overlay.offsetHeight; // eslint-disable-line no-unused-expressions
     overlay.classList.add('open');
-  }
-  // Auto-open AD panel if setting is enabled and vehicle has AD
-  if (loadFleetSettings().autoOpenAD && st?.adActive != null && !_adPanelOpen) {
-    toggleAdPanel();
   }
 }
 
@@ -8968,7 +8911,7 @@ document.addEventListener('click', function(e) {
   if (!_vdRootId || _outsideGesture.dragged()) return;
   const panel = document.getElementById('vd-panel');
   if (!panel || panel.contains(e.target)) return;
-  if (e.target.closest('.fleet-cell, #map-container')) return;
+  if (e.target.closest('.fleet-cell, #map-container, #ad-dd-list')) return;
   closeVehicleDetail();
 }, true);
 
@@ -8990,9 +8933,7 @@ function closeVehicleDetail() {
   _vdCurrentId = null;
   _vdRootId    = null;
   setMapSelection(null);
-  // Close AD panel too
-  document.getElementById('vd-ad-panel')?.classList.remove('open');
-  document.getElementById('vd-ad-tab')?.classList.remove('active');
+  _adDdClose();
   _adPanelOpen = false;
 }
 
@@ -9053,446 +8994,310 @@ function _cpStatusBadge(state) {
   return `<span class="fleet-badge badge-cp">${jobLabel}</span>`;
 }
 
-// ── AutoDrive sub-panel ────────────────────────────────────────────
-let _adPanelOpen = false;
-let _adUserEditing = false; // true once user focused an input — blocks SSE re-renders until commit/close
+function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-function _adClearEditing() { _adUserEditing = false; }
+// ── Vehicle sheet tabs: AutoDrive / Vehicle ───────────────────────
+// Spec docs/specs/2026-12-02-ad-panel-ux-design.md, section 2.1. The last tab
+// the user clicked is kept for this page session only (no localStorage).
+let _vdTab = 'vehicle';
+let _vdTabChosen = null;
+let _adPanelOpen = false; // the AutoDrive tab is the visible one
 
-function toggleAdPanel() {
-  _adPanelOpen = !_adPanelOpen;
-  document.getElementById('vd-ad-panel').classList.toggle('open', _adPanelOpen);
-  document.getElementById('vd-ad-tab').classList.toggle('active', _adPanelOpen);
-  if (!_adPanelOpen) _adClearEditing();
+function _vdApplyTab(hasAD) {
+  if (!hasAD) _vdTab = 'vehicle';
+  _adPanelOpen = _vdTab === 'ad';
+  const bar = document.getElementById('vd-tabs');
+  if (bar) {
+    bar.hidden = !hasAD;
+    bar.innerHTML = hasAD ? [['ad', 'AutoDrive'], ['vehicle', t('fleet.tabVehicle')]].map(([k, label]) =>
+      `<button class="vd-tab${_vdTab === k ? ' active' : ''}" role="tab" aria-selected="${_vdTab === k}" onclick="_vdSelectTab('${k}')">${label}</button>`
+    ).join('') : '';
+  }
+  document.getElementById('vd-body').hidden = _vdTab !== 'vehicle';
+  document.getElementById('vd-ad-inner').hidden = _vdTab !== 'ad';
+}
+
+function _vdSelectTab(tab) {
+  _vdTabChosen = tab;
+  if (_vdTab === tab) return;
+  _vdTab = tab;
+  _adDdClose();
+  _vdApplyTab(true);
   if (_adPanelOpen && _vdRootId) { _preloadAdSettingIcons(); _renderAdPanel(_vdRootId); }
 }
 
-// ---------------------------------------------------------------------------
-// AutoDrive Marker Search — durchsuchbares Kombifeld für Marker 1 / Marker 2
-// Ersetzt die <select>-Elemente im AD-Panel. State pro Slot (1 oder 2).
-// ---------------------------------------------------------------------------
+// ── AutoDrive choices: optimistic, with a pending state ───────────
+// Spec section 2.3. One AdPick machine per vehicle and slot: 'mode', 'm1',
+// 'm2', and 'ft:<FILLTYPE>' (a boolean per fill type).
+const AD_CONFIRM_MS = 6000;
+const _adPick = {}; // "vid:slot" → AdPick state
 
-const _adMs = {};  // slot → { markers, selectedId, selectedName, results, focusIndex, open }
-function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function _adMsFilter(query, markers) {
-  query = (query || '').trim().toLowerCase();
-  const results = [];
-  // Gruppen aufbauen
-  const groups = {};
-  for (const m of markers) {
-    if (m.group) {
-      if (!groups[m.group]) groups[m.group] = [];
-      groups[m.group].push(m);
-    }
-  }
-  const ungrouped = markers.filter(m => !m.group);
-
-  if (!query) {
-    // Leer: alles anzeigen — Gruppen mit Einträgen, danach ungrouped
-    for (const g of Object.keys(groups).sort()) {
-      results.push({ type: 'group', name: g, markers: groups[g] });
-      for (const m of groups[g])
-        results.push({ type: 'marker', name: m.name, id: m.id, group: g, indented: true });
-    }
-    for (const m of ungrouped)
-      results.push({ type: 'marker', name: m.name, id: m.id, group: null, indented: false });
-    return results;
-  }
-
-  // Mit Suchtext: Gruppen-Treffer zuerst, dann direkte Marker-Treffer
-  const matchedGroups = new Set();
-  for (const g of Object.keys(groups).sort()) {
-    if (g.toLowerCase().includes(query)) {
-      matchedGroups.add(g);
-      results.push({ type: 'group', name: g, markers: groups[g] });
-      for (const m of groups[g])
-        results.push({ type: 'marker', name: m.name, id: m.id, group: g, indented: true });
-    }
-  }
-  for (const m of markers) {
-    if (m.name.toLowerCase().includes(query) && (!m.group || !matchedGroups.has(m.group)))
-      results.push({ type: 'marker', name: m.name, id: m.id, group: m.group, indented: false });
-  }
-  return results;
+function _adVehicleState(vid) {
+  return (appData?.vehicles?.vehicles || []).find(s => String(s.id) === String(vid)) || {};
 }
 
-function _adMsRender(slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  const dd   = document.getElementById('ad-ms-dd-'    + slot);
-  const row  = document.getElementById('ad-ms-row-'   + slot);
-  const clr  = document.getElementById('ad-ms-clear-' + slot);
-  const inp  = document.getElementById('ad-ms-input-' + slot);
-  if (!dd) return;
+function _adMarkerIdByName(name) {
+  if (!name) return null;
+  return (appData?.autoDriveMarkers?.markers || []).find(m => m.name === name)?.id ?? null;
+}
 
-  if (clr) clr.hidden = !(inp?.value);
-  if (row) row.classList.toggle('open', s.open);
+function _adSelectedFts(state) {
+  return state.adSelectedFillTypes || (state.adFillType ? [state.adFillType] : []);
+}
 
-  if (!s.open || s.results.length === 0) {
-    dd.hidden = true;
-    if (s.open) {
-      dd.innerHTML = `<div class="ad-ms-empty">${t('common.noResults')}</div>`;
-      dd.hidden = false;
-    }
+// What the mod currently reports for a slot.
+function _adServerValue(state, slot) {
+  if (slot === 'mode') return state.adMode ?? 1;
+  if (slot === 'm1') return _adMarkerIdByName(state.adDestination);
+  if (slot === 'm2') return _adMarkerIdByName(state.adDestination2);
+  return _adSelectedFts(state).includes(slot.slice(3));
+}
+
+function _adPickGet(vid, slot) {
+  const k = vid + ':' + slot;
+  if (!_adPick[k]) _adPick[k] = AdPick.idle(_adServerValue(_adVehicleState(vid), slot));
+  return _adPick[k];
+}
+
+function _adShown(vid, slot) { return AdPick.shown(_adPickGet(vid, slot)); }
+
+function _adPickSend(vid, slot, value) {
+  const nid = _adVehicleState(vid).netId || '';
+  const configure = { mode: '', marker1: '', marker2: '', fillType: '' };
+  if (slot === 'mode') _adCmd(vid, nid, 'autodrive.configure', { ...configure, mode: String(value) });
+  else if (slot === 'm1') _adCmd(vid, nid, 'autodrive.configure', { ...configure, marker1: String(value) });
+  else if (slot === 'm2') _adCmd(vid, nid, 'autodrive.configure', { ...configure, marker2: String(value) });
+  else _adCmd(vid, nid, 'autodrive.toggleFillType', { fillType: slot.slice(3) });
+  setTimeout(() => _adPickExpire(vid, slot), AD_CONFIRM_MS + 50);
+}
+
+function _adPickChoose(vid, slot, value) {
+  const r = AdPick.choose(_adPickGet(vid, slot), value, Date.now());
+  _adPick[vid + ':' + slot] = r.state;
+  if (r.send !== undefined) _adPickSend(vid, slot, r.send);
+}
+
+function _adPickExpire(vid, slot) {
+  const k = vid + ':' + slot;
+  if (!_adPick[k]) return;
+  const r = AdPick.expire(_adPick[k], Date.now(), AD_CONFIRM_MS);
+  _adPick[k] = r.state;
+  if (!r.failed) return;
+  console.warn('[AD] AutoDrive did not confirm ' + slot + ' within ' + AD_CONFIRM_MS + ' ms (vehicle ' + vid + ')');
+  _adRefresh();
+}
+
+// Feed the latest vehicles.json to every machine of the vehicle.
+function _adPickObserve(vid) {
+  const state = _adVehicleState(vid);
+  const now = Date.now();
+  for (const k of Object.keys(_adPick)) {
+    if (!k.startsWith(vid + ':')) continue;
+    const slot = k.slice(String(vid).length + 1);
+    const r = AdPick.observe(_adPick[k], _adServerValue(state, slot), now);
+    _adPick[k] = r.state;
+    if (r.send !== undefined) _adPickSend(vid, slot, r.send);
+  }
+}
+
+// Redraw after a choice, a confirmation or a timeout. With a list open, only
+// the dropdown buttons change, so the list keeps its anchor.
+function _adRefresh() {
+  if (!_adPanelOpen || !_vdRootId) return;
+  if (!_adDd) { _renderAdPanel(_vdRootId); return; }
+  for (const slot of ['m1', 'm2', 'ft']) {
+    const wrap = document.getElementById('ad-dd-wrap-' + slot);
+    if (wrap) wrap.innerHTML = _adDdButtonHtml(_vdRootId, slot);
+  }
+  _adDdRenderRows();
+}
+
+const _hourglassSvg = `<svg class="ad-pending-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/></svg>`;
+function _adPendingIcon() {
+  return `<span class="ad-pending" title="${t('fleet.adPendingConfirm')}">${_hourglassSvg}</span>`;
+}
+
+// ── Game-like dropdowns: destination 1, destination 2, fill types ──
+// Spec section 2.2. The open list lives in <body> with position:fixed (the
+// sheet is transformed, which would make it the containing block).
+let _adDd = null; // { vid, slot, query, rows, focus }
+const AD_DD_ROW_H = 26;
+const AD_DD_HEADER_H = 40;
+
+function _adDdItems(slot) {
+  if (slot === 'ft') {
+    return (appData?.fillTypes?.fillTypes || [])
+      .filter(f => f.name && f.title && f.name !== 'UNKNOWN')
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map(f => ({ id: f.name, name: f.title, group: null }));
+  }
+  return (appData?.autoDriveMarkers?.markers || []).map(m => ({ id: m.id, name: m.name, group: m.group || null }));
+}
+
+function _adFtNames(vid) {
+  const names = new Set(_adSelectedFts(_adVehicleState(vid)));
+  for (const k of Object.keys(_adPick)) if (k.startsWith(vid + ':ft:')) names.add(k.slice(String(vid).length + 4));
+  return [...names].filter(n => _adShown(vid, 'ft:' + n));
+}
+
+function _adDdIsSelected(vid, slot, id) {
+  return slot === 'ft' ? _adShown(vid, 'ft:' + id) : _adShown(vid, slot) === id;
+}
+
+function _adDdButtonHtml(vid, slot) {
+  let label, pending, error;
+  if (slot === 'ft') {
+    const keys = Object.keys(_adPick).filter(k => k.startsWith(vid + ':ft:'));
+    pending = keys.some(k => AdPick.isPending(_adPick[k]));
+    error = keys.some(k => _adPick[k].error);
+    const titles = _adFtNames(vid).map(n => appData?.fillTypesByName?.[n]?.title || n);
+    label = titles.length ? titles.join(', ') : '';
+  } else {
+    const st = _adPickGet(vid, slot);
+    pending = AdPick.isPending(st);
+    error = st.error;
+    const id = AdPick.shown(st);
+    label = id == null ? '' : ((appData?.autoDriveMarkers?.markers || []).find(m => m.id === id)?.name || '');
+  }
+  const open = _adDd && _adDd.slot === slot ? ' open' : '';
+  return `<button type="button" class="ad-dd-btn${open}${pending ? ' pending' : ''}" id="ad-dd-btn-${slot}" onclick="_adDdToggle('${slot}')">
+      <span class="ad-dd-value${label ? '' : ' empty'}">${label ? _esc(label) : t('fleet.adSelectMarker')}</span>
+      ${pending ? _adPendingIcon() : ''}
+      <i class="ti ti-chevron-down ad-dd-caret" aria-hidden="true"></i>
+    </button>${error ? `<div class="ad-dd-error">${t('fleet.adNotAccepted')}</div>` : ''}`;
+}
+
+function _adDdField(slot, iconSrc) {
+  const icon = iconSrc ? `<img class="ad-dd-icon" src="/api/ad-icons/${iconSrc}" onerror="this.style.visibility='hidden'">` : '';
+  return `<div class="vd-ad-field"><div class="ad-dd-line">${icon}<div class="ad-dd" id="ad-dd-wrap-${slot}">${_adDdButtonHtml(_vdRootId, slot)}</div></div></div>`;
+}
+
+function _adDdToggle(slot) {
+  if (_adDd && _adDd.slot === slot) { _adDdClose(); return; }
+  _adDdOpen(slot);
+}
+
+function _adDdOpen(slot) {
+  _adDdClose();
+  const vid = _vdRootId;
+  if (!vid) return;
+  _adDd = { vid, slot, query: '', rows: [], focus: -1 };
+  let list = document.getElementById('ad-dd-list');
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'ad-dd-list';
+    list.className = 'ad-dd-list';
+    document.body.appendChild(list);
+  }
+  list.innerHTML = `<div class="ad-dd-filter"><i class="ti ti-search" aria-hidden="true"></i>
+      <input id="ad-dd-q" type="text" autocomplete="off" spellcheck="false"
+             placeholder="${slot === 'ft' ? t('fleet.adFtSearch') : t('fleet.adSearchDest')}"
+             oninput="_adDdFilter(this.value)" onkeydown="_adDdKey(event)"></div>
+    <div class="ad-dd-rows" id="ad-dd-rows" role="listbox"></div>`;
+  list.hidden = false;
+  document.getElementById('ad-dd-btn-' + slot)?.classList.add('open');
+  _adDdFilter('');
+  const sel = _adDd.rows.findIndex(r => r.type === 'item' && _adDdIsSelected(vid, slot, r.id));
+  if (sel >= 0) {
+    _adDd.focus = sel;
+    _adDdRenderRows();
+    document.querySelector(`#ad-dd-rows [data-i="${sel}"]`)?.scrollIntoView({ block: 'center' });
+  }
+  document.getElementById('ad-dd-q')?.focus();
+}
+
+function _adDdClose() {
+  if (!_adDd) return;
+  const slot = _adDd.slot;
+  _adDd = null;
+  const list = document.getElementById('ad-dd-list');
+  if (list) { list.hidden = true; list.innerHTML = ''; }
+  document.getElementById('ad-dd-btn-' + slot)?.classList.remove('open');
+}
+
+function _adDdPosition() {
+  const list = document.getElementById('ad-dd-list');
+  const btn = _adDd && document.getElementById('ad-dd-btn-' + _adDd.slot);
+  if (!list || !btn) return;
+  const r = btn.getBoundingClientRect();
+  const g = AdPick.listGeometry({
+    anchorTop: r.top, anchorBottom: r.bottom, viewportHeight: window.innerHeight,
+    rowHeight: AD_DD_ROW_H, headerHeight: AD_DD_HEADER_H, rowCount: Math.max(1, _adDd.rows.length),
+  });
+  list.style.left = r.left + 'px';
+  list.style.width = r.width + 'px';
+  list.style.maxHeight = g.maxHeight + 'px';
+  if (g.placement === 'below') { list.style.top = (r.bottom + 2) + 'px'; list.style.bottom = ''; }
+  else { list.style.top = ''; list.style.bottom = (window.innerHeight - r.top + 2) + 'px'; }
+  list.classList.toggle('above', g.placement === 'above');
+}
+
+function _adDdFilter(q) {
+  if (!_adDd) return;
+  _adDd.query = q;
+  _adDd.rows = AdPick.filterRows(_adDdItems(_adDd.slot), q);
+  _adDd.focus = q ? AdPick.step(_adDd.rows, -1, 1) : -1;
+  _adDdRenderRows();
+  _adDdPosition();
+}
+
+function _adDdRenderRows() {
+  const box = document.getElementById('ad-dd-rows');
+  if (!_adDd || !box) return;
+  const { vid, slot, rows, focus } = _adDd;
+  const active = slot === 'ft' ? _adVehicleState(vid).adFillType : null;
+  box.innerHTML = rows.length ? rows.map((r, i) => {
+    if (r.type === 'group') return `<div class="ad-dd-row ad-dd-group">${_esc(r.name)}<span class="ad-dd-count">${r.count}</span></div>`;
+    const sel = _adDdIsSelected(vid, slot, r.id);
+    const cls = (r.group ? ' indented' : '') + (sel ? ' selected' : '') + (i === focus ? ' focused' : '') + (r.id === active ? ' active' : '');
+    return `<div class="ad-dd-row ad-dd-item${cls}" data-i="${i}" role="option" aria-selected="${sel}" onmousedown="event.preventDefault()" onclick="_adDdPick(${i})"><span class="ad-dd-name">${_esc(r.name)}</span>${sel ? '<i class="ti ti-check ad-dd-check" aria-hidden="true"></i>' : ''}</div>`;
+  }).join('') : `<div class="ad-dd-row ad-dd-empty">${t('common.noResults')}</div>`;
+}
+
+function _adDdPick(i) {
+  if (!_adDd) return;
+  const row = _adDd.rows[i];
+  if (!row || row.type !== 'item') return;
+  const { vid, slot } = _adDd;
+  if (slot === 'ft') {
+    _adPickChoose(vid, 'ft:' + row.id, !_adShown(vid, 'ft:' + row.id));
+    _adDd.focus = i;
+    _adRefresh();             // the list stays open for several fill types
     return;
   }
-
-  dd.innerHTML = s.results.map((item, idx) => {
-    const focused  = idx === s.focusIndex ? ' focused' : '';
-    const selected = item.type === 'marker' && item.id === s.selectedId ? ' selected' : '';
-    if (item.type === 'group') {
-      return `<div class="ad-ms-item ad-ms-group${focused}" data-idx="${idx}"
-                   onmousedown="event.preventDefault();_adMsSelectIdx(${slot},${idx})">
-                <span class="ad-ms-gi">▸</span>${_esc(item.name)}
-                <span class="ad-ms-count">${item.markers.length}</span>
-              </div>`;
-    }
-    const indent = item.indented ? ' ad-ms-indented' : '';
-    const check  = selected ? '<span class="ad-ms-check">✓</span>' : '';
-    return `<div class="ad-ms-item ad-ms-marker${indent}${focused}${selected}" data-idx="${idx}"
-                 onmousedown="event.preventDefault();_adMsSelectIdx(${slot},${idx})">
-              ${_esc(item.name)}${check}
-            </div>`;
-  }).join('');
-  dd.hidden = false;
-
-  if (s.focusIndex >= 0) {
-    dd.querySelector(`[data-idx="${s.focusIndex}"]`)?.scrollIntoView({ block: 'nearest' });
-  }
+  _adPickChoose(vid, slot, row.id);
+  _adDdClose();
+  _adRefresh();
 }
 
-function _adMsOpen(slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  s.open = true;
-  const inp = document.getElementById('ad-ms-input-' + slot);
-  s.results = _adMsFilter(inp?.value || '', s.markers);
-  s.focusIndex = -1;
-  _adMsRender(slot);
-}
-
-function _adMsClose(slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  s.open = false;
-  s.focusIndex = -1;
-  const inp = document.getElementById('ad-ms-input-' + slot);
-  if (inp) inp.value = s.selectedName || '';
-  _adMsRender(slot);
-}
-
-function _adMsBlur(slot) {
-  // Kurze Verzögerung damit mousedown auf Dropdown-Items zuerst feuern kann
-  setTimeout(() => _adMsClose(slot), 160);
-}
-
-function _adMsInput(slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  s.open = true;
-  const inp = document.getElementById('ad-ms-input-' + slot);
-  s.results = _adMsFilter(inp?.value || '', s.markers);
-  s.focusIndex = -1;
-  _adMsRender(slot);
-}
-
-function _adMsClear(slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  s.selectedId = null;
-  s.selectedName = '';
-  const inp = document.getElementById('ad-ms-input-' + slot);
-  if (inp) { inp.value = ''; inp.focus(); }
-  s.open = true;
-  s.results = _adMsFilter('', s.markers);
-  s.focusIndex = -1;
-  _adMsRender(slot);
-}
-
-function _adMsSelectIdx(slot, idx) {
-  const s = _adMs[slot];
-  if (!s) return;
-  const item = s.results[idx];
-  if (!item) return;
-  if (item.type === 'group') {
-    // Ersten Marker der Gruppe auswählen
-    const first = item.markers?.[0];
-    if (!first) return;
-    s.selectedId   = first.id;
-    s.selectedName = first.name;
-  } else {
-    s.selectedId   = item.id;
-    s.selectedName = item.name;
-  }
-  const inp = document.getElementById('ad-ms-input-' + slot);
-  if (inp) inp.value = s.selectedName;
-  _adMsClose(slot);
-}
-
-function _adMsKey(e, slot) {
-  const s = _adMs[slot];
-  if (!s) return;
-  if (e.key === 'ArrowDown') {
+function _adDdKey(e) {
+  if (!_adDd) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    if (!s.open) { _adMsOpen(slot); return; }
-    s.focusIndex = Math.min(s.focusIndex + 1, s.results.length - 1);
-    _adMsRender(slot);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    s.focusIndex = Math.max(s.focusIndex - 1, 0);
-    _adMsRender(slot);
+    _adDd.focus = AdPick.step(_adDd.rows, _adDd.focus, e.key === 'ArrowDown' ? 1 : -1);
+    _adDdRenderRows();
+    document.querySelector(`#ad-dd-rows [data-i="${_adDd.focus}"]`)?.scrollIntoView({ block: 'nearest' });
   } else if (e.key === 'Enter') {
     e.preventDefault();
-    if (s.open && s.focusIndex >= 0) _adMsSelectIdx(slot, s.focusIndex);
-    else _adMsClose(slot);
+    if (_adDd.focus >= 0) _adDdPick(_adDd.focus);
   } else if (e.key === 'Escape') {
-    _adMsClose(slot);
-    document.getElementById('ad-ms-input-' + slot)?.blur();
-  } else if (e.key === 'Tab') {
-    if (s.open && s.focusIndex >= 0) { e.preventDefault(); _adMsSelectIdx(slot, s.focusIndex); }
-    else _adMsClose(slot);
-  }
-}
-
-// Gibt die aktuell gewählte Marker-ID zurück (für _adConfigure)
-function _adMsValue(slot) {
-  return _adMs[slot]?.selectedId ?? '';
-}
-
-// Initialisiert den State für einen Slot nach dem Rendern des Panels
-function _adMsInit(slot, markers, selectedId) {
-  const existing = _adMs[slot];
-  // Preserve user selection on SSE re-renders of the same vehicle
-  if (existing && existing.vehicleId === _vdRootId) {
-    existing.markers = markers; // update marker list in case new markers arrived
-    return;
-  }
-  const selName = selectedId != null ? (markers.find(m => m.id == selectedId)?.name || '') : '';
-  _adMs[slot] = {
-    markers, selectedId: selectedId ?? null, selectedName: selName,
-    results: [], focusIndex: -1, open: false,
-    vehicleId: _vdRootId,
-  };
-}
-
-// Erzeugt das HTML der Such-Komponente (wird in innerHTML eingefügt)
-function _adMsHTML(slot, markers, selectedId, placeholder = t('fleet.adSearchDest')) {
-  const selName = selectedId != null && selectedId !== '' ? (markers.find(m => m.id == selectedId)?.name || '') : '';
-  const val = selName.replace(/"/g, '&quot;');
-  const s = typeof slot === 'string' ? `'${slot}'` : slot; // String-Slots in '', Zahl-Slots ohne Quotes
-  return `<div class="ad-ms" id="ad-ms-${slot}">
-    <div class="ad-ms-input-row" id="ad-ms-row-${slot}">
-      <input class="ad-ms-input" id="ad-ms-input-${slot}" type="text"
-             value="${val}" placeholder="${placeholder}" autocomplete="off" spellcheck="false"
-             oninput="_adMsInput(${s})" onfocus="this._sf=true;_adUserEditing=true;_adMsOpen(${s})" onmouseup="if(this._sf){this._sf=false;event.preventDefault();this.select()}" onblur="_adMsBlur(${s})"
-             onkeydown="_adMsKey(event,${s})">
-      <button class="ad-ms-clear" id="ad-ms-clear-${slot}" tabindex="-1"
-              onmousedown="event.preventDefault();_adMsClear(${s})" ${selName ? '' : 'hidden'}>✕</button>
-    </div>
-    <div class="ad-ms-dropdown" id="ad-ms-dd-${slot}" hidden></div>
-  </div>`;
-}
-
-// Filltype-Items für _adMs (flache Liste, kein Gruppen-Filter)
-function _adFtItems() {
-  const fts = appData?.fillTypes?.fillTypes || [];
-  return fts
-    .filter(f => f.name && f.title && f.name !== 'UNKNOWN')
-    .sort((a, b) => a.title.localeCompare(b.title, 'de'))
-    .map(f => ({ id: f.name, name: f.title, group: null }));
-}
-
-// ---------------------------------------------------------------------------
-// Multi-FillType Tag-Input UI
-// ---------------------------------------------------------------------------
-
-// Per-vehicle local state: Set of selected FT names (optimistic, mirrors server)
-const _adFtLocal = {}; // vid → Set of ftName strings
-const _adFtDdState = {}; // vid → { open, results, focusIndex }
-
-// Init local state from server (respects pending lock)
-function _adFtInit(vid, state) {
-  if (_adFtLocal[vid]?._pending) return;
-  const src = state.adSelectedFillTypes || (state.adFillType ? [state.adFillType] : []);
-  _adFtLocal[vid] = new Set(src);
-}
-
-// Filter filltype items by query string
-function _adFtFilter(query) {
-  const all = _adFtItems();
-  const q = (query || '').toLowerCase().trim();
-  return q ? all.filter(f => f.name.toLowerCase().includes(q)) : all;
-}
-
-// Render the tag-input field (chips + text input) into .ad-ft-field container
-function _adFtRenderField(vid, nid, activeFt) {
-  const field = document.getElementById('ad-ft-field-' + vid);
-  if (!field) return;
-  const sel = _adFtLocal[vid] || new Set();
-  const wasFocused = document.activeElement?.id === 'ad-ft-input-' + vid;
-  const curQuery = wasFocused ? (document.getElementById('ad-ft-input-' + vid)?.value || '') : '';
-
-  const chips = [...sel].map(name => {
-    const title = appData?.fillTypesByName?.[name]?.title || name;
-    const isActive = name === activeFt;
-    return `<span class="ad-ft-chip${isActive ? ' active' : ''}" title="${isActive ? t('fleet.adActiveFillType') : ''}">
-      <span>${title}</span>
-      <button onmousedown="event.preventDefault();_adToggleFillType('${vid}','${nid}','${name}')" title="${t('common.remove')}">✕</button>
-    </span>`;
-  }).join('');
-
-  const ph = sel.size === 0 ? t('fleet.adFtSearch') : '';
-  field.innerHTML = chips + `<input class="ad-ft-real-input" id="ad-ft-input-${vid}"
-    value="${curQuery.replace(/"/g,'&quot;')}" placeholder="${ph}" autocomplete="off" spellcheck="false"
-    oninput="_adFtInput('${vid}','${nid}')"
-    onkeydown="_adFtKey(event,'${vid}','${nid}')"
-    onfocus="this._sf=true;_adFtOpen('${vid}','${nid}')" onmouseup="if(this._sf){this._sf=false;event.preventDefault();this.select()}"
-    onblur="_adFtBlur('${vid}')">`;
-
-  if (wasFocused) {
-    const inp = document.getElementById('ad-ft-input-' + vid);
-    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-  }
-}
-
-// Render the dropdown below the field
-function _adFtRenderDropdown(vid, nid) {
-  const dd = document.getElementById('ad-ft-dd-' + vid);
-  if (!dd) return;
-  const st = _adFtDdState[vid];
-  if (!st?.open) { dd.innerHTML = ''; return; }
-  const items = (st.results || []).filter(f => !(_adFtLocal[vid]?.has(f.id)));
-  if (!items.length) { dd.innerHTML = ''; return; }
-  dd.innerHTML = `<div class="ad-ft-dd-list">${items.map((f, i) =>
-    `<div class="ad-ft-dd-item${i === st.focusIndex ? ' focused' : ''}"
-       onmousedown="event.preventDefault();_adFtSelect('${vid}','${nid}','${f.id}')">${f.name}</div>`
-  ).join('')}</div>`;
-}
-
-function _adFtOpen(vid, nid) {
-  _adUserEditing = true;
-  if (!_adFtDdState[vid]) _adFtDdState[vid] = {};
-  _adFtDdState[vid].open = true;
-  _adFtDdState[vid].focusIndex = -1;
-  const q = document.getElementById('ad-ft-input-' + vid)?.value || '';
-  _adFtDdState[vid].results = _adFtFilter(q);
-  _adFtRenderDropdown(vid, nid);
-}
-
-function _adFtBlur(vid) {
-  setTimeout(() => {
-    if (!_adFtDdState[vid]) return;
-    _adFtDdState[vid].open = false;
-    const dd = document.getElementById('ad-ft-dd-' + vid);
-    if (dd) dd.innerHTML = '';
-    _adUserEditing = false;
-  }, 160);
-}
-
-function _adFtInput(vid, nid) {
-  const q = document.getElementById('ad-ft-input-' + vid)?.value || '';
-  if (!_adFtDdState[vid]) _adFtDdState[vid] = {};
-  _adFtDdState[vid].open = true;
-  _adFtDdState[vid].focusIndex = -1;
-  _adFtDdState[vid].results = _adFtFilter(q);
-  _adFtRenderDropdown(vid, nid);
-}
-
-function _adFtKey(e, vid, nid) {
-  const st = _adFtDdState[vid];
-  if (!st) return;
-  const items = (st.results || []).filter(f => !(_adFtLocal[vid]?.has(f.id)));
-  if (e.key === 'ArrowDown') {
     e.preventDefault();
-    st.focusIndex = Math.min((st.focusIndex ?? -1) + 1, items.length - 1);
-    _adFtRenderDropdown(vid, nid);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    st.focusIndex = Math.max((st.focusIndex ?? 0) - 1, -1);
-    _adFtRenderDropdown(vid, nid);
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    if (st.focusIndex >= 0 && items[st.focusIndex]) {
-      _adFtSelect(vid, nid, items[st.focusIndex].id);
-    }
-  } else if (e.key === 'Escape') {
-    _adFtDdState[vid].open = false;
-    document.getElementById('ad-ft-dd-' + vid && (document.getElementById('ad-ft-dd-' + vid).innerHTML = ''));
-    document.getElementById('ad-ft-input-' + vid)?.blur();
-  } else if (e.key === 'Backspace') {
-    const inp = document.getElementById('ad-ft-input-' + vid);
-    if (inp?.value === '' && (_adFtLocal[vid]?.size ?? 0) > 0) {
-      const last = [..._adFtLocal[vid]].at(-1);
-      if (last) _adToggleFillType(vid, nid, last);
-    }
+    e.stopPropagation();      // Escape closes the list, not the sheet
+    _adDdClose();
   }
 }
 
-function _adFtSelect(vid, nid, ftName) {
-  const inp = document.getElementById('ad-ft-input-' + vid);
-  if (inp) inp.value = '';
-  if (_adFtDdState[vid]) { _adFtDdState[vid].focusIndex = -1; _adFtDdState[vid].results = _adFtFilter(''); }
-  _adToggleFillType(vid, nid, ftName);
-  // Keep dropdown open for multi-select
-  setTimeout(() => {
-    const i = document.getElementById('ad-ft-input-' + vid);
-    if (i) { i.focus(); _adFtRenderDropdown(vid, nid); }
-  }, 20);
-}
-
-// Toggle one FT in the local set + send command + re-render field
-async function _adToggleFillType(vid, nid, ftName) {
-  if (!_adFtLocal[vid]) _adFtLocal[vid] = new Set();
-  _adFtLocal[vid]._pending = true;
-  if (_adFtLocal[vid].has(ftName)) {
-    _adFtLocal[vid].delete(ftName);
-  } else {
-    _adFtLocal[vid].add(ftName);
-  }
-  const stateList = appData?.vehicles?.vehicles || [];
-  const st = stateList.find(s => String(s.id) === String(vid)) || {};
-  _adFtRenderField(vid, nid, st.adFillType);
-  _adFtRenderDropdown(vid, nid);
-  await _adCmd(vid, nid, 'autodrive.toggleFillType', { fillType: ftName });
-  setTimeout(() => { if (_adFtLocal[vid]) delete _adFtLocal[vid]._pending; }, 3000);
-}
-
-// ---------------------------------------------------------------------------
-function _buildMarkerOptions(markers, selectedId) {
-  if (!markers || markers.length === 0) return `<option value="">${t('fleet.adNoMarkers')}</option>`;
-  // Group markers by group name
-  const grouped = {};
-  for (const m of markers) {
-    const g = m.group || t('fleet.adMarkerGroupAll');
-    if (!grouped[g]) grouped[g] = [];
-    grouped[g].push(m);
-  }
-  const groups = Object.keys(grouped).sort();
-  let html = `<option value="">${t('fleet.adSelectMarker')}</option>`;
-  for (const g of groups) {
-    const opts = grouped[g].map(m =>
-      `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${m.name}</option>`
-    ).join('');
-    if (groups.length === 1) {
-      html += opts; // no optgroup if only one group
-    } else {
-      html += `<optgroup label="${g}">${opts}</optgroup>`;
-    }
-  }
-  return html;
-}
-
-function _buildFillTypeOptions(selectedName) {
-  const fts = appData?.fillTypes?.fillTypes || [];
-  if (fts.length === 0) return `<option value="">${t('fleet.adNoFillTypes')}</option>`;
-  const relevant = fts.filter(f => f.name && f.title && f.name !== 'UNKNOWN');
-  relevant.sort((a, b) => a.title.localeCompare(b.title));
-  return `<option value="">${t('common.any')}</option>` +
-    relevant.map(f =>
-      `<option value="${f.name}" ${f.name === selectedName ? 'selected' : ''}>${f.title}</option>`
-    ).join('');
-}
+// Close the list on a press outside it and its button, on resize, and when
+// the AutoDrive tab scrolls under it.
+document.addEventListener('mousedown', e => {
+  if (!_adDd) return;
+  if (e.target.closest('#ad-dd-list') || e.target.closest('.ad-dd-btn')) return;
+  _adDdClose();
+}, true);
+window.addEventListener('resize', () => _adDdClose());
+document.addEventListener('scroll', e => {
+  if (_adDd && e.target?.id === 'vd-ad-inner') _adDdClose();
+}, true);
 
 const AD_MODES = [
   { id: 1, labelKey: 'fleet.adMode1Label', icon: 'input_silomode_1', m1Key: 'fleet.adMarkerTarget',   m2Key: null,                    ft: false },
@@ -9501,62 +9306,32 @@ const AD_MODES = [
   { id: 4, labelKey: 'fleet.adMode4Label', icon: 'input_silomode_4', m1Key: 'fleet.adMarkerDest',     m2Key: 'fleet.adMarkerPickup',   ft: true  },
   { id: 5, labelKey: 'fleet.adMode5Label', icon: 'input_silomode_5', m1Key: 'fleet.adMarkerWaiting',  m2Key: 'fleet.adMarkerDelivery', ft: false },
 ];
-let _adSelectedMode = 1; // currently selected mode in the AD panel
-const _adPendingMode = {}; // vehicleId → user-selected mode (not yet applied)
 
 function _renderAdPanel(id) {
   const inner = document.getElementById('vd-ad-inner');
   if (!inner) return;
 
-  const stateList = appData?.vehicles?.vehicles || [];
-  const state = stateList.find(s => String(s.id) === String(id)) || {};
-  const markers = appData?.autoDriveMarkers?.markers || [];
-  const hasAD = state.adActive != null; // vehicle has AD module
-  console.log('[AD] _renderAdPanel id='+id+' stateFound='+(!!state.adActive !== undefined)+' adActive='+state.adActive+' hasAD='+hasAD+' markers='+markers.length);
+  const state = _adVehicleState(id);
+  if (state.adActive == null) { inner.innerHTML = ''; return; } // no AD module: no AutoDrive tab
 
-  if (!hasAD) {
-    inner.innerHTML = `<div class="vd-ad-title">AutoDrive</div>
-      <div class="vd-ad-no-ad">${t('fleet.adNoModule', {id})}</div>
-      <div id="vd-recorder"></div>`;
-    _renderRecorder(id);
-    return;
-  }
-
-  const curMode   = _adPendingMode[id] ?? state.adMode ?? 1;
-  _adSelectedMode = curMode;
-  const curM1     = state.adDestination  ? (markers.find(m => m.name === state.adDestination)?.id  ?? '') : '';
-  const curM2     = state.adDestination2 ? (markers.find(m => m.name === state.adDestination2)?.id ?? '') : '';
-  const isActive  = state.adActive === true;
-
+  _adPickObserve(id);
+  const curMode  = _adShown(id, 'mode');
+  const modePending = AdPick.isPending(_adPickGet(id, 'mode'));
+  const isActive = state.adActive === true;
   const modeInfo = AD_MODES.find(m => m.id === curMode) || AD_MODES[0];
 
   const modeBtns = AD_MODES.map(m => {
     const active = m.id === curMode ? ' active' : '';
-    return `<button class="vd-ad-mode-btn${active}" onclick="_selectAdMode(${m.id})" title="${t(m.labelKey)}">
-      <img src="/api/ad-icons/${m.icon}" onerror="this.style.display='none'">
+    const pending = active && modePending ? _adPendingIcon() : '';
+    return `<button class="vd-ad-mode-btn${active}" onclick="_adChooseMode(${m.id})" title="${t(m.labelKey)}">
+      <img src="/api/ad-icons/${m.icon}" onerror="this.style.display='none'">${pending}
     </button>`;
   }).join('');
 
-  const m2Block = modeInfo.m2Key ? `
-    <div class="vd-ad-field">
-      <div style="display:flex;align-items:center;gap:5px">
-        ${curMode===5||curMode===2?`<img src="/api/ad-icons/input_toggleAutomaticUnloadTarget_2" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:curMode===4?`<img src="/api/ad-icons/input_toggleAutomaticUnloadTarget_4" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:''}
-        ${_adMsHTML(2, markers, curM2)}
-      </div>
-    </div>` : '';
-
-  // Init local FT state from server (respects pending lock)
-  _adFtInit(id, state);
-  const ftBlock = modeInfo.ft ? `
-    <div class="vd-ad-field">
-      <div style="display:flex;align-items:center;gap:5px">
-        ${curMode===2||curMode===4?`<img src="/api/ad-icons/input_toggleLoadByFillLevel_1" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:''}
-        <div style="flex:1;min-width:0">
-          <div class="ad-ft-field" id="ad-ft-field-${id}" onclick="document.getElementById('ad-ft-input-${id}')?.focus()"></div>
-          <div class="ad-ft-dropdown" id="ad-ft-dd-${id}"></div>
-        </div>
-      </div>
-    </div>` : '';
+  const m1Icon = curMode === 2 ? 'input_toggleAutomaticUnloadTarget_4' : curMode === 3 ? 'input_toggleAutomaticUnloadTarget_2' : 'input_toggleAutomaticUnloadTarget_1';
+  const m2Icon = curMode === 5 || curMode === 2 ? 'input_toggleAutomaticUnloadTarget_2' : curMode === 4 ? 'input_toggleAutomaticUnloadTarget_4' : null;
+  const m2Block = modeInfo.m2Key ? _adDdField('m2', m2Icon) : '';
+  const ftBlock = modeInfo.ft ? _adDdField('ft', curMode === 2 || curMode === 4 ? 'input_toggleLoadByFillLevel_1' : null) : '';
 
   // Current status box
   const singleDestModes = [1, 3, 4];
@@ -9574,21 +9349,14 @@ function _renderAdPanel(id) {
     <div class="vd-ad-field">
       <div class="vd-ad-mode-btns" id="ad-mode-btns">${modeBtns}</div>
     </div>
-    <div class="vd-ad-field">
-      <div style="display:flex;align-items:stretch;gap:5px">
-        <img id="ad-m1-combine-icon" src="/api/ad-icons/${curMode===2?'input_toggleAutomaticUnloadTarget_4':curMode===3?'input_toggleAutomaticUnloadTarget_2':'input_toggleAutomaticUnloadTarget_1'}"
-             style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0;${curMode===5||curMode===1||curMode===2||curMode===3||curMode===4?'':'display:none'}">
-        ${_adMsHTML(1, markers, curM1)}
-      </div>
-    </div>
-    <div id="ad-m2-wrap"${m2Block?'':' style="display:none"'}>${m2Block}</div>
-    <div id="ad-ft-wrap"${ftBlock?'':' style="display:none"'}>${ftBlock}</div>
+    ${_adDdField('m1', m1Icon)}
+    ${m2Block}
+    ${ftBlock}
     <div class="vd-ad-btn-row">
       ${isActive
         ? `<button class="vd-ad-btn vd-ad-btn-stop" title="${t('common.stop')}" onclick="_adStartStop('${id}', '${state.netId||''}', 'stop')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>`
         : `<button class="vd-ad-btn vd-ad-btn-start" title="${t('common.start')}" onclick="_adStartStop('${id}', '${state.netId||''}', 'start')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 4v16l13 -8z"/></svg></button>`
       }
-      <button class="vd-ad-btn vd-ad-btn-apply" title="${t('fleet.adApply')}" onclick="_adConfigure('${id}', '${state.netId||''}')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10"/></svg></button>
       <button class="vd-ad-btn vd-ad-btn-next" title="${t('fleet.adNextDest')}" onclick="_adCmd('${id}','${state.netId||''}','autodrive.continue')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 5v14l8 -7z"/><path d="M12 5v14l8 -7z"/><path d="M20 5v14"/></svg></button>
       <button class="vd-ad-btn vd-ad-btn-park" ${(state.adParkDestination == null || state.adParkDestination < 0) ? 'disabled' : ''} title="${state.adParkDestination >= 0 ? t('fleet.adDriveToPark') : t('fleet.adNoParkDest')}" onclick="_adCmd('${id}','${state.netId||''}','autodrive.park')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17v-8h4a2 2 0 0 1 0 4h-4"/></svg></button>
       <button class="vd-ad-btn vd-ad-btn-swap" title="${t('fleet.adSwapMarkers')}" onclick="_adCmd('${id}','${state.netId||''}','autodrive.swapTargets')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4-4 4 4"/><path d="M7 5v14"/><path d="M21 15l-4 4-4-4"/><path d="M17 19V5"/></svg></button>
@@ -9800,13 +9568,6 @@ function _renderAdPanel(id) {
     })()}
     <div id="vd-recorder"></div>
   `;
-  // Marker-Search State nach innerHTML-Injection initialisieren
-  _adMsInit(1, markers, curM1);
-  if (modeInfo.m2Key) _adMsInit(2, markers, curM2);
-  // FillType: Tag-Input befüllen
-  if (modeInfo.ft) {
-    _adFtRenderField(id, state.netId || '', state.adFillType);
-  }
   _renderRecorder(id);
 }
 
@@ -9848,7 +9609,6 @@ async function _recPost(body) {
 }
 
 async function _recStart(id, netId, mode) {
-  _adClearEditing();
   await _recPost(Recorder.startBody(id, netId, mode, _recLabel));
 }
 
@@ -9856,72 +9616,10 @@ async function _recStop(id, netId) {
   await _recPost(Recorder.stopBody(id, netId));
 }
 
-function _selectAdMode(modeId) {
-  _adSelectedMode = modeId;
-  if (_vdRootId) _adPendingMode[_vdRootId] = modeId;
-  // Update active button styling
-  document.querySelectorAll('.vd-ad-mode-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.vd-ad-mode-btn').forEach((btn, i) => {
-    if (AD_MODES[i]?.id === modeId) btn.classList.add('active');
-  });
-  _onAdModeChange();
-}
-
-function _onAdModeChange() {
-  const modeId = _adSelectedMode;
-  const modeInfo = AD_MODES.find(m => m.id === modeId) || AD_MODES[0];
-  const markers = appData?.autoDriveMarkers?.markers || [];
-
-  const combineIcon = document.getElementById('ad-m1-combine-icon');
-  if (combineIcon) {
-    combineIcon.style.display = (modeId === 5 || modeId === 1 || modeId === 2 || modeId === 3 || modeId === 4) ? '' : 'none';
-    combineIcon.src = `/api/ad-icons/${modeId === 2 ? 'input_toggleAutomaticUnloadTarget_4' : modeId === 3 ? 'input_toggleAutomaticUnloadTarget_2' : 'input_toggleAutomaticUnloadTarget_1'}`;
-  }
-
-  const m2wrap = document.getElementById('ad-m2-wrap');
-  if (m2wrap) {
-    if (modeInfo.m2Key) {
-      m2wrap.style.display = '';
-      m2wrap.innerHTML = `
-        <div class="vd-ad-field">
-          <div style="display:flex;align-items:center;gap:5px">
-            ${modeId===5||modeId===2?`<img src="/api/ad-icons/input_toggleAutomaticUnloadTarget_2" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:modeId===4?`<img src="/api/ad-icons/input_toggleAutomaticUnloadTarget_4" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:''}
-            ${_adMsHTML(2, markers, null)}
-          </div>
-        </div>`;
-      _adMsInit(2, markers, null);
-    } else {
-      m2wrap.innerHTML = '';
-      m2wrap.style.display = 'none';
-      delete _adMs[2];
-    }
-  }
-
-  const ftwrap = document.getElementById('ad-ft-wrap');
-  if (ftwrap) {
-    if (modeInfo.ft) {
-      const ftState = (appData?.vehicles?.vehicles || []).find(s => String(s.id) === String(_vdRootId));
-      const nid = ftState?.netId || '';
-      ftwrap.style.display = '';
-      ftwrap.innerHTML = `
-        <div class="vd-ad-field">
-          <div style="display:flex;align-items:center;gap:5px">
-            ${modeId===2||modeId===4?`<img src="/api/ad-icons/input_toggleLoadByFillLevel_1" style="height:28px;width:28px;object-fit:contain;image-rendering:pixelated;opacity:.75;flex-shrink:0">`:''}
-            <div style="flex:1;min-width:0">
-              <div class="ad-ft-field" id="ad-ft-field-${_vdRootId}" onclick="document.getElementById('ad-ft-input-${_vdRootId}')?.focus()"></div>
-              <div class="ad-ft-dropdown" id="ad-ft-dd-${_vdRootId}"></div>
-            </div>
-          </div>
-        </div>`;
-      // Init local FT state if not already (preserves existing selection across mode switch)
-      if (!_adFtLocal[_vdRootId] && ftState) _adFtInit(_vdRootId, ftState);
-      _adFtRenderField(_vdRootId, nid, ftState?.adFillType);
-    } else {
-      ftwrap.innerHTML = '';
-      ftwrap.style.display = 'none';
-      // Don't clear _adFtLocal — preserves selection if user switches back
-    }
-  }
+function _adChooseMode(modeId) {
+  if (!_vdRootId) return;
+  _adPickChoose(_vdRootId, 'mode', modeId);
+  _adRefresh();
 }
 
 // vehicleId = state.id (rootNode string, process-local — SP fallback)
@@ -9929,6 +9627,7 @@ function _onAdModeChange() {
 // The server uses netId first via resolveVehicle(); rootNode as fallback for SP.
 async function _adStartStop(vehicleId, netId, action) {
   console.log('[AD] _adStartStop called', vehicleId, 'netId='+netId, action);
+  // A queued choice is not sent yet: start with what the panel shows.
   if (action === 'start') {
     await _adConfigure(vehicleId, netId);
   }
@@ -9937,7 +9636,6 @@ async function _adStartStop(vehicleId, netId, action) {
     body: JSON.stringify({ cmd: 'autodrive.startStop', uniqueId: vehicleId, netId: netId || '', mode: action })
   });
   console.log('[AD] startStop response', res.status);
-  _adClearEditing();
 }
 
 async function _adNextTarget(vehicleId, netId) {
@@ -10064,11 +9762,11 @@ function _adNumAdjust(vid, nid, field, cmd, delta, min, max, serverVal) {
 }
 
 async function _adConfigure(vehicleId, netId) {
-  const mode     = String(_adSelectedMode || 1);
-  const marker1  = String(_adMsValue(1) ?? '');
-  const marker2  = String(_adMsValue(2) ?? '');
-  // FillTypes are managed directly via autodrive.toggleFillType commands (chip UI).
-  // configure does NOT touch fillType to avoid resetting the multi-selection.
+  const shown = slot => { const v = _adShown(vehicleId, slot); return v == null ? '' : String(v); };
+  const mode    = shown('mode');
+  const marker1 = shown('m1');
+  const marker2 = shown('m2');
+  // Fill types are set by autodrive.toggleFillType; configure leaves them alone.
   const fillType = '';
   console.log('[AD] _adConfigure', vehicleId, 'netId='+netId, 'mode='+mode, 'marker1='+marker1, 'marker2='+marker2);
   const res = await fetch('/api/command', {
@@ -10076,8 +9774,6 @@ async function _adConfigure(vehicleId, netId) {
     body: JSON.stringify({ cmd: 'autodrive.configure', uniqueId: vehicleId, netId: netId || '', mode, marker1, marker2, fillType })
   });
   console.log('[AD] configure response', res.status);
-  delete _adPendingMode[vehicleId];
-  _adClearEditing();
 }
 
 function _renderImplCard(implId, implMeta, implState) {
@@ -10532,7 +10228,8 @@ function _renderVehicleDetail(id) {
   document.getElementById('vd-actions').innerHTML = actionsHtml;
 
   // AD panel mitaktualisieren (Fahrzeugwechsel oder frische Render), aber nicht wenn User gerade editiert
-  if (_adPanelOpen && !_adUserEditing) _renderAdPanel(_vdRootId || id);
+  _vdApplyTab(rootState.adActive != null);
+  if (_adPanelOpen && !_adDd) _renderAdPanel(_vdRootId || id);
 }
 
 // Close panels/popovers on ESC
@@ -11641,7 +11338,8 @@ function startVehicleTracking() {
           renderVehicleFleet(appData);
         if (_vdCurrentId != null) _renderVehicleDetailThrottled();
         // AD-Panel immer direkt aktualisieren (kein Throttle), aber nur wenn kein Dropdown offen ist
-        if (_adPanelOpen && _vdRootId && !_adAnyDropdownOpen() && !_adUserEditing) _renderAdPanel(_vdRootId);
+        if (_vdRootId) _adPickObserve(_vdRootId);
+        _adRefresh();
       }
     } catch (e) {}
   };
@@ -12427,25 +12125,14 @@ if (window._adIconVer) {
 <!-- Vehicle detail panel -->
 <div id="vehicle-detail-overlay" class="vd-overlay">
   <div class="vd-panel" id="vd-panel" role="dialog" aria-modal="true">
-    <!-- Main content column -->
     <div class="vd-main">
       <div class="vd-header" id="vd-header"></div>
+      <div class="vd-actions" id="vd-actions"></div>
       <div class="vd-ad-banner" id="vd-ad-banner"></div>
       <div class="vd-cp-banner" id="vd-cp-banner"></div>
+      <div class="vd-tabs" id="vd-tabs" role="tablist" hidden></div>
       <div class="vd-body"  id="vd-body"></div>
-      <div class="vd-actions" id="vd-actions"></div>
-    </div>
-    <!-- Vertical AutoDrive tab -->
-    <button class="vd-ad-tab" id="vd-ad-tab" onclick="toggleAdPanel()" title="AutoDrive">
-      <svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg">
-        <path fill="#14bf6c" d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/>
-        <path fill="#fff" d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>
-      </svg>
-      <span><span style="color:#fff">AUTO</span><span style="color:#14bf6c">DRIVE</span></span>
-    </button>
-    <!-- AutoDrive sub-panel -->
-    <div class="vd-ad-panel" id="vd-ad-panel">
-      <div class="vd-ad-inner" id="vd-ad-inner"></div>
+      <div class="vd-ad-inner" id="vd-ad-inner" hidden></div>
     </div>
   </div>
 </div>
@@ -12476,7 +12163,6 @@ if (window._adIconVer) {
           <option value="600" data-i18n-text="fleet.fssPulse10m">10 Minuten</option>
         </select>
       </div>
-      <label class="fsm-toggle"><input type="checkbox" id="fss-auto-ad" onchange="saveFleetSettings()"><span class="fsm-slider"></span><span data-i18n-text="fleet.fssAutoOpenAD">AutoDrive-Panel beim Öffnen mitöffnen</span></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:4px">
         <div>
           <div class="fsm-group-label" data-i18n-text="fleet.fssGeneral">Allgemein</div>
