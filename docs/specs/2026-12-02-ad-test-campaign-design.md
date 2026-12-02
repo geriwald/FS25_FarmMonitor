@@ -307,3 +307,18 @@ Lots:
 - **Placement reference point.** Teleport puts the vehicle's origin on the target, spawn centres the vehicle on it (`centerVehicle`). Both are close enough for AD to take the lane start as first waypoint; `leadInM` exists if V3 shows otherwise.
 - **Same-tick configure and start.** The runner waits one observation between `autodrive.configure` and `autodrive.startStop` because it is not verified that AD accepts both in the same frame [U].
 - **`/api/data` weight** for 1 Hz polling (section 7).
+
+## 12. Implementation notes (lot 1, 2026-12-02)
+
+Lot 1 is implemented on `feat/ad-test-campaign`: `FS25_FarmMonitor/CampaignOps.lua`, `Server/campaign.go`, `tools/ad_campaign/`. Where it differs from or adds to the sections above:
+
+- **Go.** Lot 1 passes `heading` and `refill` only, and serves `GET /api/campaign/ops`. `xmlFilename`, `configs` and `GET /api/campaign/store` come with lot 2, with the commands that use them.
+- **ops.json entries.** States are `received`, `stopping` (AD stopped, teleport next frame), `placed`, `settled`, `error`. Entries also carry `target` and `refilled` (number of fuel units topped up). A re-sent command id replaces its entry; a new placement of a vehicle that is still settling ends the older entry with `superseded by <id>`. AD being active is not "another AI job" even though `getIsAIActive()` is true then.
+- **Campaign vehicles.** Besides `owned {name, nth}`, a vehicle can be given by `id` and/or `netId` from `vehicles.json`. Both are session handles: a stale pair (id and netId disagree) is refused. `store` vehicles are refused until lot 2.
+- **Server.** Default `http://localhost:8091`. The runner polls `/api/vehicles` (vehicles.json only), `/api/campaign/ops` and `/api/recordings` once per second, and reads `/api/data` once for the AD markers. This settles the `/api/data` weight open point.
+- **Output folder.** `<out>/<YYYY-MM-DD_HHMMSS>_<name>/`, plus `vehicles_start.json` (each vehicle's pose before the campaign) used by `--cleanup`.
+- **Pause.** The game counts as paused when `vehicles.json`'s `timestamp` has not changed for 30 s. Run timers only advance while the game runs; the campaign aborts after 10 min of pause.
+- **Parking.** When a run ends, the vehicle goes straight to its next lane if that lane is free; otherwise it parks in its slot (`parking`, slot = vehicle order). `--cleanup FOLDER` stops AD, disarms the recorder and places every vehicle back at its pre-campaign pose. The default parking row (1700, -1300) is not checked against the terrain [U].
+- **Outcome.** `routeMatchesLane` accepts a first route waypoint equal to the start node **or its successor**: AD starts the route at the successor when the vehicle stands on the start node [V: recording `2026-12-02_162032_Pickup_2017`, first waypoint 319 for start node 318]. `ad_error` comes from `adError` seen in `vehicles.json` during the drive; the recorder header's `errors` (guarded reads) go to a separate `recorderErrors` count, because they are not AD errors.
+- **Recorder cap.** Vehicles armed by someone else count against the recorder's 4-vehicle cap: the runner lowers `parallel` accordingly, and refuses to start when none is left. A campaign vehicle armed with another label is disarmed and re-armed with the run label.
+- **`--step`** runs the first (vehicle, lane) pair of the plan only, with `parallel` 1.
