@@ -2234,6 +2234,27 @@
   .vd-ad-btn-apply:hover { background: rgba(0,200,120,.28); }
   .vd-ad-btn-next  { background: rgba(220,160,0,.15); border-color: rgba(220,160,0,.4); color: rgba(230,170,0,1); }
   .vd-ad-btn-next:hover  { background: rgba(220,160,0,.28); }
+  /* AD trajectory recorder block (lib/recorder.js), same language as the AD controls */
+  .vd-rec { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .vd-rec-label {
+    width: 100%; box-sizing: border-box; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+    color: var(--fg); border-radius: 6px; padding: 6px 8px; font-size: 12px;
+  }
+  .vd-rec-row { display: flex; align-items: center; gap: 6px; }
+  .vd-rec-btn {
+    flex: 1; padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(20,191,108,.4);
+    background: rgba(20,191,108,.15); color: rgba(20,191,108,1); font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .vd-rec-btn:hover { background: rgba(20,191,108,.28); }
+  .vd-rec-btn-rec, .vd-rec-btn-stop { background: rgba(220,60,60,.15); border-color: rgba(220,60,60,.4); color: rgba(220,100,100,1); }
+  .vd-rec-btn-rec:hover, .vd-rec-btn-stop:hover { background: rgba(220,60,60,.28); }
+  .vd-rec-btn-stop { flex: 0 0 auto; }
+  .vd-rec-dot { width: 9px; height: 9px; border-radius: 50%; background: rgb(230,60,60); flex-shrink: 0; }
+  .vd-rec-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12px; }
+  .vd-rec-text { flex: 1; font-size: 11px; color: var(--fg-muted); }
+  .vd-rec-last { font-size: 10.5px; color: var(--fg-muted); word-break: break-all; }
+  .vd-rec-last a { color: rgba(20,191,108,1); }
+  .vd-rec-error { font-size: 11px; color: rgba(230,110,110,1); }
   .vd-ad-status {
     font-size: 11px; color: var(--fg-muted); padding: 8px 10px;
     background: rgba(255,255,255,.04); border-radius: 7px; border: 1px solid var(--line);
@@ -3516,6 +3537,7 @@
 <script src="/lib/producticons.js"></script>
 <script src="/lib/goodsadvice.js"></script>
 <script src="/lib/workerdone.js"></script>
+<script src="/lib/recorder.js"></script>
 <script src="/lib/livestatus.js"></script>
 <script src="/lib/iconscale.js"></script>
 <script src="/lib/vehiclerep.js"></script>
@@ -9487,7 +9509,9 @@ function _renderAdPanel(id) {
 
   if (!hasAD) {
     inner.innerHTML = `<div class="vd-ad-title">AutoDrive</div>
-      <div class="vd-ad-no-ad">${t('fleet.adNoModule', {id})}</div>`;
+      <div class="vd-ad-no-ad">${t('fleet.adNoModule', {id})}</div>
+      <div id="vd-recorder"></div>`;
+    _renderRecorder(id);
     return;
   }
 
@@ -9767,6 +9791,7 @@ function _renderAdPanel(id) {
     <div class="vd-ad-toggle-grid">${toggleBtns}${helperBtn}</div>
     </div>`;
     })()}
+    <div id="vd-recorder"></div>
   `;
   // Marker-Search State nach innerHTML-Injection initialisieren
   _adMsInit(1, markers, curM1);
@@ -9775,6 +9800,53 @@ function _renderAdPanel(id) {
   if (modeInfo.ft) {
     _adFtRenderField(id, state.netId || '', state.adFillType);
   }
+  _renderRecorder(id);
+}
+
+// ── AD trajectory recorder (lib/recorder.js, spec
+// docs/specs/2026-12-02-ad-trajectory-recorder-design.md): a debug block at
+// the end of the AD panel. Its state is the mod's recordings/status.json,
+// fetched on each "recorder" event.
+let recorderStatus = null;
+let _recLabel = '';
+
+async function loadRecorderStatus() {
+  try {
+    const res = await fetch('/api/recordings');
+    recorderStatus = res.ok ? (await res.json()).status : null;
+  } catch (e) {
+    recorderStatus = null;
+  }
+  if (_adPanelOpen && _vdRootId) _renderRecorder(_vdRootId);
+}
+
+function _recT(k) {
+  const v = t('recorder.' + k);
+  return v && v !== 'recorder.' + k ? v : Recorder.EN[k];
+}
+
+function _renderRecorder(id) {
+  const el = document.getElementById('vd-recorder');
+  if (!el) return;
+  const state = (appData?.vehicles?.vehicles || []).find(s => String(s.id) === String(id)) || {};
+  // Keep the label field while it is typed in, unless the state moved on.
+  const recState = Recorder.stateOf(recorderStatus, id);
+  if (el.contains(document.activeElement) && el.dataset.state === recState) return;
+  el.dataset.state = recState;
+  el.innerHTML = Recorder.blockHtml({ status: recorderStatus, vehicleId: id, netId: state.netId || '', label: _recLabel, t: _recT });
+}
+
+async function _recPost(body) {
+  await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+async function _recStart(id, netId, mode) {
+  _adClearEditing();
+  await _recPost(Recorder.startBody(id, netId, mode, _recLabel));
+}
+
+async function _recStop(id, netId) {
+  await _recPost(Recorder.stopBody(id, netId));
 }
 
 function _selectAdMode(modeId) {
@@ -11975,6 +12047,7 @@ function connect() {
     _live.sseOk = true;
     checkLiveStatus();
     loadData();
+    loadRecorderStatus();
   };
   let lastFullLoad = 0;
   es.onmessage = e => {
@@ -11991,6 +12064,11 @@ function connect() {
     // A finished live PF export: the PF refresh refetches the PF layers when the data changed.
     if (e.data === 'pfLive') {
       refreshPF();
+      return;
+    }
+    // The AD recorder's status changed: only the recorder block.
+    if (e.data === 'recorder') {
+      loadRecorderStatus();
       return;
     }
     if (e.data !== 'update') return;
